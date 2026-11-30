@@ -2,7 +2,7 @@ export type { Action } from "./Action";
 export { ActionButton } from "./ActionButton";
 export { ActionLockProvider, useActionLock } from "./ActionLockProvider";
 export { FormSubmitActionButton } from "./FormSubmitActionButton";
-export { ActionsDropdown, ActionsDropdownItem } from "./ActionDropdown";
+export { ActionsDropdown } from "./ActionDropdown";
 export { Button, type ButtonProps, buttonVariants } from "../primitives/button";
 export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants } from "../primitives/button-group";
 export {

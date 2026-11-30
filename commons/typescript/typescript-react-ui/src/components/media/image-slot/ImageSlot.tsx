@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { RefreshCwIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
-import { ActionsDropdown, ActionsDropdownItem } from "../../actions/ActionDropdown";
+import { ActionsDropdown } from "../../actions/ActionDropdown";
 import { toast } from "../../feedback";
 import { Dialog, DialogContent, DialogTitle } from "../../primitives/dialog";
 import { FileUploadSlot } from "../file-upload-slot";
@@ -108,21 +108,22 @@ export function ImageSlot({
                   >
                     <Image src={thumbnailUrl ?? imageUrl} alt={alt} className="bg-muted/40 rounded-lg border" />
                   </button>
-                  <ActionsDropdown triggerLabel={t("imageSlot.actions")} triggerVariant="outline" className="absolute top-2 right-2">
-                    <ActionsDropdownItem
-                      action={{ icon: <RefreshCwIcon />, label: t("imageSlot.replace"), disabled: locked, onTrigger: openPicker }}
-                    />
-                    <ActionsDropdownItem
-                      action={{
+                  <ActionsDropdown
+                    triggerLabel={t("imageSlot.actions")}
+                    triggerVariant="outline"
+                    className="absolute top-2 right-2"
+                    actions={[
+                      { icon: <RefreshCwIcon />, label: t("imageSlot.replace"), disabled: locked, onTrigger: openPicker },
+                      {
                         icon: <Trash2Icon />,
                         label: t("imageSlot.delete"),
                         variant: "destructive",
                         disabled: removeDisabled,
                         loading: isRemoving,
                         onTrigger: () => void onRemove(),
-                      }}
-                    />
-                  </ActionsDropdown>
+                      },
+                    ]}
+                  />
                 </div>
               )}
         </FileUploadSlot>

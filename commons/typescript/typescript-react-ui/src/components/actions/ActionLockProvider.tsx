@@ -11,7 +11,7 @@ interface ActionLockProviderProps {
 }
 
 /**
- * Locks every `ActionButton`, `FormSubmitActionButton`, `ActionsDropdownItem`, `ConfirmationDialog`, `FormSubmitButton`,
+ * Locks every `ActionButton`, `FormSubmitActionButton`, `ActionsDropdown`, `ConfirmationDialog`, `FormSubmitButton`,
  * `ConfirmButton`, `SaveDialog`, `CascadingDraftResetWarningDialog` and generated lifecycle dropdown below, e.g. while the
  * device is offline. The lock of an outer provider stays in force below an inner one.
  */

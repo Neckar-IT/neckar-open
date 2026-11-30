@@ -4,7 +4,9 @@ import { EllipsisVerticalIcon } from "lucide-react";
 import type { Action } from "./Action";
 import { useActionState } from "./useActionState";
 
-interface ActionsDropdownProps extends React.PropsWithChildren {
+interface ActionsDropdownProps {
+  /** The menu items in their order; the menu leaves out a hidden one. */
+  actions: readonly Action[];
   className?: string;
   /** The accessible name of the trigger button. */
   triggerLabel?: string;
@@ -13,9 +15,20 @@ interface ActionsDropdownProps extends React.PropsWithChildren {
 }
 
 /**
- * Dropdown menu grouping several `Action`s behind a single trigger button.
+ * Dropdown menu grouping several `Action`s behind a single trigger button. Renders nothing when every action is hidden, so a
+ * menu without a visible item never shows its trigger.
  */
-export function ActionsDropdown({ className, triggerLabel, triggerVariant = "ghost", children }: ActionsDropdownProps): React.ReactElement {
+export function ActionsDropdown({
+  actions,
+  className,
+  triggerLabel,
+  triggerVariant = "ghost",
+}: ActionsDropdownProps): React.ReactElement | null {
+  const visibleActions = actions.filter((action) => action.hidden !== true);
+  if (visibleActions.length === 0) {
+    return null;
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -24,7 +37,12 @@ export function ActionsDropdown({ className, triggerLabel, triggerVariant = "gho
         </Button>
       </DropdownMenuTrigger>
       {/* The menu takes the width of its longest item instead of the icon trigger's; only a label longer than `max-w-xs` wraps. */}
-      <DropdownMenuContent className="w-max max-w-xs">{children}</DropdownMenuContent>
+      <DropdownMenuContent className="w-max max-w-xs">
+        {visibleActions.map((action, index) => (
+          // An item derives everything from its action, so the index identifies it.
+          <ActionsDropdownItem key={index} action={action} />
+        ))}
+      </DropdownMenuContent>
     </DropdownMenu>
   );
 }
@@ -37,12 +55,8 @@ interface ActionsDropdownItemProps {
  * Single `Action` rendered as an item inside an `ActionsDropdown`. A disabled item names its reason below the label, because a
  * disabled menu item receives no hover for a tooltip.
  */
-export function ActionsDropdownItem({ action }: ActionsDropdownItemProps): React.ReactElement | null {
+function ActionsDropdownItem({ action }: ActionsDropdownItemProps): React.ReactElement {
   const state = useActionState(action);
-
-  if (action.hidden) {
-    return null;
-  }
 
   // DropdownMenuItem only supports "default" | "destructive", map other variants to default
   const dropdownVariant = action.variant === "destructive" ? "destructive" : undefined;

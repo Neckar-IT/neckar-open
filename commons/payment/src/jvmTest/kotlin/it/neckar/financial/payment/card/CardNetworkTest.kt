@@ -27,8 +27,11 @@
  */
 package it.neckar.financial.payment.card
 
+import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isInstanceOf
+import assertk.assertions.messageContains
 import it.neckar.open.resources.getResourceSafe
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -44,6 +47,13 @@ class CardNetworkTest {
   fun `the known networks are the ones of the corpus`() {
     val corpus: Corpus = Json.decodeFromString(javaClass.getResourceSafe("/CardNetwork.cases.json").readText())
     assertThat(CardNetwork.knownNetworks).isEqualTo(corpus.known)
+  }
+
+  @Test
+  fun `a blank network is refused`() {
+    assertFailure { CardNetwork("   ") }
+      .isInstanceOf(IllegalArgumentException::class)
+      .messageContains("CardNetwork must not be blank")
   }
 
   @Serializable

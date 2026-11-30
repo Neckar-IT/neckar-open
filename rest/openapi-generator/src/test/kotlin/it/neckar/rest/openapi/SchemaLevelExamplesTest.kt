@@ -28,7 +28,10 @@
 package it.neckar.rest.openapi
 
 import assertk.*
+import it.neckar.open.kotlin.serializers.JsonPath
+import it.neckar.open.serialization.atPath
 import it.neckar.open.serialization.isJsonEqualTo
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
 import it.neckar.rest.openapi.documentation.DocumentationProvider
@@ -197,6 +200,51 @@ class SchemaLevelExamplesTest {
         }
       """.trimIndent()
     )
+  }
+
+  @Test
+  fun `the example of a sealed schema carries the discriminator of its subclass`() {
+    val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
+
+    val schemaWithExamples = SchemaDescriptor.referenceObject<MySealedData> {
+      example("circle", MySealedData.Circle(radius = 3))
+    }
+
+    val json = jsonGenerator.generateComponentsSchemas(listOf(schemaWithExamples))
+
+    assertThat(json.atPath(JsonPath("SchemaLevelExamplesTest.MySealedData", "x-examples", "circle", "value"))).isJsonEqualTo(
+      //language=JSON
+      """{ "type" : "circle", "radius" : 3 }"""
+    )
+  }
+
+  @Test
+  fun `the example of an open schema carries the properties of its subclass`() {
+    val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
+
+    val schemaWithExamples = SchemaDescriptor.referenceObject<MyOpenData> {
+      example("labeled", MyLabeledData(label = "b"))
+    }
+
+    val json = jsonGenerator.generateComponentsSchemas(listOf(schemaWithExamples))
+
+    assertThat(json.atPath(JsonPath("SchemaLevelExamplesTest.MyOpenData", "x-examples", "labeled", "value"))).isJsonEqualTo(
+      //language=JSON
+      """{ "name" : "a", "label" : "b" }"""
+    )
+  }
+
+  @Serializable
+  internal open class MyOpenData(val name: String)
+
+  @Serializable
+  internal class MyLabeledData(val label: String) : MyOpenData("a")
+
+  @Serializable
+  internal sealed interface MySealedData {
+    @Serializable
+    @SerialName("circle")
+    data class Circle(val radius: Int) : MySealedData
   }
 
   /**

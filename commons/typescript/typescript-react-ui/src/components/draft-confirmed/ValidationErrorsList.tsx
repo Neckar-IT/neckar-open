@@ -8,7 +8,6 @@ interface ValidationErrorsListProps {
 
 /**
  * Renders a list of validation errors with optional links.
- * Used in confirm dialogs and hover cards to show field-level validation issues.
  */
 export function ValidationErrorsList({ errors }: ValidationErrorsListProps): React.ReactElement {
   return (

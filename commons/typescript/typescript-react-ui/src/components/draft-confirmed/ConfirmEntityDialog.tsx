@@ -30,7 +30,7 @@ interface ConfirmEntityDialogProps {
   messages: {
     confirmed: string;
     validationFailed: string;
-    notFoundDetails: string;
+    notFound: string;
     /** Shown when the stored entity is on another version than the one the dialog confirms; an embedded text stands in when absent. */
     versionConflict?: string;
   };
@@ -60,7 +60,7 @@ export function ConfirmEntityDialog({ onOpenChange, onConfirm, isPending, messag
         setValidationErrors(response.validationErrors ?? []);
         break;
       case "bad/NotFound":
-        toast.error(messages.notFoundDetails);
+        toast.error(messages.notFound);
         onOpenChange(false);
         break;
       case "bad/VersionConflict":

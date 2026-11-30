@@ -37,7 +37,7 @@ afterAll(() => {
 
 const onOpenChange = vi.fn<(open: boolean) => void>();
 
-const messages = { confirmed: "Confirmed", validationFailed: "Validation failed", notFoundDetails: "Not found" };
+const messages = { confirmed: "Confirmed", validationFailed: "Validation failed", notFound: "Not found" };
 
 async function confirmWith(response: ConfirmEntityResponse, versionConflict?: string): Promise<void> {
   render(
@@ -62,6 +62,14 @@ describe("ConfirmEntityDialog", () => {
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(toastErrorMock).toHaveBeenCalledWith("Author changed meanwhile");
     expect(resetQueriesMock).toHaveBeenCalledOnce();
+  });
+
+  it("toasts the not-found message of the caller and closes", async () => {
+    await confirmWith({ type: "bad/NotFound" });
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(toastErrorMock).toHaveBeenCalledWith("Not found");
+    expect(resetQueriesMock).not.toHaveBeenCalled();
   });
 
   it("leaves the reset of the queries to the query client on a confirmation that succeeds", async () => {

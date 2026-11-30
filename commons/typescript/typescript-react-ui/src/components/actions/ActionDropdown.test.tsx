@@ -2,20 +2,55 @@ import { render, screen } from "@test/test-utils";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Action } from "./Action";
-import { ActionsDropdown, ActionsDropdownItem } from "./ActionDropdown";
+import { ActionsDropdown } from "./ActionDropdown";
 import { ActionLockProvider } from "./ActionLockProvider";
 
 function renderDropdown(action: Action, lockReason?: string): void {
   render(
     <ActionLockProvider reason={lockReason}>
-      <ActionsDropdown>
-        <ActionsDropdownItem action={action} />
-      </ActionsDropdown>
+      <ActionsDropdown actions={[action]} />
     </ActionLockProvider>,
   );
 }
 
-describe("ActionsDropdownItem", () => {
+describe("ActionsDropdown", () => {
+  it("renders nothing when every action is hidden", () => {
+    render(
+      <ActionsDropdown
+        actions={[
+          { icon: undefined, label: "Archive", hidden: true, onTrigger: vi.fn() },
+          { icon: undefined, label: "Unarchive", hidden: true, onTrigger: vi.fn() },
+        ]}
+      />,
+    );
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("renders nothing without actions", () => {
+    render(<ActionsDropdown actions={[]} />);
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("offers the visible action alone beside a hidden one", async () => {
+    const user = userEvent.setup();
+    render(
+      <ActionsDropdown
+        actions={[
+          { icon: undefined, label: "Archive", hidden: true, onTrigger: vi.fn() },
+          { icon: undefined, label: "Duplicate", onTrigger: vi.fn() },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button"));
+
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Duplicate"]);
+  });
+});
+
+describe("ActionsDropdown item", () => {
   it("triggers an enabled action", async () => {
     const user = userEvent.setup();
     const onTrigger = vi.fn();

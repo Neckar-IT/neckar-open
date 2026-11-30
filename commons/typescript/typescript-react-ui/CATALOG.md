@@ -241,9 +241,8 @@ Import: `@neckar-hub/typescript-react-ui/actions`
 | Component | Description |
 | --- | --- |
 | `ActionButton` | Button that renders a single `Action` (label, icon, click handler, loading state). |
-| `ActionLockProvider` | Locks every `ActionButton`, `FormSubmitActionButton`, `ActionsDropdownItem`, `ConfirmationDialog`, `FormSubmitButton`, `ConfirmButton`, `SaveDialog`, `CascadingDraftResetWarningDialog` and generated lifecycle dropdown below, e.g. while the device is offline. |
+| `ActionLockProvider` | Locks every `ActionButton`, `FormSubmitActionButton`, `ActionsDropdown`, `ConfirmationDialog`, `FormSubmitButton`, `ConfirmButton`, `SaveDialog`, `CascadingDraftResetWarningDialog` and generated lifecycle dropdown below, e.g. while the device is offline. |
 | `ActionsDropdown` | Dropdown menu grouping several `Action`s behind a single trigger button. |
-| `ActionsDropdownItem` | Single `Action` rendered as an item inside an `ActionsDropdown`. |
 | `AddButton` | Button that can be used to open a dialog to add a new item to an entity |
 | `Button` | Clickable button with multiple style variants, sizes, and an optional built-in loading spinner. |
 | `ButtonGroup` | Row or column of buttons joined into one control, with separators and text segments between them. |

@@ -1,7 +1,6 @@
 import { PriceTimelineEntriesSortCriteria, ValueTimelineEntryStatus } from "@neckar-hub/typescript-utils/openapi-types";
 import type { ReactNode } from "react";
 import { TranslateEmbedded } from "../../localization/TranslateEmbedded";
-import { ActionsDropdown } from "../actions";
 import type { ResponsiveColumnDefinition } from "../data-display/responsive-table";
 import { classifyTimelineEntry } from "./classifyTimelineEntry";
 import type { TimelineEntryLike, TimelineSummaryLike } from "./timeline.types";
@@ -55,7 +54,7 @@ export function rowActionsColumn<TEntry extends TimelineEntryLike>({
 }: {
   summary: TimelineSummaryLike<TimelineEntryLike>;
   now: Date;
-  /** Renders a row component, so the page's per-row action hooks run inside a component and commons never sees the parent's types. */
+  /** Renders a row component that renders the `ActionsDropdown`, so the page's per-row action hooks run inside a component and commons never sees the parent's types. */
   rowActions: (entry: TEntry) => ReactNode;
 }): ResponsiveColumnDefinition<TEntry, TimelineSortKey> {
   return {
@@ -65,7 +64,7 @@ export function rowActionsColumn<TEntry extends TimelineEntryLike>({
     cell: (entry) => {
       const status: ValueTimelineEntryStatus = classifyTimelineEntry(entry, summary, now);
       if (status !== ValueTimelineEntryStatus.Future) return null;
-      return <ActionsDropdown>{rowActions(entry)}</ActionsDropdown>;
+      return rowActions(entry);
     },
   };
 }

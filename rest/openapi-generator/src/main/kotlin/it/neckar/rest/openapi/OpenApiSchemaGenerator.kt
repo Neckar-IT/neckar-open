@@ -760,7 +760,7 @@ internal class OpenApiSchemaGenerator(
       clazz.isSealed -> {
         jsonObjectBuilder.put(reference.valueEscaped(), buildJsonObject {
           buildSchemaTypeForSealedHierarchy(schemaObject, type, registerCompositeType)
-          putSchemaLevelExamples(schemaObject.examples)
+          putSchemaLevelExamples(schemaObject.examples, sealedSchemaType = type)
         })
       }
 
@@ -812,7 +812,7 @@ internal class OpenApiSchemaGenerator(
    * ```
    */
   context(jsonObjectBuilder: JsonObjectBuilder)
-  private fun putSchemaLevelExamples(examples: List<OpenApiExample>) {
+  private fun putSchemaLevelExamples(examples: List<OpenApiExample>, sealedSchemaType: KType? = null) {
     if (examples.isEmpty()) {
       return
     }
@@ -823,7 +823,14 @@ internal class OpenApiSchemaGenerator(
           putNotNull("summary", example.summary)
           putNotNull("description", example.description)
           metadataWriter.putKotlinSourceRefIfNotNull(example.originalType)
-          put("value", AnySerializableRawSerializer.encodeToJsonElement(example.example, includeOptionals = false))
+          // A sealed schema's serializer writes the discriminator the subclass serializer omits; for every other schema the
+          // example's class serializer writes the properties of a subclass, which an open schema's serializer drops
+          val value = if (sealedSchemaType == null) {
+            AnySerializableRawSerializer.encodeToJsonElement(example.example, includeOptionals = false)
+          } else {
+            AnySerializableRawSerializer.encodeToJsonElement(example.example, sealedSchemaType, includeOptionals = false)
+          }
+          put("value", value)
         })
       }
     })
