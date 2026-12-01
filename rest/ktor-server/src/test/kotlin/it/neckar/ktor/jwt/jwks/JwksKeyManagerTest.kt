@@ -131,9 +131,9 @@ class JwksKeyManagerTest {
   fun `without persistence and without seed the manager holds nothing`() {
     val manager = manager(RecordingJwksSource(jwksDocumentOf(liveKey)))
 
-    manager.loadHeldSet()
+    manager.loadActiveSet()
 
-    assertThat(manager.held).isNull()
+    assertThat(manager.active).isNull()
   }
 
   @Test
@@ -141,9 +141,9 @@ class JwksKeyManagerTest {
     val persistence = InMemoryJwksPersistence(jwksDocumentOf(liveKey), now() - 2.hours)
     val manager = manager(RecordingJwksSource(jwksDocumentOf(liveKey)), persistence, seedOf(seedKey))
 
-    manager.loadHeldSet()
+    manager.loadActiveSet()
 
-    assertThat(manager.held?.origin).isEqualTo(JwksOrigin.Persisted)
+    assertThat(manager.active?.origin).isEqualTo(JwksOrigin.Persisted)
     assertThat(manager.keyOf(seedKey.keyId)).isNull()
   }
 
@@ -151,27 +151,27 @@ class JwksKeyManagerTest {
   suspend fun `a successful fetch replaces the seed, and the seed is gone for good`() {
     val source = RecordingJwksSource(jwksDocumentOf(liveKey))
     val manager = manager(source, seed = seedOf(seedKey))
-    manager.loadHeldSet()
-    assertThat(manager.held?.origin).isEqualTo(JwksOrigin.Seed)
+    manager.loadActiveSet()
+    assertThat(manager.active?.origin).isEqualTo(JwksOrigin.Seed)
 
     manager.runRegularCycle()
 
-    assertThat(manager.held?.origin).isEqualTo(JwksOrigin.Live)
+    assertThat(manager.active?.origin).isEqualTo(JwksOrigin.Live)
     assertThat(manager.keyOf(seedKey.keyId)).isNull()
     assertThat(manager.keyOf(liveKey.keyId)).isNotNull()
   }
 
   @Test
-  suspend fun `a failing fetch leaves the held set untouched`() {
+  suspend fun `a failing fetch leaves the active set untouched`() {
     val source = RecordingJwksSource(jwksDocumentOf(liveKey))
     val manager = manager(source, seed = seedOf(seedKey))
-    manager.loadHeldSet()
+    manager.loadActiveSet()
     manager.runRegularCycle()
 
     source.failing = true
     manager.runOutOfTurnCycle()
 
-    assertThat(manager.held?.origin).isEqualTo(JwksOrigin.Live)
+    assertThat(manager.active?.origin).isEqualTo(JwksOrigin.Live)
     assertThat(manager.keyOf(liveKey.keyId)).isNotNull()
   }
 
@@ -179,13 +179,13 @@ class JwksKeyManagerTest {
   suspend fun `a successful fetch is persisted, so the next process starts from it`() {
     val persistence = InMemoryJwksPersistence()
     val manager = manager(RecordingJwksSource(jwksDocumentOf(liveKey)), persistence)
-    manager.loadHeldSet()
+    manager.loadActiveSet()
     manager.runRegularCycle()
 
     val afterRestart = manager(RecordingJwksSource(jwksDocumentOf(liveKey)), persistence, seedOf(seedKey))
-    afterRestart.loadHeldSet()
+    afterRestart.loadActiveSet()
 
-    assertThat(afterRestart.held?.origin).isEqualTo(JwksOrigin.Persisted)
+    assertThat(afterRestart.active?.origin).isEqualTo(JwksOrigin.Persisted)
     assertThat(afterRestart.keyOf(liveKey.keyId)).isNotNull()
   }
 
@@ -203,7 +203,7 @@ class JwksKeyManagerTest {
   suspend fun `a flood of distinct kids is capped, and the rotated key still arrives`() {
     val source = RecordingJwksSource(jwksDocumentOf(liveKey))
     val manager = manager(source, planner = JwksRefreshPlanner(window = 30.seconds, maxRefreshesPerMinute = 4))
-    manager.loadHeldSet()
+    manager.loadActiveSet()
     manager.runRegularCycle()
     val fetchesBeforeFlood = source.fetchCount
 
@@ -232,7 +232,7 @@ class JwksKeyManagerTest {
   suspend fun `a kid the fetch did not deliver stops asking until the regular cycle`() {
     val source = RecordingJwksSource(jwksDocumentOf(liveKey))
     val manager = manager(source)
-    manager.loadHeldSet()
+    manager.loadActiveSet()
 
     val stranger = JwkKeyId("stranger")
     assertThat(manager.requestRefreshFor(stranger, tokenOf(rotatedKey))).isTrue()
@@ -249,22 +249,22 @@ class JwksKeyManagerTest {
   @Test
   fun `the start-up fetch adopts the realm's set before the service serves`() {
     val manager = manager(RecordingJwksSource(jwksDocumentOf(liveKey)), seed = seedOf(seedKey))
-    manager.loadHeldSet()
+    manager.loadActiveSet()
 
     manager.fetchOnceBeforeServing()
 
-    assertThat(manager.held?.origin).isEqualTo(JwksOrigin.Live)
+    assertThat(manager.active?.origin).isEqualTo(JwksOrigin.Live)
   }
 
   @Test
   fun `a failing start-up fetch leaves the seed in place instead of failing the start`() {
     val source = RecordingJwksSource(jwksDocumentOf(liveKey)).also { it.failing = true }
     val manager = manager(source, seed = seedOf(seedKey))
-    manager.loadHeldSet()
+    manager.loadActiveSet()
 
     manager.fetchOnceBeforeServing()
 
-    assertThat(manager.held?.origin).isEqualTo(JwksOrigin.Seed)
+    assertThat(manager.active?.origin).isEqualTo(JwksOrigin.Seed)
     assertThat(manager.keyOf(seedKey.keyId)).isNotNull()
   }
 

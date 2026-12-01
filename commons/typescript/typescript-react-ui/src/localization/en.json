@@ -128,12 +128,6 @@
   "columnHeaderWithHint": {
     "showHint": "Show hint"
   },
-  "dataContainer": {
-    "items": "{{filteredElementsCount}} Item(s) of {{totalElementsCount}} Items total",
-    "noItemsFound": "There are no items that match your criteria.",
-    "invalidPagination": "You are trying to access a page that does not exist.",
-    "loading": "Loading ..."
-  },
   "listContainer": {
     "items": "{{filteredElementsCount}} Item(s) of {{totalElementsCount}} Items total",
     "noItemsFound": "There are no items that match your criteria.",
@@ -287,7 +281,6 @@
   "imageSlot": {
     "empty": "No image yet",
     "wrongType": "{{fileName}} is not an accepted type; allowed are {{types}}.",
-    "actions": "Image actions",
     "open": "Open {{alt}} in full size",
     "replace": "Replace",
     "delete": "Delete"

@@ -27,25 +27,17 @@
  */
 package it.neckar.ktor.jwt
 
-import com.auth0.jwt.JWT
-import com.auth0.jwt.exceptions.JWTDecodeException
 import com.auth0.jwt.interfaces.Claim
-import com.auth0.jwt.interfaces.DecodedJWT
 import com.auth0.jwt.interfaces.Payload
-import io.ktor.http.*
-import io.ktor.http.auth.HttpAuthHeader
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
-import io.ktor.server.request.*
-import io.ktor.server.response.*
-import it.neckar.ktor.jwt.jwks.HeldJwkProvider
-import it.neckar.ktor.jwt.jwks.JwkKeyId
 import it.neckar.ktor.jwt.jwks.JwksKeyManager
 import it.neckar.logging.Logger
 import it.neckar.logging.LoggerFactory
 import it.neckar.logging.debug
 import it.neckar.rest.jwt.JwtAudience
+import it.neckar.rest.jwt.JwtIssuer
 import it.neckar.rest.jwt.JwtTokenClaim
 import it.neckar.rest.jwt.JwtTokenUsageType
 
@@ -62,6 +54,9 @@ object KeycloakClaim {
   const val GivenName: String = "given_name"
   const val FamilyName: String = "family_name"
   const val Email: String = "email"
+
+  /** The client the token was issued to; a service account's own client. */
+  const val AuthorizedParty: String = "azp"
 }
 
 /**
@@ -70,8 +65,8 @@ object KeycloakClaim {
  * Tokens are issued by Keycloak, the backend only validates them.
  *
  * The signature keys come from [jwksKeyManager] and from nowhere else: the request path reads the
- * held set and never fetches. This installation starts the manager's fetch job and loads the set it
- * starts from, so the first request after a restart finds keys instead of waiting for Keycloak.
+ * active set and never fetches. This installation calls [JwksKeyManager.prepareForServing]: the persisted
+ * set or the seed, one fetch bounded by its timeout and the background jobs, so the first request finds keys.
  *
  * Keycloak tokens carry no `td` (tenant descriptor) claim, so `tenantId()` fails fast for
  * Keycloak-authenticated requests. A multi-tenant service must resolve the tenant from the
@@ -86,17 +81,15 @@ fun Application.installKeycloakJwksAuthentication(
   name: AuthProviderName,
   jwksKeyManager: JwksKeyManager,
 ): Authentication {
-  jwksKeyManager.loadHeldSet()
-  jwksKeyManager.fetchOnceBeforeServing()
-  jwksKeyManager.start(this)
+  jwksKeyManager.prepareForServing(this)
 
   return install(Authentication) {
-    jwt(name.value) {
-      verifyKeycloakToken(keycloakConfiguration, jwksKeyManager)
+    jwt(name) {
+      verifyJwksSignedToken(JwtIssuer(keycloakConfiguration.issuer), jwksKeyManager)
 
       validate { credential ->
         val payload = credential.payload
-        if (payload.audience.contains(keycloakConfiguration.clientId.value)) {
+        if (payload.names(keycloakConfiguration.clientId)) {
           JWTPrincipal(KeycloakPayloadAdapter(payload))
         } else {
           logger.warn("JWT audience mismatch: expected '${keycloakConfiguration.clientId}', got ${payload.audience}")
@@ -108,8 +101,9 @@ fun Application.installKeycloakJwksAuthentication(
 }
 
 /**
- * Adds the provider [name] for tokens that name [audienceOf] the request in `aud`, beside [installKeycloakJwksAuthentication], which installs
- * [Authentication] and starts [jwksKeyManager]. A route selects it to accept tokens meant for that route alone, which the provider of the service refuses.
+ * Adds the provider [name] for tokens that name [audienceOf] the request in `aud`. [Authentication] is installed and [jwksKeyManager] prepared
+ * before, through [installKeycloakJwksAuthentication] or [JwksKeyManager.prepareForServing]. A route selects it to accept tokens meant for that
+ * route alone, which the provider of the service refuses.
  */
 fun Application.addKeycloakJwksAudienceProvider(
   keycloakConfiguration: KeycloakConfiguration,
@@ -118,16 +112,18 @@ fun Application.addKeycloakJwksAudienceProvider(
   audienceOf: (ApplicationCall) -> JwtAudience,
 ) {
   authentication {
-    jwt(name.value) {
-      verifyKeycloakToken(keycloakConfiguration, jwksKeyManager)
+    jwt(name) {
+      verifyJwksSignedToken(JwtIssuer(keycloakConfiguration.issuer), jwksKeyManager)
 
       validate { credential ->
         val payload = credential.payload
-        if (payload.audience.contains(audienceOf(this).value)) {
+        val audience = audienceOf(this)
+        if (payload.names(audience)) {
           JWTPrincipal(KeycloakPayloadAdapter(payload))
         } else {
-          // DEBUG: a route that selects this provider also selects the one of the service, whose tokens arrive here first.
-          logger.debug { "JWT audience ${payload.audience} is none of ${name.value}" }
+          // DEBUG: a route that selects this provider may also select the one of the service, whose tokens arrive here too.
+          // The audience of the request stays out of the line: it holds the Host header of the caller.
+          logger.debug { "JWT audience ${payload.audience} lacks the audience of the request (provider ${name.value})" }
           null
         }
       }
@@ -135,70 +131,8 @@ fun Application.addKeycloakJwksAudienceProvider(
   }
 }
 
-/**
- * Signature, issuer and challenge of a Keycloak token; `validate` decides on the audience.
- */
-private fun JWTAuthenticationProvider.Config.verifyKeycloakToken(keycloakConfiguration: KeycloakConfiguration, jwksKeyManager: JwksKeyManager) {
-  realm = "Neckar IT"
-
-  // The one place an incoming token is visible before verification. Reading it here keeps the
-  // unknown-kid decision out of the verifier, which only ever sees the held set.
-  authHeader { call -> call.authorizationHeaderPlanningRefresh(jwksKeyManager) }
-
-  verifier(HeldJwkProvider(jwksKeyManager), keycloakConfiguration.issuer)
-
-  // DEBUG, not WARN: this fires for every request that fails to authenticate, header or not. The
-  // lambda form matters as much — a `{}` placeholder defers the formatting, not the argument.
-  challenge { _, _ ->
-    logger.debug { "JWT authentication challenge triggered; validating against ${jwksKeyManager.describeHeldSet()}" }
-    // The request carries no valid credential.
-    @Suppress("Status4xxIsAProtocolError")
-    call.respondText("", status = HttpStatusCode.Unauthorized)
-  }
-}
-
-/**
- * The `Authorization` header of this call, and — as a side effect — an out-of-turn JWKS refresh
- * planned when the token names a `kid` the held set does not know.
- *
- * The request never waits for that refresh and is rejected either way; the next request after a
- * successful one goes through. Returns the header unchanged, so what the verifier sees is what the
- * caller sent.
- */
-private fun ApplicationCall.authorizationHeaderPlanningRefresh(jwksKeyManager: JwksKeyManager): HttpAuthHeader? {
-  val header = try {
-    request.parseAuthorizationHeader()
-  } catch (e: IllegalArgumentException) {
-    logger.debug("Illegal Authorization header", e)
-    return null
-  } ?: return null
-
-  val bearer = (header as? HttpAuthHeader.Single)?.takeIf { it.authScheme.equals(BearerScheme, ignoreCase = true) }
-    ?: return header
-
-  val token: DecodedJWT = try {
-    JWT.decode(bearer.blob)
-  } catch (e: JWTDecodeException) {
-    logger.debug("Authorization header carries no decodable JWT", e)
-    return header
-  }
-
-  val keyId = token.keyId?.takeIf { it.isNotBlank() }?.let { JwkKeyId(it) } ?: return header
-  if (jwksKeyManager.keyOf(keyId) != null) {
-    return header
-  }
-
-  // WARN only for the planned refresh, which the planner bounds; the rejection stays DEBUG, because
-  // a flood of distinct kids would otherwise write one line per request.
-  if (jwksKeyManager.requestRefreshFor(keyId, token)) {
-    logger.warn("Token names the unknown signing key '$keyId' — rejecting it and refreshing the JWKS out of turn")
-  } else {
-    logger.debug("Rejecting a token that names the unknown signing key '$keyId'; no refresh planned")
-  }
-  return header
-}
-
-private const val BearerScheme: String = "Bearer"
+/** Whether the `aud` claim lists [audience]; auth0 answers a token without `aud` with `null`. */
+private fun Payload.names(audience: JwtAudience): Boolean = audience.value in (this.audience ?: emptyList())
 
 /**
  * Wraps a Keycloak JWT [Payload] to make it compatible with existing claim extraction code.

@@ -25,30 +25,36 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package it.neckar.ktor.jwt.jwks
+package it.neckar.ktor.jwt
 
-import com.auth0.jwk.Jwk
 import com.auth0.jwk.JwkProvider
-import com.auth0.jwk.SigningKeyNotFoundException
+import io.ktor.server.auth.AuthenticationConfig
+import io.ktor.server.auth.authenticate
+import io.ktor.server.auth.jwt.JWTAuthenticationProvider
+import io.ktor.server.auth.jwt.JWTConfigureFunction
+import io.ktor.server.auth.jwt.jwt
+import io.ktor.server.routing.Route
+import it.neckar.rest.jwt.JwtIssuer
 
 /**
- * The [JwkProvider] the Ktor verifier is handed: a lookup in the set [jwksKeyManager] holds, and
- * nothing else.
- *
- * It replaces `JwkProviderBuilder(url).cached(…).rateLimited(…)`, which fetched from inside the
- * request — the first request after a restart waited on Keycloak, and a token with an unknown `kid`
- * turned foreign traffic into outgoing network calls. Fetching lives in the manager's background job
- * now; what is left here cannot block and cannot fail for any reason but a missing key.
+ * Registers the `jwt` provider [name].
  */
-class HeldJwkProvider(
-  private val jwksKeyManager: JwksKeyManager,
-) : JwkProvider {
+fun AuthenticationConfig.jwt(name: AuthProviderName, configure: JWTAuthenticationProvider.Config.() -> Unit) {
+  jwt(name.value, configure)
+}
 
-  override fun get(keyId: String?): Jwk {
-    val requested = keyId?.takeIf { it.isNotBlank() }
-      ?: throw SigningKeyNotFoundException("Token carries no 'kid'; ${jwksKeyManager.describeHeldSet()}", null)
+/**
+ * Verifies the signature against [jwkProvider] and the `iss` claim against [issuer].
+ */
+fun JWTAuthenticationProvider.Config.verifier(jwkProvider: JwkProvider, issuer: JwtIssuer, configure: JWTConfigureFunction = {}) {
+  verifier(jwkProvider, issuer.value, configure)
+}
 
-    return jwksKeyManager.keyOf(JwkKeyId(requested))
-      ?: throw SigningKeyNotFoundException("No signing key '$requested' in ${jwksKeyManager.describeHeldSet()}", null)
-  }
+/**
+ * Guards [build]: the caller authenticates with the first of [providers] that accepts its credential. Throws [IllegalArgumentException]
+ * for no provider.
+ */
+fun Route.authenticate(providers: List<AuthProviderName>, build: Route.() -> Unit): Route {
+  require(providers.isNotEmpty()) { "A guarded route needs at least one provider" }
+  return authenticate(*providers.map { it.value }.toTypedArray(), build = build)
 }

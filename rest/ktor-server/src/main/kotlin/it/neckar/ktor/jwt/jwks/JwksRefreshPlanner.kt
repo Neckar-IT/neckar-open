@@ -35,7 +35,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * Decides whether a token whose `kid` the held set does not know is worth an out-of-turn fetch.
+ * Decides whether a token whose `kid` the active set does not know is worth an out-of-turn fetch.
  *
  * A `kid` nobody knows means one of two things: the realm rotated, or the token is not ours. This
  * planner refuses to decide that in the request — it only bounds how often the question may be put

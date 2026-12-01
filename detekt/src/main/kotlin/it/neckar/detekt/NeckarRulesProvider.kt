@@ -47,6 +47,7 @@ class NeckarRulesProvider : RuleSetProvider {
       ::DomainMustNotReferenceEntity,
       ::EntityMustNotReferenceDataView,
       ::EntityMustNotReferenceDomain,
+      ::ForbiddenCallInScope,
       ::ForbiddenDesktopInTest,
       ::ForbiddenPackageDependency,
       ::ForbiddenPrintCall,

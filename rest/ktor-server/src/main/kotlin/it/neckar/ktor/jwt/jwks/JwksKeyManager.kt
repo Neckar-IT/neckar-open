@@ -35,8 +35,10 @@ import it.neckar.logging.debug
 import it.neckar.open.concurrent.repeating.Repeating
 import it.neckar.open.concurrent.repeating.RepeatingState
 import it.neckar.open.health.BackgroundJobName
+import it.neckar.open.health.DependencyClassification
 import it.neckar.open.health.trackedAs
 import it.neckar.open.unit.other.GuardedBy
+import it.neckar.rest.health.DependencyName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -54,17 +56,17 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Owns the JWKS key set of one realm: fetches it, holds it, persists it, and answers the
- * authentication path from what is held.
+ * authentication path from the active set.
  *
  * The three things this separates were one before:
  * - **fetching** happens here and nowhere else, on the job's own interval and on an out-of-turn
  *   request the [JwksRefreshPlanner] allowed. No incoming request ever waits for a fetch.
  * - **holding** is the [JwksStore]: no expiry, replaced only by the whole result of a successful
  *   fetch.
- * - **having confirmed** is the origin of the held set, which [probe] reports: a set that came from
+ * - **having confirmed** is the origin of the active set, which [probe] reports: a set that came from
  *   the seed serves, and says so.
  *
- * A failed fetch changes nothing that is held. It is a `WARN` and a failed cycle of the background
+ * A failed fetch leaves the active set unchanged. It is a `WARN` and a failed cycle of the background
  * job — not a health state, because a service that holds a valid key set keeps validating tokens
  * while the realm is unreachable.
  */
@@ -147,8 +149,8 @@ class JwksKeyManager(
   /**
    * The key set this service holds, with its origin, or `null` while it holds none.
    */
-  val held: HeldJwks?
-    get() = store.held
+  val active: ActiveJwks?
+    get() = store.active
 
   /**
    * The name the fetch job is registered under, per realm so a service validating against two realms
@@ -157,10 +159,22 @@ class JwksKeyManager(
   val backgroundJobName: BackgroundJobName = BackgroundJobName.of("jwks-fetch", realmName)
 
   /**
-   * The probe that makes the key set a dependency: without a held set the service is not ready, with
+   * The probe that makes the key set a dependency: without an active set the service is not ready, with
    * a seed-only set it is degraded.
    */
   val probe: JwksDependencyProbe = JwksDependencyProbe(store)
+
+  /** A probe beside [probe] under [name], for a second realm the service validates against. */
+  fun probe(name: DependencyName, classification: DependencyClassification): JwksDependencyProbe = JwksDependencyProbe(store, name, classification)
+
+  /**
+   * Loads the set a restart starts from, fetches once and starts the fetch jobs in [scope], so the first request finds keys.
+   */
+  fun prepareForServing(scope: CoroutineScope) {
+    loadActiveSet()
+    fetchOnceBeforeServing()
+    start(scope)
+  }
 
   /**
    * Reads the persisted set of the previous process, and the seed when there is none.
@@ -168,7 +182,7 @@ class JwksKeyManager(
    * Called once before the service starts serving, so the first request finds a set even when the
    * realm is unreachable. The seed is tried last and only when nothing else was adopted.
    */
-  fun loadHeldSet() {
+  fun loadActiveSet() {
     readPersisted()?.let { persisted ->
       if (store.adoptPersisted(persisted.document, persisted.fetchedAt)) {
         logger.info("Realm '$realmName': adopted the persisted key set of ${persisted.fetchedAt} (${persisted.document.keyIds.joinToString()})")
@@ -188,18 +202,18 @@ class JwksKeyManager(
    *
    * Without it a service would report itself not-ready for the first moments of every start, or
    * serve from the seed until the background job's first cycle landed. A failure is a `WARN`: the
-   * service then serves from whatever [loadHeldSet] adopted, and the background job keeps trying.
+   * service then serves from whatever [loadActiveSet] adopted, and the background job keeps trying.
    */
   fun fetchOnceBeforeServing(timeout: Duration = InitialFetchTimeout) {
     try {
       runBlocking {
         withTimeoutOrNull(timeout) { fetchAndAdopt() }
-          ?: logger.warn("Realm '$realmName': the first JWKS fetch did not answer within $timeout, serving from ${describeHeldSet()}")
+          ?: logger.warn("Realm '$realmName': the first JWKS fetch did not answer within $timeout, serving from ${describeActiveSet()}")
       }
     } catch (e: CancellationException) {
       throw e
     } catch (e: Throwable) {
-      logger.warn("Realm '$realmName': the first JWKS fetch failed, serving from ${describeHeldSet()}", e)
+      logger.warn("Realm '$realmName': the first JWKS fetch failed, serving from ${describeActiveSet()}", e)
     }
   }
 
@@ -240,7 +254,7 @@ class JwksKeyManager(
     // fetchOnceBeforeServing: two requests for one static document per restart, and worth it.
     val regularCycle = Repeating.every(refreshInterval) { runRegularCycle() }
       .cycleTimeout(refreshInterval)
-      .onError { logger.warn("Realm '$realmName': regular JWKS fetch failed, keeping ${describeHeldSet()}", it) }
+      .onError { logger.warn("Realm '$realmName': regular JWKS fetch failed, keeping ${describeActiveSet()}", it) }
       .trackedAs(backgroundJobName, stalenessThreshold = refreshInterval * StalenessThresholdFactor)
       .start(coroutineScope = pairScope)
 
@@ -277,8 +291,8 @@ class JwksKeyManager(
     get() = synchronized(startLock) { running?.isAlive == true }
 
   /**
-   * The key [keyId] out of the held set, or `null` when the set does not contain it — or when no set
-   * is held. Reads memory only; this is the whole of what the authentication path does.
+   * The key [keyId] out of the active set, or `null` when the set does not contain it — or when no set
+   * is active. Reads memory only; this is the whole of what the authentication path does.
    */
   fun keyOf(keyId: JwkKeyId): Jwk? = store.keyOf(keyId)
 
@@ -320,13 +334,13 @@ class JwksKeyManager(
     } catch (e: CancellationException) {
       throw e
     } catch (e: Throwable) {
-      logger.warn("Realm '$realmName': out-of-turn JWKS fetch failed, keeping ${describeHeldSet()}", e)
+      logger.warn("Realm '$realmName': out-of-turn JWKS fetch failed, keeping ${describeActiveSet()}", e)
     }
   }
 
   /**
-   * Fetches the whole document and replaces the held set with it. Throws on failure — nothing that is
-   * held changes then, which is what lets a service outlive an unreachable realm.
+   * Fetches the whole document and replaces the active set with it. Throws on failure — the active set
+   * stays unchanged then, which is what lets a service outlive an unreachable realm.
    */
   private suspend fun fetchAndAdopt() {
     val document = source.fetch()
@@ -357,10 +371,10 @@ class JwksKeyManager(
   }
 
   /**
-   * The held set in the words a log line and a `SigningKeyNotFoundException` message carry — which
+   * The active set in the words a log line and a `SigningKeyNotFoundException` message carry — which
    * origin, which keys, since when.
    */
-  fun describeHeldSet(): String = held?.let {
+  fun describeActiveSet(): String = active?.let {
     "the ${it.origin.label} key set of ${it.obtainedAt} (${it.document.keyIds.joinToString()})"
   } ?: "no key set at all"
 

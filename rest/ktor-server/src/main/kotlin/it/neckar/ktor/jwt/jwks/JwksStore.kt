@@ -64,7 +64,7 @@ enum class JwksOrigin(
 /**
  * The key set a service holds, and where it came from.
  */
-data class HeldJwks(
+data class ActiveJwks(
   val document: JwksDocument,
   val origin: JwksOrigin,
   /**
@@ -88,7 +88,7 @@ class JwksStore {
   private val lock = ReentrantReadWriteLock()
 
   @GuardedBy("lock")
-  private var _held: HeldJwks? = null
+  private var _active: ActiveJwks? = null
 
   /**
    * Set once a fetch has succeeded — including a fetch of an earlier process, which is what the
@@ -99,24 +99,24 @@ class JwksStore {
   private var confirmed: Boolean = false
 
   /**
-   * The held key set, or `null` while the service holds none.
+   * The active key set, or `null` while the service holds none.
    */
-  val held: HeldJwks?
-    get() = lock.read { _held }
+  val active: ActiveJwks?
+    get() = lock.read { _active }
 
   /**
-   * The key [keyId], or `null` when the held set does not contain it — and `null` too while no set
-   * is held at all.
+   * The key [keyId], or `null` when the active set does not contain it — and `null` too while no set
+   * is active at all.
    */
-  fun keyOf(keyId: JwkKeyId): Jwk? = lock.read { _held?.document?.get(keyId) }
+  fun keyOf(keyId: JwkKeyId): Jwk? = lock.read { _active?.document?.get(keyId) }
 
   /**
-   * Adopts the result of a successful fetch. Replaces whatever was held, whole, and marks the store
+   * Adopts the result of a successful fetch. Replaces the active set, whole, and marks the store
    * confirmed for the rest of the process.
    */
   fun adoptFetched(document: JwksDocument) {
     lock.write {
-      _held = HeldJwks(document, JwksOrigin.Live, now())
+      _active = ActiveJwks(document, JwksOrigin.Live, now())
       confirmed = true
     }
   }
@@ -125,13 +125,13 @@ class JwksStore {
    * Adopts the persisted set of an earlier process, [fetchedAt] being when that fetch happened.
    *
    * Counts as confirmed: a file only exists because a fetch produced it. Ignored when a set is
-   * already held, so a late read never overwrites a live one. Returns whether it was adopted.
+   * already active, so a late read never overwrites a live one. Returns whether it was adopted.
    */
   fun adoptPersisted(document: JwksDocument, fetchedAt: Instant): Boolean = lock.write {
-    if (_held != null) {
+    if (_active != null) {
       return@write false
     }
-    _held = HeldJwks(document, JwksOrigin.Persisted, fetchedAt)
+    _active = ActiveJwks(document, JwksOrigin.Persisted, fetchedAt)
     confirmed = true
     true
   }
@@ -139,15 +139,15 @@ class JwksStore {
   /**
    * Adopts the seed built into the image.
    *
-   * Applies only while nothing is held and no fetch has ever succeeded — the seed is what a service
+   * Applies only while no set is active and no fetch has ever succeeded — the seed is what a service
    * starts from before it has ever spoken to the realm, and it is never reached for again afterwards.
    * Returns whether it was adopted.
    */
   fun adoptSeed(document: JwksDocument): Boolean = lock.write {
-    if (_held != null || confirmed) {
+    if (_active != null || confirmed) {
       return@write false
     }
-    _held = HeldJwks(document, JwksOrigin.Seed, now())
+    _active = ActiveJwks(document, JwksOrigin.Seed, now())
     true
   }
 }

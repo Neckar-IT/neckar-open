@@ -197,7 +197,6 @@ Import: `@neckar-hub/typescript-react-ui/layout`
 | `ButtonBar` | Horizontal bar laying out buttons with configurable alignment. |
 | `Card` | Bordered surface grouping related content, with header, title, description, action, content, and footer slots. |
 | `Collapsible` | Collapsible show/hide container (Radix Collapsible root). |
-| `DataContainer` | Deprecated layout wrapper for paginated tables with header, content, and footer slots. |
 | `DataSliceView` | Layout wrapper for a paginated, filtered, and sorted data slice with toolbar, content, and pagination footer. |
 | `EntityOverviewPurePage` | Page frame of an entity overview: the translated title as primary heading, the children (typically the table) below it. |
 | `FieldArray` | Vertical stack of the rows of a `useFieldArray` form section, plus its add button. |

@@ -128,12 +128,6 @@
   "columnHeaderWithHint": {
     "showHint": "Hinweis anzeigen"
   },
-  "dataContainer": {
-    "items": "{{filteredElementsCount}} Element(e) von {{totalElementsCount}} Elementen insgesamt",
-    "noItemsFound": "Es wurden keine Elemente gefunden, die Ihren Kriterien entsprechen.",
-    "invalidPagination": "Sie versuchen, auf eine Seite zuzugreifen, die nicht existiert.",
-    "loading": "Lade Daten ..."
-  },
   "listContainer": {
     "items": "{{filteredElementsCount}} Element(e) von {{totalElementsCount}} Elementen insgesamt",
     "noItemsFound": "Es wurden keine Elemente gefunden, die Ihren Kriterien entsprechen.",
@@ -287,7 +281,6 @@
   "imageSlot": {
     "empty": "Noch kein Bild hochgeladen",
     "wrongType": "{{fileName}} hat keinen erlaubten Typ; erlaubt sind {{types}}.",
-    "actions": "Bildaktionen",
     "open": "{{alt}} in voller Größe öffnen",
     "replace": "Ersetzen",
     "delete": "Löschen"

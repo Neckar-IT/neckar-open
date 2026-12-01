@@ -221,7 +221,10 @@ fun Pipeline<*, PipelineCall>.collectAllRoutes(): List<Route> {
  */
 fun RoutingRoot.collectAllRoutes(): List<Route> {
   fun allRoutes(root: RoutingNode): List<Route> {
-    return listOf(root) + root.children.flatMap { allRoutes(it) }
+    return buildList {
+      add(root)
+      root.children.forEach { addAll(allRoutes(it)) }
+    }
   }
 
   return allRoutes(this as RoutingNode)

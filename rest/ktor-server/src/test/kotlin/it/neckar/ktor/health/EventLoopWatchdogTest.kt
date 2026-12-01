@@ -55,7 +55,7 @@ class EventLoopWatchdogTest {
 
   @Test
   fun `three silent probes in a row end an armed process`() {
-    val watchdog = watchdogAnswering(listOf(true) + List(3) { false })
+    val watchdog = watchdogAnswering(buildList { add(true); repeat(3) { add(false) } })
 
     watchdog.probe(3)
     assertThat(processExit.statuses).isEmpty()
@@ -83,7 +83,7 @@ class EventLoopWatchdogTest {
 
   @Test
   fun `an unarmed watchdog only logs`() {
-    watchdogAnswering(listOf(true) + List(10) { false }, mode = WatchdogMode.LogOnly).probe(11)
+    watchdogAnswering(buildList { add(true); repeat(10) { add(false) } }, mode = WatchdogMode.LogOnly).probe(11)
 
     assertThat(processExit.statuses).isEmpty()
   }

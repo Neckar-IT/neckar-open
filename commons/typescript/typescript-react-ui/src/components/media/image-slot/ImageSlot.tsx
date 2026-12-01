@@ -1,13 +1,13 @@
 import type { UploadProgress } from "@neckar-hub/typescript-react-query";
-import { cn } from "cn";
 import { RefreshCwIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
-import { ActionsDropdown } from "../../actions/ActionDropdown";
 import { toast } from "../../feedback";
+import { ButtonGroup } from "../../primitives/button-group";
 import { Dialog, DialogContent, DialogTitle } from "../../primitives/dialog";
 import { FileUploadSlot } from "../file-upload-slot";
 import { Image } from "../image";
+import { FittingLabelActionButton } from "./FittingLabelActionButton";
 
 export interface ImageSlotProps {
   /** The URL of the stored image in full size, which the overlay shows; `null` or `undefined` while none was uploaded. */
@@ -32,10 +32,10 @@ export interface ImageSlotProps {
   onCancelUpload?: (() => void) | undefined;
   /** While `true` picking, replacing and deleting are locked. */
   isRemoving?: boolean | undefined;
-  /** Locks picking, dropping and replacing; deleting and the overlay stay available; [removeDisabled] locks deleting. */
+  /** Locks picking, dropping, replacing and deleting; the overlay stays available. */
   disabled?: boolean | undefined;
-  /** Locks the delete item; picking, dropping and replacing stay available. */
-  removeDisabled?: boolean | undefined;
+  /** Locks the delete button alone; picking, dropping and replacing stay available. */
+  disabledDeletion?: boolean | undefined;
   /** The slot has no size of its own: it fills what this class names, e.g. `size-64`. */
   className?: string | undefined;
 }
@@ -44,10 +44,10 @@ export interface ImageSlotProps {
  * One image that belongs to an entity but is not one of its form fields: it is written through endpoints of its own
  * (upload, delete). It knows neither the entity nor the endpoint; the caller passes the URL and both callbacks.
  *
- * The slot fills the size the caller gives it through [ImageSlotProps.className]. With an image it shows the whole image in
- * the slot and offers replace and delete in a dropdown at the top right; a click on it opens the full-size image in a fullscreen
- * overlay. Without an image it shows a drop zone that takes a dragged image or opens the file picker. A file of another type
- * is refused with a toast; the caller reports the outcome of the upload.
+ * The slot fills the size the caller gives it through [ImageSlotProps.className]. With an image it shows the whole image, inset
+ * from the border, above a button group with replace and delete over the full width, so no control covers the image; a click on
+ * the image opens the full-size image in a fullscreen overlay. Without an image it shows a drop zone that takes a dragged image or
+ * opens the file picker. A file of another type is refused with a toast; the caller reports the outcome of the upload.
  */
 export function ImageSlot({
   imageUrl,
@@ -62,7 +62,7 @@ export function ImageSlot({
   onCancelUpload,
   isRemoving,
   disabled,
-  removeDisabled,
+  disabledDeletion,
   className,
 }: ImageSlotProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
@@ -81,7 +81,7 @@ export function ImageSlot({
 
   return (
     <div>
-      <div className={cn("relative", className)}>
+      <div className={className}>
         <FileUploadSlot
           accept={accept.join(",")}
           kindLabel="IMG"
@@ -99,31 +99,32 @@ export function ImageSlot({
           {imageUrl == null
             ? null
             : ({ openPicker, locked }) => (
-                <div className="relative h-full w-full">
+                <div className="flex h-full w-full flex-col">
                   <button
                     type="button"
                     aria-label={t({ key: "imageSlot.open", options: { alt } })}
                     onClick={() => setOverlayOpen(true)}
-                    className="block h-full w-full cursor-pointer rounded-lg"
+                    className="bg-muted/40 min-h-0 flex-1 cursor-pointer rounded-lg border p-2"
                   >
-                    <Image src={thumbnailUrl ?? imageUrl} alt={alt} className="bg-muted/40 rounded-lg border" />
+                    <Image src={thumbnailUrl ?? imageUrl} alt={alt} />
                   </button>
-                  <ActionsDropdown
-                    triggerLabel={t("imageSlot.actions")}
-                    triggerVariant="outline"
-                    className="absolute top-2 right-2"
-                    actions={[
-                      { icon: <RefreshCwIcon />, label: t("imageSlot.replace"), disabled: locked, onTrigger: openPicker },
-                      {
+                  <ButtonGroup className="mt-1 w-full">
+                    <FittingLabelActionButton
+                      className="flex-1"
+                      action={{ icon: <RefreshCwIcon />, label: t("imageSlot.replace"), disabled: locked, onTrigger: openPicker }}
+                    />
+                    <FittingLabelActionButton
+                      className="flex-1"
+                      action={{
                         icon: <Trash2Icon />,
                         label: t("imageSlot.delete"),
                         variant: "destructive",
-                        disabled: removeDisabled,
+                        disabled: disabled === true || disabledDeletion === true,
                         loading: isRemoving,
                         onTrigger: () => void onRemove(),
-                      },
-                    ]}
-                  />
+                      }}
+                    />
+                  </ButtonGroup>
                 </div>
               )}
         </FileUploadSlot>

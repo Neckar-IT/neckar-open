@@ -97,20 +97,18 @@ describe("PdfSlot with a document", () => {
 });
 
 describe("PdfSlot while disabled", () => {
-  it("locks replace but keeps remove and download", () => {
-    const onRemove = vi.fn();
-    render(<PdfSlot {...baseProps} onRemove={onRemove} document={document} disabled={true} />);
+  it("locks replace and remove but keeps download", () => {
+    render(<PdfSlot {...baseProps} document={document} disabled={true} />);
 
     expect(screen.getByRole("button", { name: "Replace" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
     expect(screen.getByRole("link", { name: "Download" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-    expect(onRemove).toHaveBeenCalledOnce();
   });
 });
 
-describe("PdfSlot with removeDisabled", () => {
+describe("PdfSlot with disabledDeletion", () => {
   it("locks remove and keeps replace", () => {
-    render(<PdfSlot {...baseProps} document={document} removeDisabled={true} />);
+    render(<PdfSlot {...baseProps} document={document} disabledDeletion={true} />);
 
     expect(screen.getByRole("button", { name: "Replace" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();

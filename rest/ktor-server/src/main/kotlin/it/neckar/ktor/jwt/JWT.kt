@@ -41,6 +41,7 @@ import it.neckar.logging.Logger
 import it.neckar.logging.LoggerFactory
 import it.neckar.rest.jwt.JwtAudience
 import it.neckar.rest.jwt.JwtCookies
+import it.neckar.rest.jwt.JwtClaimValue
 import it.neckar.rest.jwt.JwtToken
 import it.neckar.rest.jwt.JwtTokenClaim
 import it.neckar.rest.jwt.JwtTokenUsageType
@@ -247,8 +248,15 @@ fun Verification.withAudience(audience: JwtAudience): Verification = withAudienc
 /**
  * Registers the claim to the verification
  */
-fun <T> Verification.withClaim(tokenUsageType: JwtTokenClaim<T>, value: T): Verification {
-  withClaim(tokenUsageType.key.value, tokenUsageType.serialize(value))
+@IgnorableReturnValue
+fun <T> Verification.withClaim(claim: JwtTokenClaim<T>, value: T): Verification = withClaim(JwtClaimValue(claim, value))
+
+/**
+ * Registers [claimValue] to the verification: the token carries the claim with exactly this value
+ */
+@IgnorableReturnValue
+fun Verification.withClaim(claimValue: JwtClaimValue<*>): Verification {
+  withClaim(claimValue.claim.key.value, claimValue.serializedValue)
   return this
 }
 

@@ -45,7 +45,7 @@ class JwksStoreTest {
   fun `holds nothing until something is adopted`() {
     val store = JwksStore()
 
-    assertThat(store.held).isNull()
+    assertThat(store.active).isNull()
     assertThat(store.keyOf(seedKey.keyId)).isNull()
   }
 
@@ -54,7 +54,7 @@ class JwksStoreTest {
     val store = JwksStore()
 
     assertThat(store.adoptSeed(jwksDocumentOf(seedKey))).isTrue()
-    assertThat(store.held?.origin).isEqualTo(JwksOrigin.Seed)
+    assertThat(store.active?.origin).isEqualTo(JwksOrigin.Seed)
     assertThat(store.keyOf(seedKey.keyId)).isNotNull()
   }
 
@@ -65,7 +65,7 @@ class JwksStoreTest {
 
     store.adoptFetched(jwksDocumentOf(fetchedKey))
 
-    assertThat(store.held?.origin).isEqualTo(JwksOrigin.Live)
+    assertThat(store.active?.origin).isEqualTo(JwksOrigin.Live)
     assertThat(store.keyOf(seedKey.keyId)).isNull()
     assertThat(store.keyOf(fetchedKey.keyId)).isNotNull()
 
@@ -78,23 +78,23 @@ class JwksStoreTest {
     val store = JwksStore()
 
     assertThat(store.adoptPersisted(jwksDocumentOf(persistedKey), now())).isTrue()
-    assertThat(store.held?.origin).isEqualTo(JwksOrigin.Persisted)
+    assertThat(store.active?.origin).isEqualTo(JwksOrigin.Persisted)
 
     assertThat(store.adoptSeed(jwksDocumentOf(seedKey))).isFalse()
     assertThat(store.keyOf(persistedKey.keyId)).isNotNull()
   }
 
   @Test
-  fun `the persisted set never overwrites one that is already held`() {
+  fun `the persisted set never overwrites one that is already active`() {
     val store = JwksStore()
     store.adoptFetched(jwksDocumentOf(fetchedKey))
 
     assertThat(store.adoptPersisted(jwksDocumentOf(persistedKey), now())).isFalse()
-    assertThat(store.held?.origin).isEqualTo(JwksOrigin.Live)
+    assertThat(store.active?.origin).isEqualTo(JwksOrigin.Live)
   }
 
   @Test
-  fun `a fetch replaces the held set whole, it never merges`() {
+  fun `a fetch replaces the active set whole, it never merges`() {
     val store = JwksStore()
     store.adoptFetched(jwksDocumentOf(fetchedKey, seedKey))
 
@@ -110,6 +110,6 @@ class JwksStoreTest {
 
     assertThat(store.adoptPersisted(jwksDocumentOf(persistedKey), fetchedAt)).isTrue()
 
-    assertThat(store.held?.obtainedAt).isEqualTo(fetchedAt)
+    assertThat(store.active?.obtainedAt).isEqualTo(fetchedAt)
   }
 }

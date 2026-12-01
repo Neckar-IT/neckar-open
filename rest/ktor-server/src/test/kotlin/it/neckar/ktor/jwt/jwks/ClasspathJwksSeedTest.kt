@@ -84,13 +84,13 @@ class ClasspathJwksSeedTest {
   }
 
   @Test
-  fun `a service of the local Keycloak starts with no held key set`() {
+  fun `a service of the local Keycloak starts with no active key set`() {
     val manager = KeycloakConfiguration(realmUrl = Url.Absolute("https://auth.localdev/realms/internal"), clientId = JwtAudience("patterns.neckar.it"))
       .jwksKeyManager(persistence = JwksPersistence.None)
 
-    manager.loadHeldSet()
+    manager.loadActiveSet()
 
-    assertThat(manager.held).isNull()
+    assertThat(manager.active).isNull()
   }
 
   @Test
@@ -98,9 +98,9 @@ class ClasspathJwksSeedTest {
     val manager = KeycloakConfiguration(realmUrl = Url.Absolute("https://auth.neckar.it/realms/internal"), clientId = JwtAudience("patterns.neckar.it"))
       .jwksKeyManager(persistence = JwksPersistence.None)
 
-    manager.loadHeldSet()
+    manager.loadActiveSet()
 
-    assertThat(manager.held).isNotNull()
+    assertThat(manager.active).isNotNull()
   }
 
   @Test

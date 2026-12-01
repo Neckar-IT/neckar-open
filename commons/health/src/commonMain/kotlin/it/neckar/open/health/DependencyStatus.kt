@@ -38,14 +38,14 @@ sealed interface DependencyStatus {
    */
   data class Up(
     /**
-     * What the probe observed, for an operator reading `/health/ready` — e.g. the origin of a held
+     * What the probe observed, for an operator reading `/health/ready` — e.g. the origin of an active
      * key set. `null` when reachability is the whole story.
      */
     val detail: String? = null,
   ) : DependencyStatus
 
   /**
-   * The dependency serves, but not from what it should serve from — a held key set that no fetch
+   * The dependency serves, but not from what it should serve from — an active key set that no fetch
    * ever confirmed, a replica running behind its primary. The service stays ready and reports
    * `degraded`, because taking it out of the load balancer would replace a partial answer with none.
    */

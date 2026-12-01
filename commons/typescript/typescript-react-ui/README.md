@@ -19,10 +19,10 @@ All components are located in `src/components` and grouped by function. Each cat
 | `inputs`       | Inputs without form context: `TextInput`, `NumberInput`, `DatePicker`, `Select`, `Combobox`, `Checkbox`, `Switch`                                     |
 | `filters`      | Filter inputs and filter bars: `FilterByEntity`, `FilterByYear`, `FilterTrigger`, `Filters`                                                           |
 | `forms`        | React Hook Form binding: `Form`, `FormFieldBase`, every `*FormField`, `Label`, `useUpsertAction`                                                      |
-| `data-display` | Displaying data: `ResponsiveTable`, `DataTable`, `DescriptionList`, `EntityDetailsList`, `KeyValueGrid`, `NumberOutput`, `ChartContainer`             |
+| `data-display` | Displaying data: `ResponsiveTable`, `DescriptionList`, `EntityDetailsList`, `KeyValueGrid`, `NumberOutput`, `ChartContainer`                          |
 | `feedback`     | Status, progress, messages: `ToastProvider`, `LoadingIndicator`, `Empty`, `Badge`, `Alert`, `Skeleton`                                                |
 | `navigation`   | Orientation: `Pagination`, `Breadcrumbs`, `TimelineNav`, `Tabs`, `Sidebar`, `MultiStep`, `createSidebarNavMenuItem`, `createHeaderNavItem`            |
-| `layout`       | Containers and Semantic Layout Components: `Page`, `ButtonBar`, `BadgeBar`, `DataContainer`, `Card`, `Accordion`                                      |
+| `layout`       | Containers and Semantic Layout Components: `Page`, `ButtonBar`, `BadgeBar`, `Card`, `Accordion`                                                       |
 | `overlays`     | Dialogs, popovers, sheets: `FormDialog`, `SaveDialog`, `ConfirmationDialog`, `Dialog`, `Sheet`, `Tooltip`, `createEntityDialogAtom`, `DialogRegistry` |
 | `actions`      | Triggers: `Button`, `AddButton`, `ActionButton`, `DropdownMenu`, `Toggle`                                                                             |
 | `media`        | Images, icons, uploads: `Image`, `ImageUpload`, `IconWithTooltip`, `Avatar`                                                                           |

@@ -55,7 +55,7 @@ class JwksDependencyProbeTest {
   suspend fun `without any key set the dependency is down and the service is not ready`() {
     val status = probe.check()
     assertThat(status).isInstanceOf(DependencyStatus.Down::class)
-      .prop(DependencyStatus.Down::error).isInstanceOf(NoJwksHeldException::class)
+      .prop(DependencyStatus.Down::error).isInstanceOf(NoActiveJwksException::class)
 
     val dependencies = listOf(DependencyState(DependencyName.Jwks, DependencyClassification.Required, status))
     assertThat(HealthProjection.wireState(ServiceState.Ready, dependencies)).isEqualTo(ServiceStateDto.DependencyUnavailable)

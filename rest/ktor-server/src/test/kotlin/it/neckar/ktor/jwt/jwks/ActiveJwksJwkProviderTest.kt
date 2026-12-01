@@ -28,17 +28,18 @@
 package it.neckar.ktor.jwt.jwks
 
 import assertk.assertThat
+import assertk.assertions.doesNotContain
 import assertk.assertions.isEqualTo
 import assertk.assertions.messageContains
 import com.auth0.jwk.SigningKeyNotFoundException
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
-class HeldJwkProviderTest {
-  private val key = JwksTestKey.generate("held-key")
+class ActiveJwksJwkProviderTest {
+  private val key = JwksTestKey.generate("active-key")
 
   /**
-   * Answers nothing and counts every call: a provider that reads only the held set must never ask it.
+   * Answers nothing and counts every call: a provider that reads only the active set must never ask it.
    */
   private class NeverAskedSource : JwksSource {
     var fetchCount: Int = 0
@@ -58,29 +59,29 @@ class HeldJwkProviderTest {
     seed = JwksSeed { jwksDocumentOf(key) },
   )
 
-  private val provider = HeldJwkProvider(manager)
+  private val provider = ActiveJwksJwkProvider(manager)
 
   @Test
-  fun `answers from the held set without fetching`() {
-    manager.loadHeldSet()
+  fun `answers from the active set without fetching`() {
+    manager.loadActiveSet()
 
     assertThat(provider.get(key.keyId.value).publicKey).isEqualTo(key.publicKey)
     assertThat(source.fetchCount).isEqualTo(0)
   }
 
   @Test
-  fun `an unknown kid throws and names the held set, it does not fetch`() {
-    manager.loadHeldSet()
+  fun `an unknown kid throws and names the active set but not the kid, it does not fetch`() {
+    manager.loadActiveSet()
 
-    val thrown = assertThrows<SigningKeyNotFoundException> { provider.get("someone-elses-key") }
+    val thrown = assertThrows<SigningKeyNotFoundException> { provider.get("Failed to parse") }
 
-    assertThat(thrown).messageContains("someone-elses-key")
+    assertThat(thrown.message.orEmpty()).doesNotContain("Failed to parse")
     assertThat(thrown).messageContains("seed key set")
     assertThat(source.fetchCount).isEqualTo(0)
   }
 
   @Test
-  fun `without a held set it says so rather than reaching for the realm`() {
+  fun `without an active set it says so rather than reaching for the realm`() {
     val thrown = assertThrows<SigningKeyNotFoundException> { provider.get(key.keyId.value) }
 
     assertThat(thrown).messageContains("no key set at all")
@@ -89,7 +90,7 @@ class HeldJwkProviderTest {
 
   @Test
   fun `a token without a kid throws`() {
-    manager.loadHeldSet()
+    manager.loadActiveSet()
 
     assertThrows<SigningKeyNotFoundException> { provider.get(null) }
   }

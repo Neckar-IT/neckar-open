@@ -32,18 +32,26 @@ import kotlin.jvm.JvmInline
 
 /**
  * The name of a process environment variable, e.g. `GITLAB_ACCESS_TOKEN`.
+ *
+ * Implements [java.io.Serializable], so Gradle can fingerprint it as a task `@Input`.
  */
 @JvmInline
 @Serializable
-value class EnvironmentVariableName(val value: String) {
+value class EnvironmentVariableName(val value: String) : Comparable<EnvironmentVariableName>, java.io.Serializable {
   init {
     require(ValidName.matches(value)) { "EnvironmentVariableName must match ${ValidName.pattern}, was '$value'" }
+  }
+
+  override fun compareTo(other: EnvironmentVariableName): Int {
+    return value.compareTo(other.value)
   }
 
   override fun toString(): String = value
 
   private companion object {
-    /** A portable shell variable name; `DEV_REQUIRED_ENV` in `dev-config.env` joins several with spaces. */
+    private const val serialVersionUID: Long = 1L
+
+    /** A portable shell variable name; `DEV_REQUIRED_ENV` in `dev-config.env` joins several with spaces. Lower case is allowed, as `ORG_GRADLE_PROJECT_<property>` keeps the case of the property. */
     val ValidName: Regex = Regex("[A-Za-z_][A-Za-z0-9_]*")
   }
 }

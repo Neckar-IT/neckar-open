@@ -30,11 +30,6 @@ const baseProps: ImageSlotProps = {
   onRemove: vi.fn(),
 };
 
-/** Opens the dropdown with replace and delete at the top right of the image. */
-async function openActions(): Promise<void> {
-  await userEvent.setup().click(screen.getByRole("button", { name: "Image actions" }));
-}
-
 const png = new File(["png-bytes"], "picked.png", { type: "image/png" });
 
 describe("ImageSlot without an image", () => {
@@ -44,22 +39,19 @@ describe("ImageSlot without an image", () => {
     expect(screen.getByText("No image yet")).toBeInTheDocument();
     expect(screen.getByText(/JPEG, PNG · max\. 1 MB/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Choose file/ })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Image actions" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Replace" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   });
 });
 
 describe("ImageSlot with an image", () => {
-  it("shows the whole image in the slot and offers replace and delete in the dropdown", async () => {
+  it("shows the whole image in the slot and offers replace and delete as buttons", () => {
     render(<ImageSlot {...baseProps} imageUrl="https://store.example/portrait" />);
 
     expect(screen.getByAltText("Portrait")).toHaveAttribute("src", "https://store.example/portrait");
     expect(screen.getByAltText("Portrait")).toHaveClass("object-contain");
-    expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
-
-    await openActions();
-
-    expect(screen.getByRole("menuitem", { name: "Replace" })).not.toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByRole("menuitem", { name: "Delete" })).not.toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Replace" })).not.toHaveAttribute("aria-disabled");
+    expect(screen.getByRole("button", { name: "Delete" })).not.toHaveAttribute("aria-disabled");
   });
 
   it("shows the preview and opens the full-size image in an overlay on a click", async () => {
@@ -101,41 +93,50 @@ describe("ImageSlot with an image", () => {
   it("fills the size the caller gives it", () => {
     const { container } = render(<ImageSlot {...baseProps} imageUrl="https://store.example/portrait" className="size-64" />);
 
-    expect(container.querySelector(".size-64")).toContainElement(screen.getByAltText("Portrait"));
+    const slot = container.querySelector(".size-64");
+    expect(slot).toContainElement(screen.getByAltText("Portrait"));
+    expect(slot).toContainElement(screen.getByRole("button", { name: "Delete" }));
   });
 
-  it("opens the picker from the replace item", async () => {
+  it("insets the image from the border and puts the actions in a group below the image", () => {
+    render(<ImageSlot {...baseProps} imageUrl="https://store.example/portrait" />);
+
+    const imageArea = screen.getByRole("button", { name: "Open Portrait in full size" });
+    expect(imageArea).toHaveClass("p-2");
+    expect(imageArea).toContainElement(screen.getByAltText("Portrait"));
+    const group = screen.getByRole("group");
+    expect(imageArea.nextElementSibling).toBe(group);
+    expect(group).toContainElement(screen.getByRole("button", { name: "Replace" }));
+    expect(group).toContainElement(screen.getByRole("button", { name: "Delete" }));
+  });
+
+  it("opens the picker from the replace button", async () => {
     const click = vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => undefined);
     render(<ImageSlot {...baseProps} imageUrl="https://store.example/portrait" />);
 
-    await openActions();
-    await userEvent.setup().click(screen.getByRole("menuitem", { name: "Replace" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Replace" }));
 
     expect(click).toHaveBeenCalledOnce();
     click.mockRestore();
   });
 
-  it("locks replace and keeps delete while disabled", async () => {
+  it("locks replace and delete while disabled", async () => {
     const onRemove = vi.fn();
     render(<ImageSlot {...baseProps} imageUrl="https://store.example/portrait" onRemove={onRemove} disabled={true} />);
 
-    await openActions();
-
-    expect(screen.getByRole("menuitem", { name: "Replace" })).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByRole("menuitem", { name: "Delete" })).not.toHaveAttribute("aria-disabled", "true");
-    await userEvent.setup().click(screen.getByRole("menuitem", { name: "Delete" }));
-    expect(onRemove).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Replace" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Delete" })).toHaveAttribute("aria-disabled", "true");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Delete" }));
+    expect(onRemove).not.toHaveBeenCalled();
   });
 
-  it("locks delete and keeps replace with removeDisabled", async () => {
+  it("locks delete and keeps replace with disabledDeletion", async () => {
     const onRemove = vi.fn();
-    render(<ImageSlot {...baseProps} imageUrl="https://store.example/portrait" onRemove={onRemove} removeDisabled={true} />);
+    render(<ImageSlot {...baseProps} imageUrl="https://store.example/portrait" onRemove={onRemove} disabledDeletion={true} />);
 
-    await openActions();
-
-    expect(screen.getByRole("menuitem", { name: "Replace" })).not.toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveAttribute("aria-disabled", "true");
-    await userEvent.setup().click(screen.getByRole("menuitem", { name: "Delete" }));
+    expect(screen.getByRole("button", { name: "Replace" })).not.toHaveAttribute("aria-disabled");
+    expect(screen.getByRole("button", { name: "Delete" })).toHaveAttribute("aria-disabled", "true");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Delete" }));
     expect(onRemove).not.toHaveBeenCalled();
   });
 });
@@ -162,7 +163,8 @@ describe("ImageSlot upload", () => {
     );
 
     expect(screen.getByText("50 %")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Image actions" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Replace" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   });
 
   it("cancels the upload from the progress card", async () => {
@@ -202,26 +204,20 @@ describe("ImageSlot upload", () => {
 });
 
 describe("ImageSlot delete", () => {
-  it("calls onRemove once from the delete item and opens no dialog of its own", async () => {
+  it("calls onRemove once from the delete button and opens no dialog of its own", async () => {
     const onRemove = vi.fn();
     render(<ImageSlot {...baseProps} imageUrl="https://store.example/portrait" onRemove={onRemove} />);
 
-    await openActions();
-    await userEvent.setup().click(screen.getByRole("menuitem", { name: "Delete" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Delete" }));
 
     expect(onRemove).toHaveBeenCalledOnce();
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
-  it("locks replace and delete while the removal runs", async () => {
-    const onRemove = vi.fn();
-    render(<ImageSlot {...baseProps} imageUrl="https://store.example/portrait" onRemove={onRemove} isRemoving={true} />);
+  it("locks replace and shows delete as loading while the removal runs", () => {
+    render(<ImageSlot {...baseProps} imageUrl="https://store.example/portrait" isRemoving={true} />);
 
-    await openActions();
-
-    expect(screen.getByRole("menuitem", { name: "Replace" })).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveAttribute("aria-disabled", "true");
-    await userEvent.setup().click(screen.getByRole("menuitem", { name: "Delete" }));
-    expect(onRemove).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Replace" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
   });
 });

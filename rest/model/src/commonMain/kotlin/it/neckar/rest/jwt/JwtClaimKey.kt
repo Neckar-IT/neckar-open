@@ -31,8 +31,8 @@ import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
 
 /**
- * The key a claim is stored under in the token payload - kept as short as possible, since every
- * token carries it.
+ * The key a claim is stored under in the token payload, such as `email` or `project_path`.
+ * Keys of the tokens we mint ourselves stay short, since every token carries them.
  */
 @Serializable
 @JvmInline

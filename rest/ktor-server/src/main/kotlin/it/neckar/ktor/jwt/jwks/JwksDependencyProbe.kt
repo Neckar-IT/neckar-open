@@ -34,14 +34,14 @@ import it.neckar.open.time.now
 import it.neckar.rest.health.DependencyName
 
 /**
- * Makes the realm's public signature keys the required dependency they are: a service that holds
- * none can authenticate nothing and answers every caller `401`, so it must not be ready.
+ * Makes the realm's public signature keys a dependency: a service that holds no key of a realm answers every caller of
+ * that realm `401`. [classification] decides whether the service is then ready.
  *
- * What it reports is whether a set is *held*, never whether the last fetch succeeded. An unreachable
+ * What it reports is whether a set is *active*, never whether the last fetch succeeded. An unreachable
  * realm leaves a service with a valid set fully functional, and taking it out of the load balancer
  * would turn a Keycloak outage into a total one.
  *
- * The origin of the held set travels with the status: a set that came from the seed serves and
+ * The origin of the active set travels with the status: a set that came from the seed serves and
  * reports `degraded`, because no fetch of this deployment ever confirmed those keys.
  *
  * Reads memory only — nothing here can block, so the default probe timeout is never approached.
@@ -53,12 +53,12 @@ class JwksDependencyProbe(
 ) : DependencyProbe {
 
   override suspend fun check(): DependencyStatus {
-    val held = store.held ?: return DependencyStatus.Down(NoJwksHeldException(), now())
+    val active = store.active ?: return DependencyStatus.Down(NoActiveJwksException(), now())
 
-    return when (held.origin) {
+    return when (active.origin) {
       JwksOrigin.Seed -> DependencyStatus.Degraded("${JwksOrigin.Seed.label}, never confirmed", now())
-      JwksOrigin.Live -> DependencyStatus.Up(held.origin.label)
-      JwksOrigin.Persisted -> DependencyStatus.Up("${held.origin.label}, fetched ${held.obtainedAt}")
+      JwksOrigin.Live -> DependencyStatus.Up(active.origin.label)
+      JwksOrigin.Persisted -> DependencyStatus.Up("${active.origin.label}, fetched ${active.obtainedAt}")
     }
   }
 }
@@ -67,4 +67,4 @@ class JwksDependencyProbe(
  * The service holds no signature keys at all: no fetch has succeeded, no set was persisted, and the
  * image carries no seed. Every token it is handed is unverifiable.
  */
-class NoJwksHeldException : RuntimeException("no JWKS key set held")
+class NoActiveJwksException : RuntimeException("no active JWKS key set")

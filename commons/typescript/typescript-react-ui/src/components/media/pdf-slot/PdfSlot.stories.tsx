@@ -15,7 +15,7 @@ export default meta;
  */
 interface Args {
   disabled: boolean;
-  removeDisabled: boolean;
+  disabledDeletion: boolean;
   maximumSize: number;
 }
 
@@ -23,7 +23,7 @@ export const PdfSlotStory: StoryObj<Args> = {
   name: "Pdf Slot",
   args: {
     disabled: false,
-    removeDisabled: false,
+    disabledDeletion: false,
     maximumSize: 10 * 1024 * 1024,
   },
   render: (args: Args) => {

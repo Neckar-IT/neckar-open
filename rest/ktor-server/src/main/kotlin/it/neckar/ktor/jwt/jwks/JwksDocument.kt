@@ -50,7 +50,19 @@ value class JwkKeyId(val value: String) {
     require(value.isNotBlank()) { "key id must not be blank" }
   }
 
+  /**
+   * The key id as a log line shows it: at most 64 characters, each control, format, surrogate, line separator and paragraph separator
+   * character as `?`. A token names any `kid` it likes.
+   */
+  val loggable: String
+    get() = value.take(MaxLoggedLength).replace(ControlCharacter, "?")
+
   override fun toString(): String = value
+
+  private companion object {
+    const val MaxLoggedLength: Int = 64
+    val ControlCharacter: Regex = Regex("[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]")
+  }
 }
 
 /**

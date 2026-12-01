@@ -199,7 +199,12 @@ fun server(
     log = logger
   },
   configure = {
-    (listOf(port) + service.additionalPorts.takeIf { service.portOverride == null }.orEmpty()).forEach { listenedPort ->
+    buildList {
+      add(port)
+      if (service.portOverride == null) {
+        addAll(service.additionalPorts)
+      }
+    }.forEach { listenedPort ->
       bindHost.addresses.forEach { address ->
         connector {
           this.host = address

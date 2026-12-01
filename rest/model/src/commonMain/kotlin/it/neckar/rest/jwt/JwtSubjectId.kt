@@ -28,14 +28,11 @@
 package it.neckar.rest.jwt
 
 import it.neckar.open.kotlin.lang.ValueClassString
-import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
+import kotlin.jvm.JvmInline
 
 /**
- * The unique identifier of a user from the JWT `sub` claim.
- *
- * Identity providers (Keycloak, Auth0, etc.) generate this as a UUID,
- * but we store it as a String to avoid coupling to a specific format.
+ * The JWT `sub` claim, kept as a String: Keycloak sets the UUID of a user, GitLab the ref of a CI job (`project_path:…:ref_type:branch:ref:main`).
  */
 @Serializable
 @JvmInline

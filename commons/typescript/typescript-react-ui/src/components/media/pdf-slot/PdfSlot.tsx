@@ -50,10 +50,10 @@ export interface PdfSlotProps {
   onCancelUpload?: (() => void) | undefined;
   /** While `true` the remove button shows a spinner; picking, replacing and removing are locked. */
   isRemoving?: boolean | undefined;
-  /** Locks picking, dropping and replacing; removing, download and preview stay available; [removeDisabled] locks removing. */
+  /** Locks picking, dropping, replacing and removing; download and preview stay available. */
   disabled?: boolean | undefined;
-  /** Locks the remove button; picking, dropping and replacing stay available. */
-  removeDisabled?: boolean | undefined;
+  /** Locks the remove button alone; picking, dropping and replacing stay available. */
+  disabledDeletion?: boolean | undefined;
   className?: string | undefined;
 }
 
@@ -75,7 +75,7 @@ export function PdfSlot({
   onCancelUpload,
   isRemoving,
   disabled,
-  removeDisabled,
+  disabledDeletion,
   className,
 }: PdfSlotProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
@@ -102,7 +102,7 @@ export function PdfSlot({
               document={document}
               locked={locked}
               isRemoving={isRemoving}
-              removeDisabled={removeDisabled}
+              removeLocked={disabled === true || disabledDeletion === true}
               onPick={openPicker}
               onRemove={onRemove}
             />
@@ -115,12 +115,12 @@ interface StoredPdfProps {
   document: PdfSlotDocument;
   locked: boolean;
   isRemoving: boolean | undefined;
-  removeDisabled: boolean | undefined;
+  removeLocked: boolean;
   onPick: () => void;
   onRemove: () => void | Promise<void>;
 }
 
-function StoredPdf({ document, locked, isRemoving, removeDisabled, onPick, onRemove }: StoredPdfProps): React.ReactElement {
+function StoredPdf({ document, locked, isRemoving, removeLocked, onPick, onRemove }: StoredPdfProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
   const pageCount = document.pageCount ?? null;
@@ -188,7 +188,7 @@ function StoredPdf({ document, locked, isRemoving, removeDisabled, onPick, onRem
           <Button
             variant="outline"
             loading={isRemoving}
-            disabled={removeDisabled}
+            disabled={removeLocked}
             onClick={() => void onRemove()}
             className="text-destructive hover:text-destructive"
           >
