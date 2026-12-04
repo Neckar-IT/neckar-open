@@ -38,7 +38,7 @@ import kotlin.uuid.Uuid
 internal class UuidSerializationTest {
   @Test
   internal fun testJson() {
-    roundTrip(Uuid.parse("cbf7a43a-ebf0-4598-9413-52a6ad5d2269"), UuidSerializer) {
+    roundTrip(Uuid.parse("cbf7a43a-ebf0-4598-9413-52a6ad5d2269"), UuidSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "cbf7a43a-ebf0-4598-9413-52a6ad5d2269"

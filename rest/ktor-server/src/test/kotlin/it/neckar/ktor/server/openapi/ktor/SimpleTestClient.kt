@@ -32,6 +32,7 @@ import io.ktor.client.engine.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.testing.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 
 /**
  * This is a duplicate of the "real" implementation in the ktor-server-test-utils module.
@@ -47,7 +48,7 @@ fun ApplicationTestBuilder.createTestClient(
   return createClient {
     expectSuccess = true
     install(ContentNegotiation) {
-      json()
+      json(JsonFormat.Wire)
     }
     additionalClientConfig()
   }

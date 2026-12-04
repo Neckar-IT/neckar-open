@@ -29,6 +29,7 @@ package it.neckar.adjustable
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.kotlin.serializers.findSerialName
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.test.utils.dumpAsJson
@@ -48,6 +49,7 @@ class AdjustableValueTest {
   fun testJsonAuto() {
     roundTrip(
       AdjustableValue.auto(42.0),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=Json
       """
@@ -63,6 +65,7 @@ class AdjustableValueTest {
   fun testJsonAdjusted() {
     roundTrip(
       AdjustableValue.adjusted(42.0, 43.9),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=Json
       """
@@ -79,6 +82,7 @@ class AdjustableValueTest {
   fun testJsonAdjustedValueClass() {
     roundTrip(
       AdjustableValue.adjusted(KilowattHours(42.0), KilowattHours(43.9)),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=Json
       """
@@ -95,6 +99,7 @@ class AdjustableValueTest {
   fun testJsonManual() {
     roundTrip(
       AdjustableValue.manual(42.0),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=Json
       """

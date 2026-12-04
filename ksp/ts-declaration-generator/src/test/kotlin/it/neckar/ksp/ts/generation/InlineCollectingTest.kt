@@ -40,8 +40,8 @@ import it.neckar.gradle.ksp.generating.types.list.model.TypesListForProjectColle
 import it.neckar.ksp.ts.TypeScriptDefinitionGenerationProcessorProvider
 import it.neckar.ksp.ts.model.TsConstObject
 import it.neckar.open.file.file
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.resources.getResourceSafe
-import kotlinx.serialization.json.Json
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -71,7 +71,7 @@ class InlineCollectingTest {
       )
     )
 
-    typesListFile.writeText(Json.encodeToString(projectCollection))
+    typesListFile.writeText(JsonFormat.Wire.encodeToString(projectCollection))
 
     unitTestOptions = mapOf(
       "typeScriptDefinitionFileName" to "index.kspunittest.d.ts",

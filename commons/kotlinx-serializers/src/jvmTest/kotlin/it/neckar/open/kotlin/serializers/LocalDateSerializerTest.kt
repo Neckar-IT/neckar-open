@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test
 class LocalDateSerializerTest {
   @Test
   fun testIt() {
-    roundTrip(LocalDate(2024, 6, 25)) {
+    roundTrip(LocalDate(2024, 6, 25), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "2024-06-25"

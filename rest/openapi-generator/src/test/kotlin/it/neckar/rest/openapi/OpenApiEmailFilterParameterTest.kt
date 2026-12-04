@@ -30,6 +30,7 @@ package it.neckar.rest.openapi
 import assertk.*
 import assertk.assertions.*
 import io.ktor.http.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.rest.filtering.FilterKey
 import it.neckar.rest.filtering.HasTypedFilterKey
 import it.neckar.rest.filtering.TypedFilterKey
@@ -37,7 +38,6 @@ import it.neckar.rest.filtering.email
 import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.dsl.filteredBy
 import it.neckar.rest.openapi.dsl.openApiRoute
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -69,7 +69,7 @@ class OpenApiEmailFilterParameterTest {
       .generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
       .toString()
 
-    val parameter: JsonObject = Json.parseToJsonElement(json).jsonObject
+    val parameter: JsonObject = JsonFormat.Wire.parseToJsonElement(json).jsonObject
       .getValue("paths").jsonObject
       .getValue("/reviews").jsonObject
       .getValue("get").jsonObject

@@ -27,6 +27,7 @@
  */
 package it.neckar.uuid
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.serialization.roundTripBson
 import it.neckar.open.test.utils.RandomWithSeed
@@ -41,7 +42,7 @@ class UuidSerializerTest {
   @RandomWithSeed
   @Test
   fun testSerialization() {
-    roundTrip(Uuid.parse("39efcc1a-67bf-2040-e7ab-3fc9f94731dc"), UuidSerializer) {
+    roundTrip(Uuid.parse("39efcc1a-67bf-2040-e7ab-3fc9f94731dc"), UuidSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "39efcc1a-67bf-2040-e7ab-3fc9f94731dc"

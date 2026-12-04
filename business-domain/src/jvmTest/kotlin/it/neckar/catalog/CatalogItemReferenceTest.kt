@@ -30,6 +30,7 @@ package it.neckar.catalog
 import assertk.assertFailure
 import assertk.assertions.isInstanceOf
 import assertk.assertions.messageContains
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.price.PriceTimeline
 import it.neckar.domain.DomainIdentifier
 import it.neckar.domain.HasDomainIdentifier
@@ -55,7 +56,7 @@ class CatalogItemReferenceTest {
       priceTimeline = PriceTimeline.single(17.49.euroNet),
     )
 
-    roundTrip(pricedCatalogItem, DomainACatalogItem.serializer()) {
+    roundTrip(pricedCatalogItem, DomainACatalogItem.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -78,7 +79,7 @@ class CatalogItemReferenceTest {
 
     val ref = pricedCatalogItem.toReferenceAt(TimeInstantExample._2026_04_24_03_10_00_000Z)
 
-    roundTrip(ref, CatalogItemReference.serializer()) {
+    roundTrip(ref, CatalogItemReference.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

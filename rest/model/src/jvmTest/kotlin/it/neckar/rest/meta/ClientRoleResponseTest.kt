@@ -31,8 +31,8 @@ import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.rest.ClientRole
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 class ClientRoleResponseTest {
@@ -40,10 +40,10 @@ class ClientRoleResponseTest {
   fun `json roundtrip with client role`() {
     val response = ClientRoleResponse.good(ClientRole.UI)
 
-    val json = Json.encodeToString(response)
+    val json = JsonFormat.Wire.encodeToString(response)
     assertThat(json).contains("\"value\":\"ui\"")
 
-    val deserialized = Json.decodeFromString<ClientRoleResponse>(json)
+    val deserialized = JsonFormat.Wire.decodeFromString<ClientRoleResponse>(json)
     assertThat(deserialized.asGood().data).isEqualTo(ClientRole.UI)
   }
 
@@ -51,8 +51,8 @@ class ClientRoleResponseTest {
   fun `json roundtrip without client role`() {
     val response = ClientRoleResponse.good(null)
 
-    val json = Json.encodeToString(response)
-    val deserialized = Json.decodeFromString<ClientRoleResponse>(json)
+    val json = JsonFormat.Wire.encodeToString(response)
+    val deserialized = JsonFormat.Wire.decodeFromString<ClientRoleResponse>(json)
     assertThat(deserialized.asGood().data).isNull()
   }
 }

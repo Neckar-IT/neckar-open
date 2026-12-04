@@ -29,6 +29,7 @@ package it.neckar.opentenancy
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.tenancy.DefaultTenant
 import it.neckar.open.tenancy.Slug
@@ -49,7 +50,8 @@ class TenantTest {
         name = "Tenant 1",
         slug = Slug("tenant-1"),
         createdAt = Instant.fromEpochMilliseconds(12312312313)
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """

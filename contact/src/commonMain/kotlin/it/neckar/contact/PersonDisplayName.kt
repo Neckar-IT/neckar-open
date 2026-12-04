@@ -28,8 +28,15 @@
 package it.neckar.contact
 
 /**
- * The full name (first + last, blank parts dropped) when present, otherwise [email]. Never blank.
+ * First and last name, each trimmed, a blank part dropped, joined by one space; `null` when both parts are blank.
+ */
+fun personFullNameOrNull(firstName: String?, lastName: String?): String? {
+  return listOfNotNull(firstName?.trim(), lastName?.trim()).filter { it.isNotEmpty() }.joinToString(" ").ifEmpty { null }
+}
+
+/**
+ * The full name from [personFullNameOrNull] when present, otherwise [email]. Never blank.
  */
 fun personDisplayName(firstName: String?, lastName: String?, email: EmailAddress): String {
-  return listOfNotNull(firstName?.trim(), lastName?.trim()).filter { it.isNotEmpty() }.joinToString(" ").ifEmpty { email.value }
+  return personFullNameOrNull(firstName, lastName) ?: email.value
 }

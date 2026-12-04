@@ -27,6 +27,7 @@
  */
 package it.neckar.uuid
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.test.utils.RandomWithSeed
 import org.junit.jupiter.api.Test
@@ -38,7 +39,7 @@ class NanoIdTest {
   @RandomWithSeed(99)
   @Test
   fun testSerialization() {
-    roundTrip(NanoId.randomNanoId()) {
+    roundTrip(NanoId.randomNanoId(), encoder = JsonFormat.WithDefaultsPretty) {
       """
         "ECg7BpWuYYZx92WppGHYy"
       """.trimIndent()

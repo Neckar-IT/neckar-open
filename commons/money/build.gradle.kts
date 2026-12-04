@@ -27,6 +27,7 @@ kotlin {
 
         api(project(Projects.open.units.unit))
         api(project(Projects.open.commons.kotlinLang))
+        api(project(Projects.open.commons.decimal))
         api(project(Projects.open.commons.i18n))
         api(project(Projects.open.commons.kotlinxSerializers))
       }

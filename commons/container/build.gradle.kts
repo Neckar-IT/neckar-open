@@ -17,6 +17,7 @@ kotlin {
     commonMain {
       dependencies {
         api(project(Projects.open.commons.version))
+        implementation(project(Projects.open.commons.kotlinxSerializers))
         api(libs.kotlinx.io.core)
         implementation(libs.kotlinx.serialization.json)
         implementation(libs.kmp.zip)

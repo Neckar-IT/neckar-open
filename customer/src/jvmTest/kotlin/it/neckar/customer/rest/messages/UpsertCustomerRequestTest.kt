@@ -31,12 +31,12 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import it.neckar.contact.PhoneNumber
-import kotlinx.serialization.json.Json
+import it.neckar.open.kotlin.serializers.JsonFormat
 import org.junit.jupiter.api.Test
 
 class UpsertCustomerRequestTest {
 
-  private fun decode(phone: String, cellphone: String): UpsertCustomerRequest = Json.decodeFromString<UpsertCustomerRequest>(
+  private fun decode(phone: String, cellphone: String): UpsertCustomerRequest = JsonFormat.Wire.decodeFromString<UpsertCustomerRequest>(
     """
       {
         "id": "ce0a2430-fc92-4d41-bd92-8a75407e882e",

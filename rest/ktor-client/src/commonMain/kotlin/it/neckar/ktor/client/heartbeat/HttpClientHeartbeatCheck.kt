@@ -38,12 +38,12 @@ import it.neckar.ktor.client.get
 import it.neckar.logging.Logger
 import it.neckar.logging.LoggerFactory
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.problem.ApplicationError
 import it.neckar.problem.ExpectedApplicationError
 import it.neckar.problem.UnexpectedApplicationError
 import it.neckar.rest.version.RestProtocolVersionProblemException.Cause.InvalidClientVersion
 import it.neckar.rest.version.RestProtocolVersionProblemException.Cause.MissingClientVersion
-import kotlinx.serialization.json.Json
 import kotlin.time.Duration
 import kotlin.time.measureTime
 
@@ -98,7 +98,7 @@ class HttpClientHeartbeatCheck(
       val bodyAsText = e.response.bodyAsText()
       val statusCode: HttpStatusCode = e.response.status
       try {
-        when (val applicationError = Json.decodeFromString(ApplicationError.serializer(), bodyAsText)) {
+        when (val applicationError = JsonFormat.Wire.decodeFromString(ApplicationError.serializer(), bodyAsText)) {
           is ExpectedApplicationError -> {
             return when (applicationError.errorCode) {
               MissingClientVersion.errorCode -> HeartbeatState.Dead.VersionMismatch

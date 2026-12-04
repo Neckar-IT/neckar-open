@@ -33,9 +33,9 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import assertk.assertions.messageContains
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.resources.getResourceSafe
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
@@ -46,7 +46,7 @@ import org.junit.jupiter.api.TestFactory
  */
 class BICTest {
 
-  private val corpus: Corpus = Json.decodeFromString(javaClass.getResourceSafe("/BIC.cases.json").readText())
+  private val corpus: Corpus = JsonFormat.Wire.decodeFromString(javaClass.getResourceSafe("/BIC.cases.json").readText())
 
   @TestFactory
   fun `parse decides every conformance case`(): List<DynamicTest> = corpus.cases.map { case ->
@@ -80,16 +80,16 @@ class BICTest {
   @Test
   fun `serialization roundtrip preserves canonical format`() {
     val bic = BIC("coba deff xxx")
-    val json = Json.encodeToString(bic)
+    val json = JsonFormat.Wire.encodeToString(bic)
     assertThat(json).isEqualTo("\"COBADEFFXXX\"")
 
-    val deserialized = Json.decodeFromString<BIC>(json)
+    val deserialized = JsonFormat.Wire.decodeFromString<BIC>(json)
     assertThat(deserialized).isEqualTo(bic)
   }
 
   @Test
   fun `deserialization normalizes input`() {
-    val deserialized = Json.decodeFromString<BIC>("\"coba deff xxx\"")
+    val deserialized = JsonFormat.Wire.decodeFromString<BIC>("\"coba deff xxx\"")
     assertThat(deserialized.value).isEqualTo("COBADEFFXXX")
   }
 

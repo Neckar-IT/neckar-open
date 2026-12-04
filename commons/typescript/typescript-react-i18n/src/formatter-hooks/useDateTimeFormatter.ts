@@ -82,8 +82,8 @@ const options: Record<Style, Intl.DateTimeFormatOptions> = {
 
 const intlDateTimeFormatCache = new Map<string, Intl.DateTimeFormat>();
 
-function getIntlDateTimeFormat(language: string, style: Style): Intl.DateTimeFormat {
-  const key = `${language}.${style}`;
+function getIntlDateTimeFormat(language: string, style: Style, timeZone: string | undefined): Intl.DateTimeFormat {
+  const key = `${language}.${style}.${timeZone ?? ""}`;
 
   const intlDateTimeFormat = intlDateTimeFormatCache.get(key);
 
@@ -91,19 +91,24 @@ function getIntlDateTimeFormat(language: string, style: Style): Intl.DateTimeFor
     return intlDateTimeFormat;
   }
 
-  const newIntlDateTimeFormat = new Intl.DateTimeFormat(language, options[style]);
+  const newIntlDateTimeFormat = new Intl.DateTimeFormat(language, { ...options[style], timeZone });
   intlDateTimeFormatCache.set(key, newIntlDateTimeFormat);
   return newIntlDateTimeFormat;
 }
 
+/** Formats a date; null and undefined pass through unchanged. */
+export type DateTimeFormatter = <T extends Date | null | undefined>(date: T) => T extends Date ? string : T;
+
 /**
  * use DateTimeFormat Hook
  *
+ * `timeZone` is an IANA name such as `Europe/Berlin`; without it the formatter uses the time zone of the browser.
+ *
  * @returns a formatter function that formats a date to a localized string
  */
-export function useDateTimeFormatter(style: Style = "date") {
+export function useDateTimeFormatter(style: Style = "date", timeZone?: string): DateTimeFormatter {
   const language = useLanguage();
-  const intlDateTimeFormat = getIntlDateTimeFormat(language, style);
+  const intlDateTimeFormat = getIntlDateTimeFormat(language, style, timeZone);
 
   const formatter = useCallback(
     <T extends Date | null | undefined>(date: T): T extends Date ? string : T => {

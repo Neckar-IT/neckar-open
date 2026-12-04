@@ -30,8 +30,8 @@ package it.neckar.open.serialization
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 class TrimmedStringTest {
@@ -43,68 +43,67 @@ class TrimmedStringTest {
 
   @Test
   fun `trims surrounding whitespace on decode`() {
-    val decoded = Json.decodeFromString<TrimmedHolder>("""{"value":"  Anna  "}""")
+    val decoded = JsonFormat.Wire.decodeFromString<TrimmedHolder>("""{"value":"  Anna  "}""")
     assertThat(decoded.value).isEqualTo("Anna")
   }
 
   @Test
   fun `trimmed string allows blank values`() {
-    val decoded = Json.decodeFromString<TrimmedHolder>("""{"value":"   "}""")
+    val decoded = JsonFormat.Wire.decodeFromString<TrimmedHolder>("""{"value":"   "}""")
     assertThat(decoded.value).isEqualTo("")
   }
 
   @Test
   fun `trimmed string keeps inner whitespace`() {
-    val decoded = Json.decodeFromString<TrimmedHolder>("""{"value":"  Anna  Müller  "}""")
+    val decoded = JsonFormat.Wire.decodeFromString<TrimmedHolder>("""{"value":"  Anna  Müller  "}""")
     assertThat(decoded.value).isEqualTo("Anna  Müller")
   }
 
   @Test
   fun `encode of TrimmedString is unchanged`() {
-    val encoded = Json.encodeToString(TrimmedHolder.serializer(), TrimmedHolder("Anna"))
+    val encoded = JsonFormat.Wire.encodeToString(TrimmedHolder.serializer(), TrimmedHolder("Anna"))
     assertThat(encoded).isEqualTo("""{"value":"Anna"}""")
   }
 
   @Test
   fun `nullable trimmed string trims valid input`() {
-    val decoded = Json.decodeFromString<NullableHolder>("""{"value":"  Anna  "}""")
+    val decoded = JsonFormat.Wire.decodeFromString<NullableHolder>("""{"value":"  Anna  "}""")
     assertThat(decoded.value).isEqualTo("Anna")
   }
 
   @Test
   fun `nullable trimmed string collapses whitespace-only to null`() {
-    val decoded = Json.decodeFromString<NullableHolder>("""{"value":"   "}""")
+    val decoded = JsonFormat.Wire.decodeFromString<NullableHolder>("""{"value":"   "}""")
     assertThat(decoded.value).isNull()
   }
 
   @Test
   fun `nullable trimmed string collapses empty string to null`() {
-    val decoded = Json.decodeFromString<NullableHolder>("""{"value":""}""")
+    val decoded = JsonFormat.Wire.decodeFromString<NullableHolder>("""{"value":""}""")
     assertThat(decoded.value).isNull()
   }
 
   @Test
   fun `nullable trimmed string keeps explicit null`() {
-    val decoded = Json.decodeFromString<NullableHolder>("""{"value":null}""")
+    val decoded = JsonFormat.Wire.decodeFromString<NullableHolder>("""{"value":null}""")
     assertThat(decoded.value).isNull()
   }
 
   @Test
   fun `nullable trimmed string keeps default null when property is absent`() {
-    val decoded = Json.decodeFromString<NullableHolder>("""{}""")
+    val decoded = JsonFormat.Wire.decodeFromString<NullableHolder>("""{}""")
     assertThat(decoded.value).isNull()
   }
 
   @Test
   fun `encode of TrimmedStringOrNull preserves null`() {
-    val explicitNulls = Json { encodeDefaults = true; explicitNulls = true }
-    val encoded = explicitNulls.encodeToString(NullableHolder.serializer(), NullableHolder(null))
+    val encoded = JsonFormat.WithDefaults.encodeToString(NullableHolder.serializer(), NullableHolder(null))
     assertThat(encoded).isEqualTo("""{"value":null}""")
   }
 
   @Test
   fun `encode of TrimmedStringOrNull preserves value`() {
-    val encoded = Json.encodeToString(NullableHolder.serializer(), NullableHolder("Anna"))
+    val encoded = JsonFormat.Wire.encodeToString(NullableHolder.serializer(), NullableHolder("Anna"))
     assertThat(encoded).isEqualTo("""{"value":"Anna"}""")
   }
 }

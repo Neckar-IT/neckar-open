@@ -32,6 +32,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotEmpty
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.resources.getResourceSafe
 import it.neckar.open.time.VirtualNowProvider
 import it.neckar.open.time.nowProvider
@@ -39,7 +40,6 @@ import it.neckar.open.time.resetNowProvider
 import kotlin.time.Instant
 import kotlinx.datetime.YearMonth
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DynamicTest
@@ -51,7 +51,7 @@ import org.junit.jupiter.api.TestFactory
  */
 class ExpiryDateTest {
 
-  private val corpus: Corpus = Json.decodeFromString(javaClass.getResourceSafe("/ExpiryDate.cases.json").readText())
+  private val corpus: Corpus = JsonFormat.Wire.decodeFromString(javaClass.getResourceSafe("/ExpiryDate.cases.json").readText())
 
   @BeforeEach
   fun fixNow() {
@@ -67,7 +67,7 @@ class ExpiryDateTest {
   fun `encodes year and month as the wire form`(): List<DynamicTest> = corpus.cases.mapNotNull { case ->
     val wire = case.wire ?: return@mapNotNull null
     DynamicTest.dynamicTest(wire) {
-      assertThat(Json.encodeToString(ExpiryDate(case.year, case.month))).isEqualTo(Json.encodeToString(wire))
+      assertThat(JsonFormat.Wire.encodeToString(ExpiryDate(case.year, case.month))).isEqualTo(JsonFormat.Wire.encodeToString(wire))
     }
   }
 
@@ -75,7 +75,7 @@ class ExpiryDateTest {
   fun `decodes the wire form into year and month`(): List<DynamicTest> = corpus.cases.mapNotNull { case ->
     val wire = case.wire ?: return@mapNotNull null
     DynamicTest.dynamicTest(wire) {
-      val decoded: ExpiryDate = Json.decodeFromString(Json.encodeToString(wire))
+      val decoded: ExpiryDate = JsonFormat.Wire.decodeFromString(JsonFormat.Wire.encodeToString(wire))
       assertThat(decoded.yearMonth).isEqualTo(YearMonth(case.year, case.month))
     }
   }

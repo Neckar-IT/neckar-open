@@ -31,16 +31,16 @@ import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
-import kotlinx.serialization.json.Json
+import it.neckar.open.kotlin.serializers.JsonFormat
 import org.junit.jupiter.api.Test
 
 class PaymentTermsTest {
   @Test
   fun `payment terms cross the wire as their three fields`() {
-    val json = Json.encodeToString(PaymentTerms.Default)
+    val json = JsonFormat.Wire.encodeToString(PaymentTerms.Default)
 
     assertThat(json).isEqualTo("""{"downPaymentPercent":0.0,"dueDays":14,"text":"Zahlbar innerhalb von 14 Tagen ohne Abzug"}""")
-    assertThat(Json.decodeFromString<PaymentTerms>(json)).isEqualTo(PaymentTerms.Default)
+    assertThat(JsonFormat.Wire.decodeFromString<PaymentTerms>(json)).isEqualTo(PaymentTerms.Default)
   }
 
   @Test

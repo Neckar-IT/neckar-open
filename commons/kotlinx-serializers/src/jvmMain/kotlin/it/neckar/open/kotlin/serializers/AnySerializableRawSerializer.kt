@@ -81,8 +81,8 @@ object AnySerializableRawSerializer : KSerializer<Any> {
   /**
    * Encodes the provided object to a JsonElement
    *
-   * @param includeOptionals When true, includes properties with default values (including computed properties)
-   * and explicitly serializes null values. This ensures computed properties are included in the output,
+   * @param includeOptionals When true, includes properties with default values (including computed properties);
+   * null values are written either way. This ensures computed properties are included in the output,
    * which is necessary for OpenAPI examples where computed properties are marked as required.
    *
    * Note: The TypeScript example generator (extract-examples.ts) filters out null values to handle
@@ -105,14 +105,5 @@ object AnySerializableRawSerializer : KSerializer<Any> {
     return jsonFor(includeOptionals).encodeToJsonElement(typeSerializer, elementToEncode)
   }
 
-  private fun jsonFor(includeOptionals: Boolean): Json = if (includeOptionals) {
-    Json {
-      encodeDefaults = true
-      explicitNulls = true
-    }
-  } else {
-    Json {
-      encodeDefaults = false
-    }
-  }
+  private fun jsonFor(includeOptionals: Boolean): Json = if (includeOptionals) JsonFormat.WithDefaults else JsonFormat.Wire
 }

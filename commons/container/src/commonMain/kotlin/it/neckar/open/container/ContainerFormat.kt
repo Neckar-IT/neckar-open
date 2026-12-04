@@ -27,6 +27,7 @@
  */
 package it.neckar.open.container
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.version.Version
 import kotlinx.serialization.json.Json
 
@@ -48,5 +49,5 @@ object ContainerFormat {
   const val MaxMetaEntryBytes: Long = 1024 * 1024
 
   /** Ignores unknown keys: a minor version may add fields. */
-  internal val json: Json = Json { ignoreUnknownKeys = true }
+  internal val json: Json = Json(from = JsonFormat.WithDefaults) { ignoreUnknownKeys = true }
 }

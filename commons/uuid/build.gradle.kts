@@ -43,6 +43,7 @@ kotlin {
 
     jsTest {
       dependencies {
+        implementation(project(Projects.open.commons.kotlinxSerializers))
         implementation(libs.kotlinx.serialization.json)
       }
     }

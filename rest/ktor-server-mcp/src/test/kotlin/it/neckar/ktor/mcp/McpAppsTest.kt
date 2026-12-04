@@ -42,6 +42,7 @@ import io.modelcontextprotocol.kotlin.sdk.types.TextResourceContents
 import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
 import it.neckar.ktor.configure
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.rest.test.testApplicationWithBuildTimeout
 import kotlinx.serialization.json.jsonObject
@@ -53,9 +54,7 @@ class McpAppsTest {
   @Test
   fun `a tool points to its MCP App, which the server declares and serves`() = testApplicationWithBuildTimeout {
     application {
-      installJsonWithMcpMessages {
-        explicitNulls = true
-      }
+      installJsonWithMcpMessages(JsonFormat.Wire)
       McpRouting(serverName = McpServerName("example"), serverTitle = McpServerTitle("Example Server"), websiteUrl = Url.Absolute("https://example.com"), allowedHosts = listOf("localhost"), authentication = McpAuthentication.None, instructions = null, prompts = emptyList()) {
         addMcpApp(ExampleApp, name = "Example", description = "Shows the example result", html = ExampleHtml)
         addTool(name = "example", description = "An example", inputSchema = ToolSchema(), meta = mcpAppToolMeta(ExampleApp)) {

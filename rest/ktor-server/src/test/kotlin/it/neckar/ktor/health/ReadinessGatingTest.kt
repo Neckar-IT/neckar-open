@@ -44,6 +44,7 @@ import it.neckar.open.health.FatalReason
 import it.neckar.open.health.ServiceState
 import it.neckar.open.health.ServiceStateHolder
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.rest.health.DependencyName
 import kotlinx.coroutines.CompletableDeferred
@@ -58,7 +59,7 @@ class ReadinessGatingTest {
   private val baseUrl = Url.pattern("api/widget")
 
   private fun Application.setupHealth(holder: ServiceStateHolder, probes: List<DependencyProbe> = emptyList()) {
-    installJson()
+    installJson(JsonFormat.Wire)
     installHealthLayer(baseUrl, holder, probes, DependencyPolling.OnDemand)
     routing {
       get("/api/widget/books") { call.respondText("books") }
@@ -193,7 +194,7 @@ class ReadinessGatingTest {
   fun `the periodic mode checks the probes at startup without any request`() = testApplication {
     val probe = CountingProbe()
     application {
-      installJson()
+      installJson(JsonFormat.Wire)
       installHealthLayer(baseUrl, ServiceStateHolder(), listOf(probe), DependencyPolling.Periodic)
     }
 

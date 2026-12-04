@@ -27,6 +27,7 @@
  */
 package it.neckar.rest.sort
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.rest.sorting.Sort
 import org.junit.jupiter.api.Test
@@ -37,13 +38,13 @@ import org.junit.jupiter.api.Test
 class SortTest {
   @Test
   fun testSortJson() {
-    roundTrip(Sort.Order.Desc) {
+    roundTrip(Sort.Order.Desc, encoder = JsonFormat.WithDefaultsPretty) {
       """
         "Desc"
       """.trimIndent()
     }
 
-    roundTrip(Sort.Order.Asc) {
+    roundTrip(Sort.Order.Asc, encoder = JsonFormat.WithDefaultsPretty) {
       """
         "Asc"
       """.trimIndent()

@@ -17,7 +17,7 @@ export {
   type TextKeyWithOptions,
 } from "./embed-translations/useInitializeEmbeddedTranslations";
 export { useCurrencyFormatter, type UseCurrencyFormatterOptions } from "./formatter-hooks/useCurrencyFormatter";
-export { useDateTimeFormatter } from "./formatter-hooks/useDateTimeFormatter";
+export { type DateTimeFormatter, useDateTimeFormatter } from "./formatter-hooks/useDateTimeFormatter";
 export { useFileSizeFormatter } from "./formatter-hooks/useFileSizeFormatter";
 export { useHoursAndMinutesFormatter } from "./formatter-hooks/useHoursAndMinutesFormatter";
 export { useMaxFractionDigitsFormatter } from "./formatter-hooks/useMaxFractionDigitsFormatter";
@@ -34,6 +34,7 @@ export { useDecimalSeparator, useNumberSeparators, type NumberSeparators } from 
 export { useSetLanguage } from "./utility-hooks/useSetLanguage";
 export { useDynamicTranslation } from "./utility-hooks/useDynamicTranslation";
 export { capabilityTranslationKey } from "./capability-translations/capabilityTranslationKey";
+export { roleLabelText } from "./role-translations/roleLabelText";
 export { enumTranslationKeys } from "./enum-translations/enumTranslationKeys";
 export { createGermanI18n } from "./german-instance/createGermanI18n";
 export { createGermanT } from "./german-instance/createGermanT";

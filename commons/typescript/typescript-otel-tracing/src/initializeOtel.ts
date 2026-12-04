@@ -80,7 +80,7 @@ export function initializeOtel(config: OtelConfig): void {
   const resource = resourceFromAttributes({
     [ATTR_SERVICE_NAME]: config.serviceName,
     [ATTR_SERVICE_VERSION]: config.serviceVersion ?? "unknown",
-    // Browser host (e.g. patterns.localdev, patterns2.localdev, patterns.neckar.it)
+    // Browser host (e.g. patterns.local.neckar.dev, patterns2.local.neckar.dev, patterns.neckar.it)
     // — matches the backend's neckar.service_host emitted by
     // configureOtelServiceHostOverride, so the Grafana Patterns dashboard can filter
     // frontend and backend telemetry under the same Service Host dropdown value.

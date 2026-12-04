@@ -46,7 +46,7 @@ import org.junit.jupiter.params.provider.EnumSource
 @DisableLogging
 class BindHostTest {
   @Test
-  fun `a local run listens on the loopback address and the Dev-IP`() {
+  fun `a local dev run binds as a local run`() {
     assertThat(BindHost.of(ExecutionEnvironment.LocalDev, inUnitTest = false)).isEqualTo(BindHost.LocalRun)
   }
 
@@ -80,19 +80,23 @@ class BindHostTest {
   }
 
   @Test
-  fun `the server of a local run binds every port on the loopback address and the Dev-IP`() {
+  fun `the server of a local run binds every port on both loopback addresses and both Dev-IPs`() {
     val connectors = server(service, service.effectivePort, bindHost = BindHost.LocalRun).engineConfig.connectors
 
-    assertThat(connectors.map { "${it.host}:${it.port}" }).isEqualTo(
-      listOf("127.0.0.1:10100", "${LocalDev.Address}:10100", "127.0.0.1:10101", "${LocalDev.Address}:10101"),
+    assertThat(connectors.map { "${it.host} ${it.port}" }).isEqualTo(
+      listOf(
+        "127.0.0.1 10100", "::1 10100", "fd10:11:12::13 10100", "10.11.12.13 10100",
+        "127.0.0.1 10101", "::1 10101", "fd10:11:12::13 10101", "10.11.12.13 10101",
+      ),
     )
   }
 
   @Test
-  fun `a failed bind is hinted at only for a server that binds the Dev-IP`() {
+  fun `a failed bind is hinted at only for a server that binds a Dev-IP`() {
     val failedBind = IllegalStateException("start failed", BindException("Cannot assign requested address"))
 
     assertThat(bindFailureHint(failedBind, BindHost.LocalRun.addresses)).isNotNull().contains(LocalDev.Address)
+    assertThat(bindFailureHint(failedBind, listOf(LocalDev.Ipv4FallbackAddress))).isNotNull().contains(LocalDev.Ipv4FallbackAddress)
     assertThat(bindFailureHint(failedBind, BindHost.AllInterfaces.addresses)).isNull()
     assertThat(bindFailureHint(IllegalStateException("module failed"), BindHost.LocalRun.addresses)).isNull()
   }

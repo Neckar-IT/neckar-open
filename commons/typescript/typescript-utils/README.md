@@ -10,7 +10,7 @@ This package contains utilities for typescript:
 - **feature-flags** — Runtime feature-flag store with URL and `localStorage` persistence, plus remote API fetch.
 - **filter-utilities** — Search-term filtering across arbitrary object arrays.
 - **generators** — ID generators: UUID (`generateUuid`) and NanoID (`generateNanoId`).
-- **lang** — General language helpers: `isDefined` / `isNotDefined`, `null` ↔ `undefined` conversion, string utilities.
+- **lang** — General language helpers: `isDefined` / `isNotDefined`, `null` ↔ `undefined` conversion, string utilities, `variantOf` for one variant of a discriminated union.
 - **openapi-types** — TypeScript types and runtime constants generated from the Kotlin REST APIs via OpenAPI + Orval.
 - **patchable** — `Patchable<T>` and `PatchableRequired<T>` discriminated unions (`Update` / `Keep` / `Delete`) for partial-update REST payloads.
 - **promise-utils** — Promise type guards (`isPromiseLike`).

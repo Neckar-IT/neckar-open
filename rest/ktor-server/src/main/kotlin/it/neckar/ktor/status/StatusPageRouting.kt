@@ -29,7 +29,7 @@ package it.neckar.ktor.status
 
 import io.ktor.http.*
 import io.ktor.server.application.*
-import io.ktor.server.plugins.*
+import io.ktor.server.engine.defaultExceptionStatusCode
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.request.uri
 import io.ktor.server.response.*
@@ -37,141 +37,117 @@ import io.ktor.util.cio.ChannelWriteException
 import it.neckar.ktor.tracking.currentTraceId
 import it.neckar.open.authorization.MissingCapabilityException
 import it.neckar.open.exceptions.ApplicationException
+import it.neckar.open.exceptions.CauseChain
 import it.neckar.open.exceptions.DataIntegrityException
 import it.neckar.open.exceptions.PermissionDeniedException
-import it.neckar.open.exceptions.exceptionTypeName
 import it.neckar.problem.ApplicationError
 import it.neckar.problem.ExpectedApplicationError
-import it.neckar.problem.UnexpectedApplicationError
 import it.neckar.problem.toExpectedProblem
 import it.neckar.rest.InvalidQueryParameterException
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.JsonDecodingException
-import kotlinx.serialization.json.JsonEncodingException
 import org.slf4j.Logger
 
 
 /**
- * Installs the status pages - including the additional configuration
+ * Installs the status pages. The innermost explicit exception of the cause chain decides the answer (ADL 0261): a class
+ * [config] or the shared answers register, or an exception of Ktor that `defaultExceptionStatusCode` maps to a 4xx. A chain
+ * without an explicit exception answers 500.
  */
-// Every handler here answers an exception: a malformed request, a missing credential, a missing route.
-@Suppress("Status4xxIsAProtocolError")
-fun Application.installStatusPages(logger: Logger, config: StatusPagesConfig.() -> Unit = {}) {
-  install(StatusPages) {
-    //Handling well-known exceptions, defined by us
-    exception<it.neckar.open.exceptions.NotFoundException> { call, cause ->
-      logger.info("Not found", cause)
-      // A 404 is reserved for missing routes and binary endpoints without a target.
-      // NotFoundException is legacy: an endpoint answers a missing entity with bad/NotFound.
-      call.respondUnexpectedProblem(HttpStatusCode.BadRequest, cause)
-    }
-    // Capability-specific 403 — registered BEFORE the generic PermissionDeniedException
-    // handler so Ktor's most-specific-first dispatch picks it up. Carries the missing
-    // capability key in `attributes.missingCapability` so the frontend can render a
-    // precise "you need permission X" message.
-    exception<MissingCapabilityException> { call, cause ->
-      logger.info("Missing capability: ${cause.missingCapability}")
-
-      call.respond<ApplicationError>(
-        HttpStatusCode.Forbidden,
-        ExpectedApplicationError(
-          errorCode = MissingCapabilityException.Code,
-          fallbackMessage = cause.message,
-          attributes = mapOf(MissingCapabilityException.MissingCapabilityAttribute to cause.missingCapability.value),
-          traceId = currentTraceId(),
-        ),
-      )
-    }
-    exception<PermissionDeniedException> { call, cause ->
-      logger.info("[${cause::class.qualifiedName}]: ${cause.message}")
-      call.respondUnexpectedProblem(HttpStatusCode.Forbidden, cause)
-    }
-
-    // Persistent data violates a domain invariant — log at ERROR so it surfaces in
-    // Grafana/Sentry, then respond with 500. The caller cannot recover; operations
-    // must investigate the broken document. The structured message is built by
-    // DataIntegrityException itself.
-    exception<DataIntegrityException> { call, cause ->
-      logger.error("DataIntegrityException: ${cause.message}", cause)
-      call.respondUnexpectedProblem(HttpStatusCode.InternalServerError, cause)
-    }
-
-    //Application exceptions (should be avoided - use [it.neckar.rest.RestResponse.BadResponse] instead!)
-    exception<ApplicationException> { call, cause ->
-      logger.info("Application Exception: [${cause.errorCode}] ${cause.message}")
-      call.respond<ApplicationError>(HttpStatusCode.BadRequest, cause.toExpectedProblem(currentTraceId()))
-    }
-
-    //Handle exceptions that are thrown by Ktor itself
-    exception<BadRequestException> { call, cause ->
-      logger.warn("Bad Request: [${cause::class.qualifiedName}]: ${cause.message}", cause)
-      call.respondUnexpectedProblem(HttpStatusCode.BadRequest, cause)
-    }
-
-    // A request body Ktor cannot read: no converter for the expected type, an unsupported content
-    // type, a payload over the size limit. Without this handler the Throwable fallback answers 500.
-    exception<ContentTransformationException> { call, cause ->
-      logger.warn("Content transformation failed: ${cause.message}", cause)
-      call.respondUnexpectedProblem(HttpStatusCode.BadRequest, cause)
-    }
-
-    // A failed require() is a programming error of the service; a formally invalid request has its own handler.
-    exception<IllegalArgumentException> { call, cause ->
-      logger.error("Illegal argument: ${cause.message}", cause)
-      call.respondUnexpectedProblem(HttpStatusCode.InternalServerError, cause)
-    }
-
-    exception<InvalidQueryParameterException> { call, cause ->
-      logger.info("Invalid query parameter: ${cause.message}")
-
-      call.respondUnexpectedProblem(HttpStatusCode.BadRequest, cause)
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    exception<JsonDecodingException> { call, cause ->
-      val pathInfo = cause.path?.let { " at path $it" }.orEmpty()
-      val offsetInfo = if (cause.offset >= 0) " (offset ${cause.offset})" else ""
-      logger.warn("JSON Decoding Error: ${cause.shortMessage}$pathInfo$offsetInfo", cause)
-
-      // shortMessage rather than the exception message: kotlinx.serialization appends the raw
-      // request body to the latter.
-      call.respond<ApplicationError>(
-        HttpStatusCode.BadRequest,
-        UnexpectedApplicationError(
-          fallbackMessage = "${cause.shortMessage}$pathInfo$offsetInfo",
-          exceptionType = cause.exceptionTypeName(),
-          traceId = currentTraceId(),
-        ),
-      )
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    exception<JsonEncodingException> { call, cause ->
-      logger.error("JSON Encoding Error: ${cause.shortMessage}", cause)
-
-      call.respondUnexpectedProblem(HttpStatusCode.InternalServerError, cause)
-    }
-
-    exception<SerializationException> { call, cause ->
-      logger.warn("Serialization Problem: ${cause.message}", cause)
-
-      call.respondUnexpectedProblem(HttpStatusCode.BadRequest, cause)
-    }
-
-    // The client went away mid-response — a closed tab on an event stream. Nothing to answer on a
-    // dead connection, and a 500 for it buries the failures that are ours.
-    exception<ChannelWriteException> { call, _ ->
-      logger.debug("Client left while responding to ${call.request.uri}")
-    }
-
+fun Application.installStatusPages(logger: Logger, config: ExceptionAnswers.() -> Unit = {}) {
+  val answers = ExceptionAnswers().apply {
+    answerSharedExceptions(logger)
     config()
+  }
 
-    //Fallback for all other exceptions, ensure these are handled properly - and return the [Problem] object
-    exception<Throwable> { call, cause ->
-      logger.error("Internal Server Error", cause)
-      call.respondUnexpectedProblem(HttpStatusCode.InternalServerError, cause)
+  install(StatusPages) {
+    exception<Throwable> { call, failure ->
+      val decisive = CauseChain.of(failure).exceptions.lastOrNull { answers.answerFor(it) != null || ktorClientErrorStatus(it) != null }
+      when (decisive) {
+        null -> {
+          logger.error("500 Internal Server Error", failure)
+          call.respondUnexpectedProblem(HttpStatusCode.InternalServerError, failure)
+        }
+
+        else -> when (val answer = answers.answerFor(decisive)) {
+          null -> call.answerWithKtorStatus(logger, decisive)
+          else -> answer.respond(call, decisive)
+        }
+      }
     }
   }
 }
 
+/**
+ * The 4xx `defaultExceptionStatusCode` maps [exception] to. Its 5xx, a timeout, depends on the context like any timeout and makes
+ * no exception explicit.
+ */
+private fun ktorClientErrorStatus(exception: Throwable): HttpStatusCode? {
+  return defaultExceptionStatusCode(exception)?.takeIf { it.value in 400..499 }
+}
+
+private suspend fun ApplicationCall.answerWithKtorStatus(logger: Logger, decisive: Throwable) {
+  val status = requireNotNull(ktorClientErrorStatus(decisive)) { "Ktor maps no 4xx for ${decisive::class.qualifiedName}" }
+  logger.warn("${status.value} ${status.description}: [${decisive::class.qualifiedName}]: ${decisive.message}", decisive)
+  respondUnexpectedProblem(status, decisive)
+}
+
+// Every answer here is an explicit exception: a malformed request, a missing credential, a violated invariant.
+@Suppress("Status4xxIsAProtocolError")
+private fun ExceptionAnswers.answerSharedExceptions(logger: Logger) {
+  exception<it.neckar.open.exceptions.NotFoundException> { call, cause ->
+    logger.info("Not found", cause)
+    // A 404 is reserved for missing routes and binary endpoints without a target.
+    // NotFoundException is legacy: an endpoint answers a missing entity with bad/NotFound.
+    call.respondUnexpectedProblem(HttpStatusCode.BadRequest, cause)
+  }
+  // The body names the missing capability, so the frontend renders which permission the user lacks.
+  exception<MissingCapabilityException> { call, cause ->
+    logger.info("Missing capability: ${cause.missingCapability}")
+
+    call.respond<ApplicationError>(
+      HttpStatusCode.Forbidden,
+      ExpectedApplicationError(
+        errorCode = MissingCapabilityException.Code,
+        fallbackMessage = cause.message,
+        attributes = mapOf(MissingCapabilityException.MissingCapabilityAttribute to cause.missingCapability.value),
+        traceId = currentTraceId(),
+      ),
+    )
+  }
+  exception<PermissionDeniedException> { call, cause ->
+    logger.info("[${cause::class.qualifiedName}]: ${cause.message}")
+    call.respondUnexpectedProblem(HttpStatusCode.Forbidden, cause)
+  }
+
+  // Stored data violates a domain invariant. The caller cannot recover; operations investigate the broken document.
+  exception<DataIntegrityException> { call, cause ->
+    logger.error("DataIntegrityException: ${cause.message}", cause)
+    call.respondUnexpectedProblem(HttpStatusCode.InternalServerError, cause)
+  }
+
+  // Application exceptions (should be avoided - use [it.neckar.rest.RestResponse.BadResponse] instead!)
+  exception<ApplicationException> { call, cause ->
+    logger.info("Application Exception: [${cause.errorCode}] ${cause.message}")
+    call.respond<ApplicationError>(HttpStatusCode.BadRequest, cause.toExpectedProblem(currentTraceId()))
+  }
+
+  // Ktor throws both unwrapped while it parses the request itself: a Content-Type header, a cookie, a form body.
+  exception<BadContentTypeFormatException> { call, cause ->
+    logger.warn("Bad Content-Type: ${cause.message}")
+    call.respondUnexpectedProblem(HttpStatusCode.BadRequest, cause)
+  }
+  exception<URLDecodeException> { call, cause ->
+    logger.warn("Undecodable percent-encoding: ${cause.message}")
+    call.respondUnexpectedProblem(HttpStatusCode.BadRequest, cause)
+  }
+
+  exception<InvalidQueryParameterException> { call, cause ->
+    logger.info("Invalid query parameter: ${cause.message}")
+    call.respondUnexpectedProblem(HttpStatusCode.BadRequest, cause)
+  }
+
+  // The client went away mid-response — a closed tab on an event stream. Nothing to answer on a
+  // dead connection, and a 500 for it buries the failures that are ours.
+  exception<ChannelWriteException> { call, _ ->
+    logger.debug("Client left while responding to ${call.request.uri}")
+  }
+}

@@ -31,11 +31,8 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.logging.LoggerFactory
 import it.neckar.open.bson.DefaultBsonConfiguration
-import it.neckar.open.kotlin.serializers.JsonInclusionStrategy
 import it.neckar.open.test.utils.JsonUtils
 import kotlinx.serialization.KSerializer
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.EmptySerializersModule
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.serializer
@@ -161,26 +158,12 @@ fun <T : Any> roundTripBson(
 }
 
 /**
- * Round trips the objects as a single array. Despite the name no BSON codec is involved: the list is encoded and decoded
- * with kotlinx JSON, so this asserts the plain JSON form of the elements — [roundTripBson] per element covers BSON.
+ * [value] as extended JSON in the form [roundTripBson] encodes it, for splicing a fixture whose stored form no test
+ * states into an expected document; the comparison of [roundTripBson] ignores the indentation the splice leaves.
  */
-@IgnorableReturnValue
-fun <T> roundTripBsonList(vararg objectsToSerialize: T, expectedJson: String?, inclusionStrategy: JsonInclusionStrategy, serializer: KSerializer<T>) {
-  val encoder = Json {
-    defaultJsonConfiguration(prettyPrintEnabled = true, inclusionStrategy = inclusionStrategy)
-  }
-
-  val listSerializer = ListSerializer(serializer)
-
-  val objectsToSerializeList: List<T> = objectsToSerialize.toList()
-  val json = encoder.encodeToString(listSerializer, objectsToSerializeList)
-
-  //println("JSON length: ${json.toByteArray().size}")
-
-  if (expectedJson != null) {
-    JsonUtils.assertJsonEquals(expectedJson, json)
-  }
-
-  val deserialized = Json.decodeFromString(listSerializer, json)
-  assertThat(deserialized).isEqualTo(objectsToSerializeList)
+inline fun <reified T : Any> expectedBsonJsonOf(value: T, bsonConfiguration: BsonConfiguration = DefaultBsonConfiguration): String {
+  val codec = KotlinSerializerCodec.create(kClass = T::class, serializer = serializer<T>(), serializersModule = EmptySerializersModule(), bsonConfiguration = bsonConfiguration)
+  val writer = StringBuilderWriter()
+  codec.encode(JsonWriter(writer), value, EncoderContext.builder().build())
+  return writer.builder.toString()
 }

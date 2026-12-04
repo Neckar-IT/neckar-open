@@ -32,6 +32,7 @@ import it.neckar.open.container.ContainerReader
 import it.neckar.open.container.ContainerType
 import it.neckar.open.container.ContainerWriter
 import it.neckar.open.container.VersionedEntryName
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.version.Version
 import kotlinx.io.IOException
 import kotlinx.io.Sink
@@ -39,7 +40,6 @@ import kotlinx.io.Source
 import kotlinx.io.discardingSink
 import kotlinx.io.writeString
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 /** Writes the container of [invocation] to [sink] and closes [sink]; after a failed command [sink] holds no central directory. */
 internal fun writeContainer(invocation: Invocation.Write, sink: Sink) {
@@ -57,7 +57,7 @@ internal fun writeContainer(invocation: Invocation.Write, sink: Sink) {
 /** Writes the header of the container in [source] as JSON to [out], then one line `<name>/<version>\t<uncompressed bytes>` per data entry. */
 internal fun listContainer(source: Source, out: Sink) {
   ContainerReader(source, AnyContent).use { reader ->
-    out.writeString(Json.encodeToString(ListingHeader.serializer(), ListingHeader(reader.formatVersion, reader.containerType)) + "\n")
+    out.writeString(JsonFormat.Wire.encodeToString(ListingHeader.serializer(), ListingHeader(reader.formatVersion, reader.containerType)) + "\n")
     out.flush()
     while (true) {
       val entry = reader.nextEntry() ?: break

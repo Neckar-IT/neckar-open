@@ -68,7 +68,7 @@ class ClasspathJwksSeedTest {
 
   @Test
   fun `no classpath seed for the issuer of the local Keycloak`() {
-    assertThat(ClasspathJwksSeed.forIssuer(issuer = "https://auth.localdev/realms/internal", realmName = "internal")).isNull()
+    assertThat(ClasspathJwksSeed.forIssuer(issuer = "https://auth.local.neckar.dev/realms/internal", realmName = "internal")).isNull()
   }
 
   @Test
@@ -85,7 +85,7 @@ class ClasspathJwksSeedTest {
 
   @Test
   fun `a service of the local Keycloak starts with no active key set`() {
-    val manager = KeycloakConfiguration(realmUrl = Url.Absolute("https://auth.localdev/realms/internal"), clientId = JwtAudience("patterns.neckar.it"))
+    val manager = KeycloakConfiguration(realmUrl = Url.Absolute("https://auth.local.neckar.dev/realms/internal"), clientId = JwtAudience("patterns.neckar.it"))
       .jwksKeyManager(persistence = JwksPersistence.None)
 
     manager.loadActiveSet()

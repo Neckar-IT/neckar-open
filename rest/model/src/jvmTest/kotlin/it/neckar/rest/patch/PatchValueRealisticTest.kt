@@ -30,7 +30,7 @@ package it.neckar.rest.patch
 import assertk.*
 import assertk.assertions.*
 import it.neckar.open.http.Url
-import it.neckar.open.kotlin.serializers.JsonInclusionStrategy
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.rest.patch.PatchValue.Delete
 import kotlinx.serialization.Serializable
@@ -133,7 +133,7 @@ class PatchValueRealisticTest {
     avatarImage = sampleAvatar,
   )
 
-  private val json = JsonInclusionStrategy.Default.json()
+  private val json = JsonFormat.WirePretty
 
   // Test cases - RequiredPatchValue (non-nullable fields)
 
@@ -275,7 +275,7 @@ class PatchValueRealisticTest {
         username = RequiredPatchValue.Update("newuser"),
         displayName = RequiredPatchValue.Update("New User"),
       ),
-      inclusionStrategy = JsonInclusionStrategy.Default,
+      encoder = JsonFormat.WirePretty,
     ) {
       //language=JSON
       $$"""
@@ -296,7 +296,7 @@ class PatchValueRealisticTest {
         bio = Delete,
         avatarImage = Delete,
       ),
-      inclusionStrategy = JsonInclusionStrategy.Default,
+      encoder = JsonFormat.WirePretty,
     ) {
       //language=JSON
       $$"""
@@ -314,7 +314,7 @@ class PatchValueRealisticTest {
   fun `JSON serialization - all Keep (empty object)`() {
     roundTrip(
       UserProfilePatchRequest(),
-      inclusionStrategy = JsonInclusionStrategy.Default,
+      encoder = JsonFormat.WirePretty,
     ) {
       //language=JSON
       $$"""
@@ -334,7 +334,7 @@ class PatchValueRealisticTest {
         bio = PatchValue.Keep,                                 // PatchValue: omitted
         avatarImage = Delete,                                  // PatchValue: null in JSON
       ),
-      inclusionStrategy = JsonInclusionStrategy.Default,
+      encoder = JsonFormat.WirePretty,
     ) {
       //language=JSON
       $$"""
@@ -354,7 +354,7 @@ class PatchValueRealisticTest {
       UserProfilePatchRequest(
         avatarImage = PatchValue.Update(sampleAvatar),
       ),
-      inclusionStrategy = JsonInclusionStrategy.Default,
+      encoder = JsonFormat.WirePretty,
     ) {
       //language=JSON
       $$"""

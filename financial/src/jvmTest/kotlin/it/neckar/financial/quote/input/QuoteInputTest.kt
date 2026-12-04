@@ -34,6 +34,7 @@ import it.neckar.contact.EmailAddress
 import it.neckar.customer.Customer
 import it.neckar.customer.company.Company
 import it.neckar.financial.currency.PriceWithProfit
+import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.priced.input.PricedElementsInput
@@ -43,8 +44,8 @@ import it.neckar.financial.quote.Quote
 import it.neckar.financial.quote.QuoteLegalNotice
 import it.neckar.financial.quote.QuoteSources
 import it.neckar.financial.quote.Visibility
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.datetime.LocalDate
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
 
@@ -74,7 +75,7 @@ class QuoteInputTest {
 
   @Test
   fun `testDecode the document a producer writes`() {
-    val decoded = Json.decodeFromString(
+    val decoded = JsonFormat.Wire.decodeFromString(
       QuoteInput.serializer(),
       //language=JSON
       """
@@ -109,7 +110,10 @@ class QuoteInputTest {
               },
               "visibility" : "Public",
               "relevance" : [ ],
-              "vatRate" : 0.19
+              "vatCategory" : {
+                "type" : "S",
+                "rate" : 0.19
+              }
             } ],
             "discountPercentage" : 0.0
           },
@@ -157,7 +161,7 @@ class QuoteInputTest {
           amount = Amount(2.0),
           visibility = Visibility.Public,
           relevance = Tags.empty,
-          vatRate = VatRate.NineteenPercent,
+          vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
         ),
       ),
       discountPercentage = 0.0,

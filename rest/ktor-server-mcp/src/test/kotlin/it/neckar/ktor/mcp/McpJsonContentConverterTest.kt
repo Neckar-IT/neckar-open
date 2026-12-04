@@ -34,12 +34,12 @@ import io.ktor.http.content.*
 import io.ktor.serialization.kotlinx.*
 import io.ktor.util.reflect.*
 import io.ktor.utils.io.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 class McpJsonContentConverterTest {
-  private val converter: McpJsonContentConverter = McpJsonContentConverter(KotlinxSerializationConverter(Json { explicitNulls = true }))
+  private val converter: McpJsonContentConverter = McpJsonContentConverter(KotlinxSerializationConverter(JsonFormat.Wire))
 
   @Test
   suspend fun `a service value keeps the service's explicit nulls`() {

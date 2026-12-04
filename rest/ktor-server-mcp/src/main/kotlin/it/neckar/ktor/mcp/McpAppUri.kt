@@ -28,7 +28,7 @@
 package it.neckar.ktor.mcp
 
 /**
- * The `ui://` URI of an MCP App, the HTML a host with app support shows next to a tool result, e.g. `ui://patterns/book-table`.
+ * The `ui://` URI of an MCP App, the HTML a host with app support shows next to a tool result, e.g. `ui://patterns/catalog-table`.
  */
 @JvmInline
 value class McpAppUri(val value: String) {

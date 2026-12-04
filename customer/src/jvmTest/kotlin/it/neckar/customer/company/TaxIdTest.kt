@@ -29,7 +29,7 @@ package it.neckar.customer.company
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import kotlinx.serialization.json.Json
+import it.neckar.open.kotlin.serializers.JsonFormat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
@@ -113,16 +113,16 @@ class TaxIdTest {
   @Test
   fun `serialization roundtrip preserves canonical format`() {
     val taxId = TaxId("DE 192 736 450")
-    val json = Json.encodeToString(taxId)
+    val json = JsonFormat.Wire.encodeToString(taxId)
     assertThat(json).isEqualTo("\"DE192736450\"")
 
-    val deserialized = Json.decodeFromString<TaxId>(json)
+    val deserialized = JsonFormat.Wire.decodeFromString<TaxId>(json)
     assertThat(deserialized).isEqualTo(taxId)
   }
 
   @Test
   fun `deserialization normalizes input`() {
-    val deserialized = Json.decodeFromString<TaxId>("\"de 192 736 450\"")
+    val deserialized = JsonFormat.Wire.decodeFromString<TaxId>("\"de 192 736 450\"")
     assertThat(deserialized.value).isEqualTo("DE192736450")
   }
 

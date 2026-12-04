@@ -27,6 +27,7 @@
  */
 package it.neckar.ktor.health
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
@@ -38,7 +39,7 @@ class JvmMemoryUsageTest {
   fun testJson() {
     val jvmMemoryUsage: JvmMemoryUsage = JvmMemoryUsage.create()
 
-    roundTrip<JvmMemoryUsage>(jvmMemoryUsage) {
+    roundTrip<JvmMemoryUsage>(jvmMemoryUsage, encoder = JsonFormat.Wire) {
       null
     }
   }

@@ -31,6 +31,7 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.gradle.git.GitHash
 import it.neckar.gradle.git.GitHashShort
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.time.TimeInstantExample
 import it.neckar.rest.error.GlobalHealth
 import it.neckar.rest.health.ServiceStateDto
@@ -38,7 +39,6 @@ import it.neckar.runtime.context.DeploymentStage
 import it.neckar.runtime.context.ExecutionEnvironment
 import it.neckar.runtime.context.Hostname
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import kotlin.time.Instant
 
@@ -101,7 +101,7 @@ class ServiceInfoResponseTest {
 
     val response = ServiceInfoResponse.good(serviceInfo)
 
-    val json = Json.encodeToString(response)
+    val json = JsonFormat.Wire.encodeToString(response)
     assertThat(json).isNotEmpty()
     assertThat(json).contains("\"serviceName\":\"Test Service\"")
     assertThat(json).contains("\"version\":\"1.0.0\"")
@@ -109,7 +109,7 @@ class ServiceInfoResponseTest {
     assertThat(json).contains("\"versionInfo\":{")
     assertThat(json).contains("\"runtimeContext\":{\"deploymentStage\":\"Production\",\"executionEnvironment\":\"Docker\"")
 
-    val deserialized = Json.decodeFromString<ServiceInfoResponse>(json)
+    val deserialized = JsonFormat.Wire.decodeFromString<ServiceInfoResponse>(json)
     assertThat(deserialized.asGood().data).isEqualTo(serviceInfo)
   }
 

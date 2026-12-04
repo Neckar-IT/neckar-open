@@ -35,7 +35,7 @@ import it.neckar.rest.jwt.JwtAudience
 
 /**
  * The `Host` header values [McpRouting] accepts for [domains]: the loopback names, the public domains of each domain descriptor
- * and its local Traefik host of every worktree (`patterns.localdev`, `patterns1.localdev` … `patterns8.localdev`).
+ * and its local Traefik host of every worktree (`patterns.local.neckar.dev`, `patterns1.local.neckar.dev` … `patterns8.local.neckar.dev`).
  */
 fun mcpAllowedHosts(vararg domains: DomainDescriptor): List<String> {
   return (LoopbackHosts + domains.flatMap { it.mcpHosts() }.map { it.value }).distinct()

@@ -31,6 +31,7 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.exceptions.ApplicationException
 import it.neckar.open.exceptions.ErrorCode
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.tracing.TraceId
 import org.junit.jupiter.api.Test
@@ -53,7 +54,7 @@ class ExpectedApplicationErrorTest {
     val expectedProblem = MyAppException()
       .toExpectedProblem(traceId = TraceId("0af7651916cd43dd8448eb211c80319c"))
 
-    roundTrip(expectedProblem) {
+    roundTrip(expectedProblem, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

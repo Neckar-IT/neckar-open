@@ -29,6 +29,7 @@ package it.neckar.open.user
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.uuid.parseUuid
 import org.junit.jupiter.api.Test
@@ -36,7 +37,7 @@ import org.junit.jupiter.api.Test
 class UserIdTest {
   @Test
   fun testJson() {
-    roundTrip(UserId(parseUuid("550e8400-e29b-41d4-a716-446655440000"))) {
+    roundTrip(UserId(parseUuid("550e8400-e29b-41d4-a716-446655440000")), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "550e8400-e29b-41d4-a716-446655440000"

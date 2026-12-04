@@ -122,11 +122,11 @@ class DeploymentCorsExtensionsTest {
     }
 
     val response = client.get("/test") {
-      header(HttpHeaders.Origin, "http://test-product.localdev")
+      header(HttpHeaders.Origin, "http://test-product.local.neckar.dev")
     }
 
     assertThat(response).isOk()
-    assertThat(response.headers[HttpHeaders.AccessControlAllowOrigin]).isEqualTo("http://test-product.localdev")
+    assertThat(response.headers[HttpHeaders.AccessControlAllowOrigin]).isEqualTo("http://test-product.local.neckar.dev")
   }
 
   @Test

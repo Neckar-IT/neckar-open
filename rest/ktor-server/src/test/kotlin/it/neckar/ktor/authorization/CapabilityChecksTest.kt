@@ -44,6 +44,7 @@ import it.neckar.ktor.status.installStatusPages
 import it.neckar.open.authorization.Capability
 import it.neckar.open.authorization.CapabilityKey
 import it.neckar.open.authorization.UserCapabilities
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import org.junit.jupiter.api.Test
 import org.slf4j.Logger
@@ -60,7 +61,7 @@ class CapabilityChecksTest {
   fun `a caller holding the capability passes the gate`() = testApplication {
     application {
       installStatusPages(logger = mockk(relaxed = true))
-      installJson { }
+      installJson(JsonFormat.Wire)
       installCapabilityChecks { UserCapabilities(setOf(ReadBooks.key)) }
 
       routing {
@@ -81,7 +82,7 @@ class CapabilityChecksTest {
   fun `a caller without the capability is answered 403 naming what is missing`() = testApplication {
     application {
       installStatusPages(logger = mockk(relaxed = true))
-      installJson { }
+      installJson(JsonFormat.Wire)
       installCapabilityChecks { UserCapabilities.Empty }
 
       routing {
@@ -103,7 +104,7 @@ class CapabilityChecksTest {
     val logger: Logger = mockk(relaxed = true)
     application {
       installStatusPages(logger = logger)
-      installJson { }
+      installJson(JsonFormat.Wire)
 
       routing {
         get("/books") {

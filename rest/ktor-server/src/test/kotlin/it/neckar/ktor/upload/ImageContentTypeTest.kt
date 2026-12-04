@@ -27,8 +27,11 @@
  */
 package it.neckar.ktor.upload
 
+import assertk.assertFailure
 import assertk.assertThat
+import assertk.assertions.hasMessage
 import assertk.assertions.isEqualTo
+import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import org.junit.jupiter.api.Test
 
@@ -40,5 +43,13 @@ class ImageContentTypeTest {
     assertThat(ImageContentType.fromFileExtensionOrNull("png")).isEqualTo(ImageContentType.Png)
     assertThat(ImageContentType.fromFileExtensionOrNull("webp")).isEqualTo(ImageContentType.Webp)
     assertThat(ImageContentType.fromFileExtensionOrNull("gif")).isNull()
+  }
+
+  @Test
+  fun `fromFileExtension names the content type of an image extension and fails for any other`() {
+    assertThat(ImageContentType.fromFileExtension("JPEG")).isEqualTo(ImageContentType.Jpeg)
+    assertFailure { ImageContentType.fromFileExtension("gif") }
+      .isInstanceOf<IllegalArgumentException>()
+      .hasMessage("The extension <gif> is none of jpg, jpeg, png, webp")
   }
 }

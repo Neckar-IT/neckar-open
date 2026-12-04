@@ -28,36 +28,25 @@
 package it.neckar.financial.currency.io
 
 import it.neckar.financial.currency.MoneyFraction
-import it.neckar.open.unit.currency.ct
+import it.neckar.open.decimal.DecimalSerializer
 import kotlinx.serialization.KSerializer
-import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
 /**
- * Serializes a [MoneyFraction] as cents — `179.0` for 1,79 €.
- *
- * Cents is the base unit money travels in across this repository: every [it.neckar.financial.currency.MoneyAmount]
- * serializes as its cents, and the frontend states it in
- * `quantities/conversionFactors.ts` ("Base unit: EuroCent [Ct]", `toCent: 1`, `toEuro: 0.01`) —
- * every `EuroOutput` multiplies the value it receives by 0.01. A [MoneyFraction] written as euros
- * therefore renders a hundred times too large wherever it reaches one of those components.
- *
- * A [Double] rather than the [Long] a [it.neckar.financial.currency.Money] amount writes: [MoneyFraction] exists
- * precisely because some prices need more precision than whole cents, and encoding it as a Long would throw
- * that away at the module boundary. The value is stored in centi-cents, so two decimals of a cent
- * survive the round trip exactly.
+ * Serializes a [MoneyFraction] as its exact cents through [DecimalSerializer]: JSON `0.941` and `179`, BSON the [Double]
+ * `0.941`. Cents is the base unit money travels in across this repository, and the frontend states it in
+ * `quantities/conversionFactors.ts`; a value class wrapping [MoneyFraction] inherits this format.
  */
 object MoneyFractionAsCentsSerializer : KSerializer<MoneyFraction> {
-  override val descriptor: SerialDescriptor = Double.serializer().descriptor
+  override val descriptor: SerialDescriptor = DecimalSerializer.descriptor
 
   override fun serialize(encoder: Encoder, value: MoneyFraction) {
-    encoder.encodeDouble(value.cents)
+    DecimalSerializer.serialize(encoder, value.exactCents)
   }
 
   override fun deserialize(decoder: Decoder): MoneyFraction {
-    val cents: @ct Double = decoder.decodeDouble()
-    return MoneyFraction.cents(cents)
+    return MoneyFraction.cents(DecimalSerializer.deserialize(decoder))
   }
 }

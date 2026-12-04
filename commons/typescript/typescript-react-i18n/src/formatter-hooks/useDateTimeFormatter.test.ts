@@ -3,7 +3,7 @@
  */
 
 import { renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useLanguage } from "../utility-hooks/useLanguage";
 import { useDateTimeFormatter } from "./useDateTimeFormatter";
 
@@ -23,6 +23,10 @@ vi.mock("../utility-hooks/useLanguage", () => {
 
 beforeEach(() => {
   vi.resetAllMocks();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 /**
@@ -131,5 +135,14 @@ describe("useDateTimeFormatter", () => {
     expect(result.current(null)).toBeNull();
     // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
     expect(result.current(undefined)).toBeUndefined();
+  });
+
+  it("formats in the given time zone instead of the time zone of the browser", () => {
+    vi.stubEnv("TZ", "America/New_York");
+    vi.mocked(useLanguage).mockReturnValue("de");
+    expect(new Date("2026-12-03T10:00:00Z").getHours()).toBe(5);
+    const { result } = renderHook(() => useDateTimeFormatter("date-and-time", "Europe/Berlin"));
+
+    expect(result.current(new Date("2026-12-03T10:00:00Z"))).toBe("03.12.2026, 11:00");
   });
 });

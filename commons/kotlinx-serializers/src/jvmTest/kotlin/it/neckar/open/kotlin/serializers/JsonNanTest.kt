@@ -42,7 +42,7 @@ import org.junit.jupiter.api.Test
 class JsonNanTest {
   @Test
   fun testNan() {
-    roundTrip(FooBar(7.0)) {
+    roundTrip(FooBar(7.0), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

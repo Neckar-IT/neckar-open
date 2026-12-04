@@ -56,7 +56,7 @@ Import: `@neckar-hub/typescript-react-ui/filters`
 | Component | Description |
 | --- | --- |
 | `FilterByBooleanInput` | Filter control for a yes/no question whose "no" filters nothing, e.g. "only hanging modules". |
-| `FilterByDateRange` | Filter control for an inclusive range of calendar days with the presets "Letzte 7 Tage", "Letzte 30 Tage" and "Dieser Monat"; "today" comes from `NowProvider`. |
+| `FilterByDateRange` | Filter control for an inclusive range of calendar days with up to three presets such as "Letzte 7 Tage"; "today" comes from `NowProvider`. |
 | `FilterByDateTimeRange` | Filter control for an inclusive range over an `Instant` column: a picked day sets `from` to its start and `to` to its end, so one click covers whole days. |
 | `FilterByEntity` | Filter control for one entity, picked in its select dialog. |
 | `FilterByItems` | Filter control for one or several items of a fixed option list. |

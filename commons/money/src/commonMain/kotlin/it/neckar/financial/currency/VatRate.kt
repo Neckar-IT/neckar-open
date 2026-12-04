@@ -33,31 +33,37 @@ import it.neckar.open.i18n.I18nConfiguration
 import it.neckar.open.kotlin.lang.WhitespaceConfig
 import it.neckar.open.kotlin.lang.percent
 import it.neckar.open.unit.other.pct
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlin.jvm.JvmInline
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
  * A fraction in whole basis points: 0.19 is 19 %.
+ * Two rates are equal when their basis points are, so `0.19` and `0.19000000000000003` from a sum of doubles are one rate.
+ * JSON and BSON hold the fraction: `0.19`.
  */
-@Serializable
+@Serializable(with = VatRate.VatRateSerializer::class)
 @JvmInline
 @TsExport
 @GermanTerm("Mehrwertsteuersatz")
-value class VatRate(val vat: @pct Double) {
+value class VatRate private constructor(
+  /** The rate in hundredths of a percent: 1900 is 19 % */
+  val basisPoints: Int,
+) {
   init {
-    require(vat.isFinite()) { "VAT rate must be finite: $vat" }
-    require(vat in 0.0..1.0) { "VAT rate must lie between 0 and 1: $vat" }
-    // A rate finer than a basis point is refused rather than silently rounded, so a tax calculation stays in integers.
-    require(abs(vat * BasisPointsPerUnit - basisPoints) < BasisPointTolerance) { "VAT rate $vat is not a whole number of basis points" }
+    require(basisPoints in 0..BasisPointsPerUnit) { "VAT rate must lie between 0 and 1: ${basisPoints.toDouble() / BasisPointsPerUnit}" }
   }
 
-  /**
-   * The rate in hundredths of a percent.
-   */
-  val basisPoints: Int
-    get() = (vat * BasisPointsPerUnit).roundToInt()
+  /** The rate as fraction: 0.19 */
+  val vat: @pct Double
+    get() = basisPoints.toDouble() / BasisPointsPerUnit
 
   fun format(i18nConfiguration: I18nConfiguration = I18nConfiguration.Germany, whitespaceConfig: WhitespaceConfig = WhitespaceConfig.NonBreaking): String {
     return "MwSt. ${formatAsPercentage(i18nConfiguration, whitespaceConfig)}"
@@ -70,6 +76,10 @@ value class VatRate(val vat: @pct Double) {
     return vat.formatAsPercentageUpToTwoDecimals(i18nConfiguration, whitespaceConfig)
   }
 
+  override fun toString(): String {
+    return "VatRate(vat=$vat)"
+  }
+
   companion object {
     val Zero: VatRate = VatRate(0.0.percent)
     val SevenPercent: VatRate = VatRate(7.0.percent)
@@ -79,5 +89,28 @@ value class VatRate(val vat: @pct Double) {
 
     /** `vat * BasisPointsPerUnit` of a whole-basis-point rate misses the integer by the binary error of rate and product, far below this. */
     private const val BasisPointTolerance: Double = 1e-9
+
+    /**
+     * The rate of the fraction [vat]; a rate finer than a basis point is refused rather than silently rounded, so a tax calculation stays in integers.
+     */
+    operator fun invoke(vat: @pct Double): VatRate {
+      require(vat.isFinite()) { "VAT rate must be finite: $vat" }
+      require(vat in 0.0..1.0) { "VAT rate must lie between 0 and 1: $vat" }
+      val basisPoints: Int = (vat * BasisPointsPerUnit).roundToInt()
+      require(abs(vat * BasisPointsPerUnit - basisPoints) < BasisPointTolerance) { "VAT rate $vat is not a whole number of basis points" }
+      return VatRate(basisPoints)
+    }
+  }
+
+  internal object VatRateSerializer : KSerializer<VatRate> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("it.neckar.financial.currency.VatRate", PrimitiveKind.DOUBLE)
+
+    override fun serialize(encoder: Encoder, value: VatRate) {
+      encoder.encodeDouble(value.vat)
+    }
+
+    override fun deserialize(decoder: Decoder): VatRate {
+      return invoke(decoder.decodeDouble())
+    }
   }
 }

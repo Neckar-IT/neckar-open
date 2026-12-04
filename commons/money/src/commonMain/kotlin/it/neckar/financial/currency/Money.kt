@@ -40,6 +40,7 @@ import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
 import kotlin.jvm.JvmName
 import kotlin.math.abs
+import it.neckar.open.decimal.RoundingStrategy
 
 /**
  * An amount without a tax basis: a loan sum, a subsidy, an earning. A price is a [Net] or a [Gross]; a tax amount is a [Vat].
@@ -327,6 +328,26 @@ value class Money(override val cents: @ct Long) : MoneyAmount, Comparable<Money>
 // The euro value is a binary double: a half cent such as 1.005 lies on either side of it and rounds either way.
 private fun Double.toCents(rounding: RoundingStrategy): @ct Long {
   return (this * 100.0).roundInExactRange(rounding)
+}
+
+/**
+ * The exact sum of [cents] in any order: a partial sum may leave the range of `Long`, only a total outside it throws [ArithmeticException].
+ */
+internal fun <T> List<T>.sumExactly(cents: (T) -> Long): Long {
+  var sum = 0L
+  // Counts how often the running sum wrapped past Long.MAX_VALUE (+1) or Long.MIN_VALUE (-1).
+  var wraps = 0L
+  forEach { element ->
+    val summand = cents(element)
+    val next = sum + summand
+    if (summand > 0 && next < sum) wraps++
+    if (summand < 0 && next > sum) wraps--
+    sum = next
+  }
+  if (wraps != 0L) {
+    throw ArithmeticException("Sum of $size amounts leaves the range of Long")
+  }
+  return sum
 }
 
 internal fun Long.timesExact(factor: Int): Long {

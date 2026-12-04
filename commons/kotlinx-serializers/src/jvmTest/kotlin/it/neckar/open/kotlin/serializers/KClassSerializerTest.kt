@@ -50,14 +50,14 @@ class KClassSerializerTest {
 
   @Test
   fun testIt() {
-    roundTrip(String::class, KClassSerializer) {
+    roundTrip(String::class, KClassSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "java.lang.String"
       """.trimIndent()
     }
 
-    roundTrip(KClassSerializerTest::class, KClassSerializer) {
+    roundTrip(KClassSerializerTest::class, KClassSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "it.neckar.open.kotlin.serializers.KClassSerializerTest"
@@ -67,7 +67,7 @@ class KClassSerializerTest {
 
   @Test
   fun testInnerClass() {
-    roundTrip(MyFoo::class, KClassSerializer) {
+    roundTrip(MyFoo::class, KClassSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       $$"""
         "it.neckar.open.kotlin.serializers.KClassSerializerTest$MyFoo"

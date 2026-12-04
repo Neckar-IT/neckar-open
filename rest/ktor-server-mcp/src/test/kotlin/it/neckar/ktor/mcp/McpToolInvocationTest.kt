@@ -45,11 +45,11 @@ import it.neckar.open.authorization.Capability
 import it.neckar.open.authorization.CoreCapability
 import it.neckar.open.authorization.UserCapabilities
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.tenancy.Tenant
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.rest.test.testApplicationWithBuildTimeout
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import org.junit.jupiter.api.Test
 
@@ -125,7 +125,7 @@ class McpToolInvocationTest {
   private suspend fun ApplicationTestBuilder.withMcpClient(caller: TestCaller, block: suspend (Client) -> Unit) {
     val invocation = McpToolInvocation(callerResolver = { caller }, isRefusedInput = { it is FrozenException })
     application {
-      installJsonWithMcpMessages {}
+      installJsonWithMcpMessages(JsonFormat.Wire)
       McpRouting(
         serverName = McpServerName("example"),
         serverTitle = McpServerTitle("Example Server"),
@@ -135,7 +135,7 @@ class McpToolInvocationTest {
         instructions = null,
         prompts = emptyList(),
       ) { call ->
-        val registrar = McpToolRegistrar(this, call, invocation, Json)
+        val registrar = McpToolRegistrar(this, call, invocation, JsonFormat.Wire)
         registrar.tool(ReadTool, "Reads.", access.read, ToolSchema()) { _, _ -> registrar.read(Answer("read"), Answer.serializer()) }
         registrar.tool(CreateTool, "Creates.", access.create, ToolSchema()) { _, _ -> registrar.written(Answer("created"), Answer.serializer(), "id-1") }
         registrar.tool(ChangeTool, "Changes.", access.change, ToolSchema()) { _, _ -> registrar.written(Answer("changed"), Answer.serializer(), "id-1") }

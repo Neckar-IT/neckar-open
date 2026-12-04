@@ -30,6 +30,7 @@ package it.neckar.financial.priced
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.PriceWithProfit
+import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.quote.Visibility
@@ -46,7 +47,7 @@ object PricedElementsExample {
         amount = 10.0,
         relevance = Tags.empty,
         visibility = Visibility.Public,
-        vatRate = VatRate.NineteenPercent,
+        vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
       )
       item(
         headline = "Lichtschalter",
@@ -54,7 +55,7 @@ object PricedElementsExample {
         amount = 5.0,
         relevance = Tags.empty,
         visibility = Visibility.Public,
-        vatRate = VatRate.NineteenPercent,
+        vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
       )
     }
   }
@@ -69,7 +70,7 @@ object PricedElementsExample {
         amount = 20.0,
         relevance = Tags.empty,
         visibility = Visibility.Public,
-        vatRate = VatRate.Zero,
+        vatCategory = VatCategory.ZeroRated,
       )
     }
   }
@@ -77,10 +78,10 @@ object PricedElementsExample {
   val mixedVatRates: PricedElements = PricedElements {
     section("Elektroinstallation") {
       visibility = Visibility.Public
-      netItem("Verteilerschrank", 1_234.57.euroNet, VatRate.NineteenPercent)
-      netItem("Leitungen", 89.13.euroNet, VatRate.NineteenPercent)
-      netItem("Reparatur Bestandsanlage", 456.79.euroNet, VatRate.SevenPercent)
-      netItem("Wartungspauschale", 77.77.euroNet, VatRate.SevenPercent)
+      netItem("Verteilerschrank", 1_234.57.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Leitungen", 89.13.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Reparatur Bestandsanlage", 456.79.euroNet, VatCategory.StandardRate(VatRate.SevenPercent))
+      netItem("Wartungspauschale", 77.77.euroNet, VatCategory.StandardRate(VatRate.SevenPercent))
     }
   }
 
@@ -90,9 +91,9 @@ object PricedElementsExample {
   val withCreditItems: PricedElements = PricedElements {
     section("Elektroinstallation") {
       visibility = Visibility.Public
-      netItem("Steckdosen", 302.55.euroNet, VatRate.NineteenPercent)
-      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-74.50).euroNet, VatRate.NineteenPercent)
-      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-32.25).euroNet, VatRate.NineteenPercent)
+      netItem("Steckdosen", 302.55.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-74.50).euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-32.25).euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
     }
   }
 
@@ -105,9 +106,9 @@ object PricedElementsExample {
     discountPercentage = 7.0.percent
     section("Elektroinstallation") {
       visibility = Visibility.Public
-      netItem("Steckdosen", 302.55.euroNet, VatRate.NineteenPercent)
-      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-74.50).euroNet, VatRate.NineteenPercent)
-      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-32.25).euroNet, VatRate.NineteenPercent)
+      netItem("Steckdosen", 302.55.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-74.50).euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-32.25).euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
     }
   }
 
@@ -118,9 +119,9 @@ object PricedElementsExample {
     discountPercentage = 7.0.percent
     section("Elektroinstallation") {
       visibility = Visibility.Public
-      netItem("Verteilerschrank", 1_234.57.euroNet, VatRate.NineteenPercent)
-      netItem("Leitungen", 89.13.euroNet, VatRate.NineteenPercent)
-      netItem("Reparatur Bestandsanlage", 456.79.euroNet, VatRate.SevenPercent)
+      netItem("Verteilerschrank", 1_234.57.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Leitungen", 89.13.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Reparatur Bestandsanlage", 456.79.euroNet, VatCategory.StandardRate(VatRate.SevenPercent))
     }
   }
 
@@ -131,8 +132,8 @@ object PricedElementsExample {
   val twoItemsWithRoundingDivergence: PricedElements = PricedElements {
     section("Elektroinstallation") {
       visibility = Visibility.Public
-      netItem("Steckdose", 42.03.euroNet, VatRate.NineteenPercent)
-      netItem("Steckdose", 42.03.euroNet, VatRate.NineteenPercent)
+      netItem("Steckdose", 42.03.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Steckdose", 42.03.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
     }
   }
 
@@ -143,39 +144,39 @@ object PricedElementsExample {
   val fifteenItems: PricedElements = PricedElements {
     section("Wohnzimmer") {
       visibility = Visibility.Public
-      netItem("Schuko-Steckdose", 49.95.euroNet, VatRate.NineteenPercent)
-      netItem("Schuko-Steckdose", 49.95.euroNet, VatRate.NineteenPercent)
-      netItem("Schuko-Steckdose", 49.95.euroNet, VatRate.NineteenPercent)
-      netItem("Zusatzinstallation Außenbereich", 189.00.euroNet, VatRate.NineteenPercent)
-      netItem("Zusatzposition Kabelkanal", 68.50.euroNet, VatRate.NineteenPercent, amount = 2.0)
-      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-74.50).euroNet, VatRate.NineteenPercent)
-      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-32.25).euroNet, VatRate.NineteenPercent)
+      netItem("Schuko-Steckdose", 49.95.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Schuko-Steckdose", 49.95.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Schuko-Steckdose", 49.95.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Zusatzinstallation Außenbereich", 189.00.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Zusatzposition Kabelkanal", 68.50.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent), amount = 2.0)
+      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-74.50).euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Gutschrift nicht platzierte Inklusiv-Installation", (-32.25).euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
     }
     section("Ausstattung") {
       visibility = Visibility.Public
-      netItem("Rauchwarnmelder", 202.90.euroNet, VatRate.NineteenPercent)
-      netItem("Bewegungsmelder", 139.50.euroNet, VatRate.NineteenPercent)
-      netItem("Dimmer", 157.50.euroNet, VatRate.NineteenPercent)
-      netItem("Unterverteilung", 233.00.euroNet, VatRate.NineteenPercent)
-      netItem("Netzwerkdosen", 159.90.euroNet, VatRate.NineteenPercent)
-      netItem("Klingelanlage", 140.95.euroNet, VatRate.NineteenPercent)
-      netItem("Außenleuchten", 149.13.euroNet, VatRate.NineteenPercent)
-      netItem("Kabeltrassen", 142.19.euroNet, VatRate.NineteenPercent)
+      netItem("Rauchwarnmelder", 202.90.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Bewegungsmelder", 139.50.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Dimmer", 157.50.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Unterverteilung", 233.00.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Netzwerkdosen", 159.90.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Klingelanlage", 140.95.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Außenleuchten", 149.13.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
+      netItem("Kabeltrassen", 142.19.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
     }
   }
 
   val onlyZeroVat: PricedElements = PricedElements {
     section("PV-Anlage") {
       visibility = Visibility.Public
-      netItem("Solarmodule", 5_600.00.euroNet, VatRate.Zero)
-      netItem("Wechselrichter", 1_234.56.euroNet, VatRate.Zero)
+      netItem("Solarmodule", 5_600.00.euroNet, VatCategory.ZeroRated)
+      netItem("Wechselrichter", 1_234.56.euroNet, VatCategory.ZeroRated)
     }
   }
 
   val singleItem: PricedElements = PricedElements {
     section("Elektroinstallation") {
       visibility = Visibility.Public
-      netItem("Verteilerschrank", 1_234.57.euroNet, VatRate.NineteenPercent)
+      netItem("Verteilerschrank", 1_234.57.euroNet, VatCategory.StandardRate(VatRate.NineteenPercent))
     }
   }
 
@@ -200,13 +201,13 @@ object PricedElementsExample {
  * Adds a public item whose net price is exactly [netPricePerElement] multiplied by [amount] — no profit surcharge, no factor.
  */
 @IgnorableReturnValue
-private fun PricedSectionBuilder.netItem(headline: String, netPricePerElement: Money.Net, vatRate: VatRate, amount: Double = 1.0): PricedItemBuilder {
+private fun PricedSectionBuilder.netItem(headline: String, netPricePerElement: Money.Net, vatCategory: VatCategory, amount: Double = 1.0): PricedItemBuilder {
   return item(
     headline = headline,
     priceForOneElement = PriceWithProfit.noProfit(netPricePerElement),
     amount = amount,
     relevance = Tags.empty,
     visibility = Visibility.Public,
-    vatRate = vatRate,
+    vatCategory = vatCategory,
   )
 }

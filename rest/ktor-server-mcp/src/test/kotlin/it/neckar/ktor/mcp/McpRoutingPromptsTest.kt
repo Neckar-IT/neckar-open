@@ -41,6 +41,7 @@ import io.modelcontextprotocol.kotlin.sdk.types.PromptArgument
 import io.modelcontextprotocol.kotlin.sdk.types.TextContent
 import it.neckar.ktor.configure
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.rest.test.testApplicationWithBuildTimeout
 import org.junit.jupiter.api.Test
@@ -57,7 +58,7 @@ class McpRoutingPromptsTest {
   @Test
   fun `initialize names the instructions and prompts-get renders the message`() = testApplicationWithBuildTimeout {
     application {
-      installJsonWithMcpMessages {}
+      installJsonWithMcpMessages(JsonFormat.Wire)
       McpRouting(
         serverName = McpServerName("example"),
         serverTitle = McpServerTitle("Example Server"),

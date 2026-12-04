@@ -38,7 +38,7 @@ class UrlInlineSerializerTest {
 
   @Test
   fun testInline() {
-    roundTrip(Foo("bar", it.neckar.open.http.Url.absolute("https://www.google.com"))) {
+    roundTrip(Foo("bar", it.neckar.open.http.Url.absolute("https://www.google.com")), encoder = JsonFormat.WithDefaultsPretty) {
       // language=json
       """
           {

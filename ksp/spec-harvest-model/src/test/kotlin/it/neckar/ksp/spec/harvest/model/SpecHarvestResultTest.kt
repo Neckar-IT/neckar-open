@@ -29,7 +29,7 @@ package it.neckar.ksp.spec.harvest.model
 
 import assertk.*
 import assertk.assertions.*
-import kotlinx.serialization.json.Json
+import it.neckar.open.kotlin.serializers.JsonFormat
 import org.junit.jupiter.api.Test
 
 /**
@@ -67,15 +67,8 @@ class SpecHarvestResultTest {
       ),
     )
 
-    val json = Json {
-      prettyPrint = true
-      prettyPrintIndent = "  "
-      encodeDefaults = true
-      explicitNulls = false
-    }
-
     assertThat(
-      json.encodeToString(result)
+      JsonFormat.WithDefaultsPretty.encodeToString(result)
     ).isEqualTo(
       //language=JSON
       $$"""
@@ -88,6 +81,7 @@ class SpecHarvestResultTest {
               "type": "class",
               "modifiers": [],
               "superTypes": [],
+              "documentation": null,
               "annotations": [],
               "typeParameters": [],
               "properties": [],
@@ -100,6 +94,7 @@ class SpecHarvestResultTest {
               "type": "class",
               "modifiers": [],
               "superTypes": [],
+              "documentation": null,
               "annotations": [],
               "typeParameters": [],
               "properties": [],

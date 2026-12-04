@@ -29,21 +29,21 @@ package it.neckar.time.io
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.time.Millis
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 class MillisAsIsoDateTimeSerializerTest {
   @Test
   fun testNonFinite() {
     listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY).forEach { value ->
-      assertFailure { Json.encodeToString(MillisAsIsoDateTimeSerializer, Millis(value)) }
+      assertFailure { JsonFormat.Wire.encodeToString(MillisAsIsoDateTimeSerializer, Millis(value)) }
         .messageContains("as ISO date time")
     }
   }
 
   @Test
   fun testFinite() {
-    assertThat(Json.encodeToString(MillisAsIsoDateTimeSerializer, Millis(631351531531.0))).isEqualTo("\"1990-01-03T07:25:31.531Z\"")
+    assertThat(JsonFormat.Wire.encodeToString(MillisAsIsoDateTimeSerializer, Millis(631351531531.0))).isEqualTo("\"1990-01-03T07:25:31.531Z\"")
   }
 }

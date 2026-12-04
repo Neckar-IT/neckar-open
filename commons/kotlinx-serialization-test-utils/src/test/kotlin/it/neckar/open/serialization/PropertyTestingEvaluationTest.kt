@@ -40,8 +40,8 @@ import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.string
 import io.kotest.property.arbitrary.uuid
 import io.kotest.property.checkAll
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import kotlin.jvm.JvmInline
 import kotlin.uuid.Uuid
@@ -57,9 +57,7 @@ import kotlin.uuid.toKotlinUuid
  */
 class PropertyTestingEvaluationTest {
 
-  private val json = Json {
-    prettyPrint = false
-  }
+  private val json = JsonFormat.Wire
 
   @Serializable
   @JvmInline

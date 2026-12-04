@@ -29,6 +29,7 @@ package it.neckar.financial.priced
 
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.PriceWithProfit
+import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
 import it.neckar.financial.quote.Optionality
 import it.neckar.financial.quote.QuoteSums
@@ -110,22 +111,22 @@ data class PricedElements(
     return calculateSums(sumQuery).discount
   }
 
-  fun vats(sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): List<VatRate> {
-    return calculateSums(sumQuery).vatRates
+  fun vatCategories(sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): List<VatCategory> {
+    return calculateSums(sumQuery).vatCategories
   }
 
   /**
-   * The taxable base for [vatRate]: the discounted net of the items taxed at it.
+   * The taxable base for [vatCategory]: the discounted net of the items taxed in it.
    */
-  fun netSumAssociatedWithVAT(vatRate: VatRate, sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): @EUR Money.Net {
-    return calculateSums(sumQuery).findLine(vatRate)?.net ?: Money.Net.Zero
+  fun netSumAssociatedWithVAT(vatCategory: VatCategory, sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): @EUR Money.Net {
+    return calculateSums(sumQuery).findLine(vatCategory)?.amounts?.net ?: Money.Net.Zero
   }
 
   /**
    * [QuoteSums.get] of the block for [sumQuery].
    */
-  operator fun get(vatRate: VatRate, sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): @EUR Money.Vat {
-    return calculateSums(sumQuery)[vatRate]
+  operator fun get(vatCategory: VatCategory, sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): @EUR Money.Vat {
+    return calculateSums(sumQuery)[vatCategory]
   }
 
   fun workingTimes(sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): Duration {
@@ -241,8 +242,8 @@ data class PricedElements(
       sums.vatBreakdown.forEach { line ->
         append(" ".repeat(indexLength + 1))
         append(" ".repeat(priceLength + amountLength))
-        append(line.vatRate.format(i18nConfiguration, WhitespaceConfig.Spaces).padEnd(headlineLength))
-        append(line.vatAmount.format(i18nConfiguration, WhitespaceConfig.Spaces).padStart(priceLength))
+        append(line.amounts.vatRate.format(i18nConfiguration, WhitespaceConfig.Spaces).padEnd(headlineLength))
+        append(line.amounts.vatAmount.format(i18nConfiguration, WhitespaceConfig.Spaces).padStart(priceLength))
         appendLine()
       }
 

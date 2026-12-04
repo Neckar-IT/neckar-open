@@ -44,7 +44,6 @@ kotlin {
 
         api(npm("react-redux", "9.2.0"))
         api(npm("redux", "5.0.1"))
-        implementation(libs.kotlinx.serialization.json)
       }
     }
 

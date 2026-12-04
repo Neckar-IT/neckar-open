@@ -32,8 +32,8 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 class TraceIdTest {
@@ -69,7 +69,7 @@ class TraceIdTest {
 
   @Test
   fun `the wire form is the bare hex string every OpenTelemetry tool expects`() {
-    roundTrip(TraceId("0af7651916cd43dd8448eb211c80319c")) {
+    roundTrip(TraceId("0af7651916cd43dd8448eb211c80319c"), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """"0af7651916cd43dd8448eb211c80319c""""
     }
@@ -81,6 +81,6 @@ class TraceIdTest {
    */
   @Test
   fun `decoding a malformed value fails instead of yielding a trace ID that points nowhere`() {
-    assertFailure { Json.decodeFromString(TraceId.serializer(), """"nonsense"""") }.isInstanceOf(IllegalArgumentException::class)
+    assertFailure { JsonFormat.Wire.decodeFromString(TraceId.serializer(), """"nonsense"""") }.isInstanceOf(IllegalArgumentException::class)
   }
 }

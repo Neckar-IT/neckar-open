@@ -50,17 +50,17 @@ class DoubleAsIsoDateTimeSerializerTest {
 
   @Test
   fun testJson() {
-    roundTrip(0.0, DoubleAsIsoDateTimeSerializer) {
+    roundTrip(0.0, DoubleAsIsoDateTimeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       """
         "1970-01-01T00:00:00.000Z"
       """.trimIndent()
     }
-    roundTrip(631351531531.0, DoubleAsIsoDateTimeSerializer) {
+    roundTrip(631351531531.0, DoubleAsIsoDateTimeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       """
         "1990-01-03T07:25:31.531Z"
       """.trimIndent()
     }
-    roundTrip(-631351531531.0, DoubleAsIsoDateTimeSerializer) {
+    roundTrip(-631351531531.0, DoubleAsIsoDateTimeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       """
         "1949-12-29T16:34:28.469Z"
       """.trimIndent()
@@ -69,7 +69,7 @@ class DoubleAsIsoDateTimeSerializerTest {
 
   @Test
   fun testClassNullable() {
-    roundTrip(TestClass(351531351.0), serializer()) {
+    roundTrip(TestClass(351531351.0), serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       """
         {
           "date" : "1970-01-05T01:38:51.351Z"
@@ -77,7 +77,7 @@ class DoubleAsIsoDateTimeSerializerTest {
       """.trimIndent()
     }
 
-    roundTrip(TestClass(null)) {
+    roundTrip(TestClass(null), encoder = JsonFormat.WithDefaultsPretty) {
       """{"date":null}"""
     }
   }
@@ -95,7 +95,7 @@ class DoubleAsIsoDateTimeSerializerTest {
       """.trimIndent()
     }
 
-    roundTrip(TestClass(null)) {
+    roundTrip(TestClass(null), encoder = JsonFormat.WithDefaultsPretty) {
       """{"date":null}"""
     }
   }

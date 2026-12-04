@@ -20,6 +20,7 @@ dependencies {
   api(libs.kotlinx.serialization.json)
 
   implementation(project(Projects.open.commons.kotlinLang))
+  implementation(project(Projects.open.commons.kotlinxSerializers))
   implementation(project(Projects.open.units.unit))
   implementation(project(Projects.open.commons.logging))
   implementation(libs.slf4j.api)

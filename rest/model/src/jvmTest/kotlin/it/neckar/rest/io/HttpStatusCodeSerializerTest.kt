@@ -30,6 +30,7 @@ package it.neckar.rest.io
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import io.ktor.http.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import kotlinx.serialization.descriptors.PrimitiveKind
 import org.junit.jupiter.api.Test
@@ -40,7 +41,7 @@ import org.junit.jupiter.api.Test
 class HttpStatusCodeSerializerTest {
   @Test
   fun testIt() {
-    roundTrip(HttpStatusCode.Forbidden, HttpStatusCodeSerializer) {
+    roundTrip(HttpStatusCode.Forbidden, HttpStatusCodeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         403

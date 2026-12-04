@@ -30,8 +30,8 @@ package it.neckar.rest.openapi
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotEqualTo
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.rest.version.ProtocolFingerprint
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -311,7 +311,7 @@ class OpenApiFingerprintTest {
 
   private val baseline: JsonObject = spec()
 
-  private val oAuth2Scheme: JsonObject = Json.decodeFromString(
+  private val oAuth2Scheme: JsonObject = JsonFormat.Wire.decodeFromString(
     JsonObject.serializer(),
     """{"oauth2":{"type":"oauth2","flows":{"authorizationCode":{"tokenUrl":"https://auth.neckar.it/token","x-scalar-client-id":"agents","scopes":{"openid":"OpenID"}}}}}""",
   )
@@ -342,7 +342,7 @@ class OpenApiFingerprintTest {
     componentsExtra: String = "",
     extraPaths: String = "",
     topLevelExtra: String = "",
-  ): JsonObject = Json.decodeFromString(
+  ): JsonObject = JsonFormat.Wire.decodeFromString(
     JsonObject.serializer(),
     """
     {

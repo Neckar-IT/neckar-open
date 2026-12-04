@@ -36,12 +36,12 @@ import it.neckar.heartbeat.HeartbeatState
 import it.neckar.ktor.client.createHttpClient
 import it.neckar.open.exceptions.PermissionDeniedException
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.version.Version
 import it.neckar.problem.ApplicationError
 import it.neckar.problem.toExpectedProblem
 import it.neckar.problem.toUnexpectedProblem
 import it.neckar.rest.version.RestProtocolVersionProblemException
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -56,7 +56,7 @@ class HttpClientHeartbeatCheckTest {
 
     val httpClient = createHttpClient(MockEngine { _: HttpRequestData ->
       respond(
-        content = Json.encodeToString(ApplicationError.serializer(), IllegalStateException("Uups").toUnexpectedProblem()),
+        content = JsonFormat.Wire.encodeToString(ApplicationError.serializer(), IllegalStateException("Uups").toUnexpectedProblem()),
         status = HttpStatusCode.BadRequest
       )
 
@@ -77,7 +77,7 @@ class HttpClientHeartbeatCheckTest {
 
     val httpClient = createHttpClient(MockEngine { _: HttpRequestData ->
       respond(
-        content = Json.encodeToString(ApplicationError.serializer(), IllegalStateException("not ready").toUnexpectedProblem()),
+        content = JsonFormat.Wire.encodeToString(ApplicationError.serializer(), IllegalStateException("not ready").toUnexpectedProblem()),
         status = HttpStatusCode.ServiceUnavailable,
       )
     }, "test-client") { }
@@ -93,7 +93,7 @@ class HttpClientHeartbeatCheckTest {
 
     val httpClient = createHttpClient(MockEngine { _: HttpRequestData ->
       respond(
-        content = Json.encodeToString(ApplicationError.serializer(), PermissionDeniedException("not allowed!").toUnexpectedProblem()),
+        content = JsonFormat.Wire.encodeToString(ApplicationError.serializer(), PermissionDeniedException("not allowed!").toUnexpectedProblem()),
         status = HttpStatusCode.Forbidden,
       )
     }, "test-client") { }
@@ -113,7 +113,7 @@ class HttpClientHeartbeatCheckTest {
 
     val httpClient = createHttpClient(MockEngine { _: HttpRequestData ->
       respond(
-        content = Json.encodeToString(
+        content = JsonFormat.Wire.encodeToString(
           ApplicationError.serializer(),
           RestProtocolVersionProblemException.invalidClientVersion(Version(1, 2, 3), Version(7, 9, 9)).toExpectedProblem()
         ),

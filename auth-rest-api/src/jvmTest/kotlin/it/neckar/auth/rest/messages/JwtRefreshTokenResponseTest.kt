@@ -27,6 +27,7 @@
  */
 package it.neckar.auth.rest.messages
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.rest.jwt.JwtToken
 import it.neckar.rest.jwt.JwtTokenPair
@@ -35,7 +36,7 @@ import org.junit.jupiter.api.Test
 class JwtRefreshTokenResponseTest {
   @Test
   fun testIt() {
-    roundTrip(JwtRefreshTokenResponse.good(JwtTokenPair(JwtToken("asdfasdfaccess"), JwtToken("asdfasdfrefresh")))) {
+    roundTrip(JwtRefreshTokenResponse.good(JwtTokenPair(JwtToken("asdfasdfaccess"), JwtToken("asdfasdfrefresh"))), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

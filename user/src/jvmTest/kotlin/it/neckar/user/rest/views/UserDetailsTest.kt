@@ -31,7 +31,7 @@ import it.neckar.contact.EmailAddress
 import it.neckar.open.authorization.CoreCapability
 import it.neckar.open.authorization.RoleLabel
 import it.neckar.open.authorization.UserCapabilities
-import it.neckar.open.kotlin.serializers.JsonInclusionStrategy
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.tenancy.Tenant
 import it.neckar.open.tenancy.TenantName
@@ -42,12 +42,6 @@ import it.neckar.uuid.parseUuid
 import org.junit.jupiter.api.Test
 
 class UserDetailsTest {
-  /**
-   * What the services serialize with — a field whose value equals a default would be missing from
-   * their JSON, so the test that pins the wire format has to skip defaults the same way.
-   */
-  private val ServiceInclusionStrategy: JsonInclusionStrategy = JsonInclusionStrategy.SkipDefaultsIncludeNulls
-
   @Test
   fun testJson() {
     roundTrip(
@@ -56,7 +50,7 @@ class UserDetailsTest {
         capabilities = UserCapabilities(setOf(CoreCapability.ReadData.key)),
         roleLabel = RoleLabel("owner"),
       ),
-      inclusionStrategy = ServiceInclusionStrategy,
+      encoder = JsonFormat.WirePretty,
     ) {
       //language=JSON
       """
@@ -87,7 +81,7 @@ class UserDetailsTest {
    */
   @Test
   fun `writes every field a product leaves empty`() {
-    roundTrip(user().toDetails(), inclusionStrategy = ServiceInclusionStrategy) {
+    roundTrip(user().toDetails(), encoder = JsonFormat.WirePretty) {
       //language=JSON
       """
         {

@@ -48,6 +48,7 @@ import io.opentelemetry.sdk.trace.SdkTracerProvider
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor
 import it.neckar.ktor.installJson
 import it.neckar.ktor.installOpenTelemetry
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
@@ -85,7 +86,7 @@ class StatusPagesRecordExceptionTest {
       application {
         installOpenTelemetry(openTelemetry)
         installStatusPages(logger)
-        installJson { }
+        installJson(JsonFormat.Wire)
         routing {
           post("/enqueue") {
             call.receive<EnqueueRequest>()

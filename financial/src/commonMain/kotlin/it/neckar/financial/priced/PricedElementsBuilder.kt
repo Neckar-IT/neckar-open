@@ -31,6 +31,7 @@ import it.neckar.commons.tags.Tag
 import it.neckar.commons.tags.Tags
 import it.neckar.commons.tags.toTagsOrEmpty
 import it.neckar.financial.currency.PriceWithProfit
+import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
 import it.neckar.financial.quote.Optionality
 import it.neckar.financial.quote.Visibility
@@ -70,10 +71,10 @@ class PricedElementsBuilder {
     factor: @pct Double = 1.0,
     relevance: Tags,
     visibility: Visibility,
-    vatRate: VatRate,
+    vatCategory: VatCategory,
     config: PricedItemBuilder.() -> Unit = {},
   ): PricedItemBuilder {
-    return pricedItem(headline, priceForOneElement, amount, factor, relevance, visibility, Optionality.Mandatory, vatRate, config)
+    return pricedItem(headline, priceForOneElement, amount, factor, relevance, visibility, Optionality.Mandatory, vatCategory, config)
       .also {
         add(it)
       }
@@ -81,8 +82,8 @@ class PricedElementsBuilder {
 
   @IgnorableReturnValue
   @PricedDsl
-  fun item(headline: String, priceForOneElement: PriceWithProfit, amount: Double = 1.0, factor: @pct Double = 1.0, relevance: Tag, visibility: Visibility, vatRate: VatRate, config: PricedItemBuilder.() -> Unit = {}): PricedItemBuilder {
-    return item(headline, priceForOneElement, amount, factor, relevance.toTagsOrEmpty(), visibility, vatRate, config)
+  fun item(headline: String, priceForOneElement: PriceWithProfit, amount: Double = 1.0, factor: @pct Double = 1.0, relevance: Tag, visibility: Visibility, vatCategory: VatCategory, config: PricedItemBuilder.() -> Unit = {}): PricedItemBuilder {
+    return item(headline, priceForOneElement, amount, factor, relevance.toTagsOrEmpty(), visibility, vatCategory, config)
   }
 
   fun build(): PricedElements {

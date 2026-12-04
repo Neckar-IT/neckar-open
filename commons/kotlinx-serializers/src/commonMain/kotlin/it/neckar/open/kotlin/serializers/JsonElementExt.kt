@@ -27,9 +27,7 @@
  */
 package it.neckar.open.kotlin.serializers
 
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonBuilder
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -76,42 +74,8 @@ fun JsonObjectBuilder.putNotEmpty(key: String, value: JsonObject) {
 }
 
 /**
- * JSON instance with pretty print enabled
- */
-val JsonPretty: Json = Json {
-  defaultJsonConfiguration(inclusionStrategy = JsonInclusionStrategy.SkipDefaultsIncludeNulls)
-}
-
-/**
  * Pretty prints the JSON element
  */
 fun JsonElement.toStringPretty(): String {
-  return JsonPretty.encodeToString(JsonElement.serializer(), this)
+  return JsonFormat.WirePretty.encodeToString(JsonElement.serializer(), this)
 }
-
-/**
- * Default properties for JSON Serialization.
- *
- * A parser for a foreign API configures its own tolerant [Json] instead.
- */
-fun JsonBuilder.defaultJsonConfiguration(
-  /**
-   * Pretty print enabled
-   */
-  prettyPrintEnabled: Boolean = true,
-  /**
-   * Defines which values are encoded
-   */
-  inclusionStrategy: JsonInclusionStrategy = JsonInclusionStrategy.EncodeDefaultsIncludeNulls,
-) {
-  prettyPrint = prettyPrintEnabled
-  // kotlinx rejects a non-default prettyPrintIndent unless prettyPrint is on, so only set it then.
-  if (prettyPrintEnabled) {
-    prettyPrintIndent = "  "
-  }
-
-  this.encodeDefaults = inclusionStrategy.encodeDefaults
-  this.explicitNulls = inclusionStrategy.explicitNulls
-  this.ignoreUnknownKeys = false
-}
-

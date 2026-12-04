@@ -29,14 +29,14 @@ package it.neckar.rest.openapi.transform
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.isJsonEqualTo
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Test
 
 class OpenApiDocumentTest {
   private val document: OpenApiDocument = OpenApiDocument(
-    Json.parseToJsonElement(
+    JsonFormat.Wire.parseToJsonElement(
       //language=JSON
       $$"""
         {

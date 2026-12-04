@@ -29,6 +29,7 @@ package it.neckar.rest.pagination
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.rest.RestResponse
 import kotlinx.serialization.SerialName
@@ -51,7 +52,7 @@ class PaginatedResponseTest {
     assertThat(response.isGood).isTrue()
     assertThat(response.asGood().data).isEqualTo(listOf("a", "b", "c"))
 
-    roundTrip(response, MyFooResponse.serializer()) {
+    roundTrip(response, MyFooResponse.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -77,7 +78,7 @@ class PaginatedResponseTest {
     assertThat(response.isGood).isTrue()
     assertThat(response.asGood().data).isEqualTo(listOf("a", "b", "c"))
 
-    roundTrip(response, MyFooResponse.serializer()) {
+    roundTrip(response, MyFooResponse.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

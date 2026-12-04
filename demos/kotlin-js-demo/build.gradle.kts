@@ -4,6 +4,8 @@ import it.neckar.gradle.JsTargetType
 import it.neckar.gradle.JsTestMode
 import it.neckar.gradle.WebpackModuleType
 import it.neckar.gradle.executableJsApplication
+import it.neckar.projects.Projects
+import it.neckar.projects.project
 
 plugins {
   kotlinMultiPlatform
@@ -25,8 +27,8 @@ kotlin {
   sourceSets {
     val commonMain by getting {
       dependencies {
+        implementation(project(Projects.open.commons.kotlinxSerializers))
         implementation(libs.kotlinx.serialization.json)
-        //implementation(libs.kotlinx.serialization.json)
       }
     }
     val jsMain by getting {

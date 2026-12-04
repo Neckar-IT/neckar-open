@@ -31,9 +31,9 @@ import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.resources.getResourceSafe
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
 
@@ -43,7 +43,7 @@ import org.junit.jupiter.api.TestFactory
  */
 class SlugTest {
 
-  private val corpus: Corpus = Json.decodeFromString(javaClass.getResourceSafe("/Slug.cases.json").readText())
+  private val corpus: Corpus = JsonFormat.Wire.decodeFromString(javaClass.getResourceSafe("/Slug.cases.json").readText())
 
   @TestFactory
   fun `Slug decides every conformance case`(): List<DynamicTest> = corpus.cases.map { case ->

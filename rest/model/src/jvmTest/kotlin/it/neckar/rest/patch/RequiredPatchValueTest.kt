@@ -29,12 +29,11 @@ package it.neckar.rest.patch
 
 import assertk.*
 import assertk.assertions.*
-import it.neckar.open.kotlin.serializers.JsonInclusionStrategy
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.test.utils.isJsonEqualTo
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 /**
@@ -45,7 +44,7 @@ import org.junit.jupiter.api.Test
  */
 class RequiredPatchValueTest {
 
-  private val json = JsonInclusionStrategy.Default.json()
+  private val json = JsonFormat.WirePretty
 
   @Serializable
   private data class ConfigPatchRequest(
@@ -66,7 +65,7 @@ class RequiredPatchValueTest {
 
   @Test
   fun `encoding a Keep is refused, so no document is written that cannot be read back`() {
-    val encodingDefaults = Json { encodeDefaults = true }
+    val encodingDefaults = JsonFormat.WithDefaults
 
     assertFailure { encodingDefaults.encodeToString(ConfigPatchRequest()) }
       .messageContains("Cannot serialize RequiredPatchValue.Keep, which stands for an absent field")
@@ -134,7 +133,7 @@ class RequiredPatchValueTest {
         maxRetries = RequiredPatchValue.Update(5),
         enabled = RequiredPatchValue.Update(true),
       ),
-      inclusionStrategy = JsonInclusionStrategy.Default,
+      encoder = JsonFormat.WirePretty,
     ) {
       //language=JSON
       $$"""
@@ -155,7 +154,7 @@ class RequiredPatchValueTest {
         maxRetries = RequiredPatchValue.Keep,
         enabled = RequiredPatchValue.Keep,
       ),
-      inclusionStrategy = JsonInclusionStrategy.Default,
+      encoder = JsonFormat.WirePretty,
     ) {
       //language=JSON
       $$"""
@@ -172,7 +171,7 @@ class RequiredPatchValueTest {
         maxRetries = RequiredPatchValue.Keep,
         enabled = RequiredPatchValue.Update(false),
       ),
-      inclusionStrategy = JsonInclusionStrategy.Default,
+      encoder = JsonFormat.WirePretty,
     ) {
       //language=JSON
       $$"""

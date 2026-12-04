@@ -74,7 +74,7 @@ class JsonObjectRoundTripTest {
   @ParameterizedTest
   @MethodSource("cases")
   fun `the case survives the JSON round trip`(case: JsonObjectCases.Case) {
-    roundTrip(JsonObjectCases.Envelope(case.value)) { null }
+    roundTrip(JsonObjectCases.Envelope(case.value), encoder = JsonFormat.WithDefaultsPretty) { null }
   }
 
   @ParameterizedTest
@@ -89,7 +89,7 @@ class JsonObjectRoundTripTest {
 
   @Test
   fun `an empty free form area serializes as an empty object`() {
-    roundTrip(SensorReading(sensorId = "temp-01", celsius = 21.5)) {
+    roundTrip(SensorReading(sensorId = "temp-01", celsius = 21.5), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -131,7 +131,7 @@ class JsonObjectRoundTripTest {
       },
     )
 
-    roundTrip(reading) {
+    roundTrip(reading, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -197,7 +197,7 @@ class JsonObjectRoundTripTest {
   fun `arrays at the top level of a nested value are kept`() {
     val extra = JsonObject(mapOf("samples" to buildJsonArray { add(1); add(2); add(3) }))
 
-    roundTrip(SensorReading(sensorId = "temp-01", celsius = 21.5, extra = extra)) {
+    roundTrip(SensorReading(sensorId = "temp-01", celsius = 21.5, extra = extra), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

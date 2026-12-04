@@ -27,6 +27,7 @@
  */
 package it.neckar.auth.rest.messages
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.rest.jwt.JwtToken
 import it.neckar.rest.jwt.JwtTokenPair
@@ -36,7 +37,7 @@ import org.junit.jupiter.api.Test
 class LoginResponseTest {
   @Test
   fun testIt() {
-    roundTrip(LoginResponse.good(LoginResponseData(UserLoginName("test"), JwtTokenPair(JwtToken("asdfasdfaccess"), JwtToken("asdfasdfrefresh"))))) {
+    roundTrip(LoginResponse.good(LoginResponseData(UserLoginName("test"), JwtTokenPair(JwtToken("asdfasdfaccess"), JwtToken("asdfasdfrefresh")))), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -55,7 +56,7 @@ class LoginResponseTest {
 
   @Test
   fun testInvalidCredentials() {
-    roundTrip(LoginResponse.invalidCredentials()) {
+    roundTrip(LoginResponse.invalidCredentials(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -67,7 +68,7 @@ class LoginResponseTest {
 
   @Test
   fun testUserDisabled() {
-    roundTrip(LoginResponse.userDisabled()) {
+    roundTrip(LoginResponse.userDisabled(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

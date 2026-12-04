@@ -39,17 +39,17 @@ import org.junit.jupiter.api.Test
 class MillisAsIsoDateTimeSerializerTest {
   @Test
   fun testJson() {
-    roundTrip(Millis(0.0), MillisAsIsoDateTimeSerializer) {
+    roundTrip(Millis(0.0), MillisAsIsoDateTimeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       """
         "1970-01-01T00:00:00.000Z"
       """.trimIndent()
     }
-    roundTrip(Millis(631351531531.0), MillisAsIsoDateTimeSerializer) {
+    roundTrip(Millis(631351531531.0), MillisAsIsoDateTimeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       """
         "1990-01-03T07:25:31.531Z"
       """.trimIndent()
     }
-    roundTrip(Millis(-631351531531.0), MillisAsIsoDateTimeSerializer) {
+    roundTrip(Millis(-631351531531.0), MillisAsIsoDateTimeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       """
         "1949-12-29T16:34:28.469Z"
       """.trimIndent()
@@ -58,7 +58,7 @@ class MillisAsIsoDateTimeSerializerTest {
 
   @Test
   fun testClassNullable() {
-    roundTrip(TestClass(Millis(351531351.0)), serializer()) {
+    roundTrip(TestClass(Millis(351531351.0)), serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       """
         {
           "date" : "1970-01-05T01:38:51.351Z"
@@ -66,7 +66,7 @@ class MillisAsIsoDateTimeSerializerTest {
       """.trimIndent()
     }
 
-    roundTrip(TestClass(null)) {
+    roundTrip(TestClass(null), encoder = JsonFormat.WithDefaultsPretty) {
       """{"date":null}"""
     }
   }
@@ -84,7 +84,7 @@ class MillisAsIsoDateTimeSerializerTest {
       """.trimIndent()
     }
 
-    roundTrip(TestClass(null)) {
+    roundTrip(TestClass(null), encoder = JsonFormat.WithDefaultsPretty) {
       """{"date":null}"""
     }
   }

@@ -54,9 +54,9 @@ import it.neckar.ksp.ts.model.TsValueClass
 import it.neckar.ksp.ts.writeImports
 import it.neckar.ksp.ts.writeTypescriptDefinition
 import it.neckar.open.collections.fastForEach
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.SlowTest
 import it.neckar.open.test.utils.isEqualIgnoringWhitespacesEmptyLines
-import kotlinx.serialization.json.Json
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -131,7 +131,7 @@ class CollectTypesToExportFileVisitorTest {
       )
     )
 
-    typesListFile.writeText(Json.encodeToString(projectCollection))
+    typesListFile.writeText(JsonFormat.Wire.encodeToString(projectCollection))
 
     unitTestOptions = mapOf(
       KspPluginOptions.TypeScriptDefinitionGeneration.TypeScriptDefinitionFileName to "index.kspunittest.d.ts",

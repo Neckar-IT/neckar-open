@@ -25,36 +25,34 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-@file:Suppress("unused")
+package it.neckar.financial.currency
 
-package redux
+import kotlinx.serialization.Serializable
 
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.*
+/**
+ * The VAT of one category: its taxable amount, the VAT on it and the gross (BG-23 of an e-invoice, a tax line of a quote).
+ */
+@Serializable
+data class VatBreakdown(
+  val category: VatCategory,
+  val amounts: Money.WithVat,
+) {
+  init {
+    require(amounts.vatRate == category.rate) { "rate ${amounts.vatRate.vat} of the amounts differs from the rate ${category.rate.vat} of category ${category.code}" }
+  }
 
-val defaultJson = Json {
-  isLenient = true
-  ignoreUnknownKeys = true
-  allowSpecialFloatingPointValues = true
-  useArrayPolymorphism = true
-}
-
-@ExperimentalSerializationApi
-inline fun <reified A : RAction> serializeAction(action: A): String {
-  var obj = defaultJson.encodeToJsonElement(action) as JsonObject
-  obj = JsonObject(obj + ("type" to JsonPrimitive(A::class.simpleName)))
-  return defaultJson.encodeToString(obj)
-}
-
-@ExperimentalSerializationApi
-inline fun <reified A : RAction> deserializeAction(action: String): A? {
-  val obj = defaultJson.parseToJsonElement(action) as JsonObject
-  val type: String? = obj["type"]?.jsonPrimitive?.contentOrNull
-  return if (type == A::class.simpleName) {
-    defaultJson.decodeFromString(action)
-  } else {
-    null
+  companion object {
+    /**
+     * One breakdown per category over the nets of [items], sorted by rate and code; the VAT is computed once on the summed net of a category.
+     * Throws [ArithmeticException] when the sum of a category leaves the range of `Long` cents; a partial sum may leave it.
+     */
+    fun <T> of(items: List<T>, category: (T) -> VatCategory, net: (T) -> Money.Net): List<VatBreakdown> {
+      return items.groupBy(category)
+        .map { (itemCategory, itemsOfCategory) ->
+          val summedNet = Money.Net(itemsOfCategory.sumExactly { net(it).cents })
+          VatBreakdown(itemCategory, Money.WithVat(summedNet, itemCategory.rate))
+        }
+        .sortedWith(compareBy({ it.category.rate.basisPoints }, { it.category.code }))
+    }
   }
 }

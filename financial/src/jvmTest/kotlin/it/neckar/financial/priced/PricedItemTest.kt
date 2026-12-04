@@ -32,6 +32,7 @@ import assertk.assertions.*
 import it.neckar.commons.tags.Tag
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.PriceWithProfit
+import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.quote.Amount
@@ -54,7 +55,7 @@ class PricedItemTest {
       visibility = Visibility.Public,
       relevance = Tags.empty,
       optionality = Optionality.Optional,
-      vatRate = VatRate.NineteenPercent,
+      vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
     )
 
     assertThat(pricedItem.queryPricedElement(CalculationRelevanceQuery.allIncludingOptional)?.netPrice).isEqualTo(100.euroNet)
@@ -71,7 +72,7 @@ class PricedItemTest {
       factor = 100.percent,
       visibility = Visibility.Public,
       relevance = Tags.empty,
-      vatRate = VatRate.NineteenPercent,
+      vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
     )
     assertThat(pricedItem.queryPricedElement(CalculationRelevanceQuery.allIncludingOptional)?.netPrice).isEqualTo(110.0.euroNet)
   }
@@ -86,7 +87,7 @@ class PricedItemTest {
       factor = 50.percent,
       visibility = Visibility.Public,
       relevance = Tags.empty,
-      vatRate = VatRate.NineteenPercent,
+      vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
     )
 
     assertThat(pricedItem.sellingPrice).isEqualTo(300.0.euroNet)
@@ -105,7 +106,7 @@ class PricedItemTest {
       factor = 50.percent,
       visibility = Visibility.Public,
       relevance = Tags.empty,
-      vatRate = VatRate.NineteenPercent,
+      vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
       sellingPrice = 250.0.euroNet,
       netPrice = 200.0.euroNet,
     )
@@ -129,7 +130,7 @@ class PricedItemTest {
       factor = 50.percent,
       visibility = Visibility.Public,
       relevance = Tags.empty,
-      vatRate = VatRate.NineteenPercent,
+      vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
       sellingPrice = 250.0.euroNet,
     )
 
@@ -147,7 +148,7 @@ class PricedItemTest {
       factor = 50.percent,
       visibility = Visibility.Public,
       relevance = Tags.empty,
-      vatRate = VatRate.NineteenPercent,
+      vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
       sellingPrice = 250.0.euroNet,
       netPrice = 200.0.euroNet,
     )
@@ -182,7 +183,7 @@ class PricedItemTest {
       visibility = Visibility.Public,
       relevance = Tags(categoryDb1, categoryDb2),
       optionality = Optionality.Mandatory,
-      vatRate = VatRate.NineteenPercent,
+      vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
     )
 
     val pricedItem1 = PricedItem(
@@ -194,7 +195,7 @@ class PricedItemTest {
       visibility = Visibility.Public,
       relevance = Tags(categoryDb1),
       optionality = Optionality.Mandatory,
-      vatRate = VatRate.NineteenPercent,
+      vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
     )
 
     val sumItem0 = (3 * 100.0 * 1.1).euroNet

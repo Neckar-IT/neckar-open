@@ -7,16 +7,16 @@ interface KeycloakCredentials {
 }
 
 /** Every host of the local stack ends on it. */
-const LocalHostSuffix = ".localdev";
+const LocalHostSuffix = ".local.neckar.dev";
 
 /** Signs in every app of the local stack. */
-const LocalKeycloakOrigin = "https://auth.localdev";
+const LocalKeycloakOrigin = "https://auth.local.neckar.dev";
 
 /** Signs in every deployed app. */
 const ProductionKeycloakOrigin = "https://auth.neckar.it";
 
 /** The test user each realm of the local Keycloak holds: `LocalKeycloak.TestUsername` and `TestPassword` of the build logic. */
-const LocalTestUser: KeycloakCredentials = { username: "dev@auth.localdev", password: "dev-password" };
+const LocalTestUser: KeycloakCredentials = { username: "dev@auth.local.neckar.dev", password: "dev-password" };
 
 /**
  * Signs the user of [keycloakCredentials] in at Keycloak, to which the app at [baseUrl] leads every page without session,

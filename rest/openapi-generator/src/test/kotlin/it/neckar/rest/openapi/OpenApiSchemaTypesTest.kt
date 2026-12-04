@@ -34,12 +34,12 @@ import assertk.assertions.isNotEmpty
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import it.neckar.open.http.UrlParameterName
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.kotlin.serializers.JsonPath
 import it.neckar.open.kotlin.serializers.toStringPretty
 import it.neckar.open.serialization.atPath
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -139,7 +139,7 @@ class OpenApiSchemaTypesTest {
     )
     val jsonString = json.toStringPretty()
 
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val paths = jsonObject["paths"]!!.jsonObject
     val statusPath = paths["/api/status"]!!.jsonObject
     val getOperation = statusPath["get"]!!.jsonObject
@@ -179,7 +179,7 @@ class OpenApiSchemaTypesTest {
     )
     val jsonString = json.toStringPretty()
 
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val components = jsonObject.atPath(JsonPath("components", "schemas"))
 
     // Verify that discriminated schemas are generated for the Animal sealed interface
@@ -235,7 +235,7 @@ class OpenApiSchemaTypesTest {
     // Verify discriminated Vehicle schema is generated
     assertThat(jsonString.contains("Vehicle")).isEqualTo(true)
 
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val components = jsonObject.atPath(JsonPath("components", "schemas"))
 
     // Verify that discriminated schemas are generated for the Vehicle sealed interface

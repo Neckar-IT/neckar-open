@@ -27,6 +27,7 @@
  */
 package it.neckar.open.i18n
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
@@ -39,7 +40,8 @@ class TextKeySerializerTest {
   fun testTextKey() {
     roundTrip(
       TextKey("daKey", "daDefaultValue"),
-      TextKey.serializer()
+      TextKey.serializer(),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """

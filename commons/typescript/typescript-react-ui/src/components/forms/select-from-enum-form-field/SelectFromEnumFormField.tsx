@@ -18,20 +18,24 @@ interface SelectFromEnumFormFieldProps<T extends ZodObject> extends FormFieldBas
    * See {@link SelectFromEnum}.
    */
   enumName?: string;
+  /**
+   * See {@link SelectFromEnum}.
+   */
+  selectableValues?: readonly (string | number)[];
 }
 
 /**
  * Select Form Field explicitly for Enums
  */
 
-export function SelectFromEnumFormField<T extends ZodObject>({ enumName, ...rest }: SelectFromEnumFormFieldProps<T>): React.ReactElement {
+export function SelectFromEnumFormField<T extends ZodObject>({ enumName, selectableValues, ...rest }: SelectFromEnumFormFieldProps<T>): React.ReactElement {
   const extractedEnum = extractEnumFromFormSchema(rest.formSchema, rest.fieldName);
 
   return (
     <FormFieldBase
       {...rest}
       render={({ field, fieldState }) => (
-        <SelectFromEnum {...field} isInvalid={fieldState.invalid} enumObject={extractedEnum} enumName={enumName} />
+        <SelectFromEnum {...field} isInvalid={fieldState.invalid} enumObject={extractedEnum} enumName={enumName} selectableValues={selectableValues} />
       )}
     />
   );

@@ -50,9 +50,9 @@ import it.neckar.open.authorization.Capability
 import it.neckar.open.authorization.CoreCapability
 import it.neckar.open.authorization.UserCapabilities
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.rest.test.testApplicationWithBuildTimeout
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
 
@@ -90,7 +90,7 @@ class McpRoutingOAuthTest {
     val body = response.bodyAsText()
     // RFC 9728 names and plain URL strings, as an MCP client reads them.
     assertThat(body.replace(Regex("\\s"), "")).contains(""""resource":"http://localhost/api/mcp","authorization_servers":["https://auth.example/realms/example"]""")
-    assertThat(Json.decodeFromString<ProtectedResourceMetadata>(body)).isEqualTo(
+    assertThat(JsonFormat.Wire.decodeFromString<ProtectedResourceMetadata>(body)).isEqualTo(
       ProtectedResourceMetadata(
         resource = Url.Absolute("http://localhost/api/mcp"),
         authorizationServers = listOf(Url.Absolute("https://auth.example/realms/example")),
@@ -181,9 +181,7 @@ class McpRoutingOAuthTest {
           }
         }
       }
-      installJsonWithMcpMessages {
-        explicitNulls = true
-      }
+      installJsonWithMcpMessages(JsonFormat.Wire)
       McpRouting(
         serverName = McpServerName("example"),
         serverTitle = McpServerTitle("Example Server"),

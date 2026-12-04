@@ -59,6 +59,7 @@ class OpenProjects(
     val crypt: ConfiguredProject = multiplatform("crypt", ProjectRole.Library, Jvm, Js)
     val csv: ConfiguredProject = multiplatform("csv", ProjectRole.Library, Jvm, Js, WasmJs)
     val datetimeMinimal: ConfiguredProject = multiplatform("datetime-minimal", ProjectRole.Library, Jvm, Js, WasmJs)
+    val decimal: ConfiguredProject = multiplatform("decimal", ProjectRole.Library, Jvm, Js, WasmJs)
     val descriptors: ConfiguredProject = multiplatform("descriptors", ProjectRole.Library, Jvm, Js, WasmJs)
     val disposable: ConfiguredProject = multiplatform("disposable", ProjectRole.Library, Jvm, Js, WasmJs)
     val docker: ConfiguredProject = jvm("docker", ProjectRole.Library)
@@ -99,7 +100,7 @@ class OpenProjects(
     val kotlinResult: ConfiguredProject = jvm("kotlin-result", ProjectRole.Library)
     val kotlinxHtml: ConfiguredProject = multiplatform("kotlinx-html", ProjectRole.Library, Jvm, Js)
     val kotlinxSerializationTestUtils: ConfiguredProject = jvm("kotlinx-serialization-test-utils", ProjectRole.Library)
-    val kotlinxSerializers: ConfiguredProject = multiplatform("kotlinx-serializers", ProjectRole.Library, Jvm, Js, WasmJs)
+    val kotlinxSerializers: ConfiguredProject = multiplatform("kotlinx-serializers", ProjectRole.Library, Jvm, Js, WasmJs, LinuxX64)
     val license: ConfiguredProject = jvm("license", ProjectRole.Library)
     val lifeCycle: ConfiguredProject = multiplatform("life-cycle", ProjectRole.Library, Jvm, Js, WasmJs)
     val logging: ConfiguredProject = multiplatform("logging", ProjectRole.Library, Jvm, Js, WasmJs)
@@ -196,7 +197,7 @@ class OpenProjects(
   }
 
   class Units(parent: ConfiguredProject) : ConfiguredProject(parent, GradleProjectPath(":units"), ProjectType.Intermediate, ProjectRole.Container) {
-    val unit: ConfiguredProject = multiplatform("unit", ProjectRole.Library, Jvm, Js, WasmJs)
+    val unit: ConfiguredProject = multiplatform("unit", ProjectRole.Library, Jvm, Js, WasmJs, LinuxX64)
     val unitConversion: ConfiguredProject = multiplatform("unit-conversion", ProjectRole.Library, Jvm, Js, WasmJs)
     val unitUtils: ConfiguredProject = jvm("unit-utils", ProjectRole.Library)
   }

@@ -29,6 +29,7 @@ package it.neckar.rest.patch
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
@@ -63,7 +64,8 @@ class PatchableTest {
       UserPatch(
         name = Patchable.Update("John"),
         age = Patchable.Keep,
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """
@@ -81,7 +83,8 @@ class PatchableTest {
       UserPatch(
         name = Patchable.Keep,
         age = Patchable.Keep,
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """
@@ -99,7 +102,8 @@ class PatchableTest {
       UserPatch(
         name = Patchable.Delete,
         age = Patchable.Update(42),
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """
@@ -117,7 +121,8 @@ class PatchableTest {
       UserPatch(
         name = Patchable.Update("Jane"),
         age = Patchable.Delete,
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """
@@ -167,7 +172,8 @@ class PatchableTest {
       UserPatchWithRequired(
         username = PatchableRequired.Update("john_doe"),
         avatar = Patchable.Keep,
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """
@@ -185,7 +191,8 @@ class PatchableTest {
       UserPatchWithRequired(
         username = PatchableRequired.Keep,
         avatar = Patchable.Delete,
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """
@@ -273,13 +280,13 @@ class PatchableTest {
     val explicitUpdate = ExplicitPatch(name = Patchable.Update("John"))
 
     // Implicit: {"name":"John"}
-    roundTrip(implicitUpdate) {
+    roundTrip(implicitUpdate, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """{"name":"John"}""".trimIndent()
     }
 
     // Explicit: {"name":{"type":"Update","value":"John"}}
-    roundTrip(explicitUpdate) {
+    roundTrip(explicitUpdate, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """{"name":{"type":"Update","value":"John"}}""".trimIndent()
     }

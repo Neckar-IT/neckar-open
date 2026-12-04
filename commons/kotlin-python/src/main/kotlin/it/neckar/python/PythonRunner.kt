@@ -32,13 +32,13 @@ import it.neckar.logging.LoggerDelegate
 import it.neckar.open.file.requireIsDirectory
 import it.neckar.open.file.requireIsFile
 import it.neckar.open.kotlin.lang.ifInitialized
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.string.StringShortener
 import it.neckar.open.string.shorten
 import it.neckar.open.time.nowMillis
 import it.neckar.open.unit.si.ms
 import it.neckar.python.PythonRunner.PythonProcess
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -432,7 +432,7 @@ class PythonRunner(
      * brackets and split on `", "`.
      */
     fun String.parsePythonLineToStringList(): List<String> {
-      val pythonLineAsJsonArray = Json.parseToJsonElement(this) as JsonArray
+      val pythonLineAsJsonArray = JsonFormat.Wire.parseToJsonElement(this) as JsonArray
 
       fun JsonElement.parsePythonLineToList(): String {
         return when (this) {
@@ -449,7 +449,7 @@ class PythonRunner(
      * Every element has to be an object — an array of anything else throws instead of being skipped.
      */
     fun <T> String.parsePythonLineToObjectList(objectParser: (JsonObject) -> T): List<T> {
-      val pythonLineAsJsonArray = Json.parseToJsonElement(this) as JsonArray
+      val pythonLineAsJsonArray = JsonFormat.Wire.parseToJsonElement(this) as JsonArray
 
       fun JsonElement.parsePythonLineToList(): T {
         return when (this) {

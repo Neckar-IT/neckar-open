@@ -34,7 +34,7 @@ package it.neckar.projects.common
  * Environment-specific domains are derived from the production domain:
  * - Dev: "dev.app.turboangebot.de"
  * - Demo: "demo.app.turboangebot.de"
- * - Localdev: "app.turboangebot.localdev"
+ * - Localdev: "app.turboangebot.local.neckar.dev"
  *
  * The `productDeclaration { }` of the product generates one implementation per domain into the
  * Kotlin/JVM project that declares the product and into every module whose `serviceDeclaration { }`
@@ -87,7 +87,7 @@ interface DomainDescriptor {
 
   /**
    * The full local domain.
-   * Example: "app.turboangebot.localdev"
+   * Example: "app.turboangebot.local.neckar.dev"
    */
   val localhostDomain: Domain
     get() = Domain(LocalDev.host(localhostSubdomain))

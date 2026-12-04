@@ -31,9 +31,9 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import it.neckar.open.i18n.I18nConfiguration
 import it.neckar.open.kotlin.lang.WhitespaceConfig
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.resources.getResourceSafe
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
 
@@ -43,7 +43,7 @@ import org.junit.jupiter.api.TestFactory
  */
 class ScriptMoneyCorpusTest {
 
-  private val corpus: Corpus = Json.decodeFromString(javaClass.getResourceSafe("/scriptMoney.cases.json").readText())
+  private val corpus: Corpus = JsonFormat.Wire.decodeFromString(javaClass.getResourceSafe("/scriptMoney.cases.json").readText())
 
   @TestFactory
   fun `the tax and the gross of a net amount are the ones of the corpus`(): List<DynamicTest> = corpus.vat.map { case ->

@@ -32,12 +32,12 @@ import assertk.assertions.contains
 import assertk.assertions.isNotNull
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.kotlin.serializers.JsonPath
 import it.neckar.open.kotlin.serializers.toStringPretty
 import it.neckar.open.serialization.atPath
 import it.neckar.open.serialization.requiredKeys
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Test
 import it.neckar.rest.openapi.documentation.DocumentationProvider
@@ -84,7 +84,7 @@ class OpenApiComputedPropertyRequiredTest {
       .generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
     val jsonString = json.toStringPretty()
 
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val components = jsonObject.atPath(JsonPath("components", "schemas"))
 
     val schema = components.filterKeys { it.contains("ClassWithComputedProperty") }.values.first().jsonObject

@@ -31,9 +31,9 @@ import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.rest.ClientId
 import it.neckar.uuid.NanoId
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 class ClientIdResponseTest {
@@ -41,10 +41,10 @@ class ClientIdResponseTest {
   fun `json roundtrip with client id`() {
     val response = ClientIdResponse.good(ClientId(NanoId("ECg7BpWuYYZx92WppGHYy")))
 
-    val json = Json.encodeToString(response)
+    val json = JsonFormat.Wire.encodeToString(response)
     assertThat(json).contains("\"value\":\"ECg7BpWuYYZx92WppGHYy\"")
 
-    val deserialized = Json.decodeFromString<ClientIdResponse>(json)
+    val deserialized = JsonFormat.Wire.decodeFromString<ClientIdResponse>(json)
     assertThat(deserialized.asGood().data).isEqualTo(ClientId(NanoId("ECg7BpWuYYZx92WppGHYy")))
   }
 
@@ -52,8 +52,8 @@ class ClientIdResponseTest {
   fun `json roundtrip without client id`() {
     val response = ClientIdResponse.good(null)
 
-    val json = Json.encodeToString(response)
-    val deserialized = Json.decodeFromString<ClientIdResponse>(json)
+    val json = JsonFormat.Wire.encodeToString(response)
+    val deserialized = JsonFormat.Wire.decodeFromString<ClientIdResponse>(json)
     assertThat(deserialized.asGood().data).isNull()
   }
 }

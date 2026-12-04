@@ -29,6 +29,7 @@ package it.neckar.rest.openapi.transform
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.isJsonEqualTo
 import it.neckar.rest.RestResponse
 import it.neckar.rest.openapi.OpenApiJsonGenerator
@@ -37,7 +38,6 @@ import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.schema.SchemaDescriptor
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -202,7 +202,7 @@ class MergeRecurringBadResponseVariantsTest {
 
   @Test
   fun `a merged property named like a documentation key survives the merge`() {
-    val document = Json.parseToJsonElement(
+    val document = JsonFormat.Wire.parseToJsonElement(
       //language=JSON
       $$"""
         {
@@ -228,7 +228,7 @@ class MergeRecurringBadResponseVariantsTest {
 
   @Test
   fun `a recurring bad discriminator that names no class fails the generation`() {
-    val document = Json.parseToJsonElement(
+    val document = JsonFormat.Wire.parseToJsonElement(
       documentWithTwoGoneVariants(secondDescription = "The entity is gone").toString().replace("bad/Gone", "bad/Gone/Twice")
     ).jsonObject
 
@@ -240,7 +240,7 @@ class MergeRecurringBadResponseVariantsTest {
 
   @Test
   fun `a merged name carries the escaping of every component name`() {
-    val document = Json.parseToJsonElement(
+    val document = JsonFormat.Wire.parseToJsonElement(
       documentWithTwoGoneVariants(secondDescription = "The entity is gone").toString().replace("Gone", "Größe")
     ).jsonObject
 
@@ -249,7 +249,7 @@ class MergeRecurringBadResponseVariantsTest {
 
   @Test
   fun `a variant name answered by one response stays with it`() {
-    val document = Json.parseToJsonElement(
+    val document = JsonFormat.Wire.parseToJsonElement(
       //language=JSON
       $$"""
         {
@@ -283,7 +283,7 @@ class MergeRecurringBadResponseVariantsTest {
   }
 
   private fun documentWithTwoGoneVariants(secondDescription: String): JsonObject {
-    return Json.parseToJsonElement(
+    return JsonFormat.Wire.parseToJsonElement(
       //language=JSON
       $$"""
         {

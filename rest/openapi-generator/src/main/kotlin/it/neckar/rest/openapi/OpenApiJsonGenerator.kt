@@ -405,13 +405,11 @@ class OpenApiJsonGenerator(
       documentationProvider: DocumentationProvider,
       documentTransformers: List<OpenApiDocumentTransformer> = OpenApiDocumentTransformer.Defaults,
     ): OpenApiJsonGenerator {
-      val basePathParts = basePath.value.split("/").toSet()
+      val apiPrefix = basePath.apiPrefixSegments()
 
       return OpenApiJsonGenerator(
         operationIdProvider = { route ->
-          route.operationId ?: OperationIdGenerator.generateOperationId(route.method, route.path) {
-            basePathParts.contains(it)
-          }
+          route.operationId ?: OperationIdGenerator.generateOperationId(route.method, route.path, apiPrefix)
         },
         documentationProvider = documentationProvider,
         documentTransformers = documentTransformers,
@@ -420,7 +418,7 @@ class OpenApiJsonGenerator(
 
     /**
      * Creates a new instance with tags enabled. The tags are derived from the route
-     * path segments (first segment after skipping the [basePath] parts).
+     * path segments (first segment behind the API prefix [basePath]).
      *
      * Used by the ktor `OpenApiPlugin` to provide Scalar sidebar navigation.
      */
@@ -429,16 +427,15 @@ class OpenApiJsonGenerator(
       documentationProvider: DocumentationProvider,
       documentTransformers: List<OpenApiDocumentTransformer> = OpenApiDocumentTransformer.Defaults,
     ): OpenApiJsonGenerator {
-      val basePathParts = basePath.value.split("/").toSet()
-      val skipPrefixCondition: (String) -> Boolean = { basePathParts.contains(it) }
+      val apiPrefix = basePath.apiPrefixSegments()
 
       return OpenApiJsonGenerator(
         operationIdProvider = { route ->
-          route.operationId ?: OperationIdGenerator.generateOperationId(route.method, route.path, skipPrefixCondition)
+          route.operationId ?: OperationIdGenerator.generateOperationId(route.method, route.path, apiPrefix)
         },
         documentationProvider = documentationProvider,
         tagProvider = { route ->
-          route.tag ?: OpenApiTagGenerator.generateTag(route.path, skipPrefixCondition)
+          route.tag ?: OpenApiTagGenerator.generateTag(route.path, apiPrefix)
         },
         documentTransformers = documentTransformers,
       )

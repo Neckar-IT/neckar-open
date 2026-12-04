@@ -31,6 +31,7 @@ package it.neckar.timeline
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.time.TimeInstantExample
 import kotlinx.serialization.Serializable
@@ -201,7 +202,7 @@ class ValueTimelineTest {
 
   @Test
   fun testJsonEmpty() {
-    roundTrip(ValueTimeline.empty<TaxRate>()) {
+    roundTrip(ValueTimeline.empty<TaxRate>(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -213,7 +214,7 @@ class ValueTimelineTest {
 
   @Test
   fun testJsonRealistic() {
-    roundTrip(timeline) {
+    roundTrip(timeline, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

@@ -29,11 +29,11 @@ package it.neckar.rest
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.rest.draft.UsedBy
 import it.neckar.rest.draft.UsedByCount
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import org.junit.jupiter.api.Test
 
@@ -47,6 +47,7 @@ class ArchiveResponseTest {
     roundTrip(
       archived,
       ArchiveResponse.serializer(TestUsedByEntityType.serializer()),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """
@@ -74,6 +75,7 @@ class ArchiveResponseTest {
     roundTrip(
       alreadyArchived,
       ArchiveResponse.serializer(TestUsedByEntityType.serializer()),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """
@@ -90,6 +92,7 @@ class ArchiveResponseTest {
     roundTrip(
       notFound,
       ArchiveResponse.serializer(TestUsedByEntityType.serializer()),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """
@@ -105,14 +108,14 @@ class ArchiveResponseTest {
    */
   @Test
   fun `serializer resolved from the type argument keeps the enum serializer`() {
-    val json = Json.encodeToString(serializer<ArchiveResponse<TestUsedByEntityType>>(), archived)
+    val json = JsonFormat.Wire.encodeToString(serializer<ArchiveResponse<TestUsedByEntityType>>(), archived)
 
     assertThat(json).isEqualTo(
       """{"type":"good","usedBy":{"counts":[{"type":"Book","activeCount":2,"activeConfirmedCount":1,"activeDraftCount":1,"archivedCount":3}]}}""",
     )
-    assertThat(Json.decodeFromString<ArchiveResponse<TestUsedByEntityType>>(json)).isEqualTo(archived)
-    assertThat(Json.encodeToString<ArchiveResponse<TestUsedByEntityType>>(ArchiveResponse.alreadyArchived())).isEqualTo("""{"type":"bad/AlreadyArchived"}""")
-    assertThat(Json.encodeToString<ArchiveResponse<TestUsedByEntityType>>(ArchiveResponse.notFound())).isEqualTo("""{"type":"bad/NotFound"}""")
+    assertThat(JsonFormat.Wire.decodeFromString<ArchiveResponse<TestUsedByEntityType>>(json)).isEqualTo(archived)
+    assertThat(JsonFormat.Wire.encodeToString<ArchiveResponse<TestUsedByEntityType>>(ArchiveResponse.alreadyArchived())).isEqualTo("""{"type":"bad/AlreadyArchived"}""")
+    assertThat(JsonFormat.Wire.encodeToString<ArchiveResponse<TestUsedByEntityType>>(ArchiveResponse.notFound())).isEqualTo("""{"type":"bad/NotFound"}""")
   }
 
   @Serializable

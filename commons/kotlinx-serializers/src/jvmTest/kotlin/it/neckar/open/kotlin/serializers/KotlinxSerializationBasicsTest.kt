@@ -29,7 +29,6 @@ package it.neckar.open.kotlin.serializers
 
 import assertk.*
 import assertk.assertions.*
-import it.neckar.open.serialization.defaultJsonConfiguration
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.test.utils.isJsonEqualTo
 import kotlinx.serialization.SerialName
@@ -47,7 +46,7 @@ import org.junit.jupiter.api.Test
 class KotlinxSerializationBasicsTest {
   @Test
   fun testNonBackingFields() {
-    roundTrip(Example(a = 3, b = 4)) {
+    roundTrip(Example(a = 3, b = 4), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -62,10 +61,7 @@ class KotlinxSerializationBasicsTest {
 
   @Test
   fun testOverwriteFieldWithInitializer() {
-    val example = Json {
-      this.serializersModule = serializersModule
-      this.defaultJsonConfiguration(true)
-    }.decodeFromString<Example>(
+    val example = JsonFormat.Wire.decodeFromString<Example>(
       //language=JSON
       """
         {

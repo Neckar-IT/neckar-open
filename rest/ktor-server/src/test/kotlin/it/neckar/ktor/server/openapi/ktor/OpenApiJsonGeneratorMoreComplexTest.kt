@@ -34,6 +34,7 @@ import io.ktor.server.routing.*
 import io.ktor.server.testing.*
 import it.neckar.open.http.UrlParameterName
 import it.neckar.open.kotlin.serializers.AnySerializableRawSerializer
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.kotlin.serializers.toStringPretty
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.open.test.utils.isJsonEqualTo
@@ -43,7 +44,6 @@ import it.neckar.rest.openapi.OpenApiJsonGenerator
 import it.neckar.rest.openapi.OpenApiMetaData
 import it.neckar.rest.openapi.dsl.OpenApiRoute
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 /**
@@ -53,7 +53,7 @@ import org.junit.jupiter.api.Test
 class OpenApiJsonGeneratorMoreComplexTest {
   @Test
   fun testIt() {
-    val encoded = Json.encodeToJsonElement(AnySerializableRawSerializer, FooBar("daFoor", 17))
+    val encoded = JsonFormat.Wire.encodeToJsonElement(AnySerializableRawSerializer, FooBar("daFoor", 17))
 
     assertThat(encoded.toString()).isJsonEqualTo(
       //language=JSON

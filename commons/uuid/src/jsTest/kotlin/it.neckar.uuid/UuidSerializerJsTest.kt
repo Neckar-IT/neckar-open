@@ -29,6 +29,7 @@ package it.neckar.uuid
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
@@ -38,7 +39,7 @@ import kotlin.uuid.Uuid
 class UuidSerializerJsTest {
   @Test
   fun testSerialization() {
-    val json = kotlinx.serialization.json.Json.encodeToString(UuidSerializer, Uuid.parse("39efcc1a-67bf-2040-e7ab-3fc9f94731dc"))
+    val json = JsonFormat.Wire.encodeToString(UuidSerializer, Uuid.parse("39efcc1a-67bf-2040-e7ab-3fc9f94731dc"))
     assertThat(json).isEqualTo(""""39efcc1a-67bf-2040-e7ab-3fc9f94731dc"""")
   }
 }

@@ -36,11 +36,11 @@ import io.ktor.server.testing.*
 import it.neckar.ktor.AuthenticationRequirement
 import it.neckar.ktor.client.get
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.rest.openapi.OpenApiMetaData
 import it.neckar.rest.openapi.transform.OpenApiDocument
 import it.neckar.rest.openapi.transform.OpenApiDocumentTransformer
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -65,7 +65,7 @@ class OpenApiPluginDocumentTransformersTest {
       val response = client.get(Url.localhostHttp + url) {
         accept(ContentType.Application.Json)
       }
-      assertThat(Json.parseToJsonElement(response.bodyAsText()).jsonObject["x-marked"], url.value).isEqualTo(JsonPrimitive(true))
+      assertThat(JsonFormat.Wire.parseToJsonElement(response.bodyAsText()).jsonObject["x-marked"], url.value).isEqualTo(JsonPrimitive(true))
     }
   }
 

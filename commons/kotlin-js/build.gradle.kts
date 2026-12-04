@@ -41,6 +41,7 @@ kotlin {
     jsMain {
       dependencies {
         implementation(project.dependencies.platform(libs.kotlin.wrappers.bom))
+        implementation(project(Projects.open.commons.kotlinxSerializers))
       }
     }
 

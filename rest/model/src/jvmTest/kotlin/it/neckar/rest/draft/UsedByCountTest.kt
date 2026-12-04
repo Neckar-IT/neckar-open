@@ -27,6 +27,7 @@
  */
 package it.neckar.rest.draft
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
@@ -44,6 +45,7 @@ class UsedByCountTest {
         archivedCount = 3,
       ),
       UsedByCount.serializer(TestEntityType.serializer()),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """
@@ -66,6 +68,7 @@ class UsedByCountTest {
         activeCount = 5,
       ),
       UsedByCount.serializer(TestEntityType.serializer()),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """
@@ -91,6 +94,7 @@ class UsedByCountTest {
         archivedCount = 0,
       ),
       UsedByCount.serializer(TestEntityType.serializer()),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """

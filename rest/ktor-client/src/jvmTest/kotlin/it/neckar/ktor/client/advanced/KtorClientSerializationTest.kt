@@ -34,6 +34,7 @@ import io.ktor.http.content.*
 import io.ktor.serialization.kotlinx.*
 import io.ktor.util.reflect.*
 import it.neckar.open.kotlin.lang.requireNotNull
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.isJsonEqualTo
 import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.SerialName
@@ -63,13 +64,12 @@ class KtorClientSerializationTest {
   @SerialName("FooBar")
   private data class FooBar(val foo: String, val bar: Int) : FooBarInterface, FooBarInterfaceSealed
 
-  private val json = Json {
-  }
+  private val json: Json = JsonFormat.Wire
 
   /**
    * Contains the polymorphic mapping for [FooBarInterface]
    */
-  private val jsonWithPolymorphic = Json {
+  private val jsonWithPolymorphic: Json = Json(from = JsonFormat.Wire) {
     this.serializersModule = SerializersModule {
       polymorphic(FooBarInterface::class) {
         subclass(FooBar::class)

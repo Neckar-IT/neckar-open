@@ -32,7 +32,7 @@ describe("grafanaTraceObservabilityConfig", () => {
   it("links to the Explore page of the local monitoring host outside a production build", () => {
     const url = traceLinkTemplate();
 
-    expect(url.origin).toBe("https://monitoring.localdev");
+    expect(url.origin).toBe("https://monitoring.local.neckar.dev");
     expect(url.pathname).toBe("/explore");
     expect(url.searchParams.get("schemaVersion")).toBe("1");
     expect(url.searchParams.get("orgId")).toBe("1");

@@ -28,9 +28,9 @@
 package it.neckar.ktor.jwt.jwks
 
 import com.auth0.jwk.Jwk
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.kotlin.serializers.jsonTypeName
 import kotlin.jvm.JvmInline
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -104,7 +104,7 @@ class JwksDocument(
      * into a `401`. A message names the position and the JSON type, never the key material.
      */
     fun parse(raw: String): JwksDocument {
-      val keyElements: JsonArray = when (val declared: JsonElement? = Json.parseToJsonElement(raw).jsonObject["keys"]) {
+      val keyElements: JsonArray = when (val declared: JsonElement? = JsonFormat.Wire.parseToJsonElement(raw).jsonObject["keys"]) {
         null -> throw IllegalArgumentException("not a JWKS document: no 'keys' array")
         is JsonArray -> declared
         else -> throw IllegalArgumentException("not a JWKS document: 'keys' holds ${declared.jsonTypeName()} instead of an array")

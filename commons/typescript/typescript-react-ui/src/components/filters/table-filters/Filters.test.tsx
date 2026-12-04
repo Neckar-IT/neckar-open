@@ -13,7 +13,8 @@ import { NowProvider } from "@neckar-hub/typescript-react-utils/providers";
 import { ArchiveFilter, ConfirmationStatus } from "@neckar-hub/typescript-utils/openapi-types";
 import { render, screen, within } from "@test/test-utils";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
+import { next7Days } from "../../inputs/date-range";
 import { Filters } from "./Filters";
 import {
   archiveFilter,
@@ -83,7 +84,7 @@ function OrdersFilters({
     <NowProvider value={new Date(2026, 9, 5, 14, 30)}>
       <Filters
         primary={[
-          searchFilter(controller, { label: "Search orders" }),
+          searchFilter(controller, { label: "Search orders", maxLength: 100 }),
           enumFilter(controller, { param: "status", values: OrderStatus, label: "Status" }),
           enumSetFilter(controller, { param: "channels", values: OrderChannel, label: "Channels" }),
           dateTimeRangeFilter(controller, { from: "orderDateFrom", to: "orderDateTo", label: "Ordered" }),
@@ -138,6 +139,12 @@ describe("Filters", () => {
     for (const name of ["Total", "Customer", "Customer: Select"]) {
       expect(within(filters).queryByRole("button", { name })).not.toBeInTheDocument();
     }
+  });
+
+  it("limits the search field to the maxLength of searchFilter", () => {
+    render(<OrdersFilters />);
+
+    expect(screen.getByRole("textbox", { name: "Search orders" })).toHaveAttribute("maxlength", "100");
   });
 
   it("shows a set primary filter with its value and clears it through its X", async () => {
@@ -365,5 +372,49 @@ describe("Filters", () => {
     await user.click(within(screen.getByRole("dialog", { name: "Filters" })).getByRole("button", { name: "Reset" }));
 
     expect(params()).not.toHaveProperty("confirmationStatus");
+  });
+});
+
+describe("dateTimeRangeFilter", () => {
+  function DeclaredPresetFilter(): React.ReactElement {
+    const controller = useDataSliceControllerFromState<OrderParams>(orderParams);
+    return (
+      <NowProvider value={new Date(2026, 9, 5, 14, 30)}>
+        <Filters
+          primary={[dateTimeRangeFilter(controller, { from: "orderDateFrom", to: "orderDateTo", label: "Ordered", presets: [next7Days] })]}
+        />
+        <output data-testid="params">{JSON.stringify(controller.params)}</output>
+      </NowProvider>
+    );
+  }
+
+  it("sets the parameters from a declared preset", async () => {
+    const user = userEvent.setup();
+    render(<DeclaredPresetFilter />);
+
+    await user.click(screen.getByRole("button", { name: "Ordered" }));
+    expect(screen.queryByRole("button", { name: "Last 7 days" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Next 7 days" }));
+
+    expect(params()).toMatchObject({
+      orderDateFrom: new Date(2026, 9, 5).toISOString(),
+      orderDateTo: new Date(2026, 9, 11, 23, 59, 59, 999).toISOString(),
+    });
+  });
+
+  it("accepts presets only with both ends and at most three of them", () => {
+    type Options = Parameters<typeof dateTimeRangeFilter<OrderParams>>[1];
+    const oneSided = { from: "orderDateFrom", label: "Ordered" } as const;
+    const lowerWithPreset = { ...oneSided, presets: [next7Days] } as const;
+    const upperWithPreset = { to: "orderDateTo", label: "Ordered", presets: [next7Days] } as const;
+    const twoSided = { from: "orderDateFrom", to: "orderDateTo", label: "Ordered" } as const;
+    const fourPresets = { ...twoSided, presets: [next7Days, next7Days, next7Days, next7Days] } as const;
+    const threePresets = { ...twoSided, presets: [next7Days, next7Days, next7Days] } as const;
+
+    expectTypeOf(oneSided).toExtend<Options>();
+    expectTypeOf(lowerWithPreset).not.toExtend<Options>();
+    expectTypeOf(upperWithPreset).not.toExtend<Options>();
+    expectTypeOf(fourPresets).not.toExtend<Options>();
+    expectTypeOf(threePresets).toExtend<Options>();
   });
 });

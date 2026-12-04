@@ -29,10 +29,10 @@ package it.neckar.open.kotlin.serializers
 
 import it.neckar.open.collections.IntArray2
 import it.neckar.open.collections.fastForEach
-import it.neckar.open.kotlin.lang.fromBase64
-import it.neckar.open.kotlin.lang.toBase64
 import it.neckar.open.kotlin.bytearray.ByteArrayBuilder
 import it.neckar.open.kotlin.bytearray.ByteArrayReader
+import it.neckar.open.kotlin.lang.fromBase64
+import it.neckar.open.kotlin.lang.toBase64
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor

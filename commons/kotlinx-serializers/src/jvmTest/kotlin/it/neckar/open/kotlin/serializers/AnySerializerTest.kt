@@ -34,35 +34,35 @@ class AnySerializerTest {
   @Test
   fun testAny() {
 
-    roundTrip("asdf", AnySerializer) {
+    roundTrip("asdf", AnySerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "asdf"
       """
     }
 
-    roundTrip(8, AnySerializer) {
+    roundTrip(8, AnySerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         8
       """
     }
 
-    roundTrip(7.2, AnySerializer) {
+    roundTrip(7.2, AnySerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         7.2
       """
     }
 
-    roundTrip(true, AnySerializer) {
+    roundTrip(true, AnySerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         true
       """
     }
 
-    roundTrip(null, AnyNullableSerializer) {
+    roundTrip(null, AnyNullableSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         null

@@ -29,6 +29,7 @@ package it.neckar.rest.image
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
@@ -40,7 +41,7 @@ class Base64EncodedImageTest {
   fun testSerialization() {
     val image = Base64EncodedImage(Base64EncodedImage.ImageType.PNG, "binaryContent".toByteArray())
 
-    roundTrip(image) {
+    roundTrip(image, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "data:image/png;base64,YmluYXJ5Q29udGVudA=="

@@ -42,6 +42,7 @@ import it.neckar.common.featureflags.FeatureFlags
 import it.neckar.ktor.KtorRoutes
 import it.neckar.ktor.KtorService
 import it.neckar.ktor.client.installProtocolVersionHeader
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.version.VersionInformation
 import it.neckar.ktor.configure
 import it.neckar.ktor.configureFor
@@ -89,7 +90,7 @@ fun HttpClientConfig<out HttpClientEngineConfig>.setupTestClient(
 
   install(ContentNegotiation) {
     json(
-      Json {
+      Json(from = JsonFormat.Wire) {
         this.serializersModule = serializersModule
       }
     )
@@ -141,12 +142,10 @@ fun HttpMessageBuilder.refreshTokenCookie(refreshToken: JwtToken) {
 }
 
 /**
- * Installs basic JSON support - without any special configuration
+ * Installs JSON content negotiation with [JsonFormat.Wire], the format of every own service.
  */
 fun Application.installJsonSupportForTests() {
-  installJson {
-    serializersModule = SerializersModule { }
-  }
+  installJson(JsonFormat.Wire)
 }
 
 /**
@@ -180,7 +179,7 @@ fun assertRejectedWithoutToken(
   launchServiceInTest(service)
 
   val client = createClient {
-    install(ContentNegotiation) { json() }
+    install(ContentNegotiation) { json(JsonFormat.Wire) }
     expectSuccess = false
   }
 
@@ -190,7 +189,7 @@ fun assertRejectedWithoutToken(
 /**
  * Launches the service in the context of a test.
  *
- * ATTENTION: This method automatically calls [installJson] if the [ContentNegotiation] plugin has not already been installed.
+ * ATTENTION: This method calls [installJsonSupportForTests] if the [ContentNegotiation] plugin has not already been installed.
  */
 fun ApplicationTestBuilder.launchRoutesInTest(
   routes: KtorRoutes,
@@ -216,7 +215,7 @@ fun ApplicationTestBuilder.launchRoutesInTest(
 
     //Ensure ContentNegotiation is not already installed
     if (pluginOrNull(io.ktor.server.plugins.contentnegotiation.ContentNegotiation) == null) {
-      installJson { }
+      installJsonSupportForTests()
     }
   }
 }

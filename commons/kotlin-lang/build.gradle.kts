@@ -71,6 +71,7 @@ kotlin {
 
     jvmTest {
       dependencies {
+        implementation(project(Projects.open.commons.kotlinxSerializers))
         implementation(project(Projects.open.commons.testUtils))
         implementation(libs.kotlinx.serialization.json)
       }

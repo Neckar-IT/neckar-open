@@ -38,6 +38,7 @@ import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.routing.*
 import io.ktor.server.testing.*
 import io.mockk.mockk
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.rest.test.*
 import it.neckar.ktor.installCompression
 import it.neckar.ktor.installJson
@@ -64,7 +65,7 @@ class StatusPageRoutingTest {
     application {
       installStatusPages(logger = logger, config = {})
       installCompression()
-      installJson { }
+      installJson(JsonFormat.Wire)
 
       routing {
         get("/runtimeException") {
@@ -87,7 +88,7 @@ class StatusPageRoutingTest {
 
     val client = createClient {
       install(ContentNegotiation) {
-        json()
+        json(JsonFormat.Wire)
       }
     }
 

@@ -29,31 +29,31 @@ package it.neckar.rest
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import kotlinx.serialization.json.Json
+import it.neckar.open.kotlin.serializers.JsonFormat
 import org.junit.jupiter.api.Test
 
 class UnarchiveResponseTest {
   @Test
   fun `good serializes as good`() {
-    val json = Json.encodeToString(UnarchiveResponse.good())
+    val json = JsonFormat.Wire.encodeToString(UnarchiveResponse.good())
 
     assertThat(json).isEqualTo("""{"type":"good"}""")
-    assertThat(Json.decodeFromString<UnarchiveResponse>(json)).isEqualTo(UnarchiveResponse.Good)
+    assertThat(JsonFormat.Wire.decodeFromString<UnarchiveResponse>(json)).isEqualTo(UnarchiveResponse.Good)
   }
 
   @Test
   fun `already active serializes as bad AlreadyActive`() {
-    val json = Json.encodeToString(UnarchiveResponse.alreadyActive())
+    val json = JsonFormat.Wire.encodeToString(UnarchiveResponse.alreadyActive())
 
     assertThat(json).isEqualTo("""{"type":"bad/AlreadyActive"}""")
-    assertThat(Json.decodeFromString<UnarchiveResponse>(json)).isEqualTo(UnarchiveResponse.AlreadyActive)
+    assertThat(JsonFormat.Wire.decodeFromString<UnarchiveResponse>(json)).isEqualTo(UnarchiveResponse.AlreadyActive)
   }
 
   @Test
   fun `not found serializes as bad NotFound`() {
-    val json = Json.encodeToString(UnarchiveResponse.notFound())
+    val json = JsonFormat.Wire.encodeToString(UnarchiveResponse.notFound())
 
     assertThat(json).isEqualTo("""{"type":"bad/NotFound"}""")
-    assertThat(Json.decodeFromString<UnarchiveResponse>(json)).isEqualTo(UnarchiveResponse.NotFound)
+    assertThat(JsonFormat.Wire.decodeFromString<UnarchiveResponse>(json)).isEqualTo(UnarchiveResponse.NotFound)
   }
 }

@@ -39,7 +39,6 @@ import io.ktor.utils.io.charsets.*
 import io.modelcontextprotocol.kotlin.sdk.types.JSONRPCMessage
 import io.modelcontextprotocol.kotlin.sdk.types.McpJson
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonBuilder
 
 /**
  * Serializes the JSON-RPC messages of the MCP SDK with [McpJson] and hands everything else to [serviceConverter].
@@ -64,10 +63,10 @@ class McpJsonContentConverter(private val serviceConverter: ContentConverter) : 
 }
 
 /**
- * Installs [ContentNegotiation] with the service's JSON wrapped in [McpJsonContentConverter]; Ktor refuses a second, route-scoped [ContentNegotiation] for the MCP route.
+ * Installs [ContentNegotiation] with [format], a constant of `JsonFormat`, wrapped in [McpJsonContentConverter]; Ktor refuses a second, route-scoped [ContentNegotiation] for the MCP route.
  */
-fun Application.installJsonWithMcpMessages(configuration: JsonBuilder.() -> Unit) {
+fun Application.installJsonWithMcpMessages(format: Json) {
   install(ContentNegotiation) {
-    register(ContentType.Application.Json, McpJsonContentConverter(KotlinxSerializationConverter(Json { configuration() })))
+    register(ContentType.Application.Json, McpJsonContentConverter(KotlinxSerializationConverter(format)))
   }
 }

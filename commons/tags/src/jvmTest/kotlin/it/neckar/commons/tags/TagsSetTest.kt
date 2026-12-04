@@ -29,6 +29,7 @@ package it.neckar.commons.tags
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
@@ -60,7 +61,7 @@ class TagsSetTest {
 
   @Test
   fun testSerialization() {
-    roundTrip(Tags(Tag("foo"), Tag("bar"))) {
+    roundTrip(Tags(Tag("foo"), Tag("bar")), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
           [ "foo", "bar" ]
@@ -70,7 +71,7 @@ class TagsSetTest {
 
   @Test
   fun testSpecialChars() {
-    roundTrip(Tags(Tag("foo,{}"), Tag("bar\"&"))) {
+    roundTrip(Tags(Tag("foo,{}"), Tag("bar\"&")), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
           [ "foo,{}", "bar\"&" ]
@@ -84,7 +85,7 @@ class TagsSetTest {
     data class MyClass(val theTags: Tags) {
     }
 
-    roundTrip(MyClass(Tags(Tag("foo"), Tag("bar")))) {
+    roundTrip(MyClass(Tags(Tag("foo"), Tag("bar"))), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

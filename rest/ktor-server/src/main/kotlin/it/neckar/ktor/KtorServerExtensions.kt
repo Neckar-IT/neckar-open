@@ -64,7 +64,6 @@ import it.neckar.rest.tracking.XClientRole
 import it.neckar.uuid.NanoId
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonBuilder
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.slf4j.event.Level
@@ -100,13 +99,15 @@ fun UrlParameterName.get(parameters: Parameters): String? {
 }
 
 /**
- * A missing or unparseable value throws a [BadRequestException] (StatusPages: 400), where a bare
- * `Uuid.parse` throws an `IllegalArgumentException` (500).
+ * A missing value throws a [BadRequestException] (StatusPages: 400), an unparseable one throws like [parseUuidOrFail].
  */
-fun Parameters.getUuidOrFail(paramName: UrlParameterName): Uuid {
-  val raw = getOrFail(paramName)
-  return Uuid.parseOrNull(raw) ?: throw ParameterConversionException(paramName.value, "Uuid")
-}
+fun Parameters.getUuidOrFail(paramName: UrlParameterName): Uuid = parseUuidOrFail(paramName.value, getOrFail(paramName))
+
+/**
+ * An unparseable [raw] value of the request parameter or multipart part [name] throws a [ParameterConversionException]
+ * (StatusPages: 400), where a bare `Uuid.parse` throws an `IllegalArgumentException` (500).
+ */
+fun parseUuidOrFail(name: String, raw: String): Uuid = Uuid.parseOrNull(raw) ?: throw ParameterConversionException(name, "Uuid")
 
 /** Throws like [getUuidOrFail]. */
 fun <Id> Parameters.idFromPath(name: UrlParameterName, factory: (Uuid) -> Id): Id = factory(getUuidOrFail(name))
@@ -301,15 +302,11 @@ fun Pipeline<Unit, PipelineCall>.dumpRoutes(serverUrl: Url.Absolute, sortedAlpha
 }
 
 /**
- * Installs default content negotiation with JSON
+ * Installs content negotiation that reads and writes JSON with [format], a constant of `JsonFormat`.
  */
-fun Application.installJson(configuration: JsonBuilder.() -> Unit = {}) {
+fun Application.installJson(format: Json) {
   install(ContentNegotiation) {
-    json(
-      Json {
-        configuration()
-      }
-    )
+    json(format)
   }
 }
 

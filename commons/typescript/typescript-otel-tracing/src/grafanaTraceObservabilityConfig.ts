@@ -5,7 +5,7 @@ import { type ObservabilityConfig, TraceIdPlaceholder } from "@neckar-hub/typesc
  * so a Grafana upgrade changes this file alone. Vite replaces `import.meta.env.PROD` when it builds the app.
  */
 export function grafanaTraceObservabilityConfig(): ObservabilityConfig {
-  const grafanaBaseUrl = import.meta.env.PROD ? "https://monitoring.neckar.it" : "https://monitoring.localdev";
+  const grafanaBaseUrl = import.meta.env.PROD ? "https://monitoring.neckar.it" : "https://monitoring.local.neckar.dev";
   const traceExplorePanes = {
     trace: {
       datasource: "tempo",

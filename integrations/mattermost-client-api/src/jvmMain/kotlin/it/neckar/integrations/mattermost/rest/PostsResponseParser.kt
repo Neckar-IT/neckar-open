@@ -28,9 +28,9 @@
 package it.neckar.integrations.mattermost.rest
 
 import it.neckar.open.kotlin.lang.requireNotNull
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.unit.other.Sorted
 import it.neckar.open.unit.si.ms
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
@@ -40,7 +40,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 object PostsResponseParser {
   fun parse(json: String): List<Post> {
-    val jsonTree = Json.parseToJsonElement(json)
+    val jsonTree = JsonFormat.Wire.parseToJsonElement(json)
 
     val order = jsonTree.jsonObject["order"].requireNotNull { "order is missing" }
 

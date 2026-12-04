@@ -46,7 +46,7 @@ class InstantSerializerTest {
       Data(
         instantDefault = date,
         instant = date,
-      )
+      ), encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """

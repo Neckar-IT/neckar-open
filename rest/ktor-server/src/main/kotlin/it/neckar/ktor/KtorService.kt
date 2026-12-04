@@ -159,11 +159,21 @@ fun launchService(
   }
 }
 
+/** One connector on [port] for each of [addresses]: a server of a local run listens on the loopback addresses and both Dev-IPs. */
+fun ApplicationEngine.Configuration.connectorsOn(addresses: List<String>, port: Int) {
+  addresses.forEach { address ->
+    connector {
+      this.host = address
+      this.port = port
+    }
+  }
+}
+
 /**
- * [EmbeddedServer.start]; a failed bind of a local run is logged with its addresses, because it fails when the Dev-IP is missing on `lo`
+ * [EmbeddedServer.start]; a failed bind of a local run is logged with its addresses, because it fails when a Dev-IP is missing on `lo`
  * or the port is taken.
  */
-private fun EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>.startNamingFailedBind(wait: Boolean) {
+fun EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>.startNamingFailedBind(wait: Boolean) {
   try {
     start(wait = wait)
   } catch (e: Exception) {
@@ -172,10 +182,11 @@ private fun EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Config
   }
 }
 
-/** The hint for [failure] of a server bound to [boundAddresses]: a text when a bind failed and the Dev-IP is among them, else null. */
+/** The hint for [failure] of a server bound to [boundAddresses]: a text when a bind failed and a Dev-IP is among them, else null. */
 internal fun bindFailureHint(failure: Throwable, boundAddresses: List<String>): String? {
   val bindFailed = generateSequence(failure) { it.cause }.any { it is BindException }
-  return "The server binds $boundAddresses; `./gradlew verify` names a missing Dev-IP".takeIf { bindFailed && LocalDev.Address in boundAddresses }
+  val bindsDevIp = boundAddresses.any { address -> address in LocalDev.Addresses }
+  return "The server binds $boundAddresses; `./gradlew verify` names a missing Dev-IP".takeIf { bindFailed && bindsDevIp }
 }
 
 /**
@@ -205,12 +216,7 @@ fun server(
         addAll(service.additionalPorts)
       }
     }.forEach { listenedPort ->
-      bindHost.addresses.forEach { address ->
-        connector {
-          this.host = address
-          this.port = listenedPort.value
-        }
-      }
+      connectorsOn(bindHost.addresses, listenedPort.value)
     }
     // Increase from Netty's default of 8192 bytes. OIDC session cookies are ~4.4 KB
     // per service, which together with standard browser headers can exceed 8 KB.

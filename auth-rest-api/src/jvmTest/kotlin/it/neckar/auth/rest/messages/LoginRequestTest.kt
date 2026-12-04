@@ -27,6 +27,7 @@
  */
 package it.neckar.auth.rest.messages
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.user.UserLoginName
 import it.neckar.user.UserPassword
@@ -35,7 +36,7 @@ import org.junit.jupiter.api.Test
 class LoginRequestTest {
   @Test
   fun testJson() {
-    roundTrip(LoginRequest(UserLoginName("test"), UserPassword("testpass"))) {
+    roundTrip(LoginRequest(UserLoginName("test"), UserPassword("testpass")), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

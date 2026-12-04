@@ -36,6 +36,7 @@ import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.testing.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.rest.test.*
 import it.neckar.ktor.client.bodyAsTextSuccess
 import it.neckar.common.featureflags.FeatureFlags
@@ -85,7 +86,7 @@ class MetaRoutingTest {
   @Test
   fun testGlobalHealth() = testApplication {
     application {
-      installJson()
+      installJson(JsonFormat.Wire)
 
       MetaRouting(
         service = ServiceDescriptor("test-service", apiPrefix = "test-service", Port(1234)),
@@ -96,7 +97,7 @@ class MetaRoutingTest {
 
     val client = createClient {
       install(ContentNegotiation) {
-        json()
+        json(JsonFormat.Wire)
       }
     }
 
@@ -124,7 +125,7 @@ class MetaRoutingTest {
   @Test
   fun testClientId() = testApplication {
     application {
-      installJson()
+      installJson(JsonFormat.Wire)
 
       MetaRouting(
         service = ServiceDescriptor("test-service", apiPrefix = "test-service", Port(1234)),
@@ -135,7 +136,7 @@ class MetaRoutingTest {
 
     val client = createClient {
       install(ContentNegotiation) {
-        json()
+        json(JsonFormat.Wire)
       }
     }
 
@@ -158,7 +159,7 @@ class MetaRoutingTest {
   @Test
   fun testClientRole() = testApplication {
     application {
-      installJson()
+      installJson(JsonFormat.Wire)
 
       MetaRouting(
         service = ServiceDescriptor("test-service", apiPrefix = "test-service", Port(1234)),
@@ -169,7 +170,7 @@ class MetaRoutingTest {
 
     val client = createClient {
       install(ContentNegotiation) {
-        json()
+        json(JsonFormat.Wire)
       }
     }
 
@@ -192,7 +193,7 @@ class MetaRoutingTest {
   @Test
   fun testDumpRoutesWithProxyHeaders() = testApplication {
     application {
-      installJson()
+      installJson(JsonFormat.Wire)
       installReverseProxySupport()
 
       MetaRouting(
@@ -204,7 +205,7 @@ class MetaRoutingTest {
 
     val client = createClient {
       install(ContentNegotiation) {
-        json()
+        json(JsonFormat.Wire)
       }
     }
 
@@ -227,7 +228,7 @@ class MetaRoutingTest {
   @Test
   fun testDumpRoutesWithProxyHeadersNonStandardPort() = testApplication {
     application {
-      installJson()
+      installJson(JsonFormat.Wire)
       installReverseProxySupport()
 
       MetaRouting(
@@ -239,7 +240,7 @@ class MetaRoutingTest {
 
     val client = createClient {
       install(ContentNegotiation) {
-        json()
+        json(JsonFormat.Wire)
       }
     }
 
@@ -260,7 +261,7 @@ class MetaRoutingTest {
   @Test
   fun testServiceInfoEndpoint() = testApplication {
     application {
-      installJson()
+      installJson(JsonFormat.Wire)
 
       MetaRouting(
         service = ServiceDescriptor("test-service", apiPrefix = "test-service", Port(1234)),
@@ -271,7 +272,7 @@ class MetaRoutingTest {
 
     val client = createClient {
       install(ContentNegotiation) {
-        json()
+        json(JsonFormat.Wire)
       }
     }
 
@@ -304,7 +305,7 @@ class MetaRoutingTest {
   @Test
   fun testRuntimeContextEndpoint() = testApplication {
     application {
-      installJson()
+      installJson(JsonFormat.Wire)
 
       MetaRouting(
         service = ServiceDescriptor("test-service", apiPrefix = "test-service", Port(1234)),
@@ -315,7 +316,7 @@ class MetaRoutingTest {
 
     val client = createClient {
       install(ContentNegotiation) {
-        json()
+        json(JsonFormat.Wire)
       }
     }
 
@@ -337,7 +338,7 @@ class MetaRoutingTest {
   @Test
   fun `the available feature flags answer under forceServerError`() = testApplication {
     application {
-      installJson()
+      installJson(JsonFormat.Wire)
       install(FeatureFlagsPlugin)
 
       MetaRouting(

@@ -58,6 +58,12 @@ enum class ImageContentType(
   val fileExtension: String
     get() = value.substringAfter('/').replace("jpeg", "jpg")
 
+  /**
+   * Every extension that names this type: [fileExtension] and the media subtype, e.g. `jpg` and `jpeg` for [Jpeg]
+   */
+  private val acceptedFileExtensions: List<String>
+    get() = listOf(fileExtension, value.substringAfter('/')).distinct()
+
   override fun toString(): String {
     return value
   }
@@ -75,7 +81,15 @@ enum class ImageContentType(
      */
     fun fromFileExtensionOrNull(extension: String): ImageContentType? {
       val lowercase: String = extension.lowercase()
-      return entries.firstOrNull { it.fileExtension == lowercase || it.value == "image/$lowercase" }
+      return entries.firstOrNull { lowercase in it.acceptedFileExtensions }
+    }
+
+    /**
+     * Like [fromFileExtensionOrNull], but any other extension fails
+     */
+    fun fromFileExtension(extension: String): ImageContentType {
+      return fromFileExtensionOrNull(extension)
+        ?: throw IllegalArgumentException("The extension <$extension> is none of ${entries.flatMap { it.acceptedFileExtensions }.joinToString(", ")}")
     }
   }
 }

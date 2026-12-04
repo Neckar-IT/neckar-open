@@ -30,8 +30,8 @@ package it.neckar.contact
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotEqualTo
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
@@ -117,33 +117,33 @@ class PhoneNumberTest {
   @Test
   fun `serialization roundtrip preserves canonical format`() {
     val phone = PhoneNumber("+49  123  4567890")
-    val json = Json.encodeToString(phone)
+    val json = JsonFormat.Wire.encodeToString(phone)
     assertThat(json).isEqualTo("\"+49 123 4567890\"")
 
-    val deserialized = Json.decodeFromString<PhoneNumber>(json)
+    val deserialized = JsonFormat.Wire.decodeFromString<PhoneNumber>(json)
     assertThat(deserialized).isEqualTo(phone)
   }
 
   @Test
   fun `deserialization normalizes input`() {
-    val deserialized = Json.decodeFromString<PhoneNumber>("\"  +49  123  4567890  \"")
+    val deserialized = JsonFormat.Wire.decodeFromString<PhoneNumber>("\"  +49  123  4567890  \"")
     assertThat(deserialized.value).isEqualTo("+49 123 4567890")
   }
 
   @Test
   fun `serializes as a property - present and null`() {
     val withFallback = ContactNumbers(PhoneNumber("+49  123  4567890"), PhoneNumber("07473/12345"))
-    assertThat(Json.encodeToString(withFallback)).isEqualTo("""{"primary":"+49 123 4567890","fallback":"07473/12345"}""")
-    assertThat(Json.decodeFromString<ContactNumbers>(Json.encodeToString(withFallback))).isEqualTo(withFallback)
+    assertThat(JsonFormat.Wire.encodeToString(withFallback)).isEqualTo("""{"primary":"+49 123 4567890","fallback":"07473/12345"}""")
+    assertThat(JsonFormat.Wire.decodeFromString<ContactNumbers>(JsonFormat.Wire.encodeToString(withFallback))).isEqualTo(withFallback)
 
     val withoutFallback = ContactNumbers(PhoneNumber("+49 123 4567890"), null)
-    assertThat(Json.encodeToString(withoutFallback)).isEqualTo("""{"primary":"+49 123 4567890","fallback":null}""")
-    assertThat(Json.decodeFromString<ContactNumbers>(Json.encodeToString(withoutFallback))).isEqualTo(withoutFallback)
+    assertThat(JsonFormat.Wire.encodeToString(withoutFallback)).isEqualTo("""{"primary":"+49 123 4567890","fallback":null}""")
+    assertThat(JsonFormat.Wire.decodeFromString<ContactNumbers>(JsonFormat.Wire.encodeToString(withoutFallback))).isEqualTo(withoutFallback)
   }
 
   @Test
   fun `deserialization rejects a blank value`() {
-    assertThrows<IllegalArgumentException> { Json.decodeFromString<PhoneNumber>("\"  \"") }
+    assertThrows<IllegalArgumentException> { JsonFormat.Wire.decodeFromString<PhoneNumber>("\"  \"") }
   }
 
   @Test

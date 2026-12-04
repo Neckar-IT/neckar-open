@@ -25,39 +25,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package it.neckar.open.kotlin.serializers
+package it.neckar.open.decimal
 
-import assertk.assertThat
-import assertk.assertions.contains
-import assertk.assertions.doesNotContain
-import assertk.assertions.isEqualTo
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-import org.junit.jupiter.api.Test
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
-class DefaultJsonConfigurationTest {
+internal actual fun encodeNativeDecimal(encoder: Encoder, value: Decimal): Boolean = false
 
-  @Serializable
-  private data class Sample(val a: Int, val b: String)
-
-  @Test
-  fun `compact mode builds and produces single-line json`() {
-    // Regression: prettyPrintEnabled=false used to throw "Indent should not be specified when
-    // default printing mode is used" because prettyPrintIndent was set unconditionally.
-    val json = Json { defaultJsonConfiguration(prettyPrintEnabled = false) }
-
-    val encoded = json.encodeToString(Sample.serializer(), Sample(1, "x"))
-
-    assertThat(encoded).doesNotContain("\n")
-    assertThat(encoded).isEqualTo("""{"a":1,"b":"x"}""")
-  }
-
-  @Test
-  fun `pretty mode indents with two spaces`() {
-    val json = Json { defaultJsonConfiguration(prettyPrintEnabled = true) }
-
-    val encoded = json.encodeToString(Sample.serializer(), Sample(1, "x"))
-
-    assertThat(encoded).contains("\n  \"a\": 1")
-  }
-}
+internal actual fun decodeNativeDecimal(decoder: Decoder): Decimal? = null

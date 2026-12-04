@@ -50,7 +50,7 @@ class UrlSerializerTest {
 
   @Test
   fun testSerializer() {
-    roundTrip(Url.absolute("https://www.google.com"), UrlSerializer) {
+    roundTrip(Url.absolute("https://www.google.com"), UrlSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       // language=json
       """
           "https://www.google.com"
@@ -60,28 +60,28 @@ class UrlSerializerTest {
 
   @Test
   fun testRoundtrip() {
-    roundTrip<Url>(Url.absolute("https://www.google.com")) {
+    roundTrip<Url>(Url.absolute("https://www.google.com"), encoder = JsonFormat.WithDefaultsPretty) {
       // language=json
       """
           "https://www.google.com"
       """.trimIndent()
     }
 
-    roundTrip<Url>(Url.data("data:asdf")) {
+    roundTrip<Url>(Url.data("data:asdf"), encoder = JsonFormat.WithDefaultsPretty) {
       // language=json
       """
           "data:asdf"
       """.trimIndent()
     }
 
-    roundTrip<Url>(Url.rootRelative("/foobar")) {
+    roundTrip<Url>(Url.rootRelative("/foobar"), encoder = JsonFormat.WithDefaultsPretty) {
       // language=json
       """
           "/foobar"
       """.trimIndent()
     }
 
-    roundTrip<Url>(Url.relative("bar")) {
+    roundTrip<Url>(Url.relative("bar"), encoder = JsonFormat.WithDefaultsPretty) {
       // language=json
       """
           "bar"
@@ -91,28 +91,28 @@ class UrlSerializerTest {
 
   @Test
   fun testRoundtripWithoutType() {
-    roundTrip(Url.absolute("https://www.google.com")) {
+    roundTrip(Url.absolute("https://www.google.com"), encoder = JsonFormat.WithDefaultsPretty) {
       // language=json
       """
           "https://www.google.com"
       """.trimIndent()
     }
 
-    roundTrip(Url.data("data:asdf")) {
+    roundTrip(Url.data("data:asdf"), encoder = JsonFormat.WithDefaultsPretty) {
       // language=json
       """
           "data:asdf"
       """.trimIndent()
     }
 
-    roundTrip(Url.rootRelative("/foobar")) {
+    roundTrip(Url.rootRelative("/foobar"), encoder = JsonFormat.WithDefaultsPretty) {
       // language=json
       """
           "/foobar"
       """.trimIndent()
     }
 
-    roundTrip(Url.relative("bar")) {
+    roundTrip(Url.relative("bar"), encoder = JsonFormat.WithDefaultsPretty) {
       // language=json
       """
           "bar"

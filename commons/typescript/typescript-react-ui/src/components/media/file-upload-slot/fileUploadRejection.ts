@@ -33,9 +33,8 @@ export function fileUploadRejectionMessage(
 }
 
 /**
- * Holds for an upload route alone: its handler answers every refused file as a `FileUploadRejection`, so a 400 there is
- * the answer of `RequestBodyLimit` to a body over the limit, with a body that is not ours.
+ * The status pages of the service answer a body above the limit of its route with 413.
  */
 export function isRequestBodyTooLarge(error: unknown): boolean {
-  return axios.isAxiosError(error) && error.response?.status === 400;
+  return axios.isAxiosError(error) && error.response?.status === 413;
 }

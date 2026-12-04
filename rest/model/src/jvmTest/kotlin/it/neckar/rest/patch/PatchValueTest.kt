@@ -31,18 +31,17 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.collections.fastForEach
 import it.neckar.open.http.Url
-import it.neckar.open.kotlin.serializers.JsonInclusionStrategy
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.test.utils.isJsonEqualTo
 import it.neckar.rest.patch.PatchValue.Delete
 import it.neckar.rest.patch.PatchValue.Keep
 import it.neckar.rest.patch.PatchValue.Update
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 class PatchValueTest {
-  private val json = JsonInclusionStrategy.Default.json()
+  private val json = JsonFormat.WirePretty
 
   private val avatarDataUrl = Url.DataScheme("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
 
@@ -88,7 +87,7 @@ class PatchValueTest {
 
   @Test
   fun `encoding a Keep is refused, so no reader takes it for a Delete`() {
-    val encodingDefaults = Json { encodeDefaults = true }
+    val encodingDefaults = JsonFormat.WithDefaults
 
     assertFailure { encodingDefaults.encodeToString(UserPatch()) }
       .messageContains("Cannot serialize PatchValue.Keep, which stands for an absent field")
@@ -295,7 +294,7 @@ class PatchValueTest {
 
   @Test
   fun `testJsonRoundtrip - Update, Update`() {
-    roundTrip(UserProfilePatchRequest(displayName = Update("John"), avatarImage = Update(avatarDataUrl)), inclusionStrategy = JsonInclusionStrategy.Default) {
+    roundTrip(UserProfilePatchRequest(displayName = Update("John"), avatarImage = Update(avatarDataUrl)), encoder = JsonFormat.WirePretty) {
       //language=JSON
       $$"""
         {
@@ -308,7 +307,7 @@ class PatchValueTest {
 
   @Test
   fun `testJsonRoundtrip - Keep, Keep`() {
-    roundTrip(UserProfilePatchRequest(displayName = Keep, avatarImage = Keep), inclusionStrategy = JsonInclusionStrategy.Default) {
+    roundTrip(UserProfilePatchRequest(displayName = Keep, avatarImage = Keep), encoder = JsonFormat.WirePretty) {
       //language=JSON
       $$"""
         {}
@@ -318,7 +317,7 @@ class PatchValueTest {
 
   @Test
   fun `testJsonRoundtrip - Delete, Delete`() {
-    roundTrip(UserProfilePatchRequest(displayName = Delete, avatarImage = Delete), inclusionStrategy = JsonInclusionStrategy.Default) {
+    roundTrip(UserProfilePatchRequest(displayName = Delete, avatarImage = Delete), encoder = JsonFormat.WirePretty) {
       //language=JSON
       $$"""
         {
@@ -331,7 +330,7 @@ class PatchValueTest {
 
   @Test
   fun `testJsonRoundtrip - Update, Delete`() {
-    roundTrip(UserProfilePatchRequest(displayName = Update("Jane"), avatarImage = Delete), inclusionStrategy = JsonInclusionStrategy.Default) {
+    roundTrip(UserProfilePatchRequest(displayName = Update("Jane"), avatarImage = Delete), encoder = JsonFormat.WirePretty) {
       //language=JSON
       $$"""
         {

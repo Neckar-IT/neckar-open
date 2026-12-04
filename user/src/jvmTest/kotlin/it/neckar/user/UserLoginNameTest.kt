@@ -29,13 +29,14 @@ package it.neckar.user
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
 class UserLoginNameTest {
   @Test
   fun testIt() {
-    roundTrip(UserLoginName("admin")) {
+    roundTrip(UserLoginName("admin"), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "admin"

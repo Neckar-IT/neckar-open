@@ -39,8 +39,8 @@ enum class BindHost(val addresses: List<String>) {
   /** The listener of a unit test. */
   Loopback(listOf(LoopbackAddress)),
 
-  /** The listener of a local run: the containers of the local stack reach [LocalDev.Address], no other machine reaches either address. */
-  LocalRun(listOf(LoopbackAddress, LocalDev.Address)),
+  /** The listener of a local run: the containers of the local stack reach [LocalDev.Addresses], no other machine reaches any of the addresses. */
+  LocalRun(listOf(LoopbackAddress, Ipv6LoopbackAddress) + LocalDev.Addresses),
 
   /** The listener of a deployed service: the container network decides who reaches it. */
   AllInterfaces(listOf("0.0.0.0")),
@@ -63,3 +63,5 @@ enum class BindHost(val addresses: List<String>) {
 }
 
 private const val LoopbackAddress: String = "127.0.0.1"
+
+private const val Ipv6LoopbackAddress: String = "::1"

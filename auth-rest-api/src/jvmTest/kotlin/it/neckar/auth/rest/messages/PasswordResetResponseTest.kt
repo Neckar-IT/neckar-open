@@ -29,6 +29,7 @@ package it.neckar.auth.rest.messages
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.user.UserPassword
 import org.junit.jupiter.api.Test
@@ -36,7 +37,7 @@ import org.junit.jupiter.api.Test
 class PasswordResetResponseTest {
   @Test
   fun testIt() {
-    roundTrip(PasswordResetResponse.good(ResetPassword(UserPassword("temporary-pw")))) {
+    roundTrip(PasswordResetResponse.good(ResetPassword(UserPassword("temporary-pw"))), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

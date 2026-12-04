@@ -33,13 +33,13 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import it.neckar.open.health.error.GlobalExceptionCollector
 import it.neckar.open.health.error.fromUncaughtExceptions
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.open.time.now
 import it.neckar.open.tracing.TraceId
 import it.neckar.rest.error.GlobalHealth
 import it.neckar.rest.health.DependencyName
 import it.neckar.rest.health.ServiceStateDto
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 @DisableLogging
@@ -121,7 +121,7 @@ class GlobalHealthProjectionTest {
     holder.transitionTo(ServiceState.Fatal(FatalReason.MigrationFailed, "connection to mongodb://user@db-01 failed: SECRET-MARKER"))
 
     val unhealthy = GlobalHealth.from(holder) as GlobalHealth.Unhealthy
-    assertThat(Json.encodeToString(GlobalHealth.serializer(), unhealthy)).doesNotContain("SECRET-MARKER")
+    assertThat(JsonFormat.Wire.encodeToString(GlobalHealth.serializer(), unhealthy)).doesNotContain("SECRET-MARKER")
   }
 
   /**

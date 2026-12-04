@@ -31,6 +31,7 @@ package it.neckar.price.rest.views
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.price.BareArticleConditions
 import it.neckar.price.FullArticleConditions
 import it.neckar.price.ArticleConditionsExample
@@ -98,7 +99,7 @@ class ArticleConditionsTimelineSummaryTest {
       validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z,
     ).toView()
 
-    roundTrip(view) {
+    roundTrip(view, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

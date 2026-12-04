@@ -34,6 +34,7 @@ import assertk.assertions.*
 import it.neckar.financial.currency.QuantityUnit
 import it.neckar.financial.currency.PriceWithProfit
 import it.neckar.financial.currency.euroNet
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.price.ArticleConditions
 import it.neckar.price.ArticleConditionsExample
@@ -204,7 +205,7 @@ class ArticleConditionsPriceSummaryTest {
 
   @Test
   fun `serializes amounts in cents and the installation time as an ISO duration`() {
-    roundTrip(ArticleConditionsPriceSummary.calculate(ArticleConditionsPriceSummaryRequestExample.full, hourlyRate)) {
+    roundTrip(ArticleConditionsPriceSummary.calculate(ArticleConditionsPriceSummaryRequestExample.full, hourlyRate), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

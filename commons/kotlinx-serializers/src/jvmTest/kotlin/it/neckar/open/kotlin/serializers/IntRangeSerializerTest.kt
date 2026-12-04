@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test
 class IntRangeSerializerTest {
   @Test
   fun testIt() {
-    roundTrip(IntRange(1, 2), IntRangeSerializer) {
+    roundTrip(IntRange(1, 2), IntRangeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       """
         "1..2"
       """.trimIndent()

@@ -1,3 +1,7 @@
+import it.neckar.projects.project
+
+import it.neckar.projects.Projects
+
 import it.neckar.gradle.addKotlinTestDependencies
 
 import it.neckar.gradle.addAnnotationDependencies
@@ -16,5 +20,6 @@ dependencies {
 
   implementation(libs.kotlinx.serialization.json)
 
+  testImplementation(project(Projects.open.commons.kotlinxSerializers))
   testImplementation(libs.kotlinx.serialization.core)
 }

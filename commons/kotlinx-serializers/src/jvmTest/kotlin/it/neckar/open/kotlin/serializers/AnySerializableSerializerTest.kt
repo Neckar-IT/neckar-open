@@ -49,7 +49,7 @@ class AnySerializableSerializerTest {
 
   @Test
   fun testIt() {
-    roundTrip(Foo(17, "daValueForData"), AnySerializableSerializer) {
+    roundTrip(Foo(17, "daValueForData"), AnySerializableSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       $$"""
         {

@@ -37,19 +37,19 @@ import org.junit.jupiter.api.Test
 class KotlinProvidedTimeSerializersTest {
   @Test
   fun testInstantRoundtrip() {
-    roundTrip(TimeInstantExample._2026_04_24_03_10_00_000Z){
+    roundTrip(TimeInstantExample._2026_04_24_03_10_00_000Z, encoder = JsonFormat.WithDefaultsPretty){
       """
         "2026-04-24T03:10:00Z"
       """.trimIndent()
     }
 
-    roundTrip(TimeInstantExample._2024_09_12_06_44_17_500Z){
+    roundTrip(TimeInstantExample._2024_09_12_06_44_17_500Z, encoder = JsonFormat.WithDefaultsPretty){
       """
         "2024-09-12T06:44:17.500Z"
       """.trimIndent()
     }
 
-    roundTrip(TimeInstantExample._2019_01_07_15_45_19_123_987_345_678_901){
+    roundTrip(TimeInstantExample._2019_01_07_15_45_19_123_987_345_678_901, encoder = JsonFormat.WithDefaultsPretty){
       """
         "2019-01-07T15:45:19.123987304Z"
       """.trimIndent()

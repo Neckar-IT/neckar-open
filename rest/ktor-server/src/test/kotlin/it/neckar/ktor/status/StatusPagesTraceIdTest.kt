@@ -55,6 +55,7 @@ import it.neckar.open.authorization.CapabilityKey
 import it.neckar.open.authorization.MissingCapabilityException
 import it.neckar.open.exceptions.ApplicationException
 import it.neckar.open.exceptions.ErrorCode
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.open.tracing.TraceId
 import it.neckar.problem.ApplicationError
@@ -64,7 +65,6 @@ import it.neckar.problem.toUnexpectedProblem
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 /**
@@ -159,7 +159,7 @@ class StatusPagesTraceIdTest {
             call.respond<ApplicationError>(HttpStatusCode.Conflict, cause.toUnexpectedProblem(currentTraceId()))
           }
         }
-        installJson { }
+        installJson(JsonFormat.Wire)
 
         routing {
           get("/api/conflict") {
@@ -183,7 +183,7 @@ class StatusPagesTraceIdTest {
     testApplication {
       application {
         installStatusPages(logger = mockk(relaxed = true), config = {})
-        installJson { }
+        installJson(JsonFormat.Wire)
 
         routing {
           get("/api/boom") {
@@ -211,7 +211,7 @@ class StatusPagesTraceIdTest {
 
         routing {
           get("/api/decode") {
-            Json.decodeFromString(MapSerializer(String.serializer(), String.serializer()), """{"secret": "SECRET-MARKER" """)
+            JsonFormat.Wire.decodeFromString(MapSerializer(String.serializer(), String.serializer()), """{"secret": "SECRET-MARKER" """)
           }
         }
       }
@@ -224,8 +224,11 @@ class StatusPagesTraceIdTest {
     }
   }
 
+  /**
+   * A serialization failure outside `call.receive` is a failure of the service (ADL 0261), so its body hides the message.
+   */
   @Test
-  fun `a serialization failure answers a structured body with the trace`() {
+  fun `a serialization failure answers 500 with a structured body carrying the trace`() {
     val spanExporter = InMemorySpanExporter.create()
 
     testApplication {
@@ -239,9 +242,11 @@ class StatusPagesTraceIdTest {
         }
       }
 
-      val error = tracedClient().get("/api/serialize").body<ApplicationError>() as UnexpectedApplicationError
+      val response = tracedClient().get("/api/serialize")
+      assertThat(response.status).isEqualTo(HttpStatusCode.InternalServerError)
+      val error = response.body<ApplicationError>() as UnexpectedApplicationError
       assertThat(error.traceId).isEqualTo(serverTraceId(spanExporter))
-      assertThat(error.fallbackMessage).isEqualTo("cannot serialize")
+      assertThat(error.exceptionType).contains("SerializationException")
     }
   }
 
@@ -264,7 +269,7 @@ class StatusPagesTraceIdTest {
       )
     }
     installStatusPages(logger = mockk(relaxed = true), config = {})
-    installJson { }
+    installJson(JsonFormat.Wire)
   }
 
   private fun serverTraceId(spanExporter: InMemorySpanExporter): TraceId =
@@ -272,7 +277,7 @@ class StatusPagesTraceIdTest {
 
   private fun ApplicationTestBuilder.tracedClient() = createClient {
     install(ContentNegotiation) {
-      json()
+      json(JsonFormat.Wire)
     }
   }
 }

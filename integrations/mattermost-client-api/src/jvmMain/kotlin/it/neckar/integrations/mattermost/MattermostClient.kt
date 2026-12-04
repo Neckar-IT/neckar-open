@@ -75,7 +75,9 @@ import it.neckar.integrations.mattermost.rest.TeamName
 import it.neckar.integrations.mattermost.rest.UserId
 import it.neckar.logging.Logger
 import it.neckar.logging.LoggerDelegate
+import it.neckar.open.annotations.ForeignFormat
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.time.now
 import kotlinx.serialization.json.Json
 import java.util.concurrent.ConcurrentHashMap
@@ -96,13 +98,7 @@ class MattermostClient(
 ) {
   private val httpClient = HttpClient(engine) {
     install(ContentNegotiation) {
-      json(
-        Json {
-          ignoreUnknownKeys = true
-          isLenient = true
-          explicitNulls = false
-        }
-      )
+      json(MattermostJson)
     }
   }
 
@@ -528,5 +524,12 @@ class MattermostClient(
 
     /** The largest page Mattermost answers a member list with. */
     private const val MembersPerPage: Int = 200
+
+    /** The format of the Mattermost REST API, which adds fields and omits null values. */
+    @ForeignFormat(sender = "Mattermost")
+    private val MattermostJson: Json = Json(from = JsonFormat.Foreign) {
+      isLenient = true
+      explicitNulls = false
+    }
   }
 }

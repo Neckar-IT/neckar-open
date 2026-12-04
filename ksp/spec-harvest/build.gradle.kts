@@ -27,6 +27,7 @@ dependencies {
 
   testImplementation(project(Projects.open.ksp.kspTestUtils))
   testImplementation(project(Projects.open.commons.kotlinLang))
+  testImplementation(project(Projects.open.commons.kotlinxSerializers))
   testImplementation(project(Projects.open.commons.testUtils))
   testImplementation(libs.kotlinx.serialization.core)
 }

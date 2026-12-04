@@ -27,6 +27,7 @@
  */
 package it.neckar.rest.test.example
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.projects.common.ServiceName
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -152,7 +153,7 @@ class ExampleService(
 
     installIgnoreTailingSlash()
 
-    installJson { }
+    installJson(JsonFormat.Wire)
 
     install(DefaultHeaders) {
       neckarITServerHeader()

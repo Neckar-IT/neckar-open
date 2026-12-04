@@ -54,7 +54,7 @@ class TypeSerializationTest {
 
   @Test
   fun testMoreSerialization() {
-    roundTrip(Wrapper(Foo.SubFoo("id-123"))) {
+    roundTrip(Wrapper(Foo.SubFoo("id-123")), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

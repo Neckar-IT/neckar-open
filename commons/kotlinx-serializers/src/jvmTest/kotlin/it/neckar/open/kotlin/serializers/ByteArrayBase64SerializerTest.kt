@@ -41,7 +41,7 @@ class ByteArrayBase64SerializerTest {
       "ByteArrayTestString".toByteArray(), ByteArraySerializer,
       comparisonCheck = { deserialized: ByteArray, objectToSerialize: ByteArray ->
         assertThat(deserialized.contentToString()).isEqualTo(objectToSerialize.contentToString())
-      },
+      }, encoder = JsonFormat.WithDefaultsPretty
     ) {
       """
         "Qnl0ZUFycmF5VGVzdFN0cmluZw=="

@@ -29,13 +29,14 @@ package it.neckar.financial.currency
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
 class PriceWithProfitTest {
   @Test
   fun `serializes the two prices only, never the derived figures`() {
-    roundTrip(PriceWithProfit(50.0, 68.0)) {
+    roundTrip(PriceWithProfit(50.0, 68.0), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

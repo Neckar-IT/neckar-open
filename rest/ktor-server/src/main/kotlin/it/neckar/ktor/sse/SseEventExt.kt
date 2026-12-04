@@ -28,9 +28,9 @@
 package it.neckar.ktor.sse
 
 import io.ktor.sse.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.rest.sse.SseEvent
 import it.neckar.uuid.ValueClassUuid
-import kotlinx.serialization.json.Json
 
 /**
  * Converts this [SseEvent] to a Ktor [ServerSentEvent].
@@ -38,7 +38,7 @@ import kotlinx.serialization.json.Json
 inline fun <reified T : SseEvent> T.toServerSentEvent(id: ValueClassUuid): ServerSentEvent {
   return ServerSentEvent(
     id = id.uuid.toString(),
-    data = Json.encodeToString(this),
+    data = JsonFormat.Wire.encodeToString(this),
     event = eventType(),
   )
 }

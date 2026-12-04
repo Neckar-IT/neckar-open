@@ -31,6 +31,7 @@ package it.neckar.price
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.timeline.TimelineEntry
 import it.neckar.financial.currency.QuantityUnit
 import it.neckar.financial.currency.PriceWithProfit
@@ -177,6 +178,7 @@ class ArticleConditionsTimelineTest {
   fun `serializes an entry of a full article type`() {
     roundTrip(
       TimelineEntry(value = olderConditions, validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """
@@ -207,6 +209,7 @@ class ArticleConditionsTimelineTest {
         value = BareArticleConditions(part = PriceWithProfit(inputPrice = 12.00.euroNet, sellingPrice = 19.90.euroNet)),
         validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z,
       ),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """

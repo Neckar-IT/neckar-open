@@ -29,6 +29,7 @@ package it.neckar.rest.openapi
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.serialization.isJsonEqualTo
 import it.neckar.rest.openapi.schema.SchemaDescriptor.ComponentSchema.ReferenceType
@@ -261,6 +262,7 @@ class ObjectSchemaTest {
   fun testJson() {
     roundTrip(
       FooBarObject,
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       "{}".trimIndent()
     }

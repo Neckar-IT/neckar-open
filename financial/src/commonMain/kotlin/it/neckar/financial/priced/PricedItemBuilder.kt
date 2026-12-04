@@ -31,6 +31,7 @@ import it.neckar.commons.tags.Tag
 import it.neckar.commons.tags.Tags
 import it.neckar.commons.tags.toTagsOrEmpty
 import it.neckar.financial.currency.PriceWithProfit
+import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
 import it.neckar.financial.quote.Amount
 import it.neckar.financial.quote.Optionality
@@ -57,7 +58,7 @@ class PricedItemBuilder(
 
   var optionality: Optionality,
 
-  var vatRate: VatRate,
+  var vatCategory: VatCategory,
 
   var details: String? = null,
 
@@ -72,7 +73,7 @@ class PricedItemBuilder(
     relevance: Tag,
     visibility: Visibility,
     optionality: Optionality,
-    vatRate: VatRate,
+    vatCategory: VatCategory,
     details: String? = null,
   ) : this(
     uuid = uuid,
@@ -83,7 +84,7 @@ class PricedItemBuilder(
     relevance = relevance.toTagsOrEmpty(),
     visibility = visibility,
     optionality = optionality,
-    vatRate = vatRate,
+    vatCategory = vatCategory,
     details = details,
   )
 
@@ -103,7 +104,7 @@ class PricedItemBuilder(
       visibility = visibility,
       relevance = relevance,
       optionality = optionality,
-      vatRate = vatRate,
+      vatCategory = vatCategory,
     )
   }
 }
@@ -121,7 +122,7 @@ fun pricedItem(
 
   optionality: Optionality,
 
-  vatRate: VatRate,
+  vatCategory: VatCategory,
   config: PricedItemBuilder.() -> Unit = {},
 ): PricedItemBuilder {
   return PricedItemBuilder(
@@ -132,10 +133,10 @@ fun pricedItem(
     relevance = relevance,
     visibility = visibility,
     optionality = optionality,
-    vatRate = vatRate,
+    vatCategory = vatCategory,
   ).also(config)
 }
 
-fun pricedItem(headline: String, priceForOneElement: PriceWithProfit, amount: Double, factor: @pct Double, relevance: Tag, visibility: Visibility, optionality: Optionality, vatRate: VatRate, config: PricedItemBuilder.() -> Unit = {}): PricedItemBuilder {
-  return pricedItem(headline, priceForOneElement, amount, factor, relevance.toTagsOrEmpty(), visibility, optionality, vatRate, config)
+fun pricedItem(headline: String, priceForOneElement: PriceWithProfit, amount: Double, factor: @pct Double, relevance: Tag, visibility: Visibility, optionality: Optionality, vatCategory: VatCategory, config: PricedItemBuilder.() -> Unit = {}): PricedItemBuilder {
+  return pricedItem(headline, priceForOneElement, amount, factor, relevance.toTagsOrEmpty(), visibility, optionality, vatCategory, config)
 }

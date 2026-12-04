@@ -32,13 +32,12 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.key
 import com.fasterxml.jackson.databind.JsonNode
 import it.neckar.open.http.Url
-import it.neckar.open.kotlin.serializers.JsonInclusionStrategy
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.kotlin.serializers.JsonPath
 import it.neckar.open.kotlin.serializers.jsonTypeName
 import it.neckar.open.resources.getResourceSafe
 import it.neckar.open.test.utils.JsonUtils
 import it.neckar.open.test.utils.isOpenApiEqualTo as isOpenApiEqualToString
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -210,19 +209,9 @@ fun Assert<JsonArray>.refs(): Assert<List<String>> = transform("refs") { array -
 
 
 /**
- * JSON instance with pretty print enabled
- */
-private val JsonPretty: Json = Json {
-  defaultJsonConfiguration(
-    prettyPrintEnabled = true,
-    inclusionStrategy = JsonInclusionStrategy.Default,
-  )
-}
-
-/**
  * Pretty prints the JSON element
  */
 private fun JsonElement.toStringPretty(): String {
-  return JsonPretty.encodeToString(JsonElement.serializer(), this)
+  return JsonFormat.WirePretty.encodeToString(JsonElement.serializer(), this)
 }
 

@@ -27,6 +27,7 @@
  */
 package it.neckar.ktor.health
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
@@ -37,7 +38,7 @@ class JvmStartupParametersTest {
   @Test
   fun testJson() {
     val parameters = JvmStartupParameters.create()
-    roundTrip(parameters) {
+    roundTrip(parameters, encoder = JsonFormat.WithDefaultsPretty) {
       null
     }
   }

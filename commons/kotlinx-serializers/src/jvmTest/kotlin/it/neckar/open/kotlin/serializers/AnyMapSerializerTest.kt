@@ -41,7 +41,7 @@ class AnyMapSerializerTest {
       mapOf(
         "a" to "asdf",
         "c" to 17
-      ).toJsonElement()
+      ).toJsonElement(), encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """
@@ -63,7 +63,7 @@ class AnyMapSerializerTest {
     roundTrip(
       JsonObject(
         content
-      )
+      ), encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """

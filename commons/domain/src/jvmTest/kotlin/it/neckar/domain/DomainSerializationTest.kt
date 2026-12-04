@@ -29,10 +29,10 @@ package it.neckar.domain
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 /**
@@ -40,9 +40,7 @@ import org.junit.jupiter.api.Test
  */
 class DomainSerializationTest {
 
-  private val json = Json {
-    prettyPrint = true
-  }
+  private val json = JsonFormat.WirePretty
 
   @Serializable
   enum class ProductType(override val domainIdentifier: DomainIdentifier) : HasDomainIdentifier {
@@ -77,14 +75,14 @@ class DomainSerializationTest {
       //language=JSON
       """
       {
-          "id": "p1",
-          "name": "Light Switch",
-          "productType": "switch"
+        "id": "p1",
+        "name": "Light Switch",
+        "productType": "switch"
       }
       """.trimIndent()
     )
 
-    roundTrip(product) {
+    roundTrip(product, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       $$"""
         {
@@ -103,7 +101,7 @@ class DomainSerializationTest {
     val serialized = json.encodeToString(domain)
     assertThat(serialized).isEqualTo("\"electro\"")
 
-    roundTrip(domain) {
+    roundTrip(domain, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       $$"""
         "electro"
@@ -171,16 +169,16 @@ class DomainSerializationTest {
       //language=JSON
       """
       {
-          "type": "CreditCard",
-          "amount": 100.0,
-          "cardNumber": "1234-5678"
+        "type": "CreditCard",
+        "amount": 100.0,
+        "cardNumber": "1234-5678"
       }
       """.trimIndent()
     )
 
     // typeDiscriminator is derived in the base class, so it has no backing field
     // and is never serialized - no duplication with "type"!
-    roundTrip(payment, Payment.serializer()) {
+    roundTrip(payment, Payment.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       $$"""
         {
@@ -205,21 +203,21 @@ class DomainSerializationTest {
       //language=JSON
       """
       [
-          {
-              "type": "CreditCard",
-              "amount": 100.0,
-              "cardNumber": "1234-5678"
-          },
-          {
-              "type": "BankTransfer",
-              "amount": 200.0,
-              "iban": "DE89370400440532013000"
-          },
-          {
-              "type": "PayPal",
-              "amount": 50.0,
-              "email": "user@example.com"
-          }
+        {
+          "type": "CreditCard",
+          "amount": 100.0,
+          "cardNumber": "1234-5678"
+        },
+        {
+          "type": "BankTransfer",
+          "amount": 200.0,
+          "iban": "DE89370400440532013000"
+        },
+        {
+          "type": "PayPal",
+          "amount": 50.0,
+          "email": "user@example.com"
+        }
       ]
       """.trimIndent()
     )

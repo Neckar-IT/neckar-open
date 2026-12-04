@@ -88,6 +88,8 @@ dependencies {
   testImplementation(project(Projects.open.rest.ktorClientTestUtils))
 
   testImplementation(libs.ktor.client.content.negotiation)
+  testImplementation(libs.ktor.server.netty)
+  testImplementation(libs.ktor.server.body.limit)
 
   testImplementation(libs.opentelemetry.sdk.testing)
 }

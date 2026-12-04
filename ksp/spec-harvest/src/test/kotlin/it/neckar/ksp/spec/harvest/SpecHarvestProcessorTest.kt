@@ -40,6 +40,7 @@ import it.neckar.ksp.spec.harvest.sample.PartNumber
 import it.neckar.ksp.spec.harvest.sample.SampleStatus
 import it.neckar.ksp.spec.harvest.sample.Wrapper
 import it.neckar.ksp.test.KspTestUtils
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.resources.getResourceAsStreamSafe
 import it.neckar.open.test.utils.SlowTest
 import kotlinx.serialization.json.Json
@@ -50,11 +51,7 @@ import java.nio.file.Path
 
 @SlowTest
 class SpecHarvestProcessorTest {
-  val json = Json {
-    prettyPrint = true
-    prettyPrintIndent = "  "
-    encodeDefaults = true
-  }
+  val json: Json = JsonFormat.WithDefaultsPretty
 
   @Test
   fun `collects metadata for serializable classes`(@TempDir tempDir: Path) {
@@ -200,15 +197,9 @@ class SpecHarvestProcessorTest {
 }
 
 /**
- * Can not be moved to common modules - since we are not allowed to reference default modules from KSP projects
+ * Reformats this JSON, so the comparison ignores whitespace.
  */
 private fun String.toPrettyJson(): String {
-  val json = Json {
-    prettyPrint = true
-    prettyPrintIndent = "  "
-    encodeDefaults = true
-  }
-
-  val jsonElement = json.parseToJsonElement(this)
-  return json.encodeToString(jsonElement)
+  val jsonElement = JsonFormat.WithDefaultsPretty.parseToJsonElement(this)
+  return JsonFormat.WithDefaultsPretty.encodeToString(jsonElement)
 }

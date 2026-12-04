@@ -32,9 +32,9 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.messageContains
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.resources.getResourceSafe
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 /**
@@ -45,7 +45,7 @@ class CardNetworkTest {
 
   @Test
   fun `the known networks are the ones of the corpus`() {
-    val corpus: Corpus = Json.decodeFromString(javaClass.getResourceSafe("/CardNetwork.cases.json").readText())
+    val corpus: Corpus = JsonFormat.Wire.decodeFromString(javaClass.getResourceSafe("/CardNetwork.cases.json").readText())
     assertThat(CardNetwork.knownNetworks).isEqualTo(corpus.known)
   }
 

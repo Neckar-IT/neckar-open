@@ -28,6 +28,7 @@
 package it.neckar.rest.io
 
 import io.ktor.http.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
@@ -37,14 +38,14 @@ import org.junit.jupiter.api.Test
 class ContentTypeSerializerTest {
   @Test
   fun testIt() {
-    roundTrip(ContentType.Application.Json, ContentTypeSerializer) {
+    roundTrip(ContentType.Application.Json, ContentTypeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "application/json"
       """.trimIndent()
     }
 
-    roundTrip(ContentType.Any, ContentTypeSerializer) {
+    roundTrip(ContentType.Any, ContentTypeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "*/*"

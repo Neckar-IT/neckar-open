@@ -34,12 +34,12 @@ import assertk.assertions.isNotEmpty
 import assertk.assertions.isNotNull
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.kotlin.serializers.JsonPath
 import it.neckar.open.kotlin.serializers.toStringPretty
 import it.neckar.open.serialization.atPath
 import it.neckar.open.serialization.refs
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -88,7 +88,7 @@ class OpenApiNullableReferenceTypesTest {
     val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
     val jsonString = json.toStringPretty()
 
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val components = jsonObject.atPath(JsonPath("components", "schemas"))
 
     // Verify Person schema has nullable address property
@@ -125,7 +125,7 @@ class OpenApiNullableReferenceTypesTest {
     val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
     val jsonString = json.toStringPretty()
 
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val components = jsonObject.atPath(JsonPath("components", "schemas"))
 
     // Verify Company schema
@@ -182,7 +182,7 @@ class OpenApiNullableReferenceTypesTest {
     // Verify request body schema has nullable address
     assertThat(jsonString).contains("CreatePersonRequest")
 
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val components = jsonObject.atPath(JsonPath("components", "schemas"))
 
     val requestSchema = components.filterKeys { it.contains("CreatePersonRequest") }.values.first().jsonObject
@@ -228,7 +228,7 @@ class OpenApiNullableReferenceTypesTest {
     val jsonString = json.toStringPretty()
 
     // Verify nested nullable references are properly handled
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val components = jsonObject.atPath(JsonPath("components", "schemas"))
 
     // Organization has nullable Department reference

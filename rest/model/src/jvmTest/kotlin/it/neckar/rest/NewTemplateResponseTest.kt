@@ -29,9 +29,9 @@ package it.neckar.rest
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import org.junit.jupiter.api.Test
 
@@ -40,7 +40,7 @@ class NewTemplateResponseTest {
 
   @Test
   fun `Good round-trips with the data`() {
-    roundTrip(good, NewTemplateResponse.serializer(TestTemplate.serializer())) {
+    roundTrip(good, NewTemplateResponse.serializer(TestTemplate.serializer()), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -58,10 +58,10 @@ class NewTemplateResponseTest {
    */
   @Test
   fun `serializer resolved from the type argument keeps the data serializer`() {
-    val json = Json.encodeToString(serializer<NewTemplateResponse<TestTemplate>>(), good)
+    val json = JsonFormat.Wire.encodeToString(serializer<NewTemplateResponse<TestTemplate>>(), good)
 
     assertThat(json).isEqualTo("""{"type":"good","data":{"id":"author-7"}}""")
-    assertThat(Json.decodeFromString<NewTemplateResponse<TestTemplate>>(json)).isEqualTo(good)
+    assertThat(JsonFormat.Wire.decodeFromString<NewTemplateResponse<TestTemplate>>(json)).isEqualTo(good)
   }
 
   @Serializable

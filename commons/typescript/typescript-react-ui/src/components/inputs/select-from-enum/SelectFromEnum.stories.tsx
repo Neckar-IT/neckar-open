@@ -39,3 +39,22 @@ export const SelectFromEnumStory: StoryObj = {
     );
   },
 };
+
+export const SelectableValuesStory: StoryObj = {
+  name: "SelectFromEnum with selectableValues",
+  render: () => {
+    const [value, setValue] = useState<string | null>(null);
+
+    return (
+      <div className="flex w-80 flex-col gap-8">
+        <SelectFromEnum
+          value={value}
+          onChange={setValue}
+          enumObject={ChickenBreed}
+          selectableValues={[ChickenBreed.Silkie, ChickenBreed.Leghorn]}
+        />
+        <CodeBlock>{`value: ${JSON.stringify(value, null, 2)}`}</CodeBlock>
+      </div>
+    );
+  },
+};

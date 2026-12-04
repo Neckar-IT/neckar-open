@@ -79,8 +79,25 @@ class BsonSerializationTestMethodsKtTest {
     }
   }
 
+  @Test
+  fun testSplicedFixture() {
+    val nested = MyObject2(Uuid.parse("ee7ba23e-d54a-401d-9f80-7a97976a1795"), 1)
+    roundTripBson(MyHolder("holder", nested)) {
+      //language=JSON
+      $$"""
+        {
+          "label" : "holder",
+          "nested" : $${expectedBsonJsonOf(nested)}
+        }
+      """.trimIndent()
+    }
+  }
+
   @Serializable
   private data class MyObject(val name: String, val age: Int)
+
+  @Serializable
+  private data class MyHolder(val label: String, val nested: MyObject2)
 
   @Serializable
   private data class MyObject2(val uuid: @Serializable(with = MyUuidSerializer::class) Uuid, val age: Int)

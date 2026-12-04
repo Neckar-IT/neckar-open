@@ -33,9 +33,9 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import assertk.assertions.messageContains
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.resources.getResourceSafe
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
@@ -46,7 +46,7 @@ import org.junit.jupiter.api.TestFactory
  */
 class IBANTest {
 
-  private val corpus: Corpus = Json.decodeFromString(javaClass.getResourceSafe("/IBAN.cases.json").readText())
+  private val corpus: Corpus = JsonFormat.Wire.decodeFromString(javaClass.getResourceSafe("/IBAN.cases.json").readText())
 
   @TestFactory
   fun `parse decides every conformance case`(): List<DynamicTest> = corpus.cases.map { case ->
@@ -80,16 +80,16 @@ class IBANTest {
   @Test
   fun `serialization roundtrip preserves canonical format`() {
     val iban = IBAN("DE89370400440532013000")
-    val json = Json.encodeToString(iban)
+    val json = JsonFormat.Wire.encodeToString(iban)
     assertThat(json).isEqualTo("\"DE89 3704 0044 0532 0130 00\"")
 
-    val deserialized = Json.decodeFromString<IBAN>(json)
+    val deserialized = JsonFormat.Wire.decodeFromString<IBAN>(json)
     assertThat(deserialized).isEqualTo(iban)
   }
 
   @Test
   fun `deserialization normalizes input`() {
-    val deserialized = Json.decodeFromString<IBAN>("\"de89370400440532013000\"")
+    val deserialized = JsonFormat.Wire.decodeFromString<IBAN>("\"de89370400440532013000\"")
     assertThat(deserialized.value).isEqualTo("DE89 3704 0044 0532 0130 00")
   }
 

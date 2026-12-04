@@ -33,6 +33,7 @@ kotlin {
     val linuxX64Main by getting {
       dependencies {
         implementation(project(Projects.open.commons.container))
+        implementation(project(Projects.open.commons.kotlinxSerializers))
         implementation(libs.kotlinx.serialization.json)
       }
     }

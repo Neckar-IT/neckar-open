@@ -29,7 +29,7 @@ package it.neckar.rest.openapi.transform
 
 import assertk.*
 import assertk.assertions.*
-import kotlinx.serialization.json.Json
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.json.JsonElement
 import org.junit.jupiter.api.Test
 
@@ -66,6 +66,6 @@ class SchemaShapeTest {
   }
 
   private fun json(text: String): JsonElement {
-    return Json.parseToJsonElement(text)
+    return JsonFormat.Wire.parseToJsonElement(text)
   }
 }

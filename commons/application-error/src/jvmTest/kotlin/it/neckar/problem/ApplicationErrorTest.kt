@@ -28,6 +28,7 @@
 package it.neckar.problem
 
 import it.neckar.open.exceptions.ErrorCode
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.tracing.TraceId
 import org.junit.jupiter.api.Test
@@ -44,7 +45,7 @@ class ApplicationErrorTest {
         instanceUri = "the instance uri",
         exceptionType = "the exception type",
         traceId = TraceId("0af7651916cd43dd8448eb211c80319c"),
-      )
+      ), encoder = JsonFormat.Wire
     ) {
       //language=JSON
       """
@@ -67,7 +68,7 @@ class ApplicationErrorTest {
         instanceUri = "the instance uri",
         errorCode = ErrorCode.parse("AS-123"),
         attributes = mapOf("key" to "value"),
-      )
+      ), encoder = JsonFormat.Wire
     ) {
       //language=JSON
       """
@@ -78,8 +79,7 @@ class ApplicationErrorTest {
           "instanceUri" : "the instance uri",
           "attributes" : {
             "key" : "value"
-          },
-          "traceId" : null
+          }
         }
       """.trimIndent()
     }

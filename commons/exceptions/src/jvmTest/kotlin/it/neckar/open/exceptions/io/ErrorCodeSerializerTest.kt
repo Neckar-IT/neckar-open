@@ -30,16 +30,16 @@ package it.neckar.open.exceptions.io
 import assertk.assertFailure
 import assertk.assertions.hasMessage
 import assertk.assertions.isInstanceOf
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.exceptions.ErrorCode
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 class ErrorCodeSerializerTest {
   @Test
   fun testIt() {
-    roundTrip(ErrorCode.create("ThePrefix", 11), ErrorCodeSerializer()) {
+    roundTrip(ErrorCode.create("ThePrefix", 11), ErrorCodeSerializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "ThePrefix-11"
@@ -50,7 +50,7 @@ class ErrorCodeSerializerTest {
   @Test
   fun `missing separator is reported as SerializationException`() {
     assertFailure {
-      Json.decodeFromString(ErrorCodeSerializer(), "\"ThePrefixWithoutId\"")
+      JsonFormat.Wire.decodeFromString(ErrorCodeSerializer(), "\"ThePrefixWithoutId\"")
     }.isInstanceOf(SerializationException::class)
       .hasMessage("Invalid error code <ThePrefixWithoutId>")
   }
@@ -58,7 +58,7 @@ class ErrorCodeSerializerTest {
   @Test
   fun `non numeric id is reported as SerializationException`() {
     assertFailure {
-      Json.decodeFromString(ErrorCodeSerializer(), "\"ThePrefix-notANumber\"")
+      JsonFormat.Wire.decodeFromString(ErrorCodeSerializer(), "\"ThePrefix-notANumber\"")
     }.isInstanceOf(SerializationException::class)
       .hasMessage("Invalid error code <ThePrefix-notANumber>")
   }

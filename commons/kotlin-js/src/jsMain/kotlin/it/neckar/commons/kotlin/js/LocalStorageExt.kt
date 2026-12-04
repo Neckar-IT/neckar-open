@@ -27,9 +27,9 @@
  */
 package it.neckar.commons.kotlin.js
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.browser.window
 import kotlinx.serialization.KSerializer
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 
 /**
@@ -45,11 +45,9 @@ value class LocalStorageKeyPrefix(val value: String)
 
 object LocalStorageSupport {
   /**
-   * The encoder that is used for local storage
+   * The encoder that is used for local storage: a stored state carries every value.
    */
-  private val localStorageEncoder = Json {
-    prettyPrint = false
-  }
+  private val localStorageEncoder = JsonFormat.WithDefaults
 
   /**
    * Loads a value from local storage for the given key

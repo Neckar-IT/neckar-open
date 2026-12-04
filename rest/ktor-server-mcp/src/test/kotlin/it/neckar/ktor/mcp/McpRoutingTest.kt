@@ -44,6 +44,7 @@ import it.neckar.ktor.configure
 import it.neckar.ktor.server.openapi.ktor.openApiRoutes
 import it.neckar.ktor.server.openapi.ktor.verifyOpenApiDocComplete
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.rest.test.testApplicationWithBuildTimeout
 import it.neckar.runtime.context.DeploymentStage
@@ -160,9 +161,7 @@ class McpRoutingTest {
 
   private fun ApplicationTestBuilder.configureMcp() {
     application {
-      installJsonWithMcpMessages {
-        explicitNulls = true
-      }
+      installJsonWithMcpMessages(JsonFormat.Wire)
       McpRouting(serverName = ExampleServerName, serverTitle = McpServerTitle("Example Server"), websiteUrl = Url.Absolute("https://example.com"), allowedHosts = listOf("localhost", "127.0.0.1"), authentication = McpAuthentication.None, instructions = null, prompts = emptyList()) {
         addHelloTool(ExampleServerName, DeploymentStage.Demo)
       }.configure(this)

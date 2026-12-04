@@ -48,13 +48,14 @@ object OperationIdGenerator {
     method: HttpMethod,
     pathSegments: UrlPathSegments,
     /**
-     * Condition that is used to skip the first segments of the path.
+     * The leading segments the id leaves out, in their order: the API prefix of the service. A segment behind them names
+     * the operation even when it repeats one of them.
      */
-    skipPrefixCondition: (pathSegment: String) -> Boolean = { it == "api" },
+    skippedPrefix: List<UrlPathSegment.Segment> = DefaultApiPrefix,
   ): OperationId {
     val pathStrings = mutableListOf<String>()
 
-    val elements = pathSegments.elements.dropWhile { it is UrlPathSegment.Segment && skipPrefixCondition(it.value) }
+    val elements = pathSegments.withoutPrefix(skippedPrefix)
 
     var index = 0
     while (index < elements.size) {
@@ -85,8 +86,7 @@ object OperationIdGenerator {
       index++
     }
 
-
-    //if there are at least two segments, invert them
+    // The innermost resource names the operation first.
     pathStrings.reverse()
 
     //Merge them again
@@ -112,5 +112,5 @@ private fun String.singular(): String {
 }
 
 private fun String.isPlural(): Boolean {
-  return this.endsWith("s") || this.endsWith("ies")
+  return this.endsWith("s")
 }

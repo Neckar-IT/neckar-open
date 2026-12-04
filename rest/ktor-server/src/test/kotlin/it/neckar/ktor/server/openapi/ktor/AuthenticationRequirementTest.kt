@@ -44,6 +44,7 @@ import it.neckar.ktor.jwt.withAudience
 import it.neckar.ktor.jwt.withClaim
 import it.neckar.ktor.metaRouting
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.projects.common.Port
 import it.neckar.projects.common.ServiceDescriptor
@@ -74,7 +75,7 @@ class AuthenticationRequirementTest {
 
   private fun ApplicationTestBuilder.installProtectedService() {
     application {
-      installJson { }
+      installJson(JsonFormat.Wire)
       install(Authentication) {
         addJwtHeaderAuth(name = accessTokenProvider.value, audience = audience, tokenUsageType = JwtTokenUsageType.Access) { signingKey }
       }

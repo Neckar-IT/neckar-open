@@ -27,6 +27,7 @@
  */
 package it.neckar.problem
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.tracing.TraceId
 import org.junit.jupiter.api.Test
@@ -46,7 +47,8 @@ class UnexpectedApplicationErrorJsonTest {
 
     roundTrip(
       problem,
-      UnexpectedApplicationError.serializer()
+      UnexpectedApplicationError.serializer(),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """
@@ -67,7 +69,8 @@ class UnexpectedApplicationErrorJsonTest {
 
     roundTrip(
       problem,
-      UnexpectedApplicationError.serializer()
+      UnexpectedApplicationError.serializer(),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """

@@ -29,9 +29,9 @@ package it.neckar.rest
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import org.junit.jupiter.api.Test
 
@@ -40,7 +40,7 @@ class FoundResponseTest {
 
   @Test
   fun `Good round-trips with the data`() {
-    roundTrip(good, FoundResponse.serializer(TestPreview.serializer())) {
+    roundTrip(good, FoundResponse.serializer(TestPreview.serializer()), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -56,7 +56,7 @@ class FoundResponseTest {
   @Test
   fun `NotFound round-trips as type-only object`() {
     val notFound: FoundResponse<TestPreview> = FoundResponse.notFound()
-    roundTrip(notFound, FoundResponse.serializer(TestPreview.serializer())) {
+    roundTrip(notFound, FoundResponse.serializer(TestPreview.serializer()), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -71,12 +71,12 @@ class FoundResponseTest {
    */
   @Test
   fun `serializer resolved from the type argument keeps the data serializer`() {
-    val json = Json.encodeToString(serializer<FoundResponse<TestPreview>>(), good)
+    val json = JsonFormat.Wire.encodeToString(serializer<FoundResponse<TestPreview>>(), good)
 
     assertThat(json).isEqualTo("""{"type":"good","data":{"name":"Mark Twain"}}""")
-    assertThat(Json.decodeFromString<FoundResponse<TestPreview>>(json)).isEqualTo(good)
-    assertThat(Json.encodeToString<FoundResponse<TestPreview>>(FoundResponse.notFound())).isEqualTo("""{"type":"bad/NotFound"}""")
-    assertThat(Json.decodeFromString<FoundResponse<TestPreview>>("""{"type":"bad/NotFound"}""")).isEqualTo(FoundResponse.notFound())
+    assertThat(JsonFormat.Wire.decodeFromString<FoundResponse<TestPreview>>(json)).isEqualTo(good)
+    assertThat(JsonFormat.Wire.encodeToString<FoundResponse<TestPreview>>(FoundResponse.notFound())).isEqualTo("""{"type":"bad/NotFound"}""")
+    assertThat(JsonFormat.Wire.decodeFromString<FoundResponse<TestPreview>>("""{"type":"bad/NotFound"}""")).isEqualTo(FoundResponse.notFound())
   }
 
   @Test

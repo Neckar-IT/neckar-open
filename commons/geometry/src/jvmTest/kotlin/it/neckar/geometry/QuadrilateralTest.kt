@@ -30,6 +30,7 @@ package it.neckar.geometry
 import assertk.*
 import assertk.assertions.*
 import assertk.assertions.support.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -196,7 +197,8 @@ class QuadrilateralTest {
         Coordinates(2.0, 0.0),
         Coordinates(2.0, 2.0),
         Coordinates(0.0, 2.0)
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """

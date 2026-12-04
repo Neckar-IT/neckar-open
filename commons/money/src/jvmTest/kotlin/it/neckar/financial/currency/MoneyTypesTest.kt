@@ -31,10 +31,11 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.kotlin.lang.WhitespaceConfig
 import it.neckar.open.kotlin.lang.percent
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import kotlinx.serialization.descriptors.PrimitiveKind
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
+import it.neckar.open.decimal.RoundingStrategy
 
 class MoneyTypesTest {
   @Test
@@ -149,10 +150,10 @@ class MoneyTypesTest {
 
   @Test
   fun `each amount serializes as its cents`() {
-    roundTrip(Money(179)) { "179" }
-    roundTrip(Money.Net(179)) { "179" }
-    roundTrip(Money.Gross(-179)) { "-179" }
-    roundTrip(Money.Vat(0)) { "0" }
+    roundTrip(Money(179), encoder = JsonFormat.WithDefaultsPretty) { "179" }
+    roundTrip(Money.Net(179), encoder = JsonFormat.WithDefaultsPretty) { "179" }
+    roundTrip(Money.Gross(-179), encoder = JsonFormat.WithDefaultsPretty) { "-179" }
+    roundTrip(Money.Vat(0), encoder = JsonFormat.WithDefaultsPretty) { "0" }
   }
 
   @Test
@@ -161,19 +162,19 @@ class MoneyTypesTest {
 
     val withVat = Money.WithVat(net = Money.Net(85_500), vatRate = VatRate.NineteenPercent)
 
-    val json: String = Json.encodeToString(withVat)
+    val json: String = JsonFormat.Wire.encodeToString(withVat)
     assertThat(json).isEqualTo("""{"net":85500,"vatRate":0.19,"vatAmount":16245,"gross":101745}""")
 
-    val decoded: Money.WithVat = Json.decodeFromString(json)
+    val decoded: Money.WithVat = JsonFormat.Wire.decodeFromString(json)
     assertThat(decoded).isEqualTo(withVat)
   }
 
   @Test
   fun `with vat rejects a document whose tax or gross contradicts its net and rate`() {
-    assertFailure { Json.decodeFromString<Money.WithVat>("""{"net":85500,"vatRate":0.19,"vatAmount":1,"gross":85501}""") }
+    assertFailure { JsonFormat.Wire.decodeFromString<Money.WithVat>("""{"net":85500,"vatRate":0.19,"vatAmount":1,"gross":85501}""") }
       .isInstanceOf(IllegalArgumentException::class)
       .messageContains("Tax")
-    assertFailure { Json.decodeFromString<Money.WithVat>("""{"net":85500,"vatRate":0.19,"vatAmount":16245,"gross":1}""") }
+    assertFailure { JsonFormat.Wire.decodeFromString<Money.WithVat>("""{"net":85500,"vatRate":0.19,"vatAmount":16245,"gross":1}""") }
       .isInstanceOf(IllegalArgumentException::class)
       .messageContains("Gross")
   }
@@ -188,7 +189,7 @@ class MoneyTypesTest {
 
   @Test
   fun `with vat derives tax and gross from a document that states only net and rate`() {
-    val withVat: Money.WithVat = Json.decodeFromString("""{"net":85500,"vatRate":0.19}""")
+    val withVat: Money.WithVat = JsonFormat.Wire.decodeFromString("""{"net":85500,"vatRate":0.19}""")
     assertThat(withVat.vatAmount).isEqualTo(Money.Vat(16_245))
     assertThat(withVat.gross).isEqualTo(Money.Gross(101_745))
   }

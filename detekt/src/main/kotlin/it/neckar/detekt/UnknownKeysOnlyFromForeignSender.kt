@@ -31,32 +31,31 @@ import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.Rule
-import org.jetbrains.kotlin.lexer.KtTokens
-import org.jetbrains.kotlin.psi.KtAnnotated
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtConstantExpression
+import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtExpression
-import org.jetbrains.kotlin.psi.KtNameReferenceExpression
-import org.jetbrains.kotlin.psi.KtNamedDeclaration
-import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.KtValueArgument
-import org.jetbrains.kotlin.psi.psiUtil.parents
 
 /**
- * Reports a decoder that drops unknown keys — `strictMode = false` (kaml) or `ignoreUnknownKeys = true`
- * (kotlinx.serialization JSON) — unless the format comes from a sender outside this repository.
+ * Reports a decoder that drops unknown keys — `strictMode = false` (kaml), `ignoreUnknownKeys = true`,
+ * `@JsonIgnoreUnknownKeys` or `JsonFormat.Foreign` (kotlinx.serialization JSON) — unless the format comes from a sender
+ * outside this repository.
  *
  * A format this repository defines parses strictly: a misspelt key fails with file and key instead of vanishing.
  * Two ways out, both explicit:
  *
- * - the setting or an enclosing declaration carries `@ForeignFormat(sender = "…")` with a non-blank sender, or
- * - the enclosing declaration is on [OwnFormatAllowlist], which names why the format of this repository stays
+ * - an enclosing declaration carries `@ForeignFormat(sender = "…")` with a non-blank sender, or
+ * - an enclosing declaration is on [OwnFormatAllowlist], which names why the format of this repository stays
  *   lenient there.
  *
- * PSI-based, so it fires without type resolution. Reported are a named argument `strictMode = false` or
- * `ignoreUnknownKeys = true` and an assignment `ignoreUnknownKeys = true`, as in `Json { ignoreUnknownKeys = true }`.
+ * The rule does not look at the library of the setting: a parameter `strictMode = false` of any call counts.
+ *
+ * PSI-based, so it fires without type resolution. Reported is each setting with a literal value as named argument or as
+ * assignment, also through `this.`, as in `Json { ignoreUnknownKeys = true }`; a value from a variable stays unseen.
+ * `JsonFormat.Foreign` is recognised as written or fully qualified; its own declaration is exempt.
  */
 class UnknownKeysOnlyFromForeignSender(config: Config) : Rule(
   config,
@@ -70,40 +69,47 @@ class UnknownKeysOnlyFromForeignSender(config: Config) : Rule(
     val lenientValue = LenientSettings.firstOrNull { it.name == name } ?: return
     if (argument.getArgumentExpression().isBooleanLiteral(lenientValue.value).not()) return
 
-    reportUnlessExempt(argument, lenientValue)
+    reportUnlessExempt(argument, "`${lenientValue.name} = ${lenientValue.value}`")
   }
 
   override fun visitBinaryExpression(expression: KtBinaryExpression) {
     super.visitBinaryExpression(expression)
 
-    if (expression.operationToken != KtTokens.EQ) return
-    val name = (expression.left as? KtNameReferenceExpression)?.getReferencedName() ?: return
+    val name = expression.assignedField() ?: return
     val lenientValue = LenientSettings.firstOrNull { it.name == name } ?: return
     if (expression.right.isBooleanLiteral(lenientValue.value).not()) return
 
-    reportUnlessExempt(expression, lenientValue)
+    reportUnlessExempt(expression, "`$name = ${lenientValue.value}`")
   }
 
-  private fun reportUnlessExempt(element: KtElement, setting: LenientSetting) {
-    if (element.parents.filterIsInstance<KtAnnotated>().any { it.namesForeignSender() }) return
-    if (element.parents.filterIsInstance<KtNamedDeclaration>().any { it.fqName?.asString() in AllowlistedDeclarations }) return
+  override fun visitDotQualifiedExpression(expression: KtDotQualifiedExpression) {
+    super.visitDotQualifiedExpression(expression)
+
+    if (expression.jsonFormatProperty() != ForeignPropertyName) return
+    if (expression.insideImportOrPackage()) return
+
+    reportUnlessExempt(expression, "`$JsonFormatName.$ForeignPropertyName`")
+  }
+
+  override fun visitAnnotationEntry(annotationEntry: KtAnnotationEntry) {
+    super.visitAnnotationEntry(annotationEntry)
+
+    if (annotationEntry.shortName?.asString() != JsonIgnoreUnknownKeysName) return
+
+    reportUnlessExempt(annotationEntry, "`@$JsonIgnoreUnknownKeysName`")
+  }
+
+  private fun reportUnlessExempt(element: KtElement, setting: String) {
+    if (element.insideForeignFormat() || element.insideAllowlisted(ExemptDeclarations)) return
 
     report(
       Finding(
         Entity.from(element),
-        "`${setting.name} = ${setting.value}` drops unknown keys, so a misspelt key vanishes. Parse a format of this " +
+        "$setting drops unknown keys, so a misspelt key vanishes. Parse a format of this " +
           "repository strictly; for a format from outside, name its sender with `@ForeignFormat(sender = \"…\")` " +
           "from `it.neckar.open.annotations` on the declaration.",
       ),
     )
-  }
-
-  private fun KtAnnotated.namesForeignSender(): Boolean = annotationEntries.any { it.isForeignFormatWithSender() }
-
-  private fun KtAnnotationEntry.isForeignFormatWithSender(): Boolean {
-    if (shortName?.asString() != ForeignFormatName) return false
-    val sender = valueArguments.firstOrNull()?.getArgumentExpression() as? KtStringTemplateExpression ?: return false
-    return sender.entries.joinToString(separator = "") { it.text }.isNotBlank()
   }
 
   private fun KtExpression?.isBooleanLiteral(value: Boolean): Boolean = this is KtConstantExpression && text == value.toString()
@@ -111,46 +117,15 @@ class UnknownKeysOnlyFromForeignSender(config: Config) : Rule(
   /** A decoder setting that drops unknown keys when it holds [value]. */
   private data class LenientSetting(val name: String, val value: Boolean)
 
-  /**
-   * A declaration whose format this repository defines and that still drops unknown keys, and why.
-   */
-  data class LenientOwnFormat(val declaration: String, val reason: String)
-
   companion object {
-    private const val ForeignFormatName: String = "ForeignFormat"
+    private const val JsonIgnoreUnknownKeysName: String = "JsonIgnoreUnknownKeys"
+
+    /** [OwnFormatAllowlist] and `JsonFormat.Foreign`, which sets `ignoreUnknownKeys = true` for every foreign sender. */
+    private val ExemptDeclarations: Set<String> = OwnFormatAllowlist.map { it.declaration }.toSet() + "$JsonFormatFqName.$ForeignPropertyName"
 
     private val LenientSettings: List<LenientSetting> = listOf(
       LenientSetting(name = "strictMode", value = false),
-      LenientSetting(name = "ignoreUnknownKeys", value = true),
+      LenientSetting(name = IgnoreUnknownKeysName, value = true),
     )
-
-    /**
-     * Every own format that drops unknown keys. An entry names a fully qualified declaration; the exemption covers
-     * everything inside it.
-     */
-    val OwnFormatAllowlist: List<LenientOwnFormat> = listOf(
-      LenientOwnFormat(
-        declaration = "it.neckar.softwarefactory.spec.parser.SpecStrictness.Tolerant",
-        reason = "The viewer renders a spec carrying an unknown key; `specLint` reads `Strict`.",
-      ),
-      LenientOwnFormat(
-        declaration = "it.neckar.tools.review.store.ReviewStoreFormat",
-        reason = "Review threads are stored documents an older CLI reads after a newer one added a field.",
-      ),
-      LenientOwnFormat(
-        declaration = "it.neckar.deployments.log.DeliveryLogJson",
-        reason = "Delivery-log events are stored payloads the service reads after a newer writer added a field.",
-      ),
-      LenientOwnFormat(
-        declaration = "it.neckar.open.container.ContainerFormat",
-        reason = "meta/type is a stored document an older reader opens after a newer minor added a field.",
-      ),
-      LenientOwnFormat(
-        declaration = "it.neckar.worktreehud.state.stateJson",
-        reason = "A worktree-hud state file is read by every version of its major; a newer minor adds a field.",
-      ),
-    )
-
-    private val AllowlistedDeclarations: Set<String> = OwnFormatAllowlist.map { it.declaration }.toSet()
   }
 }

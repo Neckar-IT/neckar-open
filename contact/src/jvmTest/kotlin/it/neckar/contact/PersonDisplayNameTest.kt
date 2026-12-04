@@ -29,30 +29,42 @@ package it.neckar.contact
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNull
 import org.junit.jupiter.api.Test
 
 class PersonDisplayNameTest {
 
   @Test
-  fun `joins first and last name`() {
-    assertThat(personDisplayName("Alice", "Anderson", Email)).isEqualTo("Alice Anderson")
+  fun `full name joins first and last name`() {
+    assertThat(personFullNameOrNull("Alice", "Anderson")).isEqualTo("Alice Anderson")
   }
 
   @Test
-  fun `uses the only present name part`() {
-    assertThat(personDisplayName("Alice", null, Email)).isEqualTo("Alice")
-    assertThat(personDisplayName(null, "Anderson", Email)).isEqualTo("Anderson")
+  fun `full name uses the only present part`() {
+    assertThat(personFullNameOrNull("Alice", null)).isEqualTo("Alice")
+    assertThat(personFullNameOrNull(null, "Anderson")).isEqualTo("Anderson")
   }
 
   @Test
-  fun `falls back to the email when no name is present`() {
-    assertThat(personDisplayName(null, null, Email)).isEqualTo("alice@example.com")
+  fun `full name trims each part and drops a blank one`() {
+    assertThat(personFullNameOrNull(" Max ", " Mustermann ")).isEqualTo("Max Mustermann")
+    assertThat(personFullNameOrNull(" ", " Anderson ")).isEqualTo("Anderson")
   }
 
   @Test
-  fun `skips blank name parts`() {
-    assertThat(personDisplayName(" ", "", Email)).isEqualTo("alice@example.com")
-    assertThat(personDisplayName("", " Anderson ", Email)).isEqualTo("Anderson")
+  fun `full name is null when both parts are blank`() {
+    assertThat(personFullNameOrNull(" ", "")).isNull()
+    assertThat(personFullNameOrNull(null, null)).isNull()
+  }
+
+  @Test
+  fun `display name is the full name when present`() {
+    assertThat(personDisplayName(" Alice", null, Email)).isEqualTo("Alice")
+  }
+
+  @Test
+  fun `display name falls back to the email when both name parts are blank`() {
+    assertThat(personDisplayName(" ", null, Email)).isEqualTo("alice@example.com")
   }
 
   private companion object {

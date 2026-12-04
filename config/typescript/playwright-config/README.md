@@ -96,15 +96,15 @@ throws for a missing file. A renamed file under `test-data/` therefore fails eve
 ```typescript
 import { baseOriginPattern, signInAtKeycloak } from "@neckar-hub/playwright-config/keycloak-sign-in";
 
-await signInAtKeycloak(page, "https://patterns.localdev");
+await signInAtKeycloak(page, "https://patterns.local.neckar.dev");
 
 // after a later redirect through Keycloak
-await page.waitForURL(baseOriginPattern("https://patterns.localdev"));
+await page.waitForURL(baseOriginPattern("https://patterns.local.neckar.dev"));
 ```
 
 `signInAtKeycloak` opens the app, fills the login form of Keycloak and waits for the app's `h1`:
 
-- **Target `https://<product>.localdev`:** the form of the local Keycloak `auth.localdev` receives its test user `dev@auth.localdev` / `dev-password`.
+- **Target `https://<product>.local.neckar.dev`:** the form of the local Keycloak `auth.local.neckar.dev` receives its test user `dev@auth.local.neckar.dev` / `dev-password`.
 - **Every other target:** the form of `auth.neckar.it` receives the environment variables `PLAYWRIGHT_KEYCLOAK_USER` and `PLAYWRIGHT_KEYCLOAK_PASSWORD`, which the package's `playwright.smoke.config.ts` loads from the `.env` file of the repository root.
 
 `baseOriginPattern` matches a URL on the app's origin alone; the Keycloak URL carries the app's host in its `redirect_uri`.

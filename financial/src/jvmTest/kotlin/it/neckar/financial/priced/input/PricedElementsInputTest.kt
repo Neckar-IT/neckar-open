@@ -27,11 +27,13 @@
  */
 package it.neckar.financial.priced.input
 
+import it.neckar.financial.currency.VatBreakdown
 import assertk.*
 import assertk.assertions.*
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.PriceWithProfit
+import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
 import it.neckar.financial.currency.euroGross
 import it.neckar.financial.currency.euroNet
@@ -42,8 +44,8 @@ import it.neckar.financial.quote.Optionality
 import it.neckar.financial.quote.QuoteSums
 import it.neckar.financial.quote.Visibility
 import it.neckar.open.kotlin.lang.percent
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.unit.other.pct
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
 
@@ -70,7 +72,7 @@ class PricedElementsInputTest {
       preDiscountNet = 1.0.euroNet,
       discount = 0.0.euroNet,
       net = 1.0.euroNet,
-      vatBreakdown = listOf(Money.WithVat(net = 1.0.euroNet, vatRate = VatRate.NineteenPercent)),
+      vatBreakdown = listOf(VatBreakdown(VatCategory.StandardRate(VatRate.NineteenPercent), Money.WithVat(net = 1.0.euroNet, vatRate = VatRate.NineteenPercent))),
       gross = 1.19.euroGross,
     )
 
@@ -101,7 +103,7 @@ class PricedElementsInputTest {
    */
   @Test
   fun `testDecode document without the calculated values`() {
-    val decoded = Json.decodeFromString(
+    val decoded = JsonFormat.Wire.decodeFromString(
       PricedElementsInput.serializer(),
       //language=JSON
       """
@@ -126,7 +128,10 @@ class PricedElementsInputTest {
               "factor" : 0.5,
               "visibility" : "Public",
               "relevance" : [ ],
-              "vatRate" : 0.19
+              "vatCategory" : {
+                "type" : "S",
+                "rate" : 0.19
+              }
             } ]
           } ],
           "discountPercentage" : 0.0
@@ -147,7 +152,7 @@ class PricedElementsInputTest {
     factor = 50.percent,
     visibility = Visibility.Public,
     relevance = Tags.empty,
-    vatRate = VatRate.NineteenPercent,
+    vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
     sellingPrice = sellingPrice,
     netPrice = netPrice,
   )

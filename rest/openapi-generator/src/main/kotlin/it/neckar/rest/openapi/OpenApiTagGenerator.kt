@@ -33,10 +33,9 @@ import it.neckar.open.http.UrlPathSegments
 /**
  * Derives an OpenAPI tag from a route's path segments.
  *
- * The tag is the first meaningful path segment after skipping common prefixes
- * (e.g. "api", service name). This groups endpoints in Scalar's sidebar navigation.
+ * The tag is the first path segment behind the service's API prefix; it groups endpoints in Scalar's sidebar navigation.
  *
- * Example: `/api/patterns/books/{bookId}` → tag `books`, display name `Books`
+ * Example: with the prefix `[api, patterns]`, `/api/patterns/books/{bookId}` → tag `books`, display name `Books`
  */
 object OpenApiTagGenerator {
 
@@ -48,10 +47,10 @@ object OpenApiTagGenerator {
    */
   fun generateTag(
     pathSegments: UrlPathSegments,
-    skipPrefixCondition: (pathSegment: String) -> Boolean = { it == "api" },
+    /** The leading segments the tag skips, in their order: the API prefix of the service. */
+    skippedPrefix: List<UrlPathSegment.Segment> = DefaultApiPrefix,
   ): OpenApiTag? {
-    val firstSegment = pathSegments.elements
-      .dropWhile { it is UrlPathSegment.Segment && skipPrefixCondition(it.value) }
+    val firstSegment = pathSegments.withoutPrefix(skippedPrefix)
       .firstOrNull { it is UrlPathSegment.Segment }
       as? UrlPathSegment.Segment
       ?: return null

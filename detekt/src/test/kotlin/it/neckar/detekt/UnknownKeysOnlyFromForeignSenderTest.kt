@@ -109,6 +109,97 @@ class UnknownKeysOnlyFromForeignSenderTest {
   }
 
   @Test
+  fun `flags JsonFormat Foreign without a foreign sender, also fully qualified`() {
+    val findings = rule.lint(
+      """
+      import it.neckar.open.kotlin.serializers.JsonFormat
+
+      fun parse(text: String): Payload = JsonFormat.Foreign.decodeFromString(text)
+      val stored = it.neckar.open.kotlin.serializers.JsonFormat.Foreign
+      """.trimIndent(),
+    )
+
+    assertThat(findings).hasSize(2)
+    assertThat(findings[0].message).contains("`JsonFormat.Foreign` drops unknown keys")
+  }
+
+  @Test
+  fun `passes JsonFormat Foreign under a foreign sender and its own declaration`() {
+    val findings = rule.lint(
+      """
+      package it.neckar.open.kotlin.serializers
+
+      import it.neckar.open.annotations.ForeignFormat
+      import kotlinx.serialization.json.Json
+
+      object JsonFormat {
+        val Foreign: Json = Json(from = Wire) {
+          ignoreUnknownKeys = true
+        }
+      }
+
+      @ForeignFormat(sender = "GitLab")
+      val GitLabJson: Json = JsonFormat.Foreign
+      """.trimIndent(),
+    )
+
+    assertThat(findings).isEmpty()
+  }
+
+  @Test
+  fun `flags a derivation from JsonFormat Foreign without a foreign sender and leaves a member import to JsonFromJsonFormat`() {
+    val findings = rule.lint(
+      """
+      import it.neckar.open.kotlin.serializers.JsonFormat
+      import it.neckar.open.kotlin.serializers.JsonFormat.Foreign
+      import kotlinx.serialization.json.Json
+
+      val ProtocolJson: Json = Json(from = JsonFormat.Foreign) { explicitNulls = false }
+      """.trimIndent(),
+    )
+
+    assertThat(findings).hasSize(1)
+    assertThat(findings[0].message).contains("`JsonFormat.Foreign` drops unknown keys")
+  }
+
+  @Test
+  fun `flags JsonIgnoreUnknownKeys without a foreign sender and passes it on a class naming one`() {
+    val findings = rule.lint(
+      """
+      import it.neckar.open.annotations.ForeignFormat
+      import kotlinx.serialization.Serializable
+      import kotlinx.serialization.json.JsonIgnoreUnknownKeys
+
+      @JsonIgnoreUnknownKeys
+      @Serializable
+      data class OwnRecord(val name: String)
+
+      @ForeignFormat(sender = "MongoDB")
+      @JsonIgnoreUnknownKeys
+      @Serializable
+      data class ServerStatus(val version: String)
+      """.trimIndent(),
+    )
+
+    assertThat(findings).hasSize(1)
+    assertThat(findings[0].message).contains("`@JsonIgnoreUnknownKeys` drops unknown keys")
+  }
+
+  @Test
+  fun `flags ignoreUnknownKeys under another annotation with an argument`() {
+    val findings = rule.lint(
+      """
+      import kotlinx.serialization.json.Json
+
+      @Suppress("MagicNumber")
+      private val ProtocolJson: Json = Json { ignoreUnknownKeys = true }
+      """.trimIndent(),
+    )
+
+    assertThat(findings).hasSize(1)
+  }
+
+  @Test
   fun `flags a foreign sender left blank`() {
     val findings = rule.lint(
       """
@@ -156,5 +247,72 @@ class UnknownKeysOnlyFromForeignSenderTest {
     )
 
     assertThat(findings).isEmpty()
+  }
+
+  @Test
+  fun `flags ignoreUnknownKeys true assigned through this`() {
+    val findings = rule.lint(
+      """
+      import kotlinx.serialization.json.Json
+
+      private val ProtocolJson: Json = Json {
+        this.ignoreUnknownKeys = true
+      }
+      """.trimIndent(),
+    )
+
+    assertThat(findings).hasSize(1)
+  }
+
+  @Test
+  fun `flags ignoreUnknownKeys true as a named argument and passes a sender given as a constant`() {
+    val findings = rule.lint(
+      """
+      import it.neckar.open.annotations.ForeignFormat
+
+      val strict = configure(ignoreUnknownKeys = true)
+
+      @ForeignFormat(sender = PnpmSender)
+      val foreign = configure(ignoreUnknownKeys = true)
+      """.trimIndent(),
+    )
+
+    assertThat(findings).hasSize(1)
+    assertThat(findings[0].message).contains("ignoreUnknownKeys = true")
+  }
+
+  @Test
+  fun `flags a ForeignFormat without a sender`() {
+    val findings = rule.lint(
+      """
+      import kotlinx.serialization.json.Json
+      import it.neckar.open.annotations.ForeignFormat
+
+      @ForeignFormat
+      private val GitLabJson: Json = Json { ignoreUnknownKeys = true }
+      """.trimIndent(),
+    )
+
+    assertThat(findings).hasSize(1)
+  }
+
+  @Test
+  fun `flags the neighbour of an allowlisted declaration`() {
+    val findings = rule.lint(
+      """
+      package it.neckar.softwarefactory.spec.parser
+
+      import com.charleskorn.kaml.Yaml
+      import com.charleskorn.kaml.YamlConfiguration
+
+      enum class SpecStrictness(val yaml: Yaml) {
+        Tolerant(Yaml(configuration = YamlConfiguration(strictMode = false))),
+        Lenient(Yaml(configuration = YamlConfiguration(strictMode = false))),
+      }
+      """.trimIndent(),
+    )
+
+    assertThat(findings).hasSize(1)
+    assertThat(findings[0].entity.signature).contains("Lenient")
   }
 }

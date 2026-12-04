@@ -28,21 +28,38 @@
 package it.neckar.projects.common
 
 /**
- * The suffix and the address of every host of the local dev setup, e.g. `patterns3.localdev` on `10.11.12.13`.
+ * The domain and the addresses of every host of the local dev setup, e.g. `patterns3.local.neckar.dev` on `fd10:11:12::13` and `10.11.12.13`.
  */
 object LocalDev {
   /**
-   * The suffix of every local host, without a leading dot.
+   * The IPv6 Dev-IP, on `lo` as `/128`; the machine and its containers reach it, no other machine does.
+   * A configuration that names one address names this one.
    */
-  const val Suffix: String = "localdev"
+  const val Address: String = "fd10:11:12::13"
 
   /**
-   * The address every local host resolves to, on `lo` as `/32`; the machine and its containers reach it, no other machine does.
+   * The IPv4 Dev-IP for a client that picks IPv4 before a unique local IPv6 address: the JVM by default, Go and musl by RFC 6724; on `lo` as `/32`.
    */
-  const val Address: String = "10.11.12.13"
+  const val Ipv4FallbackAddress: String = "10.11.12.13"
+
+  /** [Address] inside a URL or a compose port entry. */
+  const val UrlHost: String = "[$Address]"
+
+  /** Every address a local host answers on, [Address] first. */
+  val Addresses: List<String> = listOf(Address, Ipv4FallbackAddress)
 
   /**
-   * The local host of [subdomain], e.g. `s3-console` for `s3-console.localdev`.
+   * The domain whose every name resolves to [Addresses] through `dnsmasq`, on the machine and in every container of the local stack.
    */
-  fun host(subdomain: String): String = "$subdomain.$Suffix"
+  const val Domain: String = "local.neckar.dev"
+
+  /**
+   * The name `./gradlew verify` resolves to check the resolution of [Domain]; no service answers under it.
+   */
+  const val VerifyHost: String = "verify.$Domain"
+
+  /**
+   * The local host of [subdomain], e.g. `s3-console` for `s3-console.local.neckar.dev`.
+   */
+  fun host(subdomain: String): String = "$subdomain.$Domain"
 }

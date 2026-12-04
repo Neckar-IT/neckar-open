@@ -52,6 +52,7 @@ import it.neckar.open.authorization.Capability
 import it.neckar.open.authorization.CapabilityKey
 import it.neckar.open.authorization.UserCapabilities
 import it.neckar.open.http.UrlPathSegments
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import org.junit.jupiter.api.Test
 
@@ -147,7 +148,7 @@ class RouteAuthorizationTest {
 
   private fun Application.installGate(capabilities: UserCapabilities) {
     installStatusPages(logger = mockk(relaxed = true))
-    installJson { }
+    installJson(JsonFormat.Wire)
     installCapabilityChecks { capabilities }
   }
 

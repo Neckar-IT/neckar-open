@@ -84,7 +84,7 @@ data class OpenApiMetaData(
   /**
    * Returns a copy whose [servers] list contains only externally reachable URLs.
    *
-   * Internal bind targets (localhost, `*.localdev`, loopback / unspecified / private addresses)
+   * Internal bind targets (localhost, `*.local.neckar.dev`, loopback / unspecified / private addresses)
    * are dropped so they are never disclosed to public clients.
    */
   fun withoutInternalServers(): OpenApiMetaData = copy(servers = servers.filterNot { it.isInternalHost() })
@@ -169,7 +169,7 @@ private val PrivateClassBRange: Regex = Regex("^172\\.(1[6-9]|2\\d|3[01])\\.")
 
 /**
  * Whether this URL points at an internal bind target that must not be disclosed to public clients:
- * localhost, `*.localdev`, or a loopback / unspecified / private IPv4 address.
+ * localhost, `*.local.neckar.dev`, or a loopback / unspecified / private IPv4 address.
  */
 private fun Url.isInternalHost(): Boolean {
   val host = value
@@ -179,7 +179,7 @@ private fun Url.isInternalHost(): Boolean {
     .lowercase()
 
   return host == "localhost" ||
-    host.endsWith(".localdev") ||
+    host.endsWith(".local.neckar.dev") ||
     host.startsWith("127.") ||
     host == "0.0.0.0" ||
     host == "::1" ||

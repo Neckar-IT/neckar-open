@@ -57,7 +57,7 @@ value class Hostname(val value: String) {
 
   /**
    * Whether the name resolves to the machine it is read on: `localhost` and its subdomains (RFC 6761), and
-   * `localdev` and its subdomains, which `/etc/hosts` maps to the loopback address of the local dev setup.
+   * `local.neckar.dev` and its subdomains, which `dnsmasq` resolves to the address of the local dev setup.
    */
   val namesLocalMachine: Boolean
     get() = LocalMachineNames.any { name -> value.equals(name, ignoreCase = true) || value.endsWith(".$name", ignoreCase = true) }
@@ -77,7 +77,7 @@ value class Hostname(val value: String) {
     /**
      * The names that resolve to the local machine, each with its subdomains.
      */
-    private val LocalMachineNames: List<String> = listOf(LocalhostName, "localdev")
+    private val LocalMachineNames: List<String> = listOf(LocalhostName, "local.neckar.dev")
 
     fun nullable(hostnameAsString: String?): Hostname? {
       if (hostnameAsString == null) {

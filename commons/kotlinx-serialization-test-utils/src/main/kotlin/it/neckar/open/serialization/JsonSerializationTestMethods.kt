@@ -29,117 +29,29 @@ package it.neckar.open.serialization
 
 import assertk.*
 import assertk.assertions.*
-import it.neckar.open.kotlin.serializers.JsonInclusionStrategy
 import it.neckar.open.test.utils.JsonUtils
 import kotlinx.serialization.KSerializer
-import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonBuilder
-import kotlinx.serialization.modules.EmptySerializersModule
-import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.serializer
 
 /**
- * Decodes the given JSON and hands the result together with [expected] to [comparisonCheck]. Returns the decoded instance.
- *
- * Serialization is not exercised — use [roundTrip] unless the JSON deliberately differs from what the encoder produces
- * (legacy payloads, hand-written samples, JSON from another system).
- */
-fun <T> testDeserialization(
-  serializer: KSerializer<T>,
-  expected: T,
-  inclusionStrategy: JsonInclusionStrategy = JsonInclusionStrategy.EncodeDefaultsIncludeNulls,
-  comparisonCheck: ComparisonCheck<T> = { deserialized, originalObject ->
-    assertThat(deserialized).isEqualTo(originalObject)
-  },
-  //language=JSON
-  json: () -> String,
-): T {
-  val encoder = Json {
-    defaultJsonConfiguration(true, inclusionStrategy)
-  }
-
-  return testDeserialization(encoder, serializer, json(), comparisonCheck, expected)
-}
-
-fun <T> testDeserialization(
-  serializer: KSerializer<T>,
-  expected: T,
-  inclusionStrategy: JsonInclusionStrategy = JsonInclusionStrategy.EncodeDefaultsIncludeNulls,
-  comparisonCheck: ComparisonCheck<T> = { deserialized, originalObject ->
-    assertThat(deserialized).isEqualTo(originalObject)
-  },
-  //language=JSON
-  json: String,
-): T {
-  return testDeserialization(serializer, expected, inclusionStrategy, comparisonCheck) { json }
-}
-
-/**
- * Encodes [objectToSerialize] and asserts the result equals the JSON from [json], comparing the parsed trees:
- * key order and formatting are irrelevant, array order is not. Returns the encoded JSON.
+ * Encodes [objectToSerialize] with [encoder], the `JsonFormat` constant production writes with, and asserts the result
+ * equals the JSON from [json], comparing the parsed trees. Returns the encoded JSON.
  */
 @IgnorableReturnValue
 inline fun <reified T> testSerialization(
   objectToSerialize: T,
   serializer: KSerializer<T> = serializer(),
-  serializersModule: SerializersModule = EmptySerializersModule(),
-  inclusionStrategy: JsonInclusionStrategy = JsonInclusionStrategy.EncodeDefaultsIncludeNulls,
+  encoder: Json,
   //language=JSON
   json: () -> String,
 ): String {
-  val encoder = Json {
-    this.serializersModule = serializersModule
-    this.defaultJsonConfiguration(true, inclusionStrategy)
-  }
-
   return testSerialization(objectToSerialize = objectToSerialize, encoder = encoder, serializer = serializer, json())
 }
 
 /**
- * Encodes [objectToSerialize], asserts the JSON equals [expectedJson], decodes it again and hands both instances to
- * [comparisonCheck]. A null [expectedJson] skips the JSON assertion, leaving only the round trip itself under test.
- */
-@IgnorableReturnValue
-inline fun <reified T> roundTrip(
-  objectToSerialize: T,
-  serializer: KSerializer<T>,
-  serializersModule: SerializersModule = EmptySerializersModule(),
-  inclusionStrategy: JsonInclusionStrategy = JsonInclusionStrategy.EncodeDefaultsIncludeNulls,
-  noinline comparisonCheck: ComparisonCheck<T> = { deserialized, originalObject ->
-    assertThat(deserialized).isEqualTo(originalObject)
-  },
-  expectedJson: String?,
-): T {
-  return roundTrip(objectToSerialize, serializer, serializersModule, inclusionStrategy, comparisonCheck) { expectedJson }
-}
-
-/**
- * Tests the round trip. If the [expectedJsonProvider] provides null, the resulting JSON will not be checked
- */
-@IgnorableReturnValue
-inline fun <reified T> roundTrip(
-  objectToSerialize: T,
-  serializer: KSerializer<T> = serializer(),
-  serializersModule: SerializersModule = EmptySerializersModule(),
-  inclusionStrategy: JsonInclusionStrategy = JsonInclusionStrategy.EncodeDefaultsIncludeNulls,
-  noinline comparisonCheck: ComparisonCheck<T> = { deserialized, originalObject ->
-    assertThat(deserialized).isEqualTo(originalObject)
-  },
-  //language=JSON
-  noinline expectedJsonProvider: () -> String?,
-): T {
-  val encoder: Json = Json {
-    this.serializersModule = serializersModule
-    this.defaultJsonConfiguration(true, inclusionStrategy)
-  }
-
-  return roundTrip(objectToSerialize, serializer, encoder, comparisonCheck, expectedJsonProvider)
-}
-
-/**
- * Round trip against a pre-configured [encoder] instead of the default configuration — for tests that need a custom
- * [Json] instance (own serializers module, different inclusion strategy). A null [expectedJson] skips the JSON assertion.
+ * Encodes [objectToSerialize] with [encoder], the `JsonFormat` constant production writes with, asserts the JSON equals
+ * [expectedJson], decodes it again and hands both instances to [comparisonCheck]. A null [expectedJson] skips the JSON assertion.
  */
 @IgnorableReturnValue
 inline fun <reified T> roundTrip(
@@ -155,8 +67,7 @@ inline fun <reified T> roundTrip(
 }
 
 /**
- * Round trip against a pre-configured [encoder]. Returns the deserialized instance; a null value from
- * [expectedJsonProvider] skips the JSON assertion.
+ * [roundTrip] with the expected JSON from [expectedJsonProvider]; a null value skips the JSON assertion.
  */
 @IgnorableReturnValue
 inline fun <reified T> roundTrip(
@@ -194,7 +105,6 @@ fun <T> _roundTrip(
 fun <T> testSerialization(objectToSerialize: T, encoder: Json, serializer: KSerializer<T>, expectedJson: String?): String {
   val json = encoder.encodeToString(serializer, objectToSerialize)
 
-  //println("JSON length: ${json.toByteArray().size}")
   expectedJson?.let {
     JsonUtils.assertJsonEquals(expectedJson, json)
   }
@@ -209,34 +119,12 @@ private fun <T> testDeserialization(encoder: Json, serializer: KSerializer<T>, j
 }
 
 /**
- * Round trips the objects as a single JSON array and asserts the decoded list equals the original one. Unlike the
- * single-object [roundTrip] the comparison is fixed to `isEqualTo`, so the elements need a meaningful `equals`.
+ * [value] as [encoder] writes it, for splicing a fixture whose wire form no test states into the expected JSON of a
+ * [roundTrip] with the same [encoder]; the comparison of [roundTrip] ignores the indentation the splice leaves.
  */
-fun <T> roundTripList(
-  vararg objectsToSerialize: T,
-  expectedJson: String?,
-  serializer: KSerializer<T>,
-  inclusionStrategy: JsonInclusionStrategy = JsonInclusionStrategy.EncodeDefaultsIncludeNulls,
-) {
-  val encoder = Json {
-    defaultJsonConfiguration(true, inclusionStrategy)
-  }
-
-  val listSerializer = ListSerializer(serializer)
-
-  val objectsToSerializeList: List<T> = objectsToSerialize.toList()
-  val json = encoder.encodeToString(listSerializer, objectsToSerializeList)
-
-  //println("JSON length: ${json.toByteArray().size}")
-
-  if (expectedJson != null) {
-    JsonUtils.assertJsonEquals(expectedJson, json)
-  }
-
-  val deserialized = encoder.decodeFromString(listSerializer, json)
-  assertThat(deserialized).isEqualTo(objectsToSerializeList)
+inline fun <reified T> expectedJsonOf(value: T, encoder: Json): String {
+  return encoder.encodeToString(serializer<T>(), value)
 }
-
 
 /**
  * Compares a deserialized instance against the original. Signals failure by throwing — the return value is [Unit],
@@ -247,19 +135,3 @@ fun <T> roundTripList(
  */
 typealias ComparisonCheck<T> = (deserialized: T, originalObject: T) -> Unit
 
-
-/**
- * Configures JSON settings for serialization tests.
- */
-fun JsonBuilder.defaultJsonConfiguration(
-  prettyPrintEnabled: Boolean = true,
-  /**
-   * Defines how values are included when serializing objects to JSON.
-   */
-  inclusionStrategy: JsonInclusionStrategy,
-) {
-  prettyPrint = prettyPrintEnabled
-  prettyPrintIndent = "  "
-  encodeDefaults = inclusionStrategy.encodeDefaults
-  explicitNulls = inclusionStrategy.explicitNulls
-}

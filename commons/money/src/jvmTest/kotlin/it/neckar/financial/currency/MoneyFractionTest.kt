@@ -29,233 +29,96 @@ package it.neckar.financial.currency
 
 import assertk.*
 import assertk.assertions.*
-import it.neckar.financial.currency.io.MoneyFractionAsEuroSerializer
+import it.neckar.open.decimal.Decimal
 import it.neckar.open.i18n.I18nConfiguration
 import it.neckar.open.kotlin.lang.WhitespaceConfig
-import it.neckar.open.kotlin.lang.roundDecimalPlaces
-import it.neckar.open.kotlin.lang.roundDecimalPlacesHalfUp
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
-import kotlin.math.roundToInt
 
 class MoneyFractionTest {
   @Test
-  fun testCentiCents() {
-    assertThat(MoneyFraction.centiCents(10_000)).isEqualTo(MoneyFraction.centiCents(10_000))
-    assertThat(MoneyFraction.cents(100)).isEqualTo(MoneyFraction.centiCents(10_000))
-    assertThat(MoneyFraction.euros(1.0)).isEqualTo(MoneyFraction.centiCents(10_000))
-
-    assertThat(MoneyFraction.centiCents(10_000)).isEqualTo(MoneyFraction.centiCents(10_000))
-    assertThat(MoneyFraction.centiCents(10_000)).isEqualTo(MoneyFraction.cents(100))
-    assertThat(MoneyFraction.centiCents(10_000)).isEqualTo(MoneyFraction.euros(1.0))
-
-    assertThat(MoneyFraction.centiCents(10_000)).isEqualTo(100.cents100)
-    assertThat(MoneyFraction.centiCents(10_000)).isEqualTo(1.euro100)
-
-    assertThat(100.cents100).isEqualTo(MoneyFraction.centiCents(10_000))
-    assertThat(1.euro100).isEqualTo(MoneyFraction.centiCents(10_000))
-
-    assertThat(MoneyFraction.centiCents(10_000).centiCents).isEqualTo(10_000)
-    assertThat(MoneyFraction.centiCents(10_000).cents).isEqualTo(100.0)
-    assertThat(MoneyFraction.centiCents(10_000).euros).isEqualTo(1.0)
+  fun `every factory states the same cents`() {
+    val expected = MoneyFraction.cents(Decimal("100"))
+    assertThat(MoneyFraction.cents(100)).isEqualTo(expected)
+    assertThat(MoneyFraction.cents(100L)).isEqualTo(expected)
+    assertThat(MoneyFraction.cents(100.0)).isEqualTo(expected)
+    assertThat(MoneyFraction.euros(1.0)).isEqualTo(expected)
+    assertThat(100.cents100).isEqualTo(expected)
+    assertThat(1.euro100).isEqualTo(expected)
+    assertThat(MoneyFraction.cents(Decimal("100.00"))).isEqualTo(expected)
   }
 
   @Test
-  fun `cents(Int) must not overflow for large amounts`() {
-    //25_000_000 ct = 250,000.00 EUR. cents * CentFactor = 2_500_000_000 exceeds Int.MAX_VALUE,
-    //so the multiplication must be done in Long width, not Int.
-    assertThat(MoneyFraction.cents(25_000_000)).isEqualTo(MoneyFraction.centiCents(2_500_000_000L))
-    assertThat(MoneyFraction.cents(25_000_000).euros).isEqualTo(250_000.0)
-    assertThat(25_000_000.cents100).isEqualTo(MoneyFraction.centiCents(2_500_000_000L))
+  fun `a price finer than a centi-cent stays exact`() {
+    assertThat(MoneyFraction.cents(0.941).exactCents.toString()).isEqualTo("0.941")
+    assertThat(MoneyFraction.euros(0.3245).exactCents.toString()).isEqualTo("32.45")
+    assertThat(MoneyFraction.cents(0.1234567).exactCents.toString()).isEqualTo("0.123457")
   }
 
-
   @Test
-  fun testRoundingProblem() {
+  fun `a factor rounds the noise of the double product away`() {
     assertThat(119.5 * 1.19).isEqualTo(142.20499999999998)
-    assertThat(119.50 * 1.19).isEqualTo(142.20499999999998)
+    assertThat(MoneyFraction.euros(119.50).timesAndRound(1.19)).isEqualTo(MoneyFraction.cents(Decimal("14220.5")))
+    assertThat(MoneyFraction.euros(119.50).timesAndRound(0.19)).isEqualTo(MoneyFraction.cents(Decimal("2270.5")))
+    assertThat(MoneyFraction.cents(100).divAndRound(3.0)).isEqualTo(MoneyFraction.cents(Decimal("33.333333")))
+  }
 
-    assertThat(MoneyFraction.euros(119.50).timesAndRound(1.19)).isEqualTo(MoneyFraction.euros(142.205))
-    assertThat(MoneyFraction.euros(119.5).timesAndRound(1.19)).isEqualTo(MoneyFraction.euros(142.205))
-
-    //Sometimes this is the result of the multiplication!
-    //142.20499999999999999
+  @Test
+  fun `rounding to cents moves a half away from zero`() {
+    assertThat(MoneyFraction.cents(Decimal("-2.5")).roundToCents()).isEqualTo(Money(-3))
+    assertThat(MoneyFraction.cents(Decimal("2.5")).roundToCents()).isEqualTo(Money(3))
+    assertThat(MoneyFraction.cents(0.941).roundToCents()).isEqualTo(Money(1))
   }
 
   @Test
   fun testMultiplicationWithRounding() {
     assertThat((MoneyFraction.euros(21.13).timesAndRound(1.19)).toString()).isEqualTo("2,514.47 ct")
     assertThat((MoneyFraction.euros(21.13).timesAndRound(1.19)).formatAsEuros(whitespaceConfig = WhitespaceConfig.Spaces)).isEqualTo("25.14 €")
-    assertThat((MoneyFraction.euros(21.14).timesAndRound(1.19)).toString()).isEqualTo("2,515.66 ct")
-    assertThat((MoneyFraction.euros(21.14).timesAndRound(1.19)).formatAsEuros(whitespaceConfig = WhitespaceConfig.Spaces)).isEqualTo("25.16 €")
-
-    assertThat((MoneyFraction.euros(21.13).timesAndRound(0.19)).toString()).isEqualTo("401.47 ct")
-    assertThat((MoneyFraction.euros(21.13).timesAndRound(0.19)).formatAsEuros(whitespaceConfig = WhitespaceConfig.Spaces)).isEqualTo("4.01 €")
     assertThat((MoneyFraction.euros(21.14).timesAndRound(0.19)).toString()).isEqualTo("401.66 ct")
     assertThat((MoneyFraction.euros(21.14).timesAndRound(0.19)).formatAsEuros(whitespaceConfig = WhitespaceConfig.Spaces)).isEqualTo("4.02 €")
-
-    assertThat((MoneyFraction.euros(119.50).timesAndRound(1.19)).toString()).isEqualTo("14,220.50 ct")
     assertThat((MoneyFraction.euros(119.50).timesAndRound(1.19)).formatAsEuros(whitespaceConfig = WhitespaceConfig.Spaces)).isEqualTo("142.21 €")
-    assertThat((MoneyFraction.euros(119.50).timesAndRound(0.19)).toString()).isEqualTo("2,270.50 ct")
-    assertThat((MoneyFraction.euros(119.50).timesAndRound(0.19)).formatAsEuros(whitespaceConfig = WhitespaceConfig.Spaces)).isEqualTo("22.70 €")
-  }
-
-  @Test
-  fun testRoundingBug() {
-    assertThat(119.50 * 0.19).isEqualTo(22.705000000000002)
-    assertThat((119.50 * 0.19).roundToInt()).isEqualTo(23)
-    assertThat((119.50 * 0.19).roundDecimalPlaces(2)).isEqualTo(22.70)
-    assertThat((119.50 * 0.19).roundDecimalPlacesHalfUp(2)).isEqualTo(22.71)
-
-    assertThat((MoneyFraction.euros(119.50).timesAndRound(0.19)).toString()).isEqualTo("2,270.50 ct")
-    assertThat((MoneyFraction.euros(119.50).timesAndRound(0.19)).formatAsEuros(whitespaceConfig = WhitespaceConfig.Spaces)).isEqualTo("22.70 €")
   }
 
   @Test
   fun testFormat() {
-    assertThat(MoneyFraction.cents(173).format(I18nConfiguration.Germany)).isEqualTo("173,00 ct")
-    assertThat(MoneyFraction.cents(173).formatAsEuros(I18nConfiguration.Germany)).isEqualTo("1,73 €")
-    assertThat(MoneyFraction.cents(173).format(I18nConfiguration.US)).isEqualTo("173.00 ct")
-    assertThat(MoneyFraction.cents(173).formatAsEuros(I18nConfiguration.US)).isEqualTo("1.73 €")
-
-    assertThat(MoneyFraction.cents(173).format(I18nConfiguration.Germany, WhitespaceConfig.Spaces)).isEqualTo("173,00 ct")
+    assertThat(MoneyFraction.cents(173).formatAsCents(I18nConfiguration.Germany, WhitespaceConfig.Spaces)).isEqualTo("173,00 ct")
     assertThat(MoneyFraction.cents(173).formatAsEuros(I18nConfiguration.Germany, WhitespaceConfig.Spaces)).isEqualTo("1,73 €")
-    assertThat(MoneyFraction.cents(173).format(I18nConfiguration.US, WhitespaceConfig.Spaces)).isEqualTo("173.00 ct")
+    assertThat(MoneyFraction.cents(173).formatAsCents(I18nConfiguration.US, WhitespaceConfig.Spaces)).isEqualTo("173.00 ct")
     assertThat(MoneyFraction.cents(173).formatAsEuros(I18nConfiguration.US, WhitespaceConfig.Spaces)).isEqualTo("1.73 €")
+    assertThat(MoneyFraction.Zero.formatOrIfZero("-")).isEqualTo("-")
   }
 
   @Test
-  fun testNegative() {
-    assertThat(MoneyFraction.cents(0).euros).isEqualTo(0.0)
-    assertThat(MoneyFraction.cents(-0).euros).isEqualTo(0.0)
-  }
-
-  @Test
-  fun testCalculations() {
-    assertThat(MoneyFraction.cents(170).euros).isEqualTo(1.7)
-    assertThat(MoneyFraction.cents(170).euros).isEqualTo(MoneyFraction.euros(1.70).euros)
-    assertThat(MoneyFraction.cents(170).euros).isEqualTo(MoneyFraction.euros(1.70).euros)
-  }
-
-  @Test
-  fun testSerialization() {
-    roundTrip(MoneyFraction.cents(179)) {
+  fun `JSON holds the exact cents`() {
+    roundTrip(MoneyFraction.cents(179), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
-        179.0
+        179
+      """.trimIndent()
+    }
+    roundTrip(MoneyFraction.cents(0.941), encoder = JsonFormat.WithDefaultsPretty) {
+      //language=JSON
+      """
+        0.941
       """.trimIndent()
     }
   }
 
   @Test
-  fun `sub-cent precision survives the round trip`() {
-    //The reason this type exists rather than Money: the centi-cent grid, two decimals of a cent.
-    roundTrip(MoneyFraction.centiCents(820)) {
-      //language=JSON
-      """
-        8.2
-      """.trimIndent()
-    }
+  fun `arithmetic is exact`() {
+    val sum = MoneyFraction.cents(Decimal("0.1")) + MoneyFraction.cents(Decimal("0.2"))
+    assertThat(sum).isEqualTo(MoneyFraction.cents(Decimal("0.3")))
+    assertThat(MoneyFraction.cents(100) - MoneyFraction.cents(200)).isEqualTo(MoneyFraction.cents(-100))
+    assertThat(MoneyFraction.cents(Decimal("0.941")) * 3).isEqualTo(MoneyFraction.cents(Decimal("2.823")))
+    assertThat(-MoneyFraction.cents(5)).isEqualTo(MoneyFraction.cents(-5))
+    assertThat(MoneyFraction.cents(100) / MoneyFraction.cents(400)).isEqualTo(0.25)
+    assertThat(listOf(MoneyFraction.cents(179), MoneyFraction.cents(0.5)).sum()).isEqualTo(MoneyFraction.cents(Decimal("179.5")))
+    assertThat(MoneyFraction.fastSumBy(listOf(1, 2)) { MoneyFraction.cents(it) }).isEqualTo(MoneyFraction.cents(3))
   }
 
   @Test
-  fun testSum() {
-    assertThat(listOf(MoneyFraction.cents(179), MoneyFraction.cents(179)).sum()).isEqualTo(MoneyFraction.cents(358))
-    assertThat(listOf(MoneyFraction.cents(179), MoneyFraction.cents(179)).sum().euros).isEqualTo(3.58)
-  }
-
-  @Test
-  fun `the euro format documents were written in before is still readable`() {
-    //MoneyFractionAsEuroSerializer stays for exactly this: a migration reading a document that
-    //holds euros. Applied explicitly, never as the type default.
-    assertThat(Json.decodeFromString(MoneyFractionAsEuroSerializer, "1.79")).isEqualTo(MoneyFraction.cents(179))
-  }
-
-  @Test
-  fun testEurosRange() {
-    assertThat(MoneyFraction.cents(Double.MIN_VALUE).cents).isEqualTo(0.0) //rounded
-    assertThat(MoneyFraction.centiCents(Int.MAX_VALUE).cents).isEqualTo(Int.MAX_VALUE / 100.0)
-  }
-
-  @Test
-  fun testMoneyOperations() {
-    val money1 = MoneyFraction.cents(100)
-    val money2 = MoneyFraction.cents(200)
-
-    val sum = money1 + money2
-    val difference = money1 - money2
-    val product = money1 * 2
-    val quotient = money1.divAndRound(2.0)
-
-    assertThat(sum.euros).isEqualTo(3.00)
-    assertThat(difference.euros).isEqualTo(-1.00)
-    assertThat(product.euros).isEqualTo(2.00)
-    assertThat(quotient.euros).isEqualTo(0.50)
-  }
-
-  @Test
-  fun `times fails fast on overflow`() {
-    val huge = MoneyFraction.centiCents(Long.MAX_VALUE / 2)
-    assertFailure {
-      huge * 3
-    }.isInstanceOf(IllegalArgumentException::class).messageContains("overflow")
-  }
-
-  @Test
-  fun `a negative half rounds away from zero`() {
-    assertThat(MoneyFraction.centiCents(-250).roundToCents()).isEqualTo(Money(-3))
-    assertThat(MoneyFraction.cents(-0.005)).isEqualTo(MoneyFraction.centiCents(-1))
-  }
-
-  @Test
-  fun `times with zero factor is zero`() {
-    assertThat(MoneyFraction.centiCents(Long.MAX_VALUE) * 0).isEqualTo(MoneyFraction.centiCents(0L))
-  }
-
-  @Test
-  fun testCentsOverflow() {
-    assertThat(MoneyFraction.centiCents(Int.MAX_VALUE)).isEqualTo(MoneyFraction.cents(Int.MAX_VALUE.toDouble() / 100.0))
-
-    val first = MoneyFraction.centiCents(Int.MAX_VALUE) + MoneyFraction.centiCents(1)
-    assertThat(first.cents).isGreaterThan(Int.MAX_VALUE.toDouble() / 100.0)
-    assertThat(first.cents).isEqualTo(Int.MAX_VALUE.toDouble() / 100.0 + 0.01)
-
-    val second = MoneyFraction.cents(Int.MAX_VALUE.toDouble() / 100.0 + 0.01)
-    assertThat(first.cents).isGreaterThan(Int.MAX_VALUE.toDouble() / 100.0)
-    assertThat(first.cents).isEqualTo(Int.MAX_VALUE.toDouble() / 100.0 + 0.01)
-
-    assertThat(first.cents).isEqualTo(21_474_836.48)
-    assertThat(second.cents).isEqualTo(21_474_836.48)
-
-    assertThat(first.cents).isEqualTo(second.cents)
-    assertThat(first).isEqualTo(second)
-
-    assertThat(second.delta(first)).isEqualTo(0)
-
-    assertThat(first.toString()).isEqualTo("21,474,836.48 ct")
-    assertThat(second.toString()).isEqualTo("21,474,836.48 ct")
-
-    assertThat(first.format(I18nConfiguration.US, WhitespaceConfig.Spaces)).isEqualTo("21,474,836.48 ct")
-    assertThat(second.format(I18nConfiguration.US, WhitespaceConfig.Spaces)).isEqualTo("21,474,836.48 ct")
-
-
-    assertThat(MoneyFraction.centiCents(Int.MIN_VALUE) - MoneyFraction.centiCents(1)).isEqualTo(MoneyFraction.cents(Int.MIN_VALUE.toDouble() / 100.0 - 0.01))
-  }
-
-  @Test
-  fun testRoundingDouble() {
-    assertThat((0.1 + 0.2)).isGreaterThan(0.3)
-    assertThat((0.03 - 0.01)).isLessThan(0.02)
-    assertThat((0.1 * 0.2)).isGreaterThan(0.02)
-    assertThat(0.1 / 0.3).isGreaterThan(0.3333333333333333)
-  }
-
-  @Test
-  fun testRoundingErrors() {
-    assertThat((MoneyFraction.euros(0.1) + MoneyFraction.euros(0.2)).euros).isEqualTo(0.3)
-    assertThat((MoneyFraction.euros(0.03) - MoneyFraction.euros(0.01)).euros).isEqualTo(0.02)
-    assertThat((MoneyFraction.euros(0.03) - MoneyFraction.euros(0.01)).euros).isEqualTo(0.02)
-    assertThat((MoneyFraction.euros(0.1).divAndRound(0.3)).euros).isEqualTo(0.3333)
+  fun `times fails on overflow`() {
+    assertFailure { MoneyFraction.cents(Long.MAX_VALUE / 2) * 3 }.isInstanceOf(ArithmeticException::class)
   }
 }

@@ -57,6 +57,7 @@ class NeckarRulesProvider : RuleSetProvider {
       ::HotFunctionMustNotAllocateCapturingLambda,
       ::HotFunctionMustNotBoxValueClass,
       ::HotFunctionMustOnlyCallHotFunctions,
+      ::JsonFromJsonFormat,
       ::MessagingMustNotReferenceDomain,
       ::MessagingMustNotReferenceEntity,
       ::WireNameRequiresMarker,

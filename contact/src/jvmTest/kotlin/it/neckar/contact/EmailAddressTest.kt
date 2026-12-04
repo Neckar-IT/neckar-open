@@ -30,8 +30,8 @@ package it.neckar.contact
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotEqualTo
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
@@ -157,34 +157,34 @@ class EmailAddressTest {
   @Test
   fun `serialization roundtrip preserves canonical format`() {
     val email = EmailAddress("User@Example.COM")
-    val json = Json.encodeToString(email)
+    val json = JsonFormat.Wire.encodeToString(email)
     assertThat(json).isEqualTo("\"user@example.com\"")
 
-    val deserialized = Json.decodeFromString<EmailAddress>(json)
+    val deserialized = JsonFormat.Wire.decodeFromString<EmailAddress>(json)
     assertThat(deserialized).isEqualTo(email)
   }
 
   @Test
   fun `deserialization normalizes input`() {
-    val deserialized = Json.decodeFromString<EmailAddress>("\"  USER@EXAMPLE.COM  \"")
+    val deserialized = JsonFormat.Wire.decodeFromString<EmailAddress>("\"  USER@EXAMPLE.COM  \"")
     assertThat(deserialized.value).isEqualTo("user@example.com")
   }
 
   @Test
   fun `deserialization rejects a structurally invalid value`() {
-    assertThrows<IllegalArgumentException> { Json.decodeFromString<EmailAddress>("\"userexample.com\"") }
-    assertThrows<IllegalArgumentException> { Json.decodeFromString<EmailAddress>("\"\"") }
+    assertThrows<IllegalArgumentException> { JsonFormat.Wire.decodeFromString<EmailAddress>("\"userexample.com\"") }
+    assertThrows<IllegalArgumentException> { JsonFormat.Wire.decodeFromString<EmailAddress>("\"\"") }
   }
 
   @Test
   fun `serializes as a property - present and null`() {
     val withPersonal = ContactAddresses(EmailAddress("Info@Example.COM"), EmailAddress("Max.Mustermann@Example.DE"))
-    assertThat(Json.encodeToString(withPersonal)).isEqualTo("""{"business":"info@example.com","personal":"max.mustermann@example.de"}""")
-    assertThat(Json.decodeFromString<ContactAddresses>(Json.encodeToString(withPersonal))).isEqualTo(withPersonal)
+    assertThat(JsonFormat.Wire.encodeToString(withPersonal)).isEqualTo("""{"business":"info@example.com","personal":"max.mustermann@example.de"}""")
+    assertThat(JsonFormat.Wire.decodeFromString<ContactAddresses>(JsonFormat.Wire.encodeToString(withPersonal))).isEqualTo(withPersonal)
 
     val withoutPersonal = ContactAddresses(EmailAddress("info@example.com"), null)
-    assertThat(Json.encodeToString(withoutPersonal)).isEqualTo("""{"business":"info@example.com","personal":null}""")
-    assertThat(Json.decodeFromString<ContactAddresses>(Json.encodeToString(withoutPersonal))).isEqualTo(withoutPersonal)
+    assertThat(JsonFormat.Wire.encodeToString(withoutPersonal)).isEqualTo("""{"business":"info@example.com","personal":null}""")
+    assertThat(JsonFormat.Wire.decodeFromString<ContactAddresses>(JsonFormat.Wire.encodeToString(withoutPersonal))).isEqualTo(withoutPersonal)
   }
 
   @Test

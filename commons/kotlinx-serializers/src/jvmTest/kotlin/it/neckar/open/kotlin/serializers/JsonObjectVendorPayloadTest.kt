@@ -110,7 +110,7 @@ private val report = ChargingReport(
 class JsonObjectVendorPayloadTest {
   @Test
   fun `the whole payload survives the JSON round trip`() {
-    roundTrip(report) {
+    roundTrip(report, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

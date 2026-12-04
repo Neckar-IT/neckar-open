@@ -46,6 +46,8 @@ kotlin {
         // api: findUserIdByEmail takes an EmailAddress.
         api(project(Projects.open.contact))
 
+        implementation(project(Projects.open.annotations))
+        implementation(project(Projects.open.commons.kotlinxSerializers))
         implementation(project(Projects.open.commons.logging))
         implementation(libs.ktor.client.cio)
         implementation(libs.kotlinx.serialization.json)

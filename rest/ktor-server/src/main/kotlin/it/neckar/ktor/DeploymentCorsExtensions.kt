@@ -127,7 +127,7 @@ fun Application.installProductCors(
         // Vite dev server
         allowHost("localhost:${port.value}", listOf("http", "https"))
       }
-      // Traefik local dev (e.g., "app.turboangebot.localdev")
+      // Traefik local dev (e.g., "app.turboangebot.local.neckar.dev")
       allowHost(domain.localhostDomain.value, listOf("http", "https"))
       // Production (e.g., "app.turboangebot.de")
       allowHost(domain.domain.value, listOf("https"))

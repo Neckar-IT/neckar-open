@@ -127,7 +127,7 @@ fun FlowContent.quoteSumsBlock(pricedElements: PricedElements, visibilityQuery: 
       }
       sumRow("Nettosumme", sums.net, i18nConfiguration)
       sums.vatBreakdown.forEach { line ->
-        sumRow("${line.vatRate.formatAsPercentage(i18nConfiguration)} auf ${line.net.format(i18nConfiguration)}", line.vatAmount, i18nConfiguration)
+        sumRow("${line.amounts.vatRate.formatAsPercentage(i18nConfiguration)} auf ${line.amounts.net.format(i18nConfiguration)}", line.amounts.vatAmount, i18nConfiguration)
       }
       sumRow("Gesamtsumme", sums.gross, i18nConfiguration, QuoteHtmlClasses.Total)
       if (grossIncludingOptional != sums.gross) {

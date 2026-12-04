@@ -34,12 +34,12 @@ import assertk.assertions.isNotNull
 import assertk.assertions.key
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.kotlin.serializers.JsonPath
 import it.neckar.open.kotlin.serializers.toStringPretty
 import it.neckar.open.serialization.atPath
 import it.neckar.open.serialization.path
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Test
@@ -85,7 +85,7 @@ class OpenApiResponseHeadersTest {
     assertThat(jsonString).contains("\"X-Custom-Header\"")
     assertThat(jsonString).contains("Custom header for tracking")
 
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val headers = jsonObject.atPath(JsonPath("paths", "/api/data", "get", "responses", "200", "headers"))
     assertThat(headers["X-Custom-Header"]).isNotNull()
 
@@ -132,7 +132,7 @@ class OpenApiResponseHeadersTest {
     assertThat(jsonString).contains("Total number of items")
     assertThat(jsonString).contains("Rate limit information")
 
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val headers = jsonObject.atPath(JsonPath("paths", "/api/export", "get", "responses", "200", "headers"))
 
     assertThat(headers.size).isEqualTo(3)
@@ -172,7 +172,7 @@ class OpenApiResponseHeadersTest {
     assertThat(jsonString).contains("\"X-Server-Version\"")
     assertThat(jsonString).contains("Server version")
 
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val response = jsonObject.atPath(JsonPath("paths", "/api/ping", "head", "responses", "200"))
 
     assertThat(response["headers"]).isNotNull()
@@ -216,7 +216,7 @@ class OpenApiResponseHeadersTest {
     val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
     val jsonString = json.toStringPretty()
 
-    val jsonObject = Json.parseToJsonElement(jsonString).jsonObject
+    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
     val headers = jsonObject.atPath(JsonPath("paths", "/api/metrics", "get", "responses", "200", "headers"))
 
     // Verify Int type

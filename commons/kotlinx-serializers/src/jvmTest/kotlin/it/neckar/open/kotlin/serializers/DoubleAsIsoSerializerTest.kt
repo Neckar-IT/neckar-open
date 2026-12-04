@@ -39,7 +39,7 @@ class DoubleAsIsoSerializerTest {
     val time = 12312335113213.0
     assertThat(time.formatUtcForDebug()).isEqualTo("2360-02-29T21:05:13.213Z")
 
-    roundTrip(time, DoubleAsIsoDateTimeSerializer) {
+    roundTrip(time, DoubleAsIsoDateTimeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       """"2360-02-29T21:05:13.213Z""""
     }
   }

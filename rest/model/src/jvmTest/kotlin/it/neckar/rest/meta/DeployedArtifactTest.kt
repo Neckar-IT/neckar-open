@@ -29,9 +29,9 @@ package it.neckar.rest.meta
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.version.GitProperty
 import it.neckar.open.version.VersionInformation
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -40,8 +40,8 @@ class DeployedArtifactTest {
   @Test
   fun `serializes as a plain string`() {
     val deployedArtifact = DeployedArtifact("2026-07-15 - 1d79fb128769")
-    assertThat(Json.encodeToString(deployedArtifact)).isEqualTo(""""2026-07-15 - 1d79fb128769"""")
-    assertThat(Json.decodeFromString<DeployedArtifact>(""""2026-07-15 - 1d79fb128769"""")).isEqualTo(deployedArtifact)
+    assertThat(JsonFormat.Wire.encodeToString(deployedArtifact)).isEqualTo(""""2026-07-15 - 1d79fb128769"""")
+    assertThat(JsonFormat.Wire.decodeFromString<DeployedArtifact>(""""2026-07-15 - 1d79fb128769"""")).isEqualTo(deployedArtifact)
   }
 
   @Test

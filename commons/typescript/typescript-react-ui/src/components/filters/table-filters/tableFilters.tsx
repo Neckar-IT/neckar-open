@@ -14,7 +14,7 @@ import { type ComponentType, type ReactElement, type ReactNode } from "react";
 import { embeddedTranslationNamespace, useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
 import { FilterByConfirmationStatus } from "../../draft-confirmed/FilterByConfirmationStatus";
 import { ArchiveScope } from "../../entities/archive-scope";
-import { FilterByDateRange, type OpenDateRange } from "../../inputs/date-range";
+import { type DateRangePresets, FilterByDateRange, type OpenDateRange } from "../../inputs/date-range";
 import { FilterByDateTimeRange } from "../date-time-range";
 import { FilterByBooleanInput } from "../filter-by-boolean-input";
 import { FilterByEntity } from "../filter-by-entity";
@@ -61,10 +61,15 @@ function erased<Params extends DataSliceParams<string>>(controller: FilterContro
 
 /**
  * The search field over the parameter `freeText`: a field at the start of the toolbar, a plain field inside the popover.
+ * `maxLength` is the longest text the backend accepts.
  */
 export function searchFilter<Params extends DataSliceParams<string>>(
   controller: FilterController<Params>,
-  { label, param = "freeText" as ParamName<Params, string> }: { label: string; param?: ParamName<Params, string> },
+  {
+    label,
+    param = "freeText" as ParamName<Params, string>,
+    maxLength,
+  }: { label: string; param?: ParamName<Params, string>; maxLength?: number },
 ): TableFilter {
   const value = valueOf<string>(erased(controller), param);
   return {
@@ -75,6 +80,7 @@ export function searchFilter<Params extends DataSliceParams<string>>(
       <FilterByTextInput
         form={form === "Inline" ? "Search" : "Panel"}
         label={translated}
+        maxLength={maxLength}
         value={value}
         onChange={(newValue) => setValues(erased(controller), { [param]: newValue })}
       />
@@ -379,9 +385,9 @@ export function yearRangeFilter<Params extends DataSliceParams<string>>(
 }
 
 type DateRangeOptions<Params extends DataSliceParams<string>> = (
-  | { from: ParamName<Params, string>; to: ParamName<Params, string> }
-  | { from: ParamName<Params, string>; to?: undefined }
-  | { from?: undefined; to: ParamName<Params, string> }
+  | { from: ParamName<Params, string>; to: ParamName<Params, string>; presets?: DateRangePresets }
+  | { from: ParamName<Params, string>; to?: undefined; presets?: undefined }
+  | { from?: undefined; to: ParamName<Params, string>; presets?: undefined }
 ) & { label: string };
 
 /**
@@ -408,7 +414,7 @@ export function dateTimeRangeFilter<Params extends DataSliceParams<string>>(
 
 function dateRangeControl<Params extends DataSliceParams<string>>(
   controller: FilterController<Params>,
-  { from, to, label }: DateRangeOptions<Params>,
+  { from, to, label, presets }: DateRangeOptions<Params>,
   parse: (value: string) => Date | undefined,
   format: (date: Date) => string,
   Control: ComponentType<{
@@ -417,6 +423,7 @@ function dateRangeControl<Params extends DataSliceParams<string>>(
     value: OpenDateRange;
     onChange: (value: OpenDateRange) => void;
     bounds: RangeBounds;
+    presets: DateRangePresets | undefined;
   }>,
 ): TableFilter {
   const read = (param: string | undefined) => {
@@ -445,6 +452,7 @@ function dateRangeControl<Params extends DataSliceParams<string>>(
           )
         }
         bounds={boundsOf(from, to)}
+        presets={presets}
       />
     ),
   };

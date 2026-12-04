@@ -31,6 +31,7 @@ import it.neckar.commons.tags.Tag
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.PriceWithProfit
+import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
 import it.neckar.financial.quote.Amount
 import it.neckar.financial.quote.AmountUnit
@@ -85,7 +86,7 @@ data class PricedItem(
 
   override val optionality: Optionality = Optionality.Mandatory,
 
-  val vatRate: VatRate,
+  val vatCategory: VatCategory,
 
   /**
    * The price for all elements, as opposed to [priceForOneElement] for one.
@@ -125,8 +126,8 @@ data class PricedItem(
     return if (query.matches(this)) listOf(this) else emptyList()
   }
 
-  override fun vats(query: Query): List<VatRate> {
-    return if (query.matches(this)) listOf(vatRate) else emptyList()
+  override fun vatCategories(query: Query): List<VatCategory> {
+    return if (query.matches(this)) listOf(vatCategory) else emptyList()
   }
 
   override fun workingTimes(query: Query): Duration {
@@ -150,7 +151,7 @@ data class PricedItem(
       visibility: Visibility,
       relevance: Tags,
       optionality: Optionality = Optionality.Mandatory,
-      vatRate: VatRate,
+      vatCategory: VatCategory,
       // Null rather than a calculated default: a default would leave the parameter nullable and the
       // argument null, so the call below would resolve back to this factory instead of the constructor.
       sellingPrice: @EUR Money.Net? = null,
@@ -168,7 +169,7 @@ data class PricedItem(
         visibility = visibility,
         relevance = relevance,
         optionality = optionality,
-        vatRate = vatRate,
+        vatCategory = vatCategory,
         sellingPrice = resolvedSellingPrice,
         netPrice = netPrice ?: calculateNetPrice(resolvedSellingPrice, factor),
       )
@@ -182,7 +183,7 @@ data class PricedItem(
       amount = Amount(1),
       visibility = Visibility.Public,
       relevance = Tags.empty,
-      vatRate = VatRate.Zero,
+      vatCategory = VatCategory.ZeroRated,
       optionality = Optionality.Optional,
     )
 

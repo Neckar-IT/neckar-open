@@ -29,6 +29,7 @@ package it.neckar.rest.filtering
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.rest.RestResponseFilters
 import it.neckar.rest.draft.ConfirmationStatus
@@ -70,7 +71,7 @@ class FilterSerializationTest {
       },
     )
 
-    roundTrip(filterCriteriaState) {
+    roundTrip(filterCriteriaState, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

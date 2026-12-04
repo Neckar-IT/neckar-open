@@ -25,19 +25,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package it.neckar.ktor.status
+package it.neckar.open.decimal
 
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.plugins.PayloadTooLargeException
-import io.ktor.server.plugins.statuspages.StatusPagesConfig
+import java.math.BigDecimal
 
-/**
- * Answers a body above the limit of its route with 413; [installStatusPages] answers every other unreadable body with 400.
- */
-fun StatusPagesConfig.respondToPayloadTooLarge() {
-  // The body exceeds the limit of the route: a request error the caller cannot fix by sending it again.
-  @Suppress("Status4xxIsAProtocolError")
-  exception<PayloadTooLargeException> { call, cause ->
-    call.respondUnexpectedProblem(HttpStatusCode.PayloadTooLarge, cause)
-  }
+/** This value as a [java.math.BigDecimal] with the same scale. */
+fun Decimal.toJavaBigDecimal(): BigDecimal = BigDecimal.valueOf(unscaled, scale)
+
+/** This value as a [Decimal]; a negative scale (`1E+3`) becomes scale 0. */
+fun BigDecimal.toDecimal(): Decimal {
+  val plain: BigDecimal = if (scale() < 0) setScale(0) else this
+  return Decimal.of(plain.unscaledValue().longValueExact(), plain.scale())
 }

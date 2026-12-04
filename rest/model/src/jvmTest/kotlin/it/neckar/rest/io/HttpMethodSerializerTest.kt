@@ -28,6 +28,7 @@
 package it.neckar.rest.io
 
 import io.ktor.http.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
@@ -37,7 +38,7 @@ import org.junit.jupiter.api.Test
 class HttpMethodSerializerTest {
   @Test
   fun testIt() {
-    roundTrip(HttpMethod.Get, HttpMethodSerializer) {
+    roundTrip(HttpMethod.Get, HttpMethodSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         "GET"

@@ -35,11 +35,11 @@ describe("fileUploadRejectionMessage", () => {
 });
 
 describe("isRequestBodyTooLarge", () => {
-  it("recognises the 400 of RequestBodyLimit", () => {
-    expect(isRequestBodyTooLarge(axiosErrorWithStatus(400))).toBe(true);
+  it("recognises the 413 of a body above the route limit", () => {
+    expect(isRequestBodyTooLarge(axiosErrorWithStatus(413))).toBe(true);
   });
 
-  it.each([401, 413, 422, 500])("ignores status %i", (status) => {
+  it.each([400, 401, 422, 500])("ignores status %i", (status) => {
     expect(isRequestBodyTooLarge(axiosErrorWithStatus(status))).toBe(false);
   });
 
@@ -48,6 +48,6 @@ describe("isRequestBodyTooLarge", () => {
   });
 
   it("ignores an error that is no axios error", () => {
-    expect(isRequestBodyTooLarge(Object.assign(new Error("network down"), { response: { status: 400 } }))).toBe(false);
+    expect(isRequestBodyTooLarge(Object.assign(new Error("network down"), { response: { status: 413 } }))).toBe(false);
   });
 });

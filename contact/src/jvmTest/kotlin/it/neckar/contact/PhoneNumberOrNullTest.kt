@@ -30,9 +30,9 @@ package it.neckar.contact
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 class PhoneNumberOrNullTest {
@@ -40,7 +40,7 @@ class PhoneNumberOrNullTest {
   @Serializable
   private data class Holder(val phone: PhoneNumberOrNull)
 
-  private fun decode(phoneJson: String): PhoneNumber? = Json.decodeFromString<Holder>("""{"phone":$phoneJson}""").phone
+  private fun decode(phoneJson: String): PhoneNumber? = JsonFormat.Wire.decodeFromString<Holder>("""{"phone":$phoneJson}""").phone
 
   @Test
   fun `empty string decodes to null`() {
@@ -69,11 +69,11 @@ class PhoneNumberOrNullTest {
 
   @Test
   fun `encode of null writes json null`() {
-    assertThat(Json.encodeToString(Holder(null))).isEqualTo("""{"phone":null}""")
+    assertThat(JsonFormat.Wire.encodeToString(Holder(null))).isEqualTo("""{"phone":null}""")
   }
 
   @Test
   fun `encode of value writes the string`() {
-    assertThat(Json.encodeToString(Holder(PhoneNumber("+49 123")))).isEqualTo("""{"phone":"+49 123"}""")
+    assertThat(JsonFormat.Wire.encodeToString(Holder(PhoneNumber("+49 123")))).isEqualTo("""{"phone":"+49 123"}""")
   }
 }

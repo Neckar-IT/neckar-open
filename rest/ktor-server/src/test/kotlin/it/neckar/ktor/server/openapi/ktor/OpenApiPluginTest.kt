@@ -43,6 +43,7 @@ import it.neckar.ktor.collectRoutes
 import it.neckar.ktor.AuthenticationRequirement
 import it.neckar.ktor.server.openapi.ktor.message.OpenApiCategoriesResponse
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.open.test.utils.isOpenApiEqualTo
 import it.neckar.open.test.utils.removePropertiesStartingWith
@@ -352,7 +353,7 @@ class OpenApiPluginTest {
       scalarUi = ScalarUiMode.Disabled
     }
     install(ContentNegotiation) {
-      json()
+      json(JsonFormat.Wire)
     }
 
     routing {

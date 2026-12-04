@@ -31,6 +31,7 @@ import assertk.*
 import assertk.assertions.*
 import io.ktor.http.*
 import it.neckar.open.http.UrlParameterName
+import it.neckar.open.http.UrlPathSegment
 import it.neckar.open.http.UrlPathSegments
 import it.neckar.open.http.UrlPattern
 import org.junit.jupiter.api.Test
@@ -83,5 +84,21 @@ class OperationIdGeneratorTest {
   @Test
   fun testDashes() {
     assertThat(OperationIdGenerator.generateOperationId(HttpMethod.Put, UrlPathSegments.parse("/api/example/jvm/start-parameters")).value).isEqualTo("PutStartParametersForJvmForExample")
+  }
+
+  @Test
+  fun `the API prefix is left out once and a segment repeating it behind the prefix stays`() {
+    val apiPrefix = listOf(UrlPathSegment.Segment("api"), UrlPathSegment.Segment("events"))
+
+    assertThat(OperationIdGenerator.generateOperationId(HttpMethod.Get, UrlPathSegments.parse("/api/events/events/events"), apiPrefix).value).isEqualTo("GetEventsForEvents")
+    assertThat(OperationIdGenerator.generateOperationId(HttpMethod.Get, UrlPathSegments.parse("/api/events/events/events/{eventId}"), apiPrefix).value).isEqualTo("GetEventForEvents")
+    assertThat(OperationIdGenerator.generateOperationId(HttpMethod.Get, UrlPathSegments.parse("/api/events/events/notification-deliveries"), apiPrefix).value)
+      .isEqualTo("GetNotificationDeliveriesForEvents")
+  }
+
+  @Test
+  fun `a path beside the API prefix keeps every segment behind api`() {
+    assertThat(OperationIdGenerator.generateOperationId(HttpMethod.Get, UrlPathSegments.parse("/api/notification/pipeline-lines/{pipelineLineId}"), listOf(UrlPathSegment.Segment("api"), UrlPathSegment.Segment("events"))).value)
+      .isEqualTo("GetPipelineLineForNotification")
   }
 }

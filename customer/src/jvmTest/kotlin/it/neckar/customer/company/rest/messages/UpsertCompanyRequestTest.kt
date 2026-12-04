@@ -29,7 +29,7 @@ package it.neckar.customer.company.rest.messages
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import kotlinx.serialization.json.Json
+import it.neckar.open.kotlin.serializers.JsonFormat
 import org.junit.jupiter.api.Test
 
 class UpsertCompanyRequestTest {
@@ -48,7 +48,7 @@ class UpsertCompanyRequestTest {
       }
     """.trimIndent()
 
-    val request = Json.decodeFromString<UpsertCompanyRequest>(json)
+    val request = JsonFormat.Wire.decodeFromString<UpsertCompanyRequest>(json)
 
     assertThat(request.namespace).isEqualTo("acme")
     assertThat(request.name).isEqualTo("Acme GmbH")

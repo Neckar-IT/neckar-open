@@ -28,6 +28,7 @@
 package it.neckar.rest.draft
 
 import assertk.assertFailure
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -41,6 +42,7 @@ class EditStatusTest {
     roundTrip(
       available,
       EditStatus.serializer(TestEditBlockReason.serializer()),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """
@@ -62,6 +64,7 @@ class EditStatusTest {
     roundTrip(
       blocked,
       EditStatus.serializer(TestEditBlockReason.serializer()),
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """

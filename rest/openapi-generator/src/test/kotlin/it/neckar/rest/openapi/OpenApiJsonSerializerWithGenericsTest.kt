@@ -29,6 +29,7 @@ package it.neckar.rest.openapi
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.kotlin.serializers.serializer
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.serialization.isJsonEqualTo
@@ -46,7 +47,7 @@ import it.neckar.rest.openapi.schema.SchemaDescriptor
 class OpenApiJsonSerializerWithGenericsTest {
   @Test
   fun testSerializableFooBar() {
-    roundTrip(FooBar(42)) {
+    roundTrip(FooBar(42), encoder = JsonFormat.WithDefaultsPretty) {
       //language=Json
       """
         {
@@ -54,7 +55,7 @@ class OpenApiJsonSerializerWithGenericsTest {
         }
       """.trimIndent()
     }
-    roundTrip(FooBar("bar")) {
+    roundTrip(FooBar("bar"), encoder = JsonFormat.WithDefaultsPretty) {
       //language=Json
       """
         {
@@ -69,7 +70,8 @@ class OpenApiJsonSerializerWithGenericsTest {
     roundTrip(
       MyResponse(
         FooBar("myValue")
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=Json
       """

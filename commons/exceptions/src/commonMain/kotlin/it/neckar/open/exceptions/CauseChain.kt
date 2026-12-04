@@ -25,35 +25,30 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package it.neckar.financial.currency.io
+package it.neckar.open.exceptions
 
-import it.neckar.financial.currency.MoneyFraction
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
+import kotlin.jvm.JvmInline
+import kotlin.reflect.KClass
 
 /**
- * Serializes a [MoneyFraction] as euros — `1.79` for 1,79 €.
- *
- * NOT the default: [MoneyFractionAsCentsSerializer] is, because cents is the base unit money
- * travels in here.
- *
- * This is the format documents written before that change carry, and the reason the serializer
- * stays: a migration reads them back with `Json.decodeFromString(MoneyFractionAsEuroSerializer, …)`
- * and gets the value the euro-format document meant. No property declares it today — the only
- * caller is `MoneyFractionTest`, which pins that the old shape is still readable.
+ * The exceptions of one failure, from the thrown one to its innermost cause.
  */
-object MoneyFractionAsEuroSerializer : KSerializer<MoneyFraction> {
-  override val descriptor: SerialDescriptor = Double.serializer().descriptor
+@JvmInline
+value class CauseChain(val exceptions: List<Throwable>) {
+  val classes: List<KClass<out Throwable>>
+    get() = exceptions.map { it::class }
 
-  override fun serialize(encoder: Encoder, value: MoneyFraction) {
-    encoder.encodeDouble(value.euros)
-  }
-
-  override fun deserialize(decoder: Decoder): MoneyFraction {
-    val euros = decoder.decodeDouble()
-    return MoneyFraction.euros(euros)
+  companion object {
+    fun of(failure: Throwable): CauseChain {
+      val exceptions = mutableListOf<Throwable>()
+      var current: Throwable? = failure
+      while (current != null) {
+        val repeated = current
+        check(exceptions.none { it === repeated }) { "The cause chain of ${failure::class.simpleName} returns to ${repeated::class.simpleName}" }
+        exceptions.add(current)
+        current = current.cause
+      }
+      return CauseChain(exceptions)
+    }
   }
 }

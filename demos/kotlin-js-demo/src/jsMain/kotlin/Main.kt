@@ -29,8 +29,8 @@
 
 package it.neckar.sandbox
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 /**
  *
@@ -44,7 +44,7 @@ fun main() {
     println(it)
   }
 
-  Json.encodeToString(
+  JsonFormat.WirePretty.encodeToString(
     Person("Alice", 29)
   ).also {
     println(it)

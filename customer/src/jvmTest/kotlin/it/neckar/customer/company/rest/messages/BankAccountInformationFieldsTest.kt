@@ -36,7 +36,7 @@ import it.neckar.customer.company.BicInput
 import it.neckar.customer.company.IBAN
 import it.neckar.customer.company.IbanFormatViolation
 import it.neckar.customer.company.IbanInput
-import kotlinx.serialization.json.Json
+import it.neckar.open.kotlin.serializers.JsonFormat
 import org.junit.jupiter.api.Test
 
 class BankAccountInformationFieldsTest {
@@ -52,7 +52,7 @@ class BankAccountInformationFieldsTest {
       }
     """.trimIndent()
 
-    val fields = Json.decodeFromString<BankAccountInformationFields>(json)
+    val fields = JsonFormat.Wire.decodeFromString<BankAccountInformationFields>(json)
 
     assertThat(fields.bankName).isEqualTo("Volksbank")
     assertThat(fields.accountOwner).isEqualTo("Anna Schmidt")

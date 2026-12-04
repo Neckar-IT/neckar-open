@@ -32,6 +32,7 @@ import assertk.assertions.*
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.PriceWithProfit
+import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.quote.Amount
@@ -52,8 +53,8 @@ class PricedSectionTest {
       }
 
     pricedSectionBuilder(headline = "Headline") {
-      item(headline = "Pos1", priceForOneElement = PriceWithProfit.Zero, relevance = Tags.empty, visibility = Visibility.Public, vatRate = VatRate.NineteenPercent)
-      item(headline = "Pos2", priceForOneElement = PriceWithProfit.Zero, relevance = Tags.empty, visibility = Visibility.Public, vatRate = VatRate.NineteenPercent)
+      item(headline = "Pos1", priceForOneElement = PriceWithProfit.Zero, relevance = Tags.empty, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+      item(headline = "Pos2", priceForOneElement = PriceWithProfit.Zero, relevance = Tags.empty, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
     }.build()
       .also { pricedSection ->
         assertThat(pricedSection.children).hasSize(2)
@@ -63,8 +64,8 @@ class PricedSectionTest {
     //Add items with different visibilities!
     assertFailsWith<IllegalArgumentException> {
       pricedSectionBuilder(headline = "Headline") {
-        item(headline = "Pos1", priceForOneElement = PriceWithProfit.Zero, relevance = Tags.empty, visibility = Visibility.Public, vatRate = VatRate.NineteenPercent)
-        item(headline = "Pos2", priceForOneElement = PriceWithProfit.Zero, relevance = Tags.empty, visibility = Visibility.Internal, vatRate = VatRate.NineteenPercent)
+        item(headline = "Pos1", priceForOneElement = PriceWithProfit.Zero, relevance = Tags.empty, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+        item(headline = "Pos2", priceForOneElement = PriceWithProfit.Zero, relevance = Tags.empty, visibility = Visibility.Internal, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
       }.build()
     }
 
@@ -144,6 +145,6 @@ class PricedSectionTest {
     visibility = Visibility.Public,
     relevance = Tags.empty,
     optionality = optionality,
-    vatRate = VatRate.NineteenPercent,
+    vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
   )
 }

@@ -29,7 +29,7 @@ package it.neckar.financial.priced
 
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.Money
-import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.sum
 import it.neckar.financial.quote.Amount
 import it.neckar.financial.quote.Optionality
@@ -106,8 +106,8 @@ data class PricedSection(
     return children.flatMap { it.listPricedItems(query) }
   }
 
-  override fun vats(query: Query): List<VatRate> {
-    return children.flatMap { it.vats(query) }.distinct().sortedBy { it.vat }
+  override fun vatCategories(query: Query): List<VatCategory> {
+    return children.flatMap { it.vatCategories(query) }.distinct().sortedWith(compareBy({ it.rate.basisPoints }, { it.code }))
   }
 
   override fun workingTimes(query: Query): Duration {

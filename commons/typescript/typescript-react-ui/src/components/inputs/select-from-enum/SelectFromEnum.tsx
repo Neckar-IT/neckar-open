@@ -18,6 +18,10 @@ interface SelectFromEnumProps<T extends Record<string, string | number>> extends
    * reads the flat `enums.<value>` alone.
    */
   enumName?: string;
+  /**
+   * Values the user may pick; every other value of `enumObject` renders disabled. Unset, every value is selectable.
+   */
+  selectableValues?: readonly (string | number)[];
 }
 
 /**
@@ -27,6 +31,7 @@ interface SelectFromEnumProps<T extends Record<string, string | number>> extends
 export function SelectFromEnum<T extends Readonly<Record<string, string | number>>>({
   enumObject,
   enumName,
+  selectableValues,
   ...rest
 }: SelectFromEnumProps<T>): React.ReactElement {
   const { t } = useTranslation();
@@ -34,7 +39,7 @@ export function SelectFromEnum<T extends Readonly<Record<string, string | number
   return (
     <Select {...rest}>
       {Object.values(enumObject).map((value) => (
-        <SelectItem key={value} value={value.toString()}>
+        <SelectItem key={value} value={value.toString()} disabled={selectableValues !== undefined && !selectableValues.includes(value)}>
           {t(enumTranslationKeys(value, enumName))}
         </SelectItem>
       ))}

@@ -33,11 +33,11 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
 import io.github.optimumcode.json.schema.JsonSchema
 import io.github.optimumcode.json.schema.ValidationError
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.schema.SchemaDescriptor
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -93,7 +93,7 @@ class OpenApiSchemaIsJsonSchemaTest {
     """.trimIndent()
 
     val errors = mutableListOf<ValidationError>()
-    assertThat(schema.validate(Json.parseToJsonElement(document), errors::add)).isTrue()
+    assertThat(schema.validate(JsonFormat.Wire.parseToJsonElement(document), errors::add)).isTrue()
     assertThat(errors).isEmpty()
   }
 
@@ -112,7 +112,7 @@ class OpenApiSchemaIsJsonSchemaTest {
     """.trimIndent()
 
     val errors = mutableListOf<ValidationError>()
-    schema.validate(Json.parseToJsonElement(document), errors::add)
+    schema.validate(JsonFormat.Wire.parseToJsonElement(document), errors::add)
 
     assertThat(errors.map { "${it.objectPath} ${it.message}" }.sorted()).isEqualTo(
       listOf(
@@ -133,7 +133,7 @@ class OpenApiSchemaIsJsonSchemaTest {
       .generateComponentsSchemas(listOf(SchemaDescriptor.of<Customer>()))
 
     val withRewrittenReferences: JsonObject =
-      Json.parseToJsonElement(schemas.toString().replace("#/components/schemas/", $$"#/$defs/")).jsonObject
+      JsonFormat.Wire.parseToJsonElement(schemas.toString().replace("#/components/schemas/", $$"#/$defs/")).jsonObject
 
     return buildJsonObject {
       put($$"$schema", JsonPrimitive("https://json-schema.org/draft/2020-12/schema"))

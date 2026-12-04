@@ -34,9 +34,9 @@ import assertk.assertions.isNull
 import assertk.assertions.messageContains
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.rest.jwt.JwtClaimKey
 import it.neckar.rest.jwt.JwtTokenClaim
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.jupiter.api.Test
@@ -152,14 +152,14 @@ class JwtExtTest {
   fun `toJsonElementFromClaim maps a JSON object claim to the structurally equal JsonObject`() {
     val decoded = JWT.decode(JWT.create().withClaim("realm_access", mapOf("roles" to listOf("admin"))).sign(algorithm))
 
-    assertThat(decoded.getClaim("realm_access").toJsonElementFromClaim()).isEqualTo(Json.parseToJsonElement("""{"roles":["admin"]}"""))
+    assertThat(decoded.getClaim("realm_access").toJsonElementFromClaim()).isEqualTo(JsonFormat.Wire.parseToJsonElement("""{"roles":["admin"]}"""))
   }
 
   @Test
   fun `toJsonElementFromClaim maps a mixed array claim to the structurally equal JsonArray`() {
     val decoded = JWT.decode(JWT.create().withClaim("allowed_origins", listOf("account", 3, mapOf("nested" to true))).sign(algorithm))
 
-    assertThat(decoded.getClaim("allowed_origins").toJsonElementFromClaim()).isEqualTo(Json.parseToJsonElement("""["account",3,{"nested":true}]"""))
+    assertThat(decoded.getClaim("allowed_origins").toJsonElementFromClaim()).isEqualTo(JsonFormat.Wire.parseToJsonElement("""["account",3,{"nested":true}]"""))
   }
 
   @Test

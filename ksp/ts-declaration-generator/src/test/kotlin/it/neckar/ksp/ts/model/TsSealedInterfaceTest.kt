@@ -35,8 +35,8 @@ import it.neckar.gradle.ksp.options.KspPluginOptions
 import it.neckar.ksp.test.KspTestUtils
 import it.neckar.ksp.ts.TypeScriptDefinitionGenerationProcessorProvider
 import it.neckar.ksp.ts.TypescriptDeclarationGenerator
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.isEqualIgnoringWhitespacesEmptyLines
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -70,7 +70,7 @@ class TsSealedInterfaceTest {
       )
     )
 
-    typesListFile.writeText(Json.encodeToString(projectCollection))
+    typesListFile.writeText(JsonFormat.Wire.encodeToString(projectCollection))
 
     unitTestOptions = mapOf(
       KspPluginOptions.TypeScriptDefinitionGeneration.TypeScriptDefinitionFileName to "index.kspunittest.d.ts",

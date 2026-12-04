@@ -34,6 +34,7 @@ import it.neckar.financial.currency.PricePerHour
 import it.neckar.financial.currency.QuantityUnit
 import it.neckar.financial.currency.PriceWithProfit
 import it.neckar.financial.currency.euroNet
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.time.TimeInstantExample
 import it.neckar.price.ArticleConditionsExample
@@ -72,7 +73,7 @@ class ArticleConditionsTimelineTableEntryTest {
       validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z,
     ).toTableEntry(hourlyRate = null)
 
-    roundTrip(row) {
+    roundTrip(row, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

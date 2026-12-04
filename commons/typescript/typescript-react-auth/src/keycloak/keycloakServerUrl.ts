@@ -2,10 +2,10 @@
 const ProductionKeycloakServerUrl = "https://auth.neckar.it";
 
 /** Signs in the local stack; reachable from the developer machine alone. */
-const LocalKeycloakServerUrl = "https://auth.localdev";
+const LocalKeycloakServerUrl = "https://auth.local.neckar.dev";
 
 /** Every host of the local stack ends on it. */
-const LocalHostSuffix = ".localdev";
+const LocalHostSuffix = ".local.neckar.dev";
 
 /**
  * The Keycloak server the frontend served on [hostname] signs in at, without a trailing slash: the local Keycloak for a host of the

@@ -31,7 +31,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import it.neckar.customer.company.RegistrationNumber
 import it.neckar.customer.company.TaxId
-import kotlinx.serialization.json.Json
+import it.neckar.open.kotlin.serializers.JsonFormat
 import org.junit.jupiter.api.Test
 
 class CompanyLegalInformationFieldsTest {
@@ -47,7 +47,7 @@ class CompanyLegalInformationFieldsTest {
       }
     """.trimIndent()
 
-    val fields = Json.decodeFromString<CompanyLegalInformationFields>(json)
+    val fields = JsonFormat.Wire.decodeFromString<CompanyLegalInformationFields>(json)
 
     assertThat(fields.director).isEqualTo("Anna Schmidt")
     assertThat(fields.registerCourt).isEqualTo("Amtsgericht Stuttgart")
@@ -64,7 +64,7 @@ class CompanyLegalInformationFieldsTest {
       }
     """.trimIndent()
 
-    val fields = Json.decodeFromString<CompanyLegalInformationFields>(json)
+    val fields = JsonFormat.Wire.decodeFromString<CompanyLegalInformationFields>(json)
 
     assertThat(fields.taxId).isEqualTo(TaxId("DE192736450"))
     assertThat(fields.registrationNumber).isEqualTo(RegistrationNumber("HRB 25478"))

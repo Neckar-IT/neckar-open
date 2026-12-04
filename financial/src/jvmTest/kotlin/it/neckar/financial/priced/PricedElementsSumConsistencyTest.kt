@@ -32,6 +32,7 @@ import assertk.assertions.*
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.PriceWithProfit
+import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
 import it.neckar.financial.currency.euroGross
 import it.neckar.financial.currency.euroNet
@@ -75,7 +76,7 @@ class PricedElementsSumConsistencyTest {
   @Test
   fun `a quote taxed at one rate has a gross sum that follows from the net sum`() {
     PricedElementsExample.entries.forEach { (exampleName, pricedElements) ->
-      val vatRate = pricedElements.vats().singleOrNull() ?: return@forEach
+      val vatRate = pricedElements.vatCategories().singleOrNull()?.rate ?: return@forEach
 
       assertThat(pricedElements.gross(), "gross of <$exampleName>").isEqualTo(pricedElements.net() + pricedElements.net() * vatRate)
     }
@@ -86,7 +87,7 @@ class PricedElementsSumConsistencyTest {
     val pricedElements = PricedElementsExample.fifteenItems
 
     assertThat(pricedElements.net()).isEqualTo(1_694.17.euroNet)
-    assertThat(pricedElements[VatRate.NineteenPercent]).isEqualTo(321.89.euroVat)
+    assertThat(pricedElements[VatCategory.StandardRate(VatRate.NineteenPercent)]).isEqualTo(321.89.euroVat)
     assertThat(pricedElements.gross()).isEqualTo(2_016.06.euroGross)
   }
 
@@ -96,7 +97,7 @@ class PricedElementsSumConsistencyTest {
 
     //rounding per item would give round(42.03 * 0.19) * 2 = 15.98
     assertThat(pricedElements.net()).isEqualTo(84.06.euroNet)
-    assertThat(pricedElements[VatRate.NineteenPercent]).isEqualTo(15.97.euroVat)
+    assertThat(pricedElements[VatCategory.StandardRate(VatRate.NineteenPercent)]).isEqualTo(15.97.euroVat)
     assertThat(pricedElements.gross()).isEqualTo(100.03.euroGross)
   }
 
@@ -104,13 +105,13 @@ class PricedElementsSumConsistencyTest {
   fun `mixed vat rates are taxed on their own base`() {
     val pricedElements = PricedElementsExample.mixedVatRates
 
-    assertThat(pricedElements.vats()).containsExactly(VatRate.SevenPercent, VatRate.NineteenPercent)
+    assertThat(pricedElements.vatCategories()).containsExactly(VatCategory.StandardRate(VatRate.SevenPercent), VatCategory.StandardRate(VatRate.NineteenPercent))
     assertThat(pricedElements.net()).isEqualTo(1_858.26.euroNet)
-    assertThat(pricedElements.netSumAssociatedWithVAT(VatRate.NineteenPercent)).isEqualTo(1_323.70.euroNet)
-    assertThat(pricedElements.netSumAssociatedWithVAT(VatRate.SevenPercent)).isEqualTo(534.56.euroNet)
+    assertThat(pricedElements.netSumAssociatedWithVAT(VatCategory.StandardRate(VatRate.NineteenPercent))).isEqualTo(1_323.70.euroNet)
+    assertThat(pricedElements.netSumAssociatedWithVAT(VatCategory.StandardRate(VatRate.SevenPercent))).isEqualTo(534.56.euroNet)
     //round(1323.70 * 0.19) = 251.50, round(534.56 * 0.07) = 37.42
-    assertThat(pricedElements[VatRate.NineteenPercent]).isEqualTo(251.50.euroVat)
-    assertThat(pricedElements[VatRate.SevenPercent]).isEqualTo(37.42.euroVat)
+    assertThat(pricedElements[VatCategory.StandardRate(VatRate.NineteenPercent)]).isEqualTo(251.50.euroVat)
+    assertThat(pricedElements[VatCategory.StandardRate(VatRate.SevenPercent)]).isEqualTo(37.42.euroVat)
   }
 
   @Test
@@ -119,7 +120,7 @@ class PricedElementsSumConsistencyTest {
 
     //302.55 - 74.50 - 32.25 = 195.80, taxed as round(195.80 * 0.19) = 37.20
     assertThat(pricedElements.net()).isEqualTo(195.80.euroNet)
-    assertThat(pricedElements[VatRate.NineteenPercent]).isEqualTo(37.20.euroVat)
+    assertThat(pricedElements[VatCategory.StandardRate(VatRate.NineteenPercent)]).isEqualTo(37.20.euroVat)
   }
 
   /**
@@ -134,7 +135,7 @@ class PricedElementsSumConsistencyTest {
     assertThat(pricedElements.net()).isEqualTo(182.10.euroNet)
     assertThat(pricedElements.preDiscountNet()).isEqualTo(195.80.euroNet)
     //round(182.10 * 0.19) = 34.60
-    assertThat(pricedElements[VatRate.NineteenPercent]).isEqualTo(34.60.euroVat)
+    assertThat(pricedElements[VatCategory.StandardRate(VatRate.NineteenPercent)]).isEqualTo(34.60.euroVat)
     assertThat(pricedElements.gross()).isEqualTo(216.70.euroGross)
   }
 
@@ -147,8 +148,8 @@ class PricedElementsSumConsistencyTest {
     assertThat(pricedElements.net()).isEqualTo(1_148.15.euroNet + 82.89.euroNet + 424.81.euroNet)
     assertThat(pricedElements.discount()).isEqualTo(pricedElements.net() - pricedElements.preDiscountNet())
     //round((1148.15 + 82.89) * 0.19) = 233.90, round(424.81 * 0.07) = 29.74
-    assertThat(pricedElements[VatRate.NineteenPercent]).isEqualTo(233.90.euroVat)
-    assertThat(pricedElements[VatRate.SevenPercent]).isEqualTo(29.74.euroVat)
+    assertThat(pricedElements[VatCategory.StandardRate(VatRate.NineteenPercent)]).isEqualTo(233.90.euroVat)
+    assertThat(pricedElements[VatCategory.StandardRate(VatRate.SevenPercent)]).isEqualTo(29.74.euroVat)
   }
 
   @Test
@@ -156,7 +157,7 @@ class PricedElementsSumConsistencyTest {
     val pricedElements = pricedElementsWithCarriedNetPrice(discountPercentage = 0.percent)
 
     assertThat(pricedElements.net()).isEqualTo(250.0.euroNet)
-    assertThat(pricedElements[VatRate.NineteenPercent]).isEqualTo(47.50.euroVat)
+    assertThat(pricedElements[VatCategory.StandardRate(VatRate.NineteenPercent)]).isEqualTo(47.50.euroVat)
   }
 
   @Test
@@ -180,11 +181,11 @@ class PricedElementsSumConsistencyTest {
       assertThat(sums.net, "net of <$exampleName>").isEqualTo(pricedElements.net())
       assertThat(sums.discount, "discount of <$exampleName>").isEqualTo(pricedElements.discount())
       assertThat(sums.gross, "gross of <$exampleName>").isEqualTo(pricedElements.gross())
-      assertThat(sums.vatRates, "vat rates of <$exampleName>").isEqualTo(pricedElements.vats())
+      assertThat(sums.vatCategories, "vat rates of <$exampleName>").isEqualTo(pricedElements.vatCategories())
 
       sums.vatBreakdown.forEach { breakdownLine ->
-        assertThat(breakdownLine.net, "net base ${breakdownLine.vatRate} of <$exampleName>").isEqualTo(pricedElements.netSumAssociatedWithVAT(breakdownLine.vatRate))
-        assertThat(breakdownLine.vatAmount, "tax ${breakdownLine.vatRate} of <$exampleName>").isEqualTo(pricedElements[breakdownLine.vatRate])
+        assertThat(breakdownLine.amounts.net, "net base ${breakdownLine.category} of <$exampleName>").isEqualTo(pricedElements.netSumAssociatedWithVAT(breakdownLine.category))
+        assertThat(breakdownLine.amounts.vatAmount, "tax ${breakdownLine.category} of <$exampleName>").isEqualTo(pricedElements[breakdownLine.category])
       }
     }
   }
@@ -205,7 +206,7 @@ class PricedElementsSumConsistencyTest {
 
     assertThat(pricedElements.net()).isEqualTo(Money.Net.Zero)
     assertThat(pricedElements.gross()).isEqualTo(Money.Gross.Zero)
-    assertThat(pricedElements.vats()).isEmpty()
+    assertThat(pricedElements.vatCategories()).isEmpty()
   }
 
   @Test
@@ -213,13 +214,13 @@ class PricedElementsSumConsistencyTest {
     val pricedElements = PricedElementsExample.onlyZeroVat
 
     assertThat(pricedElements.net()).isEqualTo(6_834.56.euroNet)
-    assertThat(pricedElements[VatRate.Zero]).isEqualTo(Money.Vat.Zero)
+    assertThat(pricedElements[VatCategory.ZeroRated]).isEqualTo(Money.Vat.Zero)
     assertThat(pricedElements.gross().cents).isEqualTo(pricedElements.net().cents)
   }
 
   @Test
   fun `a tax rate that does not occur contributes nothing`() {
-    assertThat(PricedElementsExample.singleItem[VatRate.SevenPercent]).isEqualTo(Money.Vat.Zero)
+    assertThat(PricedElementsExample.singleItem[VatCategory.StandardRate(VatRate.SevenPercent)]).isEqualTo(Money.Vat.Zero)
   }
 }
 
@@ -227,7 +228,7 @@ class PricedElementsSumConsistencyTest {
  * The net sum plus every tax amount the sum block shows.
  */
 private fun PricedElements.netPlusVats(sumQuery: CalculationRelevanceQuery): Money.Gross {
-  return net(sumQuery) + vats(sumQuery).map { this[it, sumQuery] }.sum()
+  return net(sumQuery) + vatCategories(sumQuery).map { this[it, sumQuery] }.sum()
 }
 
 /**
@@ -247,7 +248,7 @@ private fun pricedElementsWithCarriedNetPrice(discountPercentage: @pct Double): 
           factor = 100.percent,
           visibility = Visibility.Public,
           relevance = Tags.empty,
-          vatRate = VatRate.NineteenPercent,
+          vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
           netPrice = 250.0.euroNet,
         ),
       ),

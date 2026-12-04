@@ -182,7 +182,7 @@ describe("PermissionDeniedPage — going back", () => {
     vi.clearAllMocks();
     originalHistory = window.history;
     originalLocation = window.location;
-    replaceWindowProperty("location", { href: "https://patterns.localdev/permission-demo", reload });
+    replaceWindowProperty("location", { href: "https://patterns.local.neckar.dev/permission-demo", reload });
   });
 
   // Restored here rather than at the end of a test so a failing assertion does not leak into the next one.

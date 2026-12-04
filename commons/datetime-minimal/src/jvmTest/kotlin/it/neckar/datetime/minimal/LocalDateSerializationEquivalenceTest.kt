@@ -29,7 +29,7 @@ package it.neckar.datetime.minimal
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import kotlinx.serialization.json.Json
+import it.neckar.open.kotlin.serializers.JsonFormat
 import org.junit.jupiter.api.Test
 import kotlin.random.Random
 import it.neckar.datetime.minimal.LocalDate as MinimalLocalDate
@@ -72,17 +72,17 @@ class LocalDateSerializationEquivalenceTest {
 
   @Test
   fun `a value written by one type deserializes into the other`() {
-    val writtenByMinimal = Json.encodeToString(MinimalLocalDate.serializer(), MinimalLocalDate(-43, 3, 15))
-    assertThat(Json.decodeFromString(KotlinxLocalDate.serializer(), writtenByMinimal)).isEqualTo(KotlinxLocalDate(-43, 3, 15))
+    val writtenByMinimal = JsonFormat.Wire.encodeToString(MinimalLocalDate.serializer(), MinimalLocalDate(-43, 3, 15))
+    assertThat(JsonFormat.Wire.decodeFromString(KotlinxLocalDate.serializer(), writtenByMinimal)).isEqualTo(KotlinxLocalDate(-43, 3, 15))
 
-    val writtenByKotlinx = Json.encodeToString(KotlinxLocalDate.serializer(), KotlinxLocalDate(12_345, 5, 14))
-    assertThat(Json.decodeFromString(MinimalLocalDate.serializer(), writtenByKotlinx)).isEqualTo(MinimalLocalDate(12_345, 5, 14))
+    val writtenByKotlinx = JsonFormat.Wire.encodeToString(KotlinxLocalDate.serializer(), KotlinxLocalDate(12_345, 5, 14))
+    assertThat(JsonFormat.Wire.decodeFromString(MinimalLocalDate.serializer(), writtenByKotlinx)).isEqualTo(MinimalLocalDate(12_345, 5, 14))
   }
 
   private fun assertSameJson(year: Int, month: Int, day: Int) {
-    val minimalJson = Json.encodeToString(MinimalLocalDate.serializer(), MinimalLocalDate(year, month, day))
-    val kotlinxJson = Json.encodeToString(KotlinxLocalDate.serializer(), KotlinxLocalDate(year, month, day))
+    val minimalJson = JsonFormat.Wire.encodeToString(MinimalLocalDate.serializer(), MinimalLocalDate(year, month, day))
+    val kotlinxJson = JsonFormat.Wire.encodeToString(KotlinxLocalDate.serializer(), KotlinxLocalDate(year, month, day))
     assertThat(minimalJson).isEqualTo(kotlinxJson)
-    assertThat(Json.decodeFromString(MinimalLocalDate.serializer(), kotlinxJson)).isEqualTo(MinimalLocalDate(year, month, day))
+    assertThat(JsonFormat.Wire.decodeFromString(MinimalLocalDate.serializer(), kotlinxJson)).isEqualTo(MinimalLocalDate(year, month, day))
   }
 }

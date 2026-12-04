@@ -31,6 +31,7 @@ package it.neckar.price
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.timeline.TimelineEntry
 import it.neckar.timeline.ValueTimeline
 import it.neckar.financial.currency.Money
@@ -217,7 +218,7 @@ class PriceTimelineTest {
 
   @Test
   fun testJsonEmpty() {
-    roundTrip(PriceTimeline(entries = emptyList())) {
+    roundTrip(PriceTimeline(entries = emptyList()), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -241,7 +242,8 @@ class PriceTimelineTest {
             validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z,
           ),
         )
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """

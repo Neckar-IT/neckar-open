@@ -365,6 +365,8 @@
     "presets": {
       "last7Days": "Letzte 7 Tage",
       "last30Days": "Letzte 30 Tage",
+      "next7Days": "Nächste 7 Tage",
+      "next30Days": "Nächste 30 Tage",
       "thisMonth": "Dieser Monat"
     }
   },

@@ -27,6 +27,7 @@
  */
 package it.neckar.open.version
 
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
@@ -36,7 +37,7 @@ import org.junit.jupiter.api.Test
 class VersionSerializationTest {
   @Test
   fun testJson() {
-    roundTrip(Version(1, 2, 3, "SNAPSHOT")) {
+    roundTrip(Version(1, 2, 3, "SNAPSHOT"), encoder = JsonFormat.WithDefaultsPretty) {
       """
         "1.2.3-SNAPSHOT"
       """.trimIndent()
@@ -45,7 +46,7 @@ class VersionSerializationTest {
 
   @Test
   fun testJsonNoSuffix() {
-    roundTrip(Version(1, 2, 3)) {
+    roundTrip(Version(1, 2, 3), encoder = JsonFormat.WithDefaultsPretty) {
       """
         "1.2.3"
       """.trimIndent()

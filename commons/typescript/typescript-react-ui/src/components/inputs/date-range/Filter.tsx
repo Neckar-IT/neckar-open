@@ -7,6 +7,7 @@ import type { RangeBounds } from "../../filters/filter-by-number-range";
 import { FilterTrigger, useRangeText } from "../../filters/filter-trigger";
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover";
 import { DatePicker } from "../date";
+import { type DateRangePresets, last7Days, last30Days, thisMonth } from "./presets";
 
 /**
  * Where a picked day lands: `Date` keeps local midnight for a `LocalDate` column, `DateTime` takes the start of the
@@ -31,12 +32,14 @@ export interface FilterByDateRangeProps {
   resolution?: DateRangeResolution;
   /** The ends the filter has a parameter for; a one-sided bound shows one date and no presets. Defaults to `Both`. */
   bounds?: RangeBounds;
+  /** Defaults to `last7Days`, `last30Days` and `thisMonth`; `[]` shows none. */
+  presets?: DateRangePresets | undefined;
   className?: string | undefined;
 }
 
 /**
- * Filter control for an inclusive range of calendar days with the presets "Letzte 7 Tage", "Letzte 30 Tage" and
- * "Dieser Monat"; "today" comes from `NowProvider`.
+ * Filter control for an inclusive range of calendar days with up to three presets such as "Letzte 7 Tage"; "today"
+ * comes from `NowProvider`.
  *
  * Use it for `LocalDate` columns; `FilterByDateTimeRange` is the variant for `Instant` columns.
  */
@@ -75,6 +78,7 @@ function DateRangeFields({
   onChange,
   resolution,
   bounds = "Both",
+  presets = [last7Days, last30Days, thisMonth],
   className,
 }: Omit<FilterByDateRangeProps, "form"> & { resolution: DateRangeResolution }): React.ReactElement {
   const { t } = useEmbeddedTranslation();
@@ -93,24 +97,21 @@ function DateRangeFields({
     }
   };
 
-  const presets = [
-    { key: "filterBar.presets.last7Days", from: addDays(today, -6) },
-    { key: "filterBar.presets.last30Days", from: addDays(today, -29) },
-    { key: "filterBar.presets.thisMonth", from: new Date(today.getFullYear(), today.getMonth(), 1) },
-  ];
-
   return (
     <div className={cn("flex flex-col gap-3", className)}>
-      {bounds !== "Both" ? null : (
+      {bounds !== "Both" || presets.length === 0 ? null : (
         <div className="flex flex-wrap gap-2">
           {presets.map((preset) => (
             <button
-              key={preset.key}
+              key={preset.label}
               type="button"
               className="border-input bg-background hover:border-primary/40 focus-visible:ring-ring/50 min-h-9 rounded-full border px-3 text-sm outline-none focus-visible:ring-3"
-              onClick={() => setRange(preset.from, today)}
+              onClick={() => {
+                const { from, to } = preset.range(today);
+                setRange(from, to);
+              }}
             >
-              {t(preset.key)}
+              {t(preset.label)}
             </button>
           ))}
         </div>
@@ -155,8 +156,4 @@ function startOfDay(date: Date): Date {
 
 function endOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
-}
-
-function addDays(date: Date, days: number): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }

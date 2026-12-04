@@ -33,9 +33,9 @@ import assertk.assertions.endsWith
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.messageContains
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.resources.getResourceSafe
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
@@ -46,7 +46,7 @@ import org.junit.jupiter.api.TestFactory
  */
 class CardNumberTest {
 
-  private val corpus: Corpus = Json.decodeFromString(javaClass.getResourceSafe("/CardNumber.cases.json").readText())
+  private val corpus: Corpus = JsonFormat.Wire.decodeFromString(javaClass.getResourceSafe("/CardNumber.cases.json").readText())
 
   @TestFactory
   fun `invoke decides every conformance case`(): List<DynamicTest> = corpus.cases.map { case ->

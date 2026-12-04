@@ -44,6 +44,7 @@ import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
 import io.opentelemetry.sdk.trace.SdkTracerProvider
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor
 import it.neckar.ktor.installJson
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.open.tracing.TraceId
 import it.neckar.problem.ApplicationError
@@ -124,13 +125,13 @@ class StatusPagesTraceIdUnwindTest {
       )
     }
     installStatusPages(logger = mockk(relaxed = true), config = {})
-    installJson { }
+    installJson(JsonFormat.Wire)
   }
 
   private suspend fun ApplicationTestBuilder.traceIdOfErrorBody(path: String): TraceId? {
     val client = createClient {
       install(ContentNegotiation) {
-        json()
+        json(JsonFormat.Wire)
       }
     }
 

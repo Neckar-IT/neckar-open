@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test
 class ClosedFloatingPointRangeSerializerTest {
   @Test
   fun testSerialization() {
-    roundTrip(0.0..20.0, ClosedFloatingPointRangeSerializer) {
+    roundTrip(0.0..20.0, ClosedFloatingPointRangeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
       "0.0..20.0"
