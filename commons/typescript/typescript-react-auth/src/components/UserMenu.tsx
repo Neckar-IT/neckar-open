@@ -13,10 +13,11 @@ import { Loader2Icon, LogOutIcon } from "lucide-react";
 import { useUser } from "../context/UserContext";
 import { useKeycloakLogout } from "../hooks/useKeycloakLogout";
 import { useEmbeddedTranslation } from "../localization/useEmbeddedTranslation";
+import { AccountConsoleMenuItem } from "./AccountConsoleMenuItem";
 import { formatUserName } from "./formatUserName";
 
 /**
- * Header user menu: avatar trigger with the signed-in user and a logout action. For an app whose
+ * Header user menu: avatar trigger with the signed-in user, the account console and a logout action. For an app whose
  * header is a sidebar, [UserAvatar] and [UserNameEmail] are the parts to compose with.
  */
 export function UserMenu(): React.ReactElement {
@@ -35,6 +36,7 @@ export function UserMenu(): React.ReactElement {
           <UserNameEmail user={user} />
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <AccountConsoleMenuItem />
         <DropdownMenuItem disabled={isPending} onSelect={() => logout()}>
           {isPending ? <Loader2Icon className="animate-spin" /> : <LogOutIcon />}
           <span>{t("userMenu.logout")}</span>

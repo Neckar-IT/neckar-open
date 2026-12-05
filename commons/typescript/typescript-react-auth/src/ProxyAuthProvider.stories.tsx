@@ -42,6 +42,7 @@ const meResponse: MeResponse = {
     capabilities: [],
     roleLabel: null,
   },
+  accountConsoleUrl: "https://auth.neckar.it/realms/internal/account",
 };
 
 function BookQuery(): ReactElement {

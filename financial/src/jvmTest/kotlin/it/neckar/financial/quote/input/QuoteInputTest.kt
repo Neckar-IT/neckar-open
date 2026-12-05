@@ -34,8 +34,8 @@ import it.neckar.contact.EmailAddress
 import it.neckar.customer.Customer
 import it.neckar.customer.company.Company
 import it.neckar.financial.currency.PriceWithProfit
-import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.priced.input.PricedElementsInput
 import it.neckar.financial.priced.input.PricedItemInput
@@ -110,7 +110,7 @@ class QuoteInputTest {
               },
               "visibility" : "Public",
               "relevance" : [ ],
-              "vatCategory" : {
+              "vatTreatment" : {
                 "type" : "S",
                 "rate" : 0.19
               }
@@ -161,7 +161,7 @@ class QuoteInputTest {
           amount = Amount(2.0),
           visibility = Visibility.Public,
           relevance = Tags.empty,
-          vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+          vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
         ),
       ),
       discountPercentage = 0.0,

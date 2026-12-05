@@ -32,21 +32,21 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * The VAT category of a line, a code of UNTDID 5305 as EN 16931 restricts it (BT-151, BT-118); each category fixes its rate.
+ * The VAT treatment of a supply: the category code of EN 16931 (BT-151, BT-118) with its rate (BT-152, BT-119) where the code has one.
  */
 @Serializable
-@GermanTerm("Umsatzsteuerkategorie")
-sealed interface VatCategory {
+@GermanTerm("Umsatzsteuerbehandlung")
+sealed interface VatTreatment {
   /** The code of UNTDID 5305: `S`, `Z`, `E`, `AE`, `K`, `G`, `O`, `L`, `M` */
   val code: String
 
-  /** The rate the category taxes with; zero for every category without a rate of its own */
+  /** The rate this treatment taxes with; zero for every category code without a rate of its own */
   val rate: VatRate
 
   /** `S`: the rate of the country, above zero (BR-S-05) */
   @Serializable
   @SerialName("S")
-  data class StandardRate(override val rate: VatRate) : VatCategory {
+  data class StandardRate(override val rate: VatRate) : VatTreatment {
     init {
       require(rate.basisPoints > 0) { "category S needs a rate above zero, not ${rate.vat} (BR-S-05)" }
     }
@@ -58,7 +58,7 @@ sealed interface VatCategory {
   /** `Z`: taxable at the rate zero, such as a photovoltaic system under § 12 Abs. 3 UStG */
   @Serializable
   @SerialName("Z")
-  data object ZeroRated : VatCategory {
+  data object ZeroRated : VatTreatment {
     override val code: String
       get() = "Z"
     override val rate: VatRate
@@ -68,7 +68,7 @@ sealed interface VatCategory {
   /** `E`: exempt from VAT, such as under § 4 UStG */
   @Serializable
   @SerialName("E")
-  data object Exempt : VatCategory {
+  data object Exempt : VatTreatment {
     override val code: String
       get() = "E"
     override val rate: VatRate
@@ -78,7 +78,7 @@ sealed interface VatCategory {
   /** `AE`: the buyer owes the VAT (reverse charge, § 13b UStG) */
   @Serializable
   @SerialName("AE")
-  data object ReverseCharge : VatCategory {
+  data object ReverseCharge : VatTreatment {
     override val code: String
       get() = "AE"
     override val rate: VatRate
@@ -88,7 +88,7 @@ sealed interface VatCategory {
   /** `K`: an intra-community supply to a buyer in another member state */
   @Serializable
   @SerialName("K")
-  data object IntraCommunitySupply : VatCategory {
+  data object IntraCommunitySupply : VatTreatment {
     override val code: String
       get() = "K"
     override val rate: VatRate
@@ -98,7 +98,7 @@ sealed interface VatCategory {
   /** `G`: an export outside the European Union */
   @Serializable
   @SerialName("G")
-  data object Export : VatCategory {
+  data object Export : VatTreatment {
     override val code: String
       get() = "G"
     override val rate: VatRate
@@ -108,7 +108,7 @@ sealed interface VatCategory {
   /** `O`: a service outside the scope of VAT */
   @Serializable
   @SerialName("O")
-  data object OutsideScope : VatCategory {
+  data object OutsideScope : VatTreatment {
     override val code: String
       get() = "O"
     override val rate: VatRate
@@ -118,7 +118,7 @@ sealed interface VatCategory {
   /** `L`: the IGIC of the Canary Islands */
   @Serializable
   @SerialName("L")
-  data class CanaryIslands(override val rate: VatRate) : VatCategory {
+  data class CanaryIslands(override val rate: VatRate) : VatTreatment {
     override val code: String
       get() = "L"
   }
@@ -126,17 +126,9 @@ sealed interface VatCategory {
   /** `M`: the IPSI of Ceuta and Melilla */
   @Serializable
   @SerialName("M")
-  data class CeutaMelilla(override val rate: VatRate) : VatCategory {
+  data class CeutaMelilla(override val rate: VatRate) : VatTreatment {
     override val code: String
       get() = "M"
-  }
-
-  companion object {
-    /**
-     * The category of a domestic rate for data that holds only a rate: zero is [ZeroRated], every other rate [StandardRate].
-     * An exempt or reverse-charge line holds its category itself, never a rate.
-     */
-    fun ofDomesticRate(rate: VatRate): VatCategory = if (rate.basisPoints == 0) ZeroRated else StandardRate(rate)
   }
 
   /**

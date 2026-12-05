@@ -30,7 +30,7 @@ function renderRegistered(): void {
       <QueryClientProvider client={createQueryClient()}>
         <MeSessionScreens
           logoutPending={false}
-          session={{ type: "registered", user: registeredUser }}
+          session={{ type: "registered", user: registeredUser, accountConsoleUrl: null }}
           onLogout={() => {}}
           onSignInAgain={() => {}}
         >

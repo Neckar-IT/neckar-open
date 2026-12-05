@@ -108,6 +108,17 @@ class BackgroundJobMetricsTest {
   }
 
   @Test
+  fun `a failed cycle counts once in failed cycles`() {
+    BackgroundJobRegistry.register(jobName, stalenessThreshold = 5.minutes)
+    registration = BackgroundJobRegistry.recordBackgroundJobsToOpenTelemetry(meterProvider.get("test"))
+    assertThat(reader.collectAllMetrics().counterValueOf("background_job.failed_cycles", jobName)).isEqualTo(0L)
+
+    BackgroundJobRegistry.recordCycleFailed(jobName, IllegalStateException("export answered HTTP 503"))
+
+    assertThat(reader.collectAllMetrics().counterValueOf("background_job.failed_cycles", jobName)).isEqualTo(1L)
+  }
+
+  @Test
   fun `nothing is reported once the registration is disposed`() {
     BackgroundJobRegistry.register(jobName, stalenessThreshold = 5.minutes)
     registration = BackgroundJobRegistry.recordBackgroundJobsToOpenTelemetry(meterProvider.get("test"))
@@ -123,6 +134,18 @@ class BackgroundJobMetricsTest {
   private fun Collection<MetricData>.longValueOf(metricName: String, jobName: BackgroundJobName): Long? {
     val metric = singleOrNull { it.name == metricName } ?: return null
     return metric.longGaugeData.points
+      .singleOrNull { it.attributes.get(AttributeKey.stringKey("job.name")) == jobName.value }
+      ?.value
+  }
+
+  /**
+   * The single sum of the counter [metricName] recorded for [jobName].
+   */
+  private fun Collection<MetricData>.counterValueOf(metricName: String, jobName: BackgroundJobName): Long? {
+    val metric = singleOrNull { it.name == metricName } ?: return null
+    // A non-monotonic sum loses the suffix _total in Prometheus, which the dashboard queries name.
+    assertThat(metric.longSumData.isMonotonic, "monotonic $metricName").isTrue()
+    return metric.longSumData.points
       .singleOrNull { it.attributes.get(AttributeKey.stringKey("job.name")) == jobName.value }
       ?.value
   }

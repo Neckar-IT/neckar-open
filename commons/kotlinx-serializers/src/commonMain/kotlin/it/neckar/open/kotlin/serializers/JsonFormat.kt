@@ -51,6 +51,7 @@ object JsonFormat {
   /**
    * [Wire] dropping unknown keys: a payload whose format a sender outside this repository defines and extends.
    * The declaration using it names that sender with `@ForeignFormat(sender = "…")`.
+   * A type it decodes declares each field as the sender sends it, without a default (ADL 0263).
    */
   val Foreign: Json = Json(from = Wire) {
     ignoreUnknownKeys = true

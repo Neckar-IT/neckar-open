@@ -29,8 +29,8 @@ package it.neckar.financial.priced
 
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.PriceWithProfit
-import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.quote.Optionality
 import it.neckar.financial.quote.QuoteSums
 import it.neckar.financial.quote.query.CalculationRelevanceQuery
@@ -111,22 +111,22 @@ data class PricedElements(
     return calculateSums(sumQuery).discount
   }
 
-  fun vatCategories(sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): List<VatCategory> {
-    return calculateSums(sumQuery).vatCategories
+  fun vatTreatments(sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): List<VatTreatment> {
+    return calculateSums(sumQuery).vatTreatments
   }
 
   /**
-   * The taxable base for [vatCategory]: the discounted net of the items taxed in it.
+   * The taxable base for [vatTreatment]: the discounted net of the items taxed in it.
    */
-  fun netSumAssociatedWithVAT(vatCategory: VatCategory, sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): @EUR Money.Net {
-    return calculateSums(sumQuery).findLine(vatCategory)?.amounts?.net ?: Money.Net.Zero
+  fun netSumAssociatedWithVAT(vatTreatment: VatTreatment, sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): @EUR Money.Net {
+    return calculateSums(sumQuery).findLine(vatTreatment)?.amounts?.net ?: Money.Net.Zero
   }
 
   /**
    * [QuoteSums.get] of the block for [sumQuery].
    */
-  operator fun get(vatCategory: VatCategory, sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): @EUR Money.Vat {
-    return calculateSums(sumQuery)[vatCategory]
+  operator fun get(vatTreatment: VatTreatment, sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): @EUR Money.Vat {
+    return calculateSums(sumQuery)[vatTreatment]
   }
 
   fun workingTimes(sumQuery: CalculationRelevanceQuery = CalculationRelevanceQuery.default): Duration {

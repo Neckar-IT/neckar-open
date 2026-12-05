@@ -1,9 +1,6 @@
 import { cn } from "cn";
 
-interface PageSectionProps extends React.PropsWithChildren {
-  className?: string;
-}
-
-export function PageSection({ className, children }: PageSectionProps): React.ReactElement {
-  return <section className={cn("flex flex-col gap-2", className)}>{children}</section>;
+/** A section of a page; pass `aria-labelledby` with the id of its heading to make it a named region. */
+export function PageSection({ className, ...props }: React.ComponentProps<"section">): React.ReactElement {
+  return <section className={cn("flex flex-col gap-2", className)} {...props} />;
 }

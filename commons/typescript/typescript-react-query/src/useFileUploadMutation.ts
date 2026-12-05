@@ -78,6 +78,8 @@ export function useFileUploadMutation<TData>(options: UseFileUploadMutationOptio
       });
     },
     retry: 0,
+    // The caller reports a failed upload through `mutateAsync`; the global default would replace the page by the error page.
+    throwOnError: false,
     meta: options.meta,
     onMutate: () => {
       setProgress({ kind: "indeterminate" });

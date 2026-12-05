@@ -30,8 +30,8 @@ package it.neckar.financial.priced.input
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.PriceWithProfit
-import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.priced.PricedItem
 import it.neckar.financial.quote.Amount
 import it.neckar.financial.quote.Optionality
@@ -72,7 +72,7 @@ data class PricedItemInput(
 
   val optionality: Optionality = Optionality.Mandatory,
 
-  val vatCategory: VatCategory,
+  val vatTreatment: VatTreatment,
 
   val sellingPrice: @EUR Money.Net? = null,
 
@@ -89,7 +89,7 @@ data class PricedItemInput(
     visibility = visibility,
     relevance = relevance,
     optionality = optionality,
-    vatCategory = vatCategory,
+    vatTreatment = vatTreatment,
     sellingPrice = sellingPrice,
     netPrice = netPrice,
   )

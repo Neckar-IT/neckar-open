@@ -67,6 +67,11 @@ export {
   type EntityArchiveUsageProps,
 } from "./entity-archive-dialog";
 export { EntitySelectDialog, type EntitySelectDialogProps } from "./entity-select-dialog";
-export { EntityUnarchiveDialog, type EntityUnarchiveDialogProps } from "./entity-unarchive-dialog";
+export {
+  EntityUnarchiveDialog,
+  type EntityUnarchiveDialogProps,
+  type EntityUnarchiveMessages,
+  type UnarchiveOutcome,
+} from "./entity-unarchive-dialog";
 export { FormDialog } from "./form-dialog";
 export { SaveDialog, type SaveDialogProps } from "./save-dialog";

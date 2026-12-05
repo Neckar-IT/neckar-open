@@ -72,6 +72,13 @@ class KeycloakConfigurationTest {
     assertThat(withSlash.realmName).isEqualTo(withoutSlash.realmName)
   }
 
+  @Test
+  fun `derives the account console from the realm url with and without trailing slash`() {
+    listOf("https://auth.neckar.it/realms/internal", "https://auth.neckar.it/realms/internal/").forEach { realmUrl ->
+      assertThat(configurationFor(realmUrl).accountConsoleUrl.value).isEqualTo("https://auth.neckar.it/realms/internal/account")
+    }
+  }
+
   /**
    * The realm URL comes from a command-line option or an environment variable. Everything past the
    * realm path used to end up inside the realm name, which names the seed resource — a service that

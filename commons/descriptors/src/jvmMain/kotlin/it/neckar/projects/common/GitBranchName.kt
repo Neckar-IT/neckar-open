@@ -31,13 +31,19 @@ import kotlin.jvm.JvmInline
 
 /**
  * Type-safe wrapper for a Git branch name (e.g., `"main"`, `"1234-fix-pricing"`).
+ *
+ * Implements [java.io.Serializable], so Gradle can fingerprint it as a task `@Input`.
  */
 @JvmInline
-value class GitBranchName(val value: String) {
+value class GitBranchName(val value: String) : java.io.Serializable {
   init {
     require(value.isNotBlank()) { "GitBranchName must not be blank" }
     require(value.contains(' ').not()) { "GitBranchName must not contain spaces, was '$value'" }
   }
 
   override fun toString(): String = value
+
+  private companion object {
+    private const val serialVersionUID: Long = 1L
+  }
 }

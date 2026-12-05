@@ -32,8 +32,8 @@ import assertk.assertions.*
 import it.neckar.commons.tags.Tag
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.PriceWithProfit
-import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.quote.Amount
 import it.neckar.financial.quote.Optionality
@@ -58,7 +58,7 @@ class PricedElementsSerializerTest {
       factor = 100.percent,
       visibility = Visibility.Public,
       relevance = Tags.empty,
-      vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+      vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
     )
 
     roundTrip(pricedItem, encoder = JsonFormat.WithDefaultsPretty) {
@@ -80,7 +80,7 @@ class PricedElementsSerializerTest {
           "visibility" : "Public",
           "relevance" :  [ ],
           "optionality" : "Mandatory",
-          "vatCategory" : {
+          "vatTreatment" : {
             "type" : "S",
             "rate" : 0.19
           },
@@ -117,7 +117,7 @@ class PricedElementsSerializerTest {
             "visibility" : "Public",
             "relevance" :  [ ],
             "optionality" : "Mandatory",
-            "vatCategory" : {
+            "vatTreatment" : {
               "type" : "S",
               "rate" : 0.19
             }
@@ -138,7 +138,7 @@ class PricedElementsSerializerTest {
       factor = 100.percent,
       visibility = Visibility.Public,
       relevance = Tags.empty,
-      vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+      vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
       sellingPrice = 90.0.euroNet,
       netPrice = 80.0.euroNet,
     )
@@ -162,7 +162,7 @@ class PricedElementsSerializerTest {
           "visibility" : "Public",
           "relevance" :  [ ],
           "optionality" : "Mandatory",
-          "vatCategory" : {
+          "vatTreatment" : {
             "type" : "S",
             "rate" : 0.19
           },
@@ -187,11 +187,11 @@ class PricedElementsSerializerTest {
           children = listOf(
             PricedItem(
               uuid = Uuid.parse("4660f46d-385b-405a-9081-601b18a7f635"),
-              "BYD Battery Box Premium LVL 15,4 (kWh)", null, PriceWithProfit(6000.00.euroNet, 7002.93.euroNet), Amount(1.0), 100.percent, Visibility.Public, relevance, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent)
+              "BYD Battery Box Premium LVL 15,4 (kWh)", null, PriceWithProfit(6000.00.euroNet, 7002.93.euroNet), Amount(1.0), 100.percent, Visibility.Public, relevance, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent)
             ),
             PricedItem(
               uuid = Uuid.parse("854aa0e1-21b7-4d08-be57-1c6053e80e7b"),
-              "Ein Super-Extra, keine Ahnung was", null, PriceWithProfit(350.00.euroNet, 435.11.euroNet), Amount(7.2), 100.percent, Visibility.Public, relevance, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent)
+              "Ein Super-Extra, keine Ahnung was", null, PriceWithProfit(350.00.euroNet, 435.11.euroNet), Amount(7.2), 100.percent, Visibility.Public, relevance, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent)
             ),
           ),
         ),
@@ -200,13 +200,13 @@ class PricedElementsSerializerTest {
           headline = "Batteriewechselrichter",
           visibility = Visibility.Public,
           children = listOf(
-            PricedItem(uuid = Uuid.parse("7d5b31c4-38d9-4327-baa3-c0f5dd56e4bd"), "SMA SUNNY ISLAND 4.4", null, PriceWithProfit(1600.00.euroNet, 2097.27.euroNet), Amount(2.0), 100.percent, Visibility.Public, relevance, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent)),
+            PricedItem(uuid = Uuid.parse("7d5b31c4-38d9-4327-baa3-c0f5dd56e4bd"), "SMA SUNNY ISLAND 4.4", null, PriceWithProfit(1600.00.euroNet, 2097.27.euroNet), Amount(2.0), 100.percent, Visibility.Public, relevance, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent)),
           ),
         ),
         PricedItem(
           uuid = Uuid.parse("8456425e-4e5c-4c92-9d3d-d8c74de4dea4"),
           headline = "Kleinteile", details = "alle Kleinteile", priceForOneElement = PriceWithProfit(310.00.euroNet, 390.00.euroNet), amount = Amount(1.0), factor = 100.percent, visibility = Visibility.Public, relevance = relevance,
-          optionality = Optionality.Optional, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent)
+          optionality = Optionality.Optional, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent)
         ),
       )
     )
@@ -246,7 +246,7 @@ class PricedElementsSerializerTest {
               "visibility" : "Public",
               "relevance" : [ "economicsCalculation" ],
               "optionality" : "Mandatory",
-              "vatCategory" : {
+              "vatTreatment" : {
                 "type" : "S",
                 "rate" : 0.19
               },
@@ -269,7 +269,7 @@ class PricedElementsSerializerTest {
               "visibility" : "Public",
               "relevance" : [ "economicsCalculation" ],
               "optionality" : "Mandatory",
-              "vatCategory" : {
+              "vatTreatment" : {
                 "type" : "S",
                 "rate" : 0.19
               },
@@ -303,7 +303,7 @@ class PricedElementsSerializerTest {
               "visibility" : "Public",
               "relevance" : [ "economicsCalculation" ],
               "optionality" : "Mandatory",
-              "vatCategory" : {
+              "vatTreatment" : {
                 "type" : "S",
                 "rate" : 0.19
               },
@@ -329,7 +329,7 @@ class PricedElementsSerializerTest {
             "visibility" : "Public",
             "relevance" : [ "economicsCalculation" ],
             "optionality" : "Optional",
-            "vatCategory" : {
+            "vatTreatment" : {
               "type" : "S",
               "rate" : 0.19
             },
@@ -364,7 +364,7 @@ class PricedElementsSerializerTest {
               amount = Amount(1.0),
               visibility = Visibility.Public,
               relevance = Tags.empty,
-              vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+              vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
             ),
           ),
         ),
@@ -395,7 +395,7 @@ class PricedElementsSerializerTest {
               },
               "visibility" : "Public",
               "relevance" : [ ],
-              "vatCategory" : {
+              "vatTreatment" : {
                 "type" : "S",
                 "rate" : 0.19
               },
@@ -411,7 +411,7 @@ class PricedElementsSerializerTest {
             "discount" : 0,
             "net" : 11000,
             "vatBreakdown" : [ {
-              "category" : {
+              "treatment" : {
                 "type" : "S",
                 "rate" : 0.19
               },

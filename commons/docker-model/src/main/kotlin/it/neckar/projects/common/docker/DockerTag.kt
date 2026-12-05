@@ -31,10 +31,12 @@ import kotlinx.serialization.Serializable
 
 /**
  * Represents a docker tag (e.g., `latest`, `1.0.0`, ...)
+ *
+ * Implements [java.io.Serializable], so Gradle can fingerprint it as a task `@Input`.
  */
 @Serializable
 @JvmInline
-value class DockerTag(val value: String) : Comparable<DockerTag> {
+value class DockerTag(val value: String) : Comparable<DockerTag>, java.io.Serializable {
   init {
     require(value.isNotBlank()) { "Docker tag must not be blank" }
     require(value.length <= 128) { "Docker tag must not be longer than 128 characters but was <${value.length}>" }
@@ -50,6 +52,8 @@ value class DockerTag(val value: String) : Comparable<DockerTag> {
   }
 
   companion object {
+    private const val serialVersionUID: Long = 1L
+
     val latest: DockerTag = DockerTag("latest")
 
     /** The tag grammar of the distribution spec; a `${…}` placeholder is outside it. */

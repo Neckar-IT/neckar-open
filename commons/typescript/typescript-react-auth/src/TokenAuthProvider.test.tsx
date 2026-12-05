@@ -30,6 +30,7 @@ const meResponse: MeResponseGoodWithType = {
     capabilities: [],
     roleLabel: null,
   },
+  accountConsoleUrl: null,
 };
 
 const loginResponse: LoginResponseGoodWithType = {

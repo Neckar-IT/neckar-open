@@ -19,7 +19,8 @@ export type MeSession =
   | { type: "sessionInvalid" }
   /** Authenticated, but this service holds no account for the identity — HTTP 200. */
   | { type: "notRegistered"; selfSignupAllowed: boolean }
-  | { type: "registered"; user: UserDetails };
+  /** `accountConsoleUrl` is null when the product manages accounts itself. */
+  | { type: "registered"; user: UserDetails; accountConsoleUrl: string | null };
 
 /**
  * Polls while the backend is unreachable or not ready, on top of React Query's own two retries:
@@ -106,7 +107,7 @@ function toMeSession(result: GetMeResult): MeSession {
       const response = result.response;
       switch (response.type) {
         case "good":
-          return { type: "registered", user: response.data };
+          return { type: "registered", user: response.data, accountConsoleUrl: response.accountConsoleUrl };
         case "bad/NotRegistered":
           return { type: "notRegistered", selfSignupAllowed: response.selfSignupAllowed };
         default:

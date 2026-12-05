@@ -32,8 +32,8 @@ import assertk.assertions.*
 import it.neckar.commons.tags.Tag
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.PriceWithProfit
-import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.currency.euroGross
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.currency.euroVat
@@ -113,7 +113,7 @@ class FlatQuoteDetailsTest {
   fun `a section priced at zero is still named`() {
     val pricedElements = PricedElements {
       section("Versand") {
-        item(headline = "Verpackung", priceForOneElement = PriceWithProfit.noProfit(Money.Net.Zero), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+        item(headline = "Verpackung", priceForOneElement = PriceWithProfit.noProfit(Money.Net.Zero), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
       }
     }
 
@@ -132,7 +132,7 @@ class FlatQuoteDetailsTest {
   fun `the sums break the bill down by tax rate`() {
     val sums = nestedPricedElements().toFlatDetails().sums
 
-    assertThat(sums.vatCategories).isEqualTo(listOf(VatCategory.StandardRate(VatRate.SevenPercent), VatCategory.StandardRate(VatRate.NineteenPercent)))
+    assertThat(sums.vatTreatments).isEqualTo(listOf(VatTreatment.StandardRate(VatRate.SevenPercent), VatTreatment.StandardRate(VatRate.NineteenPercent)))
     // The books at 7 %, the bookmark and the packaging at 19 %.
     assertThat(sums.vatBreakdown.map { it.amounts.net }).isEqualTo(listOf(34.94.euroNet, 4.30.euroNet))
     assertThat(sums.vatBreakdown.map { it.amounts.vatAmount }).isEqualTo(listOf(2.45.euroVat, 0.82.euroVat))
@@ -143,12 +143,12 @@ class FlatQuoteDetailsTest {
   fun `an internal section is in neither the lines nor the total`() {
     val pricedElements = PricedElements {
       section("Bücher") {
-        item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.SevenPercent))
+        item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.SevenPercent))
       }
 
       section("Kalkulation") {
         visibility = Visibility.Internal
-        item(headline = "Interner Aufschlag", priceForOneElement = PriceWithProfit(1.00.euroNet, 2.00.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Internal, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+        item(headline = "Interner Aufschlag", priceForOneElement = PriceWithProfit(1.00.euroNet, 2.00.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Internal, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
       }
     }
 
@@ -161,12 +161,12 @@ class FlatQuoteDetailsTest {
   fun `onlyMandatory shows an internal section the default hides`() {
     val pricedElements = PricedElements {
       section("Bücher") {
-        item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.SevenPercent))
+        item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.SevenPercent))
       }
 
       section("Kalkulation") {
         visibility = Visibility.Internal
-        item(headline = "Interner Aufschlag", priceForOneElement = PriceWithProfit(1.00.euroNet, 2.00.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Internal, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+        item(headline = "Interner Aufschlag", priceForOneElement = PriceWithProfit(1.00.euroNet, 2.00.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Internal, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
       }
     }
 
@@ -186,7 +186,7 @@ class FlatQuoteDetailsTest {
   @Test
   fun `an item at the top level is a line of its own and carries the total`() {
     val pricedElements = PricedElements {
-      item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 2.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.SevenPercent))
+      item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 2.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.SevenPercent))
     }
 
     val flat = pricedElements.toFlatDetails()
@@ -198,12 +198,12 @@ class FlatQuoteDetailsTest {
   fun `an internal item is no line of the bill`() {
     val pricedElements = PricedElements {
       section("Bücher") {
-        item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.SevenPercent))
+        item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.SevenPercent))
       }
 
       // A section holds children of one visibility only, so an internal item needs a section of its own.
       section("Kalkulation") {
-        item(headline = "Interner Aufschlag", priceForOneElement = PriceWithProfit(1.00.euroNet, 2.00.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Internal, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+        item(headline = "Interner Aufschlag", priceForOneElement = PriceWithProfit(1.00.euroNet, 2.00.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Internal, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
       }
     }
 
@@ -218,7 +218,7 @@ class FlatQuoteDetailsTest {
   fun `an item of amount zero still states its unit price`() {
     val pricedElements = PricedElements {
       section("Bücher") {
-        item(headline = "Noch ohne Stückzahl", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 0.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.SevenPercent))
+        item(headline = "Noch ohne Stückzahl", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 0.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.SevenPercent))
       }
     }
 
@@ -231,11 +231,11 @@ class FlatQuoteDetailsTest {
   fun `an optional item is no line of the bill`() {
     val pricedElements = PricedElements {
       section("Bücher") {
-        item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.SevenPercent))
+        item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.SevenPercent))
       }
 
       section("Zusatz") {
-        item(headline = "Geschenkverpackung", priceForOneElement = PriceWithProfit(1.00.euroNet, 2.00.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent)) {
+        item(headline = "Geschenkverpackung", priceForOneElement = PriceWithProfit(1.00.euroNet, 2.00.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent)) {
           optionality = Optionality.Optional
         }
       }
@@ -274,7 +274,7 @@ class FlatQuoteDetailsTest {
   fun `a line states no purchase price`() {
     val json = JsonFormat.Wire.encodeToString(FlatQuoteDetails.serializer(), nestedPricedElements().toFlatDetails())
     val lines = JsonFormat.Wire.parseToJsonElement(json).jsonObject.getValue("lines").jsonArray.map { it.jsonObject }
-    val sharedKeys = setOf("type", "position", "depth", "headline", "details", "amount", "total", "totalIncludingOptional", "optionality", "vatCategories", "visibility")
+    val sharedKeys = setOf("type", "position", "depth", "headline", "details", "amount", "total", "totalIncludingOptional", "optionality", "vatTreatments", "visibility")
 
     assertThat(json).doesNotContain("inputPrice")
     // "Bücher", then "Ein Buch".
@@ -289,15 +289,15 @@ class FlatQuoteDetailsTest {
    */
   private fun nestedPricedElements(): PricedElements = PricedElements {
     section("Bücher") {
-      item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 2.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.SevenPercent))
+      item(headline = "Ein Buch", priceForOneElement = PriceWithProfit(10.00.euroNet, 17.47.euroNet), amount = 2.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.SevenPercent))
 
       section("Zubehör", Visibility.Public) {
-        item(headline = "Lesezeichen", priceForOneElement = PriceWithProfit(1.00.euroNet, 2.80.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+        item(headline = "Lesezeichen", priceForOneElement = PriceWithProfit(1.00.euroNet, 2.80.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
       }
     }
 
     section("Versand") {
-      item(headline = "Verpackung", priceForOneElement = PriceWithProfit(1.00.euroNet, 1.50.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+      item(headline = "Verpackung", priceForOneElement = PriceWithProfit(1.00.euroNet, 1.50.euroNet), amount = 1.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
     }
   }
 }

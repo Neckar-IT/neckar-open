@@ -8,6 +8,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type Keycloak from "keycloak-js";
 import { describe, expect, it } from "vitest";
+import { AccountConsoleContextProvider } from "../context/AccountConsoleContext";
 import { UserContextProvider } from "../context/UserContext";
 import { KeycloakContext } from "../keycloak/KeycloakContext";
 import { UserAvatar, UserMenu, UserNameEmail } from "./UserMenu";
@@ -26,12 +27,16 @@ const user: UserDetails = {
 // The menu only reaches for the logout call, so a stub of it stands in for the whole instance.
 const keycloak = { logout: () => Promise.resolve() } as unknown as Keycloak;
 
-function renderMenu() {
+const accountConsoleUrl = "https://auth.neckar.it/realms/internal/account";
+
+function renderMenu(menuAccountConsoleUrl: string | null = null) {
   return render(
     <I18nProvider>
       <KeycloakContext value={keycloak}>
         <UserContextProvider user={user}>
-          <UserMenu />
+          <AccountConsoleContextProvider accountConsoleUrl={menuAccountConsoleUrl}>
+            <UserMenu />
+          </AccountConsoleContextProvider>
         </UserContextProvider>
       </KeycloakContext>
     </I18nProvider>,
@@ -50,6 +55,26 @@ describe("UserMenu", () => {
 
     expect(screen.getByRole("menuitem", { name: "Log out" })).toBeVisible();
     expect(screen.queryByText("userMenu.logout")).not.toBeInTheDocument();
+  });
+
+  it("links the account console in a new tab, directly before logout", async () => {
+    renderMenu(accountConsoleUrl);
+
+    await userEvent.click(screen.getByRole("button"));
+
+    const manageAccount = screen.getByRole("menuitem", { name: "Manage account" });
+    expect(manageAccount).toHaveAttribute("href", accountConsoleUrl);
+    expect(manageAccount).toHaveAttribute("target", "_blank");
+    expect(manageAccount).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Manage account", "Log out"]);
+  });
+
+  it("omits the account console when the product manages accounts itself", async () => {
+    renderMenu(null);
+
+    await userEvent.click(screen.getByRole("button"));
+
+    expect(screen.queryByRole("menuitem", { name: "Manage account" })).not.toBeInTheDocument();
   });
 });
 

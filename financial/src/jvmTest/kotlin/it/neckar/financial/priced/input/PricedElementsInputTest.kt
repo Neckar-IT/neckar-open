@@ -33,8 +33,8 @@ import assertk.assertions.*
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.PriceWithProfit
-import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.currency.euroGross
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.priced.PricedItem
@@ -72,7 +72,7 @@ class PricedElementsInputTest {
       preDiscountNet = 1.0.euroNet,
       discount = 0.0.euroNet,
       net = 1.0.euroNet,
-      vatBreakdown = listOf(VatBreakdown(VatCategory.StandardRate(VatRate.NineteenPercent), Money.WithVat(net = 1.0.euroNet, vatRate = VatRate.NineteenPercent))),
+      vatBreakdown = listOf(VatBreakdown(VatTreatment.StandardRate(VatRate.NineteenPercent), Money.WithVat(net = 1.0.euroNet, vatRate = VatRate.NineteenPercent))),
       gross = 1.19.euroGross,
     )
 
@@ -128,7 +128,7 @@ class PricedElementsInputTest {
               "factor" : 0.5,
               "visibility" : "Public",
               "relevance" : [ ],
-              "vatCategory" : {
+              "vatTreatment" : {
                 "type" : "S",
                 "rate" : 0.19
               }
@@ -152,7 +152,7 @@ class PricedElementsInputTest {
     factor = 50.percent,
     visibility = Visibility.Public,
     relevance = Tags.empty,
-    vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+    vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
     sellingPrice = sellingPrice,
     netPrice = netPrice,
   )

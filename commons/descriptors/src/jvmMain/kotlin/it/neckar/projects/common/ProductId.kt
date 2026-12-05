@@ -36,11 +36,15 @@ import kotlin.jvm.JvmInline
  */
 @JvmInline
 @Serializable
-value class ProductId(val value: String) {
+value class ProductId(val value: String) : java.io.Serializable {
   init {
     // The id is the default nickname of the deployment under its primary domain, so it takes the spelling of ProductName.
     require(value.matches(ProductName.KebabCase)) { "ProductId must be kebab-case, was '$value'" }
   }
 
   override fun toString(): String = value
+
+  companion object {
+    private const val serialVersionUID: Long = 1L
+  }
 }

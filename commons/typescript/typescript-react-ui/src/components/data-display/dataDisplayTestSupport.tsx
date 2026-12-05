@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { FormattedDateTime } from "./formatted-date-time";
 
 /** The value element `EntityDetailsList` renders behind the label; throws for a label without a value element. */
@@ -17,7 +18,12 @@ export function detailsValueOf(label: string): string {
 
 /** The text `FormattedDateTime` renders for the instant, in the language and time zone the test runs in. */
 export function formattedDateTimeOf(instant: string): string {
-  const { container, unmount } = render(<FormattedDateTime date={instant} />);
+  return renderedTextOf(<FormattedDateTime date={instant} />);
+}
+
+/** The text the element renders, in the language and time zone the test runs in: `renderedTextOf(<EuroOutput value={7823} />)`. */
+export function renderedTextOf(element: ReactElement): string {
+  const { container, unmount } = render(element);
   const text = container.textContent;
   unmount();
   return text;

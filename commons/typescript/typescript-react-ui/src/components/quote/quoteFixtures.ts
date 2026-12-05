@@ -37,12 +37,12 @@ export function item(
 }
 
 /** The bill holds mandatory lines only, so what a line would cost including options is what it costs. */
-function mandatory(total: number): Pick<FlatQuoteLineDetails, "totalIncludingOptional" | "optionality" | "vatCategories" | "visibility"> {
-  return { totalIncludingOptional: total, optionality: "Mandatory", vatCategories: [{ type: "S", rate: 0.19 }], visibility: "Public" };
+function mandatory(total: number): Pick<FlatQuoteLineDetails, "totalIncludingOptional" | "optionality" | "vatTreatments" | "visibility"> {
+  return { totalIncludingOptional: total, optionality: "Mandatory", vatTreatments: [{ type: "S", rate: 0.19 }], visibility: "Public" };
 }
 
 export function vatLine(net: number, vatRate: number, vatAmount: number): VatBreakdown {
-  return { category: { type: "S", rate: vatRate }, amounts: { net, vatRate, vatAmount, gross: net + vatAmount } };
+  return { treatment: { type: "S", rate: vatRate }, amounts: { net, vatRate, vatAmount, gross: net + vatAmount } };
 }
 
 /** The sum block of an undiscounted bill of `net` cents, all of it taxed at 19 %. */
@@ -117,10 +117,16 @@ export const optionalLineQuote: FlatQuoteDetails = {
 /** A section over a 7 % and a 19 % item, and a section without a mandatory line, so without a rate. */
 export const mixedVatRateQuote: FlatQuoteDetails = {
   lines: [
-    { ...section("1", 1, "Bücher und Versand", 3000), vatCategories: [{ type: "S", rate: 0.07 }, { type: "S", rate: 0.19 }] },
-    { ...item("1.1", 2, "Buch", 1, 1000, 1000), vatCategories: [{ type: "S", rate: 0.07 }] },
+    {
+      ...section("1", 1, "Bücher und Versand", 3000),
+      vatTreatments: [
+        { type: "S", rate: 0.07 },
+        { type: "S", rate: 0.19 },
+      ],
+    },
+    { ...item("1.1", 2, "Buch", 1, 1000, 1000), vatTreatments: [{ type: "S", rate: 0.07 }] },
     item("1.2", 2, "Versand", 1, 2000, 2000),
-    { ...section("2", 1, "Optionales Zubehör", 0), vatCategories: [] },
+    { ...section("2", 1, "Optionales Zubehör", 0), vatTreatments: [] },
   ],
   sums: {
     preDiscountNet: 3000,

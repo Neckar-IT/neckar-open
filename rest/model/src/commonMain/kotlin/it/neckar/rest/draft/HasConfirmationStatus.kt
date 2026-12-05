@@ -46,11 +46,6 @@ interface HasConfirmationStatus {
  * Asserts that this carrier reports [ConfirmationStatus.Confirmed]. Used for invariants on
  * persisted views that must only embed confirmed entities — e.g. line items inside a
  * finalized book order can only reference Confirmed books.
- *
- * Distinct from the per-domain `Book?.requireConfirmed()` / `Author?.requireConfirmed()`
- * extensions: those narrow a nullable domain object to its `Confirmed` subtype via Kotlin
- * contracts. This one only checks the flag — view DTOs are flat data classes and have no
- * narrower subtype to land on.
  */
 fun HasConfirmationStatus.requireConfirmed(
   lazyMessage: () -> Any = { "Expected ConfirmationStatus.Confirmed but was $confirmationStatus" },

@@ -42,16 +42,18 @@ private const val MeterName: String = "it.neckar.open.health"
 private val JobNameAttribute: AttributeKey<String> = AttributeKey.stringKey("job.name")
 
 /**
- * Publishes the [BackgroundJobRegistry] as two observable gauges, so a dead or wedged background job
- * becomes alertable instead of only visible in `GET /health`:
+ * Publishes the [BackgroundJobRegistry] as two observable gauges and one observable counter, so a dead,
+ * wedged or failing background job becomes alertable instead of only visible in `GET /health`:
  *
  * - `background_job.seconds_since_last_cycle` — how long the job has not completed a cycle. The
  *   diagnostic value: it shows *how far* a job is off, and it rises while a cycle hangs.
  * - `background_job.stale` — `1` when the job passed its staleness threshold, `0` otherwise. The
  *   value the alert fires on: the threshold belongs to the service that knows the job's interval, not
  *   to the alert rule.
+ * - `background_job.failed_cycles` — the cycles that threw or exceeded their timeout since the process
+ *   started; Prometheus `increase` carries it across the reset of a restart.
  *
- * Call once at service start, after the jobs were registered — the gauges report whatever is
+ * Call once at service start, after the jobs were registered — the instruments report whatever is
  * registered at collection time, so a job registered later is picked up automatically.
  *
  * A Ktor service does not call this directly: `installBackgroundJobs` does, and also ties the jobs'
@@ -91,9 +93,18 @@ internal fun BackgroundJobRegistry.recordBackgroundJobsToOpenTelemetry(meter: Me
       }
     }
 
+  val failedCycles = meter.counterBuilder("background_job.failed_cycles")
+    .setDescription("Cycles of the background job that threw or exceeded their timeout since the process started")
+    .buildWithCallback { measurement ->
+      states.forEach { state ->
+        measurement.record(state.failedCycles.toLong(), state.attributes())
+      }
+    }
+
   return Disposable {
     secondsSinceLastCycle.close()
     stale.close()
+    failedCycles.close()
   }
 }
 

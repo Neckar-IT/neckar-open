@@ -37,26 +37,26 @@ import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 
 class VatBreakdownTest {
-  private val standard: VatCategory = VatCategory.StandardRate(VatRate.NineteenPercent)
-  private val reduced: VatCategory = VatCategory.StandardRate(VatRate.SevenPercent)
+  private val standard: VatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent)
+  private val reduced: VatTreatment = VatTreatment.StandardRate(VatRate.SevenPercent)
 
   @Test
-  fun `taxes each category once on its summed net`() {
-    val items: List<Pair<VatCategory, Money.Net>> = listOf(standard to Money.Net(4203), reduced to Money.Net(1000), standard to Money.Net(4203), VatCategory.ZeroRated to Money.Net(500))
+  fun `taxes each treatment once on its summed net`() {
+    val items: List<Pair<VatTreatment, Money.Net>> = listOf(standard to Money.Net(4203), reduced to Money.Net(1000), standard to Money.Net(4203), VatTreatment.ZeroRated to Money.Net(500))
 
     val breakdowns: List<VatBreakdown> = VatBreakdown.of(items, { it.first }, { it.second })
 
     // round(84.06 * 0.19) = 15.97, two items taxed one by one would give 15.98
-    assertThat(breakdowns.map { it.category to it.amounts.vatAmount }).containsExactly(
-      VatCategory.ZeroRated to Money.Vat(0),
+    assertThat(breakdowns.map { it.treatment to it.amounts.vatAmount }).containsExactly(
+      VatTreatment.ZeroRated to Money.Vat(0),
       reduced to Money.Vat(70),
       standard to Money.Vat(1597),
     )
   }
 
   @Test
-  fun `joins a rate with a binary error into its category`() {
-    val items: List<VatCategory> = listOf(standard, VatCategory.StandardRate(VatRate(0.19000000000000003)))
+  fun `joins a rate with a binary error into its treatment`() {
+    val items: List<VatTreatment> = listOf(standard, VatTreatment.StandardRate(VatRate(0.19000000000000003)))
 
     assertThat(VatBreakdown.of(items, { it }, { Money.Net(100) }).map { it.amounts.net }).containsExactly(Money.Net(200))
   }
@@ -73,19 +73,19 @@ class VatBreakdownTest {
 
   @Test
   fun `sums nets of mixed signs whose total fits although a partial sum does not`() {
-    val breakdown: List<VatBreakdown> = VatBreakdown.of(listOf(Long.MAX_VALUE, 1L, -Long.MAX_VALUE), { VatCategory.ZeroRated }, { Money.Net(it) })
+    val breakdown: List<VatBreakdown> = VatBreakdown.of(listOf(Long.MAX_VALUE, 1L, -Long.MAX_VALUE), { VatTreatment.ZeroRated }, { Money.Net(it) })
 
     assertThat(breakdown.single().amounts.net).isEqualTo(Money.Net(1))
   }
 
   @Test
-  fun `refuses amounts at a rate other than the category`() {
+  fun `refuses amounts at a rate other than the treatment`() {
     assertFailure { VatBreakdown(standard, Money.WithVat(Money.Net(100), VatRate.SevenPercent)) }.messageContains("differs from the rate 0.19 of category S")
   }
 
   @Test
   fun `refuses category S at the rate zero`() {
-    assertFailure { VatCategory.StandardRate(VatRate.Zero) }.messageContains("BR-S-05")
+    assertFailure { VatTreatment.StandardRate(VatRate.Zero) }.messageContains("BR-S-05")
   }
 
   @Test
@@ -94,12 +94,12 @@ class VatBreakdownTest {
   }
 
   @Test
-  fun `serializes a category with its code as type`() {
-    val categories: List<VatCategory> = listOf(standard, VatCategory.ZeroRated, VatCategory.ReverseCharge)
+  fun `serializes a treatment with its category code as type`() {
+    val treatments: List<VatTreatment> = listOf(standard, VatTreatment.ZeroRated, VatTreatment.ReverseCharge)
 
-    val json: String = Json.encodeToString(categories)
+    val json: String = Json.encodeToString(treatments)
 
     assertThat(json).isEqualTo("""[{"type":"S","rate":0.19},{"type":"Z"},{"type":"AE"}]""")
-    assertThat(Json.decodeFromString<List<VatCategory>>(json)).isEqualTo(categories)
+    assertThat(Json.decodeFromString<List<VatTreatment>>(json)).isEqualTo(treatments)
   }
 }

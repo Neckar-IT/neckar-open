@@ -49,6 +49,7 @@
   },
   "userMenu": {
     "logout": "Abmelden",
+    "manageAccount": "Konto verwalten",
     "avatarAlt": "Avatar von {{name}}"
   },
   "impersonation": {

@@ -43,10 +43,12 @@ import kotlin.jvm.JvmInline
  *
  * A directory and a file are the same type: the diff names files, the rules name directories, and
  * every question between the two is [isInside].
+ *
+ * Implements [java.io.Serializable], so Gradle can fingerprint it as a task `@Input`.
  */
 @Serializable
 @JvmInline
-value class RepositoryPath(val value: String) : Comparable<RepositoryPath> {
+value class RepositoryPath(val value: String) : Comparable<RepositoryPath>, java.io.Serializable {
   init {
     require(value.isNotBlank()) { "Repository path must not be blank" }
     require(value.startsWith("/").not()) { "Repository path is relative to the repository root, so it must not start with '/': $value" }
@@ -114,6 +116,8 @@ value class RepositoryPath(val value: String) : Comparable<RepositoryPath> {
   }
 
   companion object {
+    private const val serialVersionUID: Long = 1L
+
     /** The directory name that marks retired code at any depth of the repository — see [isInAttic]. */
     const val AtticDirectoryName: String = "attic"
 

@@ -31,8 +31,8 @@ import it.neckar.commons.tags.Tags
 import it.neckar.customer.CustomerExample
 import it.neckar.customer.company.CompanyExample
 import it.neckar.financial.currency.PriceWithProfit
-import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.priced.PricedElements
 import it.neckar.financial.priced.PricedItem
@@ -68,7 +68,7 @@ object QuoteExample {
               priceForOneElement = PriceWithProfit.noProfit(500.0.euroNet),
               relevance = Tags.empty,
               optionality = Optionality.Mandatory,
-              vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+              vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
             ),
             PricedItem(
               uuid = Uuid.parse("0b4403e5-9809-4aa2-8403-e598096aa291"),
@@ -83,7 +83,7 @@ object QuoteExample {
               priceForOneElement = PriceWithProfit.noProfit(300.0.euroNet),
               relevance = Tags.empty,
               optionality = Optionality.Mandatory,
-              vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+              vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
             ),
 
           )

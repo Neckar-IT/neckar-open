@@ -108,6 +108,25 @@ describe("useFileUploadMutation", () => {
     expect(controlled.upload).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps a failed upload out of the render with the default options of createQueryClient", async () => {
+    const controlled = createControlledUpload();
+    const queryClient = createQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+    const { result } = renderHook(() => useFileUploadMutation({ upload: controlled.upload }), { wrapper });
+
+    let rejection: unknown;
+    act(() => {
+      result.current.mutateAsync(file).catch((error: unknown) => {
+        rejection = error;
+      });
+    });
+    await waitFor(() => expect(result.current.isPending).toBe(true));
+    await act(async () => controlled.reject(new Error("413")));
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(rejection).toEqual(new Error("413"));
+  });
+
   it("ends in isError and resets progress when aborted", async () => {
     const controlled = createControlledUpload();
     const { result } = renderHook(() => useFileUploadMutation({ upload: controlled.upload }), { wrapper: createWrapper() });

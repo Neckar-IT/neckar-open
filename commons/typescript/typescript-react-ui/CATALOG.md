@@ -363,7 +363,10 @@ Import: `@neckar-hub/typescript-react-ui/quantities`
 | `SecondsOutput` | Displays a duration in Seconds [s] |
 | `SelectVatRate` | Component to select a VAT rate. |
 | `SelectVatRateFormField` | Form field to select a VAT rate. |
+| `SelectVatTreatment` | Component to select a VAT treatment out of [vatTreatmentOptions], labelled the way [VatTreatmentOutput] shows it. |
+| `SelectVatTreatmentFormField` | Form field to select a VAT treatment. |
 | `VatRateOutput` | Displays a VAT rate given as a fraction (0.19) as a percentage ("19 %"). |
+| `VatTreatmentOutput` | Displays a VAT treatment as its rate in percent ("19 %"); a category code other than S stands beside it ("0 % (Z)"). |
 | `VoltInput` | Component to input a voltage in Volt [V] |
 | `VoltInputFormField` | Form Field to input a voltage in Volt [V] |
 | `VoltOutput` | Displays a voltage in Volt [V] |

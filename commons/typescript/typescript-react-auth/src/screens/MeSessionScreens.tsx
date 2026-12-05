@@ -7,6 +7,7 @@ import { ServiceUnavailablePage } from "@neckar-hub/typescript-react-error-handl
 import { useQueryClient } from "@neckar-hub/typescript-react-query";
 import { type PropsWithChildren, type ReactElement, useCallback } from "react";
 import { ImpersonationBanner } from "../components/ImpersonationBanner";
+import { AccountConsoleContextProvider } from "../context/AccountConsoleContext";
 import { UserContextProvider } from "../context/UserContext";
 import { getMeQueryKey } from "../hooks/useGetMeQuery";
 import type { MeSession } from "../hooks/useMeSession";
@@ -79,8 +80,10 @@ export function MeSessionScreens(
 
       return (
         <UserContextProvider user={session.user}>
-          {children}
-          {impersonatedUserId !== null && <ImpersonationBanner user={session.user} />}
+          <AccountConsoleContextProvider accountConsoleUrl={session.accountConsoleUrl}>
+            {children}
+            {impersonatedUserId !== null && <ImpersonationBanner user={session.user} />}
+          </AccountConsoleContextProvider>
         </UserContextProvider>
       );
     }

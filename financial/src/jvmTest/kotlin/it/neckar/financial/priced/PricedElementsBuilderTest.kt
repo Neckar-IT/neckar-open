@@ -31,8 +31,8 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.PriceWithProfit
-import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.currency.euroGross
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.quote.Amount
@@ -61,7 +61,7 @@ class PricedElementsBuilderTest {
         priceForOneElement = PriceWithProfit.noProfit(25.0.euroNet),
         relevance = Tags.empty,
         visibility = Visibility.Public,
-        vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+        vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
       )
 
       section("Main section") {
@@ -70,7 +70,7 @@ class PricedElementsBuilderTest {
           priceForOneElement = PriceWithProfit.noProfit(10.0.euroNet),
           relevance = Tags.empty,
           visibility = Visibility.Public,
-          vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+          vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
         )
       }
     }
@@ -87,7 +87,7 @@ class PricedElementsBuilderTest {
         priceForOneElement = PriceWithProfit.noProfit(10.0.euroNet),
         relevance = Tags.empty,
         visibility = Visibility.Public,
-        vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+        vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
       ) {
         amount = Amount(2.0)
       }
@@ -97,7 +97,7 @@ class PricedElementsBuilderTest {
           headline = "Item A", priceForOneElement = PriceWithProfit.noProfit(11.0.euroNet),
           relevance = Tags.empty,
           visibility = Visibility.Public,
-          vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+          vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
         ) {
           amount = Amount(1.5)
         }
@@ -105,7 +105,7 @@ class PricedElementsBuilderTest {
           headline = "Item B", priceForOneElement = PriceWithProfit.noProfit(2.0.euroNet),
           relevance = Tags.empty,
           visibility = Visibility.Public,
-          vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+          vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
         ) {
           amount = Amount(3.0)
         }
@@ -116,13 +116,13 @@ class PricedElementsBuilderTest {
           headline = "Hidden A", priceForOneElement = PriceWithProfit.surcharge(30.euroNet, 10.0.percent),
           relevance = Tags.empty,
           visibility = Visibility.Internal,
-          vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+          vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
         )
         item(
           headline = "Hidden B", priceForOneElement = PriceWithProfit.surcharge(40.euroNet, 10.0.percent),
           relevance = Tags.empty,
           visibility = Visibility.Internal,
-          vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+          vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
         )
       }
 
@@ -130,7 +130,7 @@ class PricedElementsBuilderTest {
         headline = "An optional item", priceForOneElement = PriceWithProfit.surcharge(100.euroNet, 10.0.percent),
         relevance = Tags.empty,
         visibility = Visibility.Public,
-        vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent),
+        vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
       ) {
         optionality = Optionality.Optional
       }

@@ -10,6 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { AxiosError, AxiosHeaders, type AxiosInstance } from "axios";
 import { Component, type PropsWithChildren, type ReactElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useAccountConsoleUrl } from "./context/AccountConsoleContext";
 import { getMeQueryKey } from "./hooks/useGetMeQuery";
 import type { ProxyAuthConfig } from "./ProxyAuthConfig";
 import { ProxyAuthProvider } from "./ProxyAuthProvider";
@@ -29,6 +30,7 @@ const meResponse: MeResponseGoodWithType = {
     capabilities: [],
     roleLabel: null,
   },
+  accountConsoleUrl: "https://auth.neckar.it/realms/internal/account",
 };
 
 function httpError(status: number): AxiosError {
@@ -97,6 +99,10 @@ function renderApplication(application: ReactElement, onMutationError: (error: u
 function BookPage(props: { url: string; httpClient: AxiosInstance }): ReactElement {
   const book = useQuery({ queryKey: ["book", props.url], queryFn: () => props.httpClient.get(props.url) });
   return <div>Book {book.status}</div>;
+}
+
+function AccountConsoleUrl(): ReactElement {
+  return <div>{useAccountConsoleUrl() ?? "no account console"}</div>;
 }
 
 function SaveButton(props: { httpClient: AxiosInstance }): ReactElement {
@@ -339,5 +345,11 @@ describe("ProxyAuthProvider", () => {
     expect(await screen.findByText("Error boundary")).toBeInTheDocument();
     expect(screen.queryByText("Session expired")).not.toBeInTheDocument();
     expect(requests).toHaveLength(3);
+  });
+
+  it("hands the account console of the me answer to the application", async () => {
+    renderApplication(<AccountConsoleUrl />);
+
+    expect(await screen.findByText("https://auth.neckar.it/realms/internal/account")).toBeInTheDocument();
   });
 });

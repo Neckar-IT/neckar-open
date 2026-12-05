@@ -31,8 +31,8 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.PriceWithProfit
-import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.priced.PricedElements
 import it.neckar.financial.priced.PricedItem
@@ -85,7 +85,7 @@ class QuoteHtmlTest {
   @Test
   fun `the sums block counts only the lines the table prints`() {
     val withInternalLine = pricedElements(discountPercentage = 0.0).let {
-      PricedElements(it.elements + item(7, "Interner Aufschlag", amount = 1.0, price = 1.00, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent), visibility = Visibility.Internal), it.discountPercentage)
+      PricedElements(it.elements + item(7, "Interner Aufschlag", amount = 1.0, price = 1.00, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent), visibility = Visibility.Internal), it.discountPercentage)
     }
 
     assertThat(sumsHtml(withInternalLine)).contains("<td>Nettosumme</td><td class=\"money\">26,00 €</td>")
@@ -158,18 +158,18 @@ class QuoteHtmlTest {
         headline = "Bücher",
         visibility = Visibility.Public,
         children = listOfNotNull(
-          item(2, "Mockingbird", amount = 2.0, price = 10.00, vatCategory = VatCategory.StandardRate(VatRate.SevenPercent), details = "Harper Lee\nTaschenbuch"),
-          item(3, "Gutschrift", amount = -1.0, price = 5.00, vatCategory = VatCategory.StandardRate(VatRate.SevenPercent)),
-          item(4, "Nachlass", amount = 1.0, price = -1.00, vatCategory = VatCategory.StandardRate(VatRate.SevenPercent)),
-          item(5, "Geschenkverpackung", amount = 1.0, price = 3.00, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent), optionality = Optionality.Optional).takeIf { withOptionalLine },
+          item(2, "Mockingbird", amount = 2.0, price = 10.00, vatTreatment = VatTreatment.StandardRate(VatRate.SevenPercent), details = "Harper Lee\nTaschenbuch"),
+          item(3, "Gutschrift", amount = -1.0, price = 5.00, vatTreatment = VatTreatment.StandardRate(VatRate.SevenPercent)),
+          item(4, "Nachlass", amount = 1.0, price = -1.00, vatTreatment = VatTreatment.StandardRate(VatRate.SevenPercent)),
+          item(5, "Geschenkverpackung", amount = 1.0, price = 3.00, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent), optionality = Optionality.Optional).takeIf { withOptionalLine },
         ),
       ),
-      item(6, "Lesung", amount = 1.0, price = 12.00, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent)),
+      item(6, "Lesung", amount = 1.0, price = 12.00, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent)),
     ),
     discountPercentage = discountPercentage,
   )
 
-  private fun item(index: Int, headline: String, amount: Double, price: Double, vatCategory: VatCategory, optionality: Optionality = Optionality.Mandatory, visibility: Visibility = Visibility.Public, details: String? = null): PricedItem = PricedItem(
+  private fun item(index: Int, headline: String, amount: Double, price: Double, vatTreatment: VatTreatment, optionality: Optionality = Optionality.Mandatory, visibility: Visibility = Visibility.Public, details: String? = null): PricedItem = PricedItem(
     uuid = Uuid.parse("00000000-0000-0000-0000-00000000000$index"),
     headline = headline,
     details = details,
@@ -178,6 +178,6 @@ class QuoteHtmlTest {
     visibility = visibility,
     relevance = Tags.empty,
     optionality = optionality,
-    vatCategory = vatCategory,
+    vatTreatment = vatTreatment,
   )
 }

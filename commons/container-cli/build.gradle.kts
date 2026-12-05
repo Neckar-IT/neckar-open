@@ -1,6 +1,7 @@
 import it.neckar.gradle.addKotlinDependencies
 import it.neckar.gradle.addKotlinTestDependencies
 import it.neckar.gradle.commandlinetool.CommandLineToolArtifact
+import it.neckar.gradle.commandlinetool.CommandLineToolName
 import it.neckar.projects.Projects
 import it.neckar.projects.project
 
@@ -12,7 +13,7 @@ plugins {
 }
 
 commandLineTool {
-  name = "nit-container"
+  name = CommandLineToolName("nit-container")
   artifact = CommandLineToolArtifact.KotlinNativeExecutable
 }
 

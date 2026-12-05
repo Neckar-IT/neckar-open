@@ -29,7 +29,7 @@ package it.neckar.financial.quote
 
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.VatBreakdown
-import it.neckar.financial.currency.VatCategory
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.priced.PricedElement
 import it.neckar.financial.priced.PricedElements
 import it.neckar.financial.quote.query.CalculationRelevanceQuery
@@ -63,7 +63,7 @@ data class QuoteSums(
   val net: @EUR Money.Net,
 
   /**
-   * One entry per VAT category that occurs, ascending by rate.
+   * One entry per VAT treatment that occurs, ascending by rate.
    */
   val vatBreakdown: List<VatBreakdown>,
 
@@ -74,17 +74,17 @@ data class QuoteSums(
 ) {
 
   /**
-   * The tax amount for [vatCategory] - zero for a category that does not occur.
+   * The tax amount for [vatTreatment] - zero for a treatment that does not occur.
    */
-  operator fun get(vatCategory: VatCategory): @EUR Money.Vat = findLine(vatCategory)?.amounts?.vatAmount ?: Money.Vat.Zero
+  operator fun get(vatTreatment: VatTreatment): @EUR Money.Vat = findLine(vatTreatment)?.amounts?.vatAmount ?: Money.Vat.Zero
 
   /**
-   * The tax line for [vatCategory] - `null` for a category that does not occur.
+   * The tax line for [vatTreatment] - `null` for a treatment that does not occur.
    */
-  fun findLine(vatCategory: VatCategory): VatBreakdown? = vatBreakdown.firstOrNull { it.category == vatCategory }
+  fun findLine(vatTreatment: VatTreatment): VatBreakdown? = vatBreakdown.firstOrNull { it.treatment == vatTreatment }
 
-  val vatCategories: List<VatCategory>
-    get() = vatBreakdown.fastMap { it.category }
+  val vatTreatments: List<VatTreatment>
+    get() = vatBreakdown.fastMap { it.treatment }
 
   companion object {
     /**
@@ -101,7 +101,7 @@ data class QuoteSums(
 
       val preDiscountNet: Money.Net = Money.Net.fastSumBy(pricedItems) { it.netPrice }
 
-      val vatBreakdown: List<VatBreakdown> = VatBreakdown.of(pricedItems, category = { it.vatCategory }, net = { it.netPrice.timesAndRound(discountFactor) })
+      val vatBreakdown: List<VatBreakdown> = VatBreakdown.of(pricedItems, treatment = { it.vatTreatment }, net = { it.netPrice.timesAndRound(discountFactor) })
       // The net is the sum of the taxable bases, so the block adds up by construction.
       val net: Money.Net = Money.Net.fastSumBy(vatBreakdown) { it.amounts.net }
 

@@ -18,5 +18,6 @@ export * from "./power/watt";
 export * from "./power/wattPeak";
 export * from "./time/hours";
 export * from "./time/seconds";
+export * from "./vat-treatment/vatTreatment";
 export * from "./vat-rate/vatRate";
 export * from "./voltage/volt";

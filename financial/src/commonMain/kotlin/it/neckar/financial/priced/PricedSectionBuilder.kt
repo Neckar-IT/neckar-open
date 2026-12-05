@@ -32,8 +32,8 @@ import it.neckar.commons.tags.Tags
 import it.neckar.commons.tags.toTagsOrEmpty
 import it.neckar.financial.currency.PriceWithProfit
 import it.neckar.financial.currency.PriceWithProfitAndWorkingTime
-import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.quote.Amount
 import it.neckar.financial.quote.AmountUnit
 import it.neckar.financial.quote.ConfiguredOptionality
@@ -97,18 +97,18 @@ class PricedSectionBuilder(
 
     visibility: Visibility,
 
-    vatCategory: VatCategory,
+    vatTreatment: VatTreatment,
     config: PricedItemBuilder.() -> Unit = {},
   ): PricedItemBuilder {
-    return pricedItem(headline, priceForOneElement, amount, factor, relevance, visibility, Optionality.Mandatory, vatCategory, config)
+    return pricedItem(headline, priceForOneElement, amount, factor, relevance, visibility, Optionality.Mandatory, vatTreatment, config)
       .also {
         add(it)
       }
   }
 
   @PricedDsl
-  fun item(headline: String, priceForOneElement: PriceWithProfit, amount: Double = 1.0, factor: @pct Double = 1.0, relevance: Tag, visibility: Visibility, vatCategory: VatCategory, config: PricedItemBuilder.() -> Unit = {}): PricedItemBuilder {
-    return item(headline, priceForOneElement, amount, factor, relevance.toTagsOrEmpty(), visibility, vatCategory, config)
+  fun item(headline: String, priceForOneElement: PriceWithProfit, amount: Double = 1.0, factor: @pct Double = 1.0, relevance: Tag, visibility: Visibility, vatTreatment: VatTreatment, config: PricedItemBuilder.() -> Unit = {}): PricedItemBuilder {
+    return item(headline, priceForOneElement, amount, factor, relevance.toTagsOrEmpty(), visibility, vatTreatment, config)
   }
 
   @PricedDsl
@@ -129,7 +129,7 @@ class PricedSectionBuilder(
 
     visibility: Visibility,
 
-    vatCategory: VatCategory,
+    vatTreatment: VatTreatment,
     config: PricedItemBuilder.() -> Unit = {},
   ): PricedItemBuilder? {
 
@@ -145,7 +145,7 @@ class PricedSectionBuilder(
       relevance = relevance,
       visibility = visibility,
       optionality = configuredOptionality.toOptionality(),
-      vatCategory = vatCategory,
+      vatTreatment = vatTreatment,
       config = config,
     ).also {
       add(it)
@@ -161,10 +161,10 @@ class PricedSectionBuilder(
     factor: @pct Double = 1.0,
     relevance: Tag,
     visibility: Visibility,
-    vatCategory: VatCategory,
+    vatTreatment: VatTreatment,
     config: PricedItemBuilder.() -> Unit = {},
   ): PricedItemBuilder? {
-    return optionalItem(configuredOptionality, headline, priceForOneElement, amount, factor, relevance.toTagsOrEmpty(), visibility, vatCategory, config)
+    return optionalItem(configuredOptionality, headline, priceForOneElement, amount, factor, relevance.toTagsOrEmpty(), visibility, vatTreatment, config)
   }
 
 
@@ -176,7 +176,7 @@ class PricedSectionBuilder(
     factor: @pct Double = 1.0,
     relevance: Tags,
     visibility: Visibility,
-    vatCategory: VatCategory,
+    vatTreatment: VatTreatment,
     config: PricedSectionBuilder.() -> Unit = {},
   ) {
     itemWithWork(
@@ -187,8 +187,8 @@ class PricedSectionBuilder(
       materialRelevance = relevance,
       workRelevance = relevance,
       visibility = visibility,
-      materialVatCategory = vatCategory,
-      workVatCategory = vatCategory,
+      materialVatTreatment = vatTreatment,
+      workVatTreatment = vatTreatment,
       config = config,
     )
   }
@@ -203,8 +203,8 @@ class PricedSectionBuilder(
     materialRelevance: Tags,
     workRelevance: Tags,
     visibility: Visibility,
-    materialVatCategory: VatCategory,
-    workVatCategory: VatCategory,
+    materialVatTreatment: VatTreatment,
+    workVatTreatment: VatTreatment,
     materialConfig: PricedItemBuilder.() -> Unit = {},
     workConfig: PricedItemBuilder.() -> Unit = {},
     config: PricedSectionBuilder.() -> Unit = {},
@@ -225,7 +225,7 @@ class PricedSectionBuilder(
           priceForOneElement = priceForMaterialAndWork.materialPrice,
           relevance = materialRelevance,
           visibility = Visibility.Internal,
-          vatCategory = materialVatCategory,
+          vatTreatment = materialVatTreatment,
         ) {
           this.amount = Amount(amount)
           this.factor = factor
@@ -237,7 +237,7 @@ class PricedSectionBuilder(
           priceForOneElement = priceForMaterialAndWork.workingTimes.workingHourPrice.priceWithProfit,
           relevance = workRelevance,
           visibility = Visibility.Internal,
-          vatCategory = workVatCategory,
+          vatTreatment = workVatTreatment,
         ) {
           val workingHour = Amount(priceForMaterialAndWork.workingTimes.workingTime.toDouble(DurationUnit.HOURS), AmountUnit.Hours)
           this.amount = workingHour * amount
@@ -257,8 +257,8 @@ class PricedSectionBuilder(
     materialRelevance: Tags,
     workRelevance: Tags,
     visibility: Visibility,
-    materialVatCategory: VatCategory,
-    workVatCategory: VatCategory,
+    materialVatTreatment: VatTreatment,
+    workVatTreatment: VatTreatment,
     materialConfig: PricedItemBuilder.() -> Unit = {},
     workConfig: PricedItemBuilder.() -> Unit = {},
     config: PricedSectionBuilder.() -> Unit = {},
@@ -277,7 +277,7 @@ class PricedSectionBuilder(
           priceForOneElement = priceForMaterialAndWork.materialPrice,
           relevance = materialRelevance,
           visibility = Visibility.Internal,
-          vatCategory = materialVatCategory,
+          vatTreatment = materialVatTreatment,
         ) {
           this.amount = Amount(amount)
           materialConfig(this)
@@ -289,7 +289,7 @@ class PricedSectionBuilder(
             priceForOneElement = timesWithPrice.workingHourPrice.priceWithProfit,
             relevance = workRelevance,
             visibility = Visibility.Internal,
-            vatCategory = workVatCategory,
+            vatTreatment = workVatTreatment,
           ) {
             this.amount = Amount(timesWithPrice.workingTime.toDouble(DurationUnit.HOURS) * amount, AmountUnit.Hours)
             workConfig(this)
@@ -309,13 +309,13 @@ class PricedSectionBuilder(
     materialRelevance: Tag,
     workRelevance: Tag,
     visibility: Visibility,
-    materialVatCategory: VatCategory,
-    workVatCategory: VatCategory,
+    materialVatTreatment: VatTreatment,
+    workVatTreatment: VatTreatment,
     materialConfig: PricedItemBuilder.() -> Unit = {},
     workConfig: PricedItemBuilder.() -> Unit = {},
     config: PricedSectionBuilder.() -> Unit = {},
   ): PricedSectionBuilder {
-    return itemWithWork(headline, priceForMaterialAndWork, amount, factor, materialRelevance.toTagsOrEmpty(), workRelevance.toTagsOrEmpty(), visibility, materialVatCategory, workVatCategory, materialConfig, workConfig, config)
+    return itemWithWork(headline, priceForMaterialAndWork, amount, factor, materialRelevance.toTagsOrEmpty(), workRelevance.toTagsOrEmpty(), visibility, materialVatTreatment, workVatTreatment, materialConfig, workConfig, config)
   }
 
   @PricedDsl
@@ -326,13 +326,13 @@ class PricedSectionBuilder(
     materialRelevance: Tag,
     workRelevance: Tag,
     visibility: Visibility,
-    materialVatCategory: VatCategory,
-    workVatCategory: VatCategory,
+    materialVatTreatment: VatTreatment,
+    workVatTreatment: VatTreatment,
     materialConfig: PricedItemBuilder.() -> Unit = {},
     workConfig: PricedItemBuilder.() -> Unit = {},
     config: PricedSectionBuilder.() -> Unit = {},
   ): PricedSectionBuilder {
-    return itemWithWork(headline, priceForMaterialAndWork, amount, materialRelevance.toTagsOrEmpty(), workRelevance.toTagsOrEmpty(), visibility, materialVatCategory, workVatCategory, materialConfig, workConfig, config)
+    return itemWithWork(headline, priceForMaterialAndWork, amount, materialRelevance.toTagsOrEmpty(), workRelevance.toTagsOrEmpty(), visibility, materialVatTreatment, workVatTreatment, materialConfig, workConfig, config)
   }
 
   @PricedDsl
@@ -344,13 +344,13 @@ class PricedSectionBuilder(
     materialRelevance: Tag,
     workRelevance: Tags,
     visibility: Visibility,
-    materialVatCategory: VatCategory,
-    workVatCategory: VatCategory,
+    materialVatTreatment: VatTreatment,
+    workVatTreatment: VatTreatment,
     materialConfig: PricedItemBuilder.() -> Unit = {},
     workConfig: PricedItemBuilder.() -> Unit = {},
     config: PricedSectionBuilder.() -> Unit = {},
   ): PricedSectionBuilder {
-    return itemWithWork(headline, priceForMaterialAndWork, amount, factor, materialRelevance.toTagsOrEmpty(), workRelevance, visibility, materialVatCategory, workVatCategory, materialConfig, workConfig, config)
+    return itemWithWork(headline, priceForMaterialAndWork, amount, factor, materialRelevance.toTagsOrEmpty(), workRelevance, visibility, materialVatTreatment, workVatTreatment, materialConfig, workConfig, config)
   }
 
   @PricedDsl
@@ -362,13 +362,13 @@ class PricedSectionBuilder(
     materialRelevance: Tags,
     workRelevance: Tag,
     visibility: Visibility,
-    materialVatCategory: VatCategory,
-    workVatCategory: VatCategory,
+    materialVatTreatment: VatTreatment,
+    workVatTreatment: VatTreatment,
     materialConfig: PricedItemBuilder.() -> Unit = {},
     workConfig: PricedItemBuilder.() -> Unit = {},
     config: PricedSectionBuilder.() -> Unit = {},
   ): PricedSectionBuilder {
-    return itemWithWork(headline, priceForMaterialAndWork, amount, factor, materialRelevance, workRelevance.toTagsOrEmpty(), visibility, materialVatCategory, workVatCategory, materialConfig, workConfig, config)
+    return itemWithWork(headline, priceForMaterialAndWork, amount, factor, materialRelevance, workRelevance.toTagsOrEmpty(), visibility, materialVatTreatment, workVatTreatment, materialConfig, workConfig, config)
   }
 
   @PricedDsl
@@ -381,8 +381,8 @@ class PricedSectionBuilder(
     materialRelevance: Tags,
     workRelevance: Tags,
     visibility: Visibility,
-    materialVatCategory: VatCategory,
-    workVatCategory: VatCategory,
+    materialVatTreatment: VatTreatment,
+    workVatTreatment: VatTreatment,
     config: PricedSectionBuilder.() -> Unit = {},
   ): PricedSectionBuilder {
     return pricedSectionBuilder(
@@ -401,7 +401,7 @@ class PricedSectionBuilder(
           priceForOneElement = priceForMaterialAndWork.materialPrice,
           relevance = materialRelevance,
           visibility = Visibility.Internal,
-          vatCategory = materialVatCategory,
+          vatTreatment = materialVatTreatment,
         ) {
           this.amount = Amount(amount)
           this.factor = factor
@@ -413,7 +413,7 @@ class PricedSectionBuilder(
           priceForOneElement = priceForMaterialAndWork.workingTimes.workingHourPrice.priceWithProfit,
           relevance = workRelevance,
           visibility = Visibility.Internal,
-          vatCategory = workVatCategory,
+          vatTreatment = workVatTreatment,
         ) {
           val workingHour = Amount(priceForMaterialAndWork.workingTimes.workingTime.toDouble(DurationUnit.HOURS), AmountUnit.Hours)
           this.amount = workingHour * amount
@@ -433,11 +433,11 @@ class PricedSectionBuilder(
     materialRelevance: Tag,
     workRelevance: Tag,
     visibility: Visibility,
-    materialVatCategory: VatCategory,
-    workVatCategory: VatCategory,
+    materialVatTreatment: VatTreatment,
+    workVatTreatment: VatTreatment,
     config: PricedSectionBuilder.() -> Unit = {},
   ): PricedSectionBuilder {
-    return optionalItemWithWork(configuredOptionality, headline, priceForMaterialAndWork, amount, factor, materialRelevance.toTagsOrEmpty(), workRelevance.toTagsOrEmpty(), visibility, materialVatCategory, workVatCategory, config)
+    return optionalItemWithWork(configuredOptionality, headline, priceForMaterialAndWork, amount, factor, materialRelevance.toTagsOrEmpty(), workRelevance.toTagsOrEmpty(), visibility, materialVatTreatment, workVatTreatment, config)
   }
 
   @PricedDsl
@@ -450,11 +450,11 @@ class PricedSectionBuilder(
     materialRelevance: Tag,
     workRelevance: Tags,
     visibility: Visibility,
-    materialVatCategory: VatCategory,
-    workVatCategory: VatCategory,
+    materialVatTreatment: VatTreatment,
+    workVatTreatment: VatTreatment,
     config: PricedSectionBuilder.() -> Unit = {},
   ): PricedSectionBuilder {
-    return optionalItemWithWork(configuredOptionality, headline, priceForMaterialAndWork, amount, factor, materialRelevance.toTagsOrEmpty(), workRelevance, visibility, materialVatCategory, workVatCategory, config)
+    return optionalItemWithWork(configuredOptionality, headline, priceForMaterialAndWork, amount, factor, materialRelevance.toTagsOrEmpty(), workRelevance, visibility, materialVatTreatment, workVatTreatment, config)
   }
 
   @PricedDsl
@@ -467,11 +467,11 @@ class PricedSectionBuilder(
     materialRelevance: Tags,
     workRelevance: Tag,
     visibility: Visibility,
-    materialVatCategory: VatCategory,
-    workVatCategory: VatCategory,
+    materialVatTreatment: VatTreatment,
+    workVatTreatment: VatTreatment,
     config: PricedSectionBuilder.() -> Unit = {},
   ): PricedSectionBuilder {
-    return optionalItemWithWork(configuredOptionality, headline, priceForMaterialAndWork, amount, factor, materialRelevance, workRelevance.toTagsOrEmpty(), visibility, materialVatCategory, workVatCategory, config)
+    return optionalItemWithWork(configuredOptionality, headline, priceForMaterialAndWork, amount, factor, materialRelevance, workRelevance.toTagsOrEmpty(), visibility, materialVatTreatment, workVatTreatment, config)
   }
 
 

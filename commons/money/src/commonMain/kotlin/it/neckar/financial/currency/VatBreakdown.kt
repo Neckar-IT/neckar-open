@@ -30,29 +30,29 @@ package it.neckar.financial.currency
 import kotlinx.serialization.Serializable
 
 /**
- * The VAT of one category: its taxable amount, the VAT on it and the gross (BG-23 of an e-invoice, a tax line of a quote).
+ * The VAT of one treatment: its taxable amount, the VAT on it and the gross (BG-23 of an e-invoice, a tax line of a quote).
  */
 @Serializable
 data class VatBreakdown(
-  val category: VatCategory,
+  val treatment: VatTreatment,
   val amounts: Money.WithVat,
 ) {
   init {
-    require(amounts.vatRate == category.rate) { "rate ${amounts.vatRate.vat} of the amounts differs from the rate ${category.rate.vat} of category ${category.code}" }
+    require(amounts.vatRate == treatment.rate) { "rate ${amounts.vatRate.vat} of the amounts differs from the rate ${treatment.rate.vat} of category ${treatment.code}" }
   }
 
   companion object {
     /**
-     * One breakdown per category over the nets of [items], sorted by rate and code; the VAT is computed once on the summed net of a category.
-     * Throws [ArithmeticException] when the sum of a category leaves the range of `Long` cents; a partial sum may leave it.
+     * One breakdown per treatment over the nets of [items], sorted by rate and category code; the VAT is computed once on the summed net of a treatment.
+     * Throws [ArithmeticException] when the sum of a treatment leaves the range of `Long` cents; a partial sum may leave it.
      */
-    fun <T> of(items: List<T>, category: (T) -> VatCategory, net: (T) -> Money.Net): List<VatBreakdown> {
-      return items.groupBy(category)
-        .map { (itemCategory, itemsOfCategory) ->
-          val summedNet = Money.Net(itemsOfCategory.sumExactly { net(it).cents })
-          VatBreakdown(itemCategory, Money.WithVat(summedNet, itemCategory.rate))
+    fun <T> of(items: List<T>, treatment: (T) -> VatTreatment, net: (T) -> Money.Net): List<VatBreakdown> {
+      return items.groupBy(treatment)
+        .map { (itemTreatment, itemsOfTreatment) ->
+          val summedNet = Money.Net(itemsOfTreatment.sumExactly { net(it).cents })
+          VatBreakdown(itemTreatment, Money.WithVat(summedNet, itemTreatment.rate))
         }
-        .sortedWith(compareBy({ it.category.rate.basisPoints }, { it.category.code }))
+        .sortedWith(compareBy({ it.treatment.rate.basisPoints }, { it.treatment.code }))
     }
   }
 }

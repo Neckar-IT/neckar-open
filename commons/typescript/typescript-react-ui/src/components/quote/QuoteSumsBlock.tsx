@@ -3,7 +3,7 @@ import type { QuoteSums } from "@neckar-hub/typescript-utils/openapi-types";
 import { Fragment } from "react";
 import { embeddedTranslationNamespace, useEmbeddedTranslation } from "../../localization/useEmbeddedTranslation";
 import { EuroOutput, VatRateOutput } from "../quantities";
-import { vatCategoryKey } from "./vatCategory";
+import { vatTreatmentKey } from "./vatTreatment";
 
 interface QuoteSumsBlockProps {
   sums: QuoteSums;
@@ -35,7 +35,7 @@ export function QuoteSumsBlock({ sums }: QuoteSumsBlockProps): React.ReactElemen
         <EuroOutput value={sums.net} />
       </dd>
       {sums.vatBreakdown.map((line) => (
-        <Fragment key={vatCategoryKey(line.category)}>
+        <Fragment key={vatTreatmentKey(line.treatment)}>
           <dt>
             <Trans
               i18nKey="quote.sums.vatOnNet"

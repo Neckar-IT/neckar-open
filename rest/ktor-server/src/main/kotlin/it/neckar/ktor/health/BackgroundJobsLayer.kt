@@ -46,8 +46,9 @@ private val logger: Logger = LoggerFactory.getLogger("it.neckar.ktor.health.Back
  * polling or scheduler job makes in `Application.configure()`:
  *
  * - **Publishes** the [BackgroundJobRegistry] as the gauges `background_job.stale` and
- *   `background_job.seconds_since_last_cycle`. Without them a service records its cycles and reports
- *   them in `GET /health`, but the Grafana rule "Background Job Stale" never sees it.
+ *   `background_job.seconds_since_last_cycle` and the counter `background_job.failed_cycles`. Without
+ *   them a service records its cycles and reports them in `GET /health`, but neither the Grafana rule
+ *   "Background Job Stale" nor a dashboard sees them.
  * - **Cancels** [backgroundScope] when the application stops. Without that the jobs outlive the
  *   service that owns them and keep working against GitLab, Mattermost or the database.
  * - **Watches** the jobs with an [EssentialJobWatchdog]. A job that stopped cycling ends the process
@@ -57,7 +58,7 @@ private val logger: Logger = LoggerFactory.getLogger("it.neckar.ktor.health.Back
  * All in one call on purpose: they are parts of the same decision ("this service runs background
  * jobs"), and a service that makes one call has all of them.
  *
- * Call order does not matter — the gauges read the registry at collection time, so jobs registered
+ * Call order does not matter — the instruments read the registry at collection time, so jobs registered
  * afterwards are picked up on their own.
  *
  * @param openTelemetry the instance the service resolved itself (`resolveServiceOpenTelemetry`).

@@ -2,7 +2,10 @@ import { cn } from "cn";
 import { Slot } from "radix-ui";
 
 interface ListEntryCardProps extends React.ComponentProps<"div"> {
-  /** Renders the card as its single child — pass a link to make the whole entry clickable. */
+  /**
+   * Renders the card as its single child — pass a link to make the whole entry clickable. On hover the card
+   * tints its background and keeps every text of the link without underline.
+   */
   asChild?: boolean;
 }
 
@@ -16,5 +19,14 @@ interface ListEntryCardProps extends React.ComponentProps<"div"> {
 export function ListEntryCard({ className, asChild = false, ...props }: ListEntryCardProps): React.ReactElement {
   const Component = asChild ? Slot.Root : "div";
 
-  return <Component className={cn("flex flex-col gap-1 rounded-md border p-4", className)} {...props} />;
+  return (
+    <Component
+      className={cn(
+        "flex flex-col gap-1 rounded-md border p-4",
+        asChild && "hover:bg-muted/50 hover:no-underline hover:**:no-underline",
+        className,
+      )}
+      {...props}
+    />
+  );
 }

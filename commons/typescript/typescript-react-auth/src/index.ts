@@ -35,3 +35,4 @@ export { useLogoutMutation } from "./hooks/useLogoutMutation";
 export { useOtelIdentity } from "./hooks/useOtelIdentity";
 export { formatUserName } from "./components/formatUserName";
 export { UserAvatar, UserMenu, UserNameEmail } from "./components/UserMenu";
+export { AccountConsoleMenuItem } from "./components/AccountConsoleMenuItem";

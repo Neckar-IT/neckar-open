@@ -33,10 +33,12 @@ import kotlin.jvm.JvmInline
 /**
  * Type-safe wrapper for a domain name (e.g., `"app.turboangebot.de"`, `"neckar.it"`).
  * No protocol, no path, no port.
+ *
+ * Implements [java.io.Serializable], so Gradle can fingerprint it as a task `@Input`.
  */
 @JvmInline
 @Serializable
-value class Domain(val value: String) {
+value class Domain(val value: String) : java.io.Serializable {
   init {
     require(value.isNotBlank()) { "Domain must not be blank" }
     require(value.contains("://").not()) { "Domain must not contain a protocol, was '$value'" }

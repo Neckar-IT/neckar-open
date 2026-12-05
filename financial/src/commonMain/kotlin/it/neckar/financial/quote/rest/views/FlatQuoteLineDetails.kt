@@ -28,7 +28,7 @@
 package it.neckar.financial.quote.rest.views
 
 import it.neckar.financial.currency.Money
-import it.neckar.financial.currency.VatCategory
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.priced.PricedElement
 import it.neckar.financial.priced.PricedElements
 import it.neckar.financial.priced.PricedItem
@@ -74,7 +74,7 @@ sealed interface FlatQuoteLineDetails {
   val optionality: Optionality
 
   /** The rates the mandatory items under this line are taxed at, ascending. */
-  val vatCategories: List<VatCategory>
+  val vatTreatments: List<VatTreatment>
 
   /** [Visibility.Internal] marks a line the customer does not get to see. */
   val visibility: Visibility
@@ -93,7 +93,7 @@ sealed interface FlatQuoteLineDetails {
     override val totalIncludingOptional: @EUR Money.Net,
     /** Derived: a section counts as optional only if every one of its elements is. */
     override val optionality: Optionality,
-    override val vatCategories: List<VatCategory>,
+    override val vatTreatments: List<VatTreatment>,
     override val visibility: Visibility,
   ) : FlatQuoteLineDetails
 
@@ -111,7 +111,7 @@ sealed interface FlatQuoteLineDetails {
     override val total: @EUR Money.Net,
     override val totalIncludingOptional: @EUR Money.Net,
     override val optionality: Optionality,
-    override val vatCategories: List<VatCategory>,
+    override val vatTreatments: List<VatTreatment>,
     override val visibility: Visibility,
   ) : FlatQuoteLineDetails
 
@@ -170,7 +170,7 @@ private fun List<PricedElement>.toFlatLines(parentPosition: FlatQuoteLineDetails
 private fun PricedElement.toFlatLine(position: FlatQuoteLineDetails.Position): FlatQuoteLineDetails {
   val total = listPricedItems(CalculationRelevanceQuery.default).priceWithProfit().sellingPrice
   val totalIncludingOptional = listPricedItems(CalculationRelevanceQuery.allIncludingOptional).priceWithProfit().sellingPrice
-  val vatCategories: List<VatCategory> = vatCategories(CalculationRelevanceQuery.default)
+  val vatTreatments: List<VatTreatment> = vatTreatments(CalculationRelevanceQuery.default)
 
   return when (this) {
     is PricedSection -> FlatQuoteLineDetails.Section(
@@ -182,7 +182,7 @@ private fun PricedElement.toFlatLine(position: FlatQuoteLineDetails.Position): F
       total = total,
       totalIncludingOptional = totalIncludingOptional,
       optionality = optionality,
-      vatCategories = vatCategories,
+      vatTreatments = vatTreatments,
       visibility = visibility,
     )
 
@@ -196,7 +196,7 @@ private fun PricedElement.toFlatLine(position: FlatQuoteLineDetails.Position): F
       total = total,
       totalIncludingOptional = totalIncludingOptional,
       optionality = optionality,
-      vatCategories = vatCategories,
+      vatTreatments = vatTreatments,
       visibility = visibility,
     )
   }

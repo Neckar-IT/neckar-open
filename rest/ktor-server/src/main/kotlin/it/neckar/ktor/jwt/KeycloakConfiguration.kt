@@ -77,6 +77,9 @@ data class KeycloakConfiguration(
   /** Ends the Keycloak session of a refresh token. */
   val logoutEndpoint: Url.Absolute = Url.Absolute("$realmUrlWithoutTrailingSlash/protocol/openid-connect/logout")
 
+  /** The Keycloak Account Console of the realm: the signed-in user changes password, name and email address there. */
+  val accountConsoleUrl: Url.Absolute = Url.Absolute("$realmUrlWithoutTrailingSlash/account")
+
   /**
    * The last segment of [realmUrl], e.g. `internal` or `customers`. A service names its seed resource and background job by it.
    */

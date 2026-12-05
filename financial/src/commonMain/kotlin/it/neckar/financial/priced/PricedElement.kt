@@ -31,7 +31,7 @@ package it.neckar.financial.priced
 
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.Money
-import it.neckar.financial.currency.VatCategory
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.quote.Amount
 import it.neckar.financial.quote.Optionality
 import it.neckar.financial.quote.Visibility
@@ -98,9 +98,9 @@ sealed interface PricedElement : HasUuid {
   fun listPricedItems(query: Query): List<PricedItem>
 
   /**
-   * The distinct VAT categories of the items matching [query], ascending by rate.
+   * The distinct VAT treatments of the items matching [query], ascending by rate.
    */
-  fun vatCategories(query: Query): List<VatCategory>
+  fun vatTreatments(query: Query): List<VatTreatment>
 
   fun workingTimes(query: Query): Duration
 

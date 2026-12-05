@@ -15,7 +15,7 @@ import { TooltipProvider } from "../primitives/tooltip";
 import { EuroOutput, VatRateOutput } from "../quantities";
 import { AmountOutput } from "./AmountOutput";
 import { QuoteSumsBlock } from "./QuoteSumsBlock";
-import { vatCategoryKey, vatRateOf } from "./vatCategory";
+import { vatTreatmentKey, vatRateOf } from "./vatTreatment";
 
 interface FlatQuoteTableProps {
   quote: FlatQuoteDetails;
@@ -71,10 +71,10 @@ export function FlatQuoteTable({ quote }: FlatQuoteTableProps): React.ReactEleme
           cellClassName: "text-right",
           relativeWidth: 1,
           cell: (row) =>
-            row.vatCategories.map((vatCategory, index) => (
-              <Fragment key={vatCategoryKey(vatCategory)}>
+            row.vatTreatments.map((vatTreatment, index) => (
+              <Fragment key={vatTreatmentKey(vatTreatment)}>
                 {index === 0 ? null : " / "}
-                <VatRateOutput value={vatRateOf(vatCategory)} />
+                <VatRateOutput value={vatRateOf(vatTreatment)} />
               </Fragment>
             )),
         },

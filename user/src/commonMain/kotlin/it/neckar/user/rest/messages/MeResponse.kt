@@ -27,6 +27,7 @@
  */
 package it.neckar.user.rest.messages
 
+import it.neckar.open.http.Url
 import it.neckar.rest.RestResponse
 import it.neckar.user.rest.views.UserDetails
 import kotlinx.serialization.SerialName
@@ -38,9 +39,16 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed interface MeResponse : RestResponse<UserDetails> {
 
+  /**
+   * @param accountConsoleUrl where the user changes password, name and email address: the Keycloak Account Console of
+   * the realm the service validates tokens against; null when the product manages accounts itself
+   */
   @Serializable
   @SerialName("good")
-  data class Good(override val data: UserDetails) : MeResponse, RestResponse.GoodResponse<UserDetails>
+  data class Good(
+    override val data: UserDetails,
+    val accountConsoleUrl: Url.Absolute?,
+  ) : MeResponse, RestResponse.GoodResponse<UserDetails>
 
   /**
    * The caller is authenticated but has no registered account in this service. A business-level
@@ -57,6 +65,6 @@ sealed interface MeResponse : RestResponse<UserDetails> {
     /**
      * Helper method to create a success object - with the common type
      */
-    fun good(data: UserDetails): MeResponse = Good(data)
+    fun good(data: UserDetails, accountConsoleUrl: Url.Absolute?): MeResponse = Good(data, accountConsoleUrl)
   }
 }

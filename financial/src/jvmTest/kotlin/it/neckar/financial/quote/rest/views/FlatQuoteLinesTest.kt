@@ -33,8 +33,8 @@ import it.neckar.commons.tags.Tag
 import it.neckar.commons.tags.Tags
 import it.neckar.financial.currency.Money
 import it.neckar.financial.currency.PriceWithProfit
-import it.neckar.financial.currency.VatCategory
 import it.neckar.financial.currency.VatRate
+import it.neckar.financial.currency.VatTreatment
 import it.neckar.financial.currency.euroNet
 import it.neckar.financial.priced.PricedElements
 import it.neckar.financial.quote.Optionality
@@ -53,11 +53,11 @@ class FlatQuoteLinesTest {
   fun `an element priced at zero is no line`() {
     val pricedElements = PricedElements {
       section("Photovoltaikanlage") {
-        item(headline = "With zero amount", priceForOneElement = PriceWithProfit(99.00.euroNet, 17.34.euroNet), amount = 0.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+        item(headline = "With zero amount", priceForOneElement = PriceWithProfit(99.00.euroNet, 17.34.euroNet), amount = 0.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
 
-        item(headline = "With zero price", priceForOneElement = PriceWithProfit(0.00.euroNet, 0.00.euroNet), amount = 17.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+        item(headline = "With zero price", priceForOneElement = PriceWithProfit(0.00.euroNet, 0.00.euroNet), amount = 17.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
 
-        item(headline = "Normal", priceForOneElement = PriceWithProfit(15.00.euroNet, 17.34.euroNet), amount = 17.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+        item(headline = "Normal", priceForOneElement = PriceWithProfit(15.00.euroNet, 17.34.euroNet), amount = 17.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
       }
     }
 
@@ -115,8 +115,8 @@ class FlatQuoteLinesTest {
   fun `a line states the rates its mandatory items are taxed at`() {
     val lines = nestedPricedElements().toFlatLines()
 
-    assertThat(lines.first().vatCategories).isEqualTo(listOf(VatCategory.StandardRate(VatRate.NineteenPercent)))
-    assertThat(lines.single { it.optionality == Optionality.Optional }.vatCategories).isEmpty()
+    assertThat(lines.first().vatTreatments).isEqualTo(listOf(VatTreatment.StandardRate(VatRate.NineteenPercent)))
+    assertThat(lines.single { it.optionality == Optionality.Optional }.vatTreatments).isEmpty()
   }
 
   @Test
@@ -133,7 +133,7 @@ class FlatQuoteLinesTest {
     val pricedElements = PricedElements {
       section("Photovoltaikanlage") {
         section("Calculation only", Visibility.Internal) {
-          item(headline = "Cable", priceForOneElement = PriceWithProfit(15.00.euroNet, 17.34.euroNet), amount = 2.0, relevance = relevance, visibility = Visibility.Internal, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+          item(headline = "Cable", priceForOneElement = PriceWithProfit(15.00.euroNet, 17.34.euroNet), amount = 2.0, relevance = relevance, visibility = Visibility.Internal, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
         }
       }
     }
@@ -148,16 +148,16 @@ class FlatQuoteLinesTest {
    */
   private fun nestedPricedElements(): PricedElements = PricedElements {
     section("Photovoltaikanlage") {
-      item(headline = "A public", priceForOneElement = PriceWithProfit(15.00.euroNet, 17.34.euroNet), amount = 2.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+      item(headline = "A public", priceForOneElement = PriceWithProfit(15.00.euroNet, 17.34.euroNet), amount = 2.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
 
       section("with internal", Visibility.Public) {
-        item(headline = "B internal", priceForOneElement = PriceWithProfit(14.00.euroNet, 18.34.euroNet), amount = 3.0, relevance = relevance, visibility = Visibility.Internal, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+        item(headline = "B internal", priceForOneElement = PriceWithProfit(14.00.euroNet, 18.34.euroNet), amount = 3.0, relevance = relevance, visibility = Visibility.Internal, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
       }
 
       section("Komplettanlage inklusive Montage", Visibility.Public) {
-        item(headline = "F public", priceForOneElement = PriceWithProfit(9.74.euroNet, 12.34.euroNet), amount = 6.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent))
+        item(headline = "F public", priceForOneElement = PriceWithProfit(9.74.euroNet, 12.34.euroNet), amount = 6.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent))
 
-        item(headline = "E Optional", priceForOneElement = PriceWithProfit(12.00.euroNet, 17.34.euroNet), amount = 99.0, relevance = relevance, visibility = Visibility.Public, vatCategory = VatCategory.StandardRate(VatRate.NineteenPercent)) {
+        item(headline = "E Optional", priceForOneElement = PriceWithProfit(12.00.euroNet, 17.34.euroNet), amount = 99.0, relevance = relevance, visibility = Visibility.Public, vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent)) {
           optionality = Optionality.Optional
         }
       }

@@ -4,6 +4,22 @@ import { toast } from "../../feedback";
 import { TitleWithEntity } from "../../text/title-with-entity";
 import { ConfirmationDialog } from "../confirmation-dialog";
 
+export type UnarchiveOutcome = { readonly type: "good" } | { readonly type: `bad/${string}` };
+
+/**
+ * Translation keys of the toast after each unarchive answer.
+ */
+export interface EntityUnarchiveMessages {
+  /**
+   * Success toast of a `good` answer.
+   */
+  unarchived: ParseKeys;
+  /**
+   * Error toast of every `bad/*` answer, `bad/AlreadyActive` and `bad/NotFound` included.
+   */
+  failed: ParseKeys;
+}
+
 export interface EntityUnarchiveDialogProps {
   /**
    * Translation key of the label in front of `display` in the heading.
@@ -15,31 +31,28 @@ export interface EntityUnarchiveDialogProps {
   display: ReactNode;
   description: ParseKeys;
   /**
-   * Translation key of the confirm button; also names the action in the failure toast.
+   * Translation key of the confirm button; also names the action in the action-failed toast.
    */
   confirmLabel: ParseKeys;
-  /**
-   * Translation key of the success toast.
-   */
-  unarchivedMessage: ParseKeys;
-  unarchive: () => Promise<unknown>;
+  messages: EntityUnarchiveMessages;
+  unarchive: () => Promise<UnarchiveOutcome>;
   onOpenChange: (open: boolean) => void;
   /**
-   * Called after `unarchive` resolved; a rejection keeps the dialog open and shows the failure toast instead.
+   * Called after a `good` answer; a rejected `unarchive` keeps the dialog open and shows the action-failed toast instead.
    */
   onUnarchived?: () => void;
 }
 
 /**
  * Dialog to confirm reactivating (unarchiving) an entity. Always open; the caller mounts it to show it and unmounts it on
- * `onOpenChange(false)`.
+ * `onOpenChange(false)`. Every answer closes the dialog and shows the toast `messages` names for it.
  */
 export function EntityUnarchiveDialog({
   title,
   display,
   description,
   confirmLabel,
-  unarchivedMessage,
+  messages,
   unarchive,
   onOpenChange,
   onUnarchived,
@@ -47,10 +60,15 @@ export function EntityUnarchiveDialog({
   const { t } = useTranslation();
 
   const handleUnarchive = async () => {
-    await unarchive();
+    const outcome = await unarchive();
     onOpenChange(false);
-    toast.success(t(unarchivedMessage));
-    onUnarchived?.();
+
+    if (outcome.type === "good") {
+      toast.success(t(messages.unarchived));
+      onUnarchived?.();
+      return;
+    }
+    toast.error(t(messages.failed));
   };
 
   return (
