@@ -84,6 +84,33 @@ describe("extract-examples", () => {
     expect(fs.readFileSync(`${outputDirectory}/examples/exampleSuccessWithType.example.ts`, "utf-8")).toBe(expectedOutput);
   });
 
+  it("should create a file for the examples of every success status of a route", () => {
+    const routeWithTwoSuccessStatuses = {
+      operationName: "StartExport",
+      response: {
+        types: {
+          success: [
+            {
+              examples: {
+                bad: { "x-type-ref": "#/components/schemas/StartExportResponse.NotFound.WithType", value: { type: "notFound" } },
+                "bad-1": { "x-type-ref": "#/components/schemas/StartExportResponse.TooManyJobs", value: { type: "tooManyJobs" } },
+              },
+            },
+            { examples: { good: { "x-type-ref": "#/components/schemas/StartExportResponse.Good.WithType", value: { type: "good" } } } },
+          ],
+        },
+      },
+    } as unknown as GeneratorVerbOptions;
+
+    extractExamples(routeWithTwoSuccessStatuses, generatorOptionsFor(`${outputDirectory}/api.ts`));
+
+    expect(fs.readdirSync(`${outputDirectory}/examples`).toSorted()).toEqual([
+      "startExportResponseGoodWithType.example.ts",
+      "startExportResponseNotFoundWithType.example.ts",
+      "startExportResponseTooManyJobs.example.ts",
+    ]);
+  });
+
   it("should remove an example file of a previous run", () => {
     fs.mkdirSync(`${outputDirectory}/examples`);
     fs.writeFileSync(`${outputDirectory}/examples/removedVariantWithType.example.ts`, "");

@@ -10,7 +10,7 @@ import { camelCase, pascalCase } from "es-toolkit/string";
 /**
  * Extract Examples from the OpenAPI document.
  *
- * Writes a file per example value that has none yet (see `writeRouteExampleFile`).
+ * Writes a file per example value without one yet, for every success status (see `writeRouteExampleFile`).
  * It requires an additional type information (`x-type-ref`) to be defined alongside the example data.
  */
 
@@ -26,15 +26,15 @@ export function extractExamples(verbOptions: GeneratorVerbOptions, generatorOpti
 
   clearExamplesDirectoryOncePerRun(generatorOptions.output);
 
-  const examples = verbOptions.response.types.success[0]?.examples;
-
-  if (!examples || Array.isArray(examples)) {
-    return defaultReturn;
-  }
-
-  for (const exampleName in examples) {
-    const example = examples[exampleName] as unknown as Example;
-    writeRouteExampleFile(example, generatorOptions.output, generatorOptions.context.output.mode, verbOptions.operationName, exampleName);
+  for (const successType of verbOptions.response.types.success) {
+    const examples = successType.examples;
+    if (!examples || Array.isArray(examples)) {
+      continue;
+    }
+    for (const exampleName in examples) {
+      const example = examples[exampleName] as unknown as Example;
+      writeRouteExampleFile(example, generatorOptions.output, generatorOptions.context.output.mode, verbOptions.operationName, exampleName);
+    }
   }
 
   return defaultReturn;

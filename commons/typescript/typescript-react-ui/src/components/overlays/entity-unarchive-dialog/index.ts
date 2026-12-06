@@ -1,1 +1,6 @@
-export { EntityUnarchiveDialog, type EntityUnarchiveDialogProps, type EntityUnarchiveMessages, type UnarchiveOutcome } from "./EntityUnarchiveDialog";
+export {
+  EntityUnarchiveDialog,
+  type EntityUnarchiveDialogProps,
+  type EntityUnarchiveMessages,
+  type UnarchiveOutcome,
+} from "./EntityUnarchiveDialog";
