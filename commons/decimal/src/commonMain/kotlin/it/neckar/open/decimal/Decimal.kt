@@ -27,100 +27,105 @@
  */
 package it.neckar.open.decimal
 
+import it.neckar.open.kotlin.lang.Precision
 import it.neckar.open.unit.number.MayBeNegative
-import it.neckar.open.unit.number.PositiveOrZero
 import kotlinx.serialization.Serializable
 
 /**
- * An exact decimal number `unscaled × 10^-scale`: `Decimal("9.975")` is unscaled 9975, scale 3.
+ * An exact decimal number: `Decimal("9.975")` is 9975 thousandths.
  *
- * The significand is a [Long] and the scale lies in `0..18`; a result beyond either throws [ArithmeticException].
+ * The significand is a [Long] and the [precision] lies between [Precision.Whole] and [Precision.Max]; a result beyond either throws [ArithmeticException].
  * [equals] compares the value, so `Decimal("19.0") == Decimal("19")`. JSON writes the number `9.975`, BSON a `Decimal128`.
  */
 @Serializable(with = DecimalSerializer::class)
 class Decimal private constructor(
-  /** 9975 for `9.975`; never Long.MIN_VALUE. */
+  /** 9975 for `9.975`; never Long.MIN_VALUE, so every negation stays exact. */
   @MayBeNegative
   val unscaled: Long,
-  /** Number of digits after the point, `0..MaxScale`: 3 for `9.975`, 0 for `19`. */
-  @PositiveOrZero
-  val scale: Int,
+  /** [Precision.Thousandths] for `9.975`, [Precision.Hundredths] for `19.00`. */
+  val precision: Precision,
 ) : Comparable<Decimal> {
+  init {
+    require(unscaled != Long.MIN_VALUE) { "Long.MIN_VALUE has no negation" }
+  }
+
+  private val digits: Int
+    get() = precision.digitsAfterPoint
 
   /** -1, 0 or 1. */
   fun signum(): Int = unscaled.compareTo(0L)
 
-  operator fun unaryMinus(): Decimal = Decimal(-unscaled, scale)
+  operator fun unaryMinus(): Decimal = Decimal(-unscaled, precision)
 
   operator fun plus(other: Decimal): Decimal {
-    val scale = maxOf(this.scale, other.scale)
-    return create(addExact(unscaledAt(scale), other.unscaledAt(scale)), scale)
+    val digits = maxOf(this.digits, other.digits)
+    return create(addExact(unscaledAt(digits), other.unscaledAt(digits)), digits)
   }
 
   operator fun minus(other: Decimal): Decimal = this + -other
 
-  /** The exact product; its scale is the sum of both scales. */
+  /** The exact product; its digits after the point are those of both factors together. */
   operator fun times(other: Decimal): Decimal {
-    return create(multiplyExact(unscaled, other.unscaled), scale + other.scale)
+    return create(multiplyExact(unscaled, other.unscaled), digits + other.digits)
   }
 
-  /** `this / other` rounded to [scale] with [rounding]; a quotient such as 1/3 has no exact decimal. */
-  fun div(other: Decimal, scale: Int, rounding: RoundingStrategy): Decimal {
+  /** `this / other` rounded to [precision] with [rounding]; a quotient such as 1/3 has no exact decimal. */
+  fun div(other: Decimal, precision: Precision, rounding: RoundingStrategy): Decimal {
     if (other.unscaled == 0L) throw ArithmeticException("Division by zero: $this / $other")
-    checkScale(scale)
-    // this / other × 10^scale = unscaled × 10^shift / other.unscaled
-    val shift = scale - this.scale + other.scale
+    val digits = precision.digitsAfterPoint
+    // this / other × 10^digits = unscaled × 10^shift / other.unscaled
+    val shift = digits - this.digits + other.digits
     val quotient = if (shift >= 0) {
       roundedQuotient(multiplyExact(unscaled, pow10(shift)), other.unscaled, rounding)
     } else {
       roundedQuotient(unscaled, multiplyExact(other.unscaled, pow10(-shift)), rounding)
     }
-    return create(quotient, scale)
+    return create(quotient, digits)
   }
 
-  /** This value with [newScale] digits after the point; throws when a dropped digit is not zero. */
-  fun setScale(newScale: Int): Decimal {
-    checkScale(newScale)
-    if (newScale >= scale) return create(unscaledAt(newScale), newScale)
-    val divisor = pow10(scale - newScale)
-    if (unscaled % divisor != 0L) throw ArithmeticException("$this has more than $newScale digits after the point")
-    return create(unscaled / divisor, newScale)
+  /** This value at [precision]: `12.5` at [Precision.Thousandths] is `12.500`; throws when a dropped digit is not zero. */
+  fun toPrecision(precision: Precision): Decimal {
+    val newDigits = precision.digitsAfterPoint
+    if (newDigits >= digits) return create(unscaledAt(newDigits), newDigits)
+    val divisor = pow10(digits - newDigits)
+    if (unscaled % divisor != 0L) throw ArithmeticException("$this has more than $newDigits digits after the point")
+    return create(unscaled / divisor, newDigits)
   }
 
-  /** This value with [newScale] digits after the point, rounded with [rounding]. */
-  fun setScale(newScale: Int, rounding: RoundingStrategy): Decimal {
-    checkScale(newScale)
-    if (newScale >= scale) return create(unscaledAt(newScale), newScale)
-    return create(rounding.roundQuotient(unscaled, pow10(scale - newScale)), newScale)
+  /** This value rounded to [precision] with [rounding]. */
+  fun round(precision: Precision, rounding: RoundingStrategy): Decimal {
+    val newDigits = precision.digitsAfterPoint
+    if (newDigits >= digits) return create(unscaledAt(newDigits), newDigits)
+    return create(rounding.roundQuotient(unscaled, pow10(digits - newDigits)), newDigits)
   }
 
   /** The same value with the fewest digits after the point: `19.00` → `19`. */
   fun stripTrailingZeros(): Decimal {
     var unscaled = unscaled
-    var scale = scale
-    while (scale > 0 && unscaled % 10L == 0L) {
+    var digits = digits
+    while (digits > 0 && unscaled % 10L == 0L) {
       unscaled /= 10L
-      scale--
+      digits--
     }
-    return Decimal(unscaled, scale)
+    return create(unscaled, digits)
   }
 
   /** The value as a [Long]; throws when a digit after the point is not zero. */
-  fun toLongExact(): Long = setScale(0).unscaled
+  fun toLongExact(): Long = toPrecision(Precision.Whole).unscaled
 
   /** The nearest [Double]. */
   fun toDouble(): Double = toString().toDouble()
 
-  /** Compares integer part and fraction separately, so no alignment to a common scale can overflow. */
+  /** Compares integer part and fraction separately, so no alignment to common digits can overflow. */
   override fun compareTo(other: Decimal): Int {
     if (signum() != other.signum()) return signum().compareTo(other.signum())
-    val integerPart = unscaled / pow10(scale)
-    val otherIntegerPart = other.unscaled / pow10(other.scale)
+    val integerPart = unscaled / pow10(digits)
+    val otherIntegerPart = other.unscaled / pow10(other.digits)
     if (integerPart != otherIntegerPart) return integerPart.compareTo(otherIntegerPart)
-    val scale = maxOf(this.scale, other.scale)
-    // A fraction stays below 10^scale ≤ 10^18 after the alignment.
-    val fraction = unscaled % pow10(this.scale) * pow10(scale - this.scale)
-    val otherFraction = other.unscaled % pow10(other.scale) * pow10(scale - other.scale)
+    val digits = maxOf(this.digits, other.digits)
+    // A fraction stays below 10^digits ≤ 10^18 after the alignment.
+    val fraction = unscaled % pow10(this.digits) * pow10(digits - this.digits)
+    val otherFraction = other.unscaled % pow10(other.digits) * pow10(digits - other.digits)
     return fraction.compareTo(otherFraction)
   }
 
@@ -128,29 +133,28 @@ class Decimal private constructor(
 
   override fun hashCode(): Int {
     val stripped = stripTrailingZeros()
-    return 31 * stripped.unscaled.hashCode() + stripped.scale
+    return 31 * stripped.unscaled.hashCode() + stripped.digits
   }
 
-  /** Plain notation with [scale] digits after the point: `"-0.050"`, `"19"`. */
+  /** Plain notation with the digits of [precision]: `"-0.050"`, `"19"`. */
   override fun toString(): String {
-    val digits = (if (unscaled < 0L) -unscaled else unscaled).toString().padStart(scale + 1, '0')
+    val figures = (if (unscaled < 0L) -unscaled else unscaled).toString().padStart(digits + 1, '0')
     val sign = if (unscaled < 0L) "-" else ""
-    if (scale == 0) return sign + digits
-    return sign + digits.substring(0, digits.length - scale) + "." + digits.substring(digits.length - scale)
+    if (digits == 0) return sign + figures
+    return sign + figures.substring(0, figures.length - digits) + "." + figures.substring(figures.length - digits)
   }
 
-  /** [unscaled] at a larger or equal [scale]. */
-  private fun unscaledAt(scale: Int): Long = multiplyExact(unscaled, pow10(scale - this.scale))
+  /** [unscaled] at a larger or equal number of [digits] after the point. */
+  private fun unscaledAt(digits: Int): Long = multiplyExact(unscaled, pow10(digits - this.digits))
 
   companion object {
-    /** 10^18 is the largest power of ten in a [Long]. */
-    const val MaxScale: Int = 18
+    private val MaxDigits: Int = Precision.Max.digitsAfterPoint
 
     private val Pattern: Regex = Regex("-?[0-9]+(\\.[0-9]+)?")
 
-    private val PowersOfTen: LongArray = LongArray(MaxScale + 1).also { powers ->
+    private val PowersOfTen: LongArray = LongArray(MaxDigits + 1).also { powers ->
       powers[0] = 1L
-      for (exponent in 1..MaxScale) powers[exponent] = powers[exponent - 1] * 10L
+      for (exponent in 1..MaxDigits) powers[exponent] = powers[exponent - 1] * 10L
     }
 
     /** Parses `"-12.50"`: an optional minus, digits, optionally a point and digits. */
@@ -160,31 +164,26 @@ class Decimal private constructor(
     fun parse(text: String): Decimal {
       if (Pattern.matches(text).not()) throw NumberFormatException("<$text> is no decimal number")
       val point = text.indexOf('.')
-      val scale = if (point < 0) 0 else text.length - point - 1
-      if (scale > MaxScale) throw NumberFormatException("<$text> has more than $MaxScale digits after the point")
+      val digits = if (point < 0) 0 else text.length - point - 1
+      if (digits > MaxDigits) throw NumberFormatException("<$text> has more than $MaxDigits digits after the point")
       val unscaled = text.replace(".", "").toLongOrNull() ?: throw NumberFormatException("<$text> exceeds the range of a Long")
       if (unscaled == Long.MIN_VALUE) throw NumberFormatException("<$text> exceeds the range of a Long")
-      return Decimal(unscaled, scale)
+      return create(unscaled, digits)
     }
 
-    /** `of(1250, 2)` is `12.50`. */
-    fun of(@MayBeNegative unscaled: Long, @PositiveOrZero scale: Int = 0): Decimal {
-      require(scale in 0..MaxScale) { "Scale $scale is outside 0..$MaxScale" }
-      require(unscaled != Long.MIN_VALUE) { "Long.MIN_VALUE has no negation" }
-      return Decimal(unscaled, scale)
+    /** `of(1250, Precision.Hundredths)` is `12.50`. */
+    fun of(@MayBeNegative unscaled: Long, precision: Precision = Precision.Whole): Decimal {
+      return Decimal(unscaled, precision)
     }
 
-    private fun create(unscaled: Long, scale: Int): Decimal {
-      checkScale(scale)
-      return Decimal(unscaled, scale)
-    }
-
-    private fun checkScale(scale: Int) {
-      if (scale !in 0..MaxScale) throw ArithmeticException("Scale $scale is outside 0..$MaxScale")
+    /** Throws [ArithmeticException] for a result with more digits after the point than [Precision.Max]. */
+    private fun create(unscaled: Long, digits: Int): Decimal {
+      if (digits !in 0..MaxDigits) throw ArithmeticException("$digits digits after the point are outside 0..$MaxDigits")
+      return Decimal(unscaled, Precision.ofDigitsAfterPoint(digits))
     }
 
     private fun pow10(exponent: Int): Long {
-      if (exponent > MaxScale) throw ArithmeticException("10^$exponent exceeds the range of a Long")
+      if (exponent > MaxDigits) throw ArithmeticException("10^$exponent exceeds the range of a Long")
       return PowersOfTen[exponent]
     }
 

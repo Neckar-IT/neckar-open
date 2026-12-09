@@ -63,3 +63,12 @@ fun HasConfirmationStatus.requireDraft(
 ) {
   require(confirmationStatus == ConfirmationStatus.Draft, lazyMessage)
 }
+
+/**
+ * The span value of the state of a confirmable value: `cleared` without a value, else its [ConfirmationStatus].
+ */
+fun HasConfirmationStatus?.traceState(): String = when (this?.confirmationStatus) {
+  null -> "cleared"
+  ConfirmationStatus.Draft -> "draft"
+  ConfirmationStatus.Confirmed -> "confirmed"
+}

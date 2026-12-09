@@ -10,6 +10,7 @@ The plugin is loaded once, centrally, in [`@neckar-hub/oxlint-config`](../oxlint
 |---|---|---|
 | `neckar/no-raw-id-types` | `error` | opt-in — set in each package's own `oxlint.config.ts` |
 | `neckar/no-deprecated-zod-message` | `error` | shared config, applies everywhere |
+| `neckar/no-raw-entity-property` | `error` | shared config, applies everywhere |
 
 ### `neckar/no-raw-id-types`
 
@@ -60,9 +61,39 @@ form.setError("icon", { message: "pick a file" }); // ok — react-hook-form, a 
 
 `typescript/no-deprecated` does not catch this: `message` is a property key inside an object literal, not a referenced symbol, so a rule that flags deprecated *symbols* never sees it.
 
+### `neckar/no-raw-entity-property`
+
+A component shows a property of an entity only through its [entity property renderer](../../../../patterns/docs/typescript/entity-property-renderer.md). The rule checks a file that imports from `generated/open-api` and reports a member read displayed as:
+
+```tsx
+t("k", { name: book.title }); // error — interpolation value of t(…) or <x>.t(…)
+<span>{customer.email}</span>; // error — JSX child, also through ?., !, as, satisfies, ??, ||, either branch of ?:, template literals and string concatenation
+<Image alt={electricalComponentType.title} />; // error — alt, aria-label, title
+book.title !== null ? t("a", { name: "x" }) : t("b"); // error — null check before an interpolating translation, also inside && and ||
+```
+
+It accepts:
+
+```tsx
+entityPropertyRenderer("book")<Book>({ render: ({ entity }) => entity.title }); // the renderer itself
+t("k", { count: transcript.participantCount }); // keys count and defaultValue
+t("k", { maximum: response.maximum }); // roots error, issue, rejection, response in an interpolation and in the null check before one
+switch (note.type) { case "runs-cut": return t("k", { limit: note.limit }); } // payload of a message variant, read in the function that holds the switch; this also exempts an entity union with a `type` field
+{props.children} {field.label} {books.length} {book[property]} // direct reads of props, field, i18n; properties children, length; computed access
+{book.archived && <Badge />} // left side of &&
+author.contactAddress == null ? t("capture") : t("edit"); // null check choosing between fixed texts
+{book.title.toUpperCase()} {String(book.year)} // a call result; the rule follows no call
+{title} // a local variable, also one destructured from the entity
+<FormattedDateTime date={tender.decidedAt} /> // a prop other than alt, aria-label, title
+t("k", { ...scanRun.counts }); // a spread into the options
+{turn.player + 1} // arithmetic; `+` counts as display only next to a string
+```
+
+The rule skips test files (`*.test.*`, `*.spec.*`) and stories (`*.stories.*`). A deliberate exception carries `// oxlint-disable-next-line neckar/no-raw-entity-property -- <reason>`, in JSX `{/* … */}`.
+
 ## Adding a rule
 
-1. Write the rule in [`src/index.mjs`](src/index.mjs) and register it under `rules`. The file is `.mjs` because oxlint loads JS plugins through Node's native ESM loader, which has no TypeScript support — keep it dependency-free.
+1. Write the rule in [`src/rules/<rule-name>.mjs`](src/rules/no-raw-entity-property.mjs) and register it under `rules` in [`src/index.mjs`](src/index.mjs). The file is `.mjs` because oxlint loads JS plugins through Node's native ESM loader, which has no TypeScript support — keep it dependency-free.
 2. Add `src/rules/<rule-name>.test.ts`, modelled on the existing ones: fixtures are written to a temp dir and linted by a real oxlint process, so the test exercises the rule exactly as a package build does. Cover both directions — a `VIOLATIONS` list and a `NON_VIOLATIONS` list.
 3. Decide where the rule is switched on:
    - repo-wide from the start → add it to `rules` in [`@neckar-hub/oxlint-config`](../oxlint-config/src/oxlint.config.ts)

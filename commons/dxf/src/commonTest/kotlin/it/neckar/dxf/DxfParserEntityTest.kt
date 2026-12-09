@@ -27,6 +27,8 @@
  */
 package it.neckar.dxf
 
+import it.neckar.open.kotlin.lang.Precision
+import it.neckar.open.kotlin.lang.roundDecimalPlaces
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -76,7 +78,7 @@ class DxfParserEntityTest {
     )
     assertEquals(DxfLayer(name = "Wände", on = false, frozen = true, linetype = "STRICHLINIE", lineweight = DxfLineweight(50)), document.layer("WÄNDE"))
     val linetype = assertNotNull(document.linetype("strichlinie"))
-    assertEquals(listOf(12.7, 6.35), linetype.dashesAndGaps().map { kotlin.math.round(it * 1000) / 1000 }.take(2))
+    assertEquals(listOf(12.7, 6.35), linetype.dashesAndGaps().map { it.roundDecimalPlaces(Precision.Thousandths) }.take(2))
   }
 
   @Test

@@ -8,6 +8,8 @@ export { AppContentColumn, AppDesktopHeader, AppMain, AppMobileHeader } from "./
 export { BadgeBar } from "./badge-bar";
 export { ButtonBar } from "./button-bar";
 export {
+  DataSliceCardList,
+  type DataSliceCardListProps,
   type DataSliceController,
   type DataSliceParams,
   DataSliceTable,

@@ -11,7 +11,9 @@ import { describe, expect, it } from "vitest";
 import { AccountConsoleContextProvider } from "../context/AccountConsoleContext";
 import { UserContextProvider } from "../context/UserContext";
 import { KeycloakContext } from "../keycloak/KeycloakContext";
-import { UserAvatar, UserMenu, UserNameEmail } from "./UserMenu";
+import { UserAvatar } from "./UserAvatar";
+import { UserMenu } from "./UserMenu";
+import { UserNameEmail } from "./UserNameEmail";
 
 /**
  * Fixture Data

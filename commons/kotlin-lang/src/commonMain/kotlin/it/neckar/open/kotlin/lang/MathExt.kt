@@ -449,9 +449,20 @@ fun Double.roundDecimalPlaces(places: Int): Double {
   return round(this * placesFactor) / placesFactor
 }
 
+/** Rounds to [precision], a half to the nearest even step: `22.705` at [Precision.Hundredths] is `22.70`. */
+@Hot
+fun Double.roundDecimalPlaces(precision: Precision): Double {
+  return roundDecimalPlaces(precision.digitsAfterPoint)
+}
+
 fun Double.roundDecimalPlacesHalfUp(places: Int): Double {
   val placesFactor: Double = 10.0.pow(places.toDouble())
   return (this * placesFactor).roundHalfUp() / placesFactor
+}
+
+/** Rounds to [precision], a half up: `22.705` at [Precision.Hundredths] is `22.71`. */
+fun Double.roundDecimalPlacesHalfUp(precision: Precision): Double {
+  return roundDecimalPlacesHalfUp(precision.digitsAfterPoint)
 }
 
 /**
@@ -470,9 +481,17 @@ fun Double.ceilDecimalPlaces(places: Int): Double {
   return ceil(this * placesFactor) / placesFactor
 }
 
+fun Double.ceilDecimalPlaces(precision: Precision): Double {
+  return ceilDecimalPlaces(precision.digitsAfterPoint)
+}
+
 fun Double.floorDecimalPlaces(places: Int): Double {
   val placesFactor: Double = 10.0.pow(places.toDouble())
   return floor(this * placesFactor) / placesFactor
+}
+
+fun Double.floorDecimalPlaces(precision: Precision): Double {
+  return floorDecimalPlaces(precision.digitsAfterPoint)
 }
 
 fun isEquivalent(a: Double, b: Double, epsilon: Double = 0.0001): Boolean = (a - epsilon < b) && (a + epsilon > b)

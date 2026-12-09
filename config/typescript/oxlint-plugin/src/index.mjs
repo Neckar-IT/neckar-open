@@ -8,6 +8,8 @@
  * dependency-free; if it grows, switch to a tsc build step that emits `.js`.
  */
 
+import { noRawEntityProperty } from "./rules/no-raw-entity-property.mjs";
+
 /**
  * @typedef {{ type: string, [key: string]: any }} AstNode
  * @typedef {{ report: (d: { node: AstNode, message: string }) => void }} RuleContext
@@ -246,5 +248,6 @@ export default {
   rules: {
     "no-raw-id-types": noRawIdTypes,
     "no-deprecated-zod-message": noDeprecatedZodMessage,
+    "no-raw-entity-property": noRawEntityProperty,
   },
 };

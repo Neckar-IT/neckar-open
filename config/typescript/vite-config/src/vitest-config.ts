@@ -48,7 +48,7 @@ export const sharedVitestTestOptions: SharedVitestTestOptions = {
   // is only shallow-frozen, so this would otherwise hand out Vitest's own mutable array.
   reporters: process.env.CI ? ["dot"] : [...configDefaults.reporters],
 
-  // CI runs Vitest next to eight Gradle workers on a runner with concurrency 2, where a test using
-  // `userEvent.type` takes several times its local duration. Locally Vitest's 5 s default stays.
-  testTimeout: process.env.CI ? 30_000 : 5_000,
+  // A build of the whole repository, in CI or locally, runs Vitest next to eight Gradle workers, where a test
+  // using `userEvent.type` takes several times its duration on an idle machine.
+  testTimeout: 30_000,
 };

@@ -27,13 +27,14 @@
  */
 package it.neckar.open.decimal
 
+import it.neckar.open.kotlin.lang.Precision
 import java.math.BigDecimal
 
-/** This value as a [java.math.BigDecimal] with the same scale. */
-fun Decimal.toJavaBigDecimal(): BigDecimal = BigDecimal.valueOf(unscaled, scale)
+/** This value as a [java.math.BigDecimal] with the same digits after the point. */
+fun Decimal.toJavaBigDecimal(): BigDecimal = BigDecimal.valueOf(unscaled, precision.digitsAfterPoint)
 
-/** This value as a [Decimal]; a negative scale (`1E+3`) becomes scale 0. */
+/** This value as a [Decimal]; a negative scale (`1E+3`) becomes [Precision.Whole]. */
 fun BigDecimal.toDecimal(): Decimal {
   val plain: BigDecimal = if (scale() < 0) setScale(0) else this
-  return Decimal.of(plain.unscaledValue().longValueExact(), plain.scale())
+  return Decimal.of(plain.unscaledValue().longValueExact(), Precision.ofDigitsAfterPoint(plain.scale()))
 }

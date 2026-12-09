@@ -27,11 +27,12 @@
  */
 package it.neckar.open.decimal
 
+import it.neckar.open.kotlin.lang.Precision
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.AbstractDecoder
 import kotlinx.serialization.encoding.AbstractEncoder
-import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.EmptySerializersModule
 import kotlinx.serialization.modules.SerializersModule
@@ -60,9 +61,9 @@ class DecimalSerializerTest {
   }
 
   @Test
-  fun `a decimal is read from the number text with its scale`() {
+  fun `a decimal is read from the number text with its precision`() {
     val decimal: Decimal = Json.decodeFromString<Rate>("""{"rate":19.00}""").rate
-    assertEquals(2, decimal.scale)
+    assertEquals(Precision.Hundredths, decimal.precision)
     assertEquals(Decimal("19"), decimal)
     assertEquals(Decimal("922337203.6854775807"), Json.decodeFromString<Rate>("""{"rate":922337203.6854775807}""").rate)
   }

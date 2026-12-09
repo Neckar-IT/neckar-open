@@ -801,7 +801,7 @@ def _error_page(message, code, job="", title="Verarbeitung fehlgeschlagen", note
 # ----------------------------------------------------------------------------- api
 # JSON endpoints follow the monorepo REST conventions (template: internal/patterns): kebab-case
 # paths under /api, service meta endpoints under /api/floorplan (the api_url in
-# products-catalog.yaml), and the RestResponse envelope {"type": "good", "data": ...} /
+# the products catalog), and the RestResponse envelope {"type": "good", "data": ...} /
 # {"type": "bad/<Variant>"} on the wire.
 
 def _good(data):

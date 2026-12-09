@@ -27,6 +27,7 @@
  */
 package it.neckar.open.decimal
 
+import it.neckar.open.kotlin.lang.Precision
 import java.math.BigDecimal
 import java.math.BigInteger
 import kotlin.random.Random
@@ -57,12 +58,12 @@ class DifferentialTest {
   private fun randomDecimal(random: Random): Decimal {
     val digits = random.nextInt(1, 20)
     val bound = if (digits == 19) Long.MAX_VALUE else BigInteger.TEN.pow(digits).toLong()
-    return Decimal.of(random.nextLong(-bound + 1, bound), random.nextInt(0, Decimal.MaxScale + 1))
+    return Decimal.of(random.nextLong(-bound + 1, bound), Precision.ofDigitsAfterPoint(random.nextInt(0, Precision.Max.digitsAfterPoint + 1)))
   }
 
   private fun BigInteger.fitsDecimal(): Boolean = bitLength() < 64 && this != BigInteger.valueOf(Long.MIN_VALUE)
 
-  private fun BigDecimal.fitsDecimal(): Boolean = scale() in 0..Decimal.MaxScale && unscaledValue().fitsDecimal()
+  private fun BigDecimal.fitsDecimal(): Boolean = scale() in 0..Precision.Max.digitsAfterPoint && unscaledValue().fitsDecimal()
 
   private fun assertMatches(expected: BigDecimal, fitsIntermediate: Boolean, description: String, actual: () -> Decimal) {
     if (fitsIntermediate && expected.fitsDecimal()) {
@@ -83,7 +84,7 @@ class DifferentialTest {
   fun `text and ordering match`() = forEachCase { random ->
     val a = randomDecimal(random)
     // Every fifth case compares a value with itself at one more digit after the point.
-    val b = if (random.nextInt(5) == 0) runCatching { a.setScale(a.scale + 1) }.getOrElse { a } else randomDecimal(random)
+    val b = if (random.nextInt(5) == 0) runCatching { a.toPrecision(Precision.ofDigitsAfterPoint(a.precision.digitsAfterPoint + 1)) }.getOrElse { a } else randomDecimal(random)
     assertEquals(a.toJavaBigDecimal().toPlainString(), a.toString())
     assertEquals(a, Decimal(a.toString()))
     val expected = a.toJavaBigDecimal().compareTo(b.toJavaBigDecimal())
@@ -96,9 +97,9 @@ class DifferentialTest {
   fun `arithmetic matches`() = forEachCase { random ->
     val a = randomDecimal(random)
     val b = randomDecimal(random)
-    val scale = maxOf(a.scale, b.scale)
-    val aligned = BigInteger.valueOf(a.unscaled).timesPowerOfTen(scale - a.scale).fitsDecimal() &&
-      BigInteger.valueOf(b.unscaled).timesPowerOfTen(scale - b.scale).fitsDecimal()
+    val digits = maxOf(a.precision.digitsAfterPoint, b.precision.digitsAfterPoint)
+    val aligned = BigInteger.valueOf(a.unscaled).timesPowerOfTen(digits - a.precision.digitsAfterPoint).fitsDecimal() &&
+      BigInteger.valueOf(b.unscaled).timesPowerOfTen(digits - b.precision.digitsAfterPoint).fitsDecimal()
     assertMatches(a.toJavaBigDecimal().add(b.toJavaBigDecimal()), aligned, "$a + $b") { a + b }
     assertMatches(a.toJavaBigDecimal().subtract(b.toJavaBigDecimal()), aligned, "$a - $b") { a - b }
     assertMatches(a.toJavaBigDecimal().multiply(b.toJavaBigDecimal()), true, "$a * $b") { a * b }
@@ -109,22 +110,22 @@ class DifferentialTest {
     val a = randomDecimal(random)
     val b = randomDecimal(random)
     if (b.signum() == 0) return@forEachCase
-    val scale = random.nextInt(0, Decimal.MaxScale + 1)
+    val digits = random.nextInt(0, Precision.Max.digitsAfterPoint + 1)
     val mode = RoundingStrategy.entries.random(random)
-    val shift = scale - a.scale + b.scale
+    val shift = digits - a.precision.digitsAfterPoint + b.precision.digitsAfterPoint
     val intermediate = if (shift >= 0) BigInteger.valueOf(a.unscaled).timesPowerOfTen(shift) else BigInteger.valueOf(b.unscaled).timesPowerOfTen(-shift)
-    val fitsIntermediate = shift.let { if (it >= 0) it else -it } <= Decimal.MaxScale && intermediate.fitsDecimal()
-    val expected = a.toJavaBigDecimal().divide(b.toJavaBigDecimal(), scale, mode.toJava())
-    assertMatches(expected, fitsIntermediate, "$a / $b at $scale $mode") { a.div(b, scale, mode) }
+    val fitsIntermediate = shift.let { if (it >= 0) it else -it } <= Precision.Max.digitsAfterPoint && intermediate.fitsDecimal()
+    val expected = a.toJavaBigDecimal().divide(b.toJavaBigDecimal(), digits, mode.toJava())
+    assertMatches(expected, fitsIntermediate, "$a / $b at $digits $mode") { a.div(b, Precision.ofDigitsAfterPoint(digits), mode) }
   }
 
   @Test
-  fun `setScale matches`() = forEachCase { random ->
+  fun `round matches`() = forEachCase { random ->
     val a = randomDecimal(random)
-    val newScale = random.nextInt(0, Decimal.MaxScale + 1)
+    val newDigits = random.nextInt(0, Precision.Max.digitsAfterPoint + 1)
     val mode = RoundingStrategy.entries.random(random)
-    val expected = a.toJavaBigDecimal().setScale(newScale, mode.toJava())
-    assertMatches(expected, true, "$a setScale $newScale $mode") { a.setScale(newScale, mode) }
+    val expected = a.toJavaBigDecimal().setScale(newDigits, mode.toJava())
+    assertMatches(expected, true, "$a round $newDigits $mode") { a.round(Precision.ofDigitsAfterPoint(newDigits), mode) }
   }
 
 }

@@ -106,6 +106,11 @@ export default defineConfig({
     // syntactically. Takes effect only where the package loads
     // `@neckar-hub/oxlint-plugin` via `jsPlugins`.
     "neckar/no-deprecated-zod-message": "error",
+    // A component shows a property of an entity only through its entity property
+    // renderer (`internal/patterns/docs/typescript/entity-property-renderer.md`).
+    // A deliberate exception carries
+    // `// oxlint-disable-next-line neckar/no-raw-entity-property -- <reason>`.
+    "neckar/no-raw-entity-property": "error",
     "typescript/no-inferrable-types": "off",
     // Promoted to error (#1743): no existing violations of the TS-aware variant.
     "typescript/no-unused-vars": [

@@ -35,6 +35,7 @@ import it.neckar.open.formatting.formatCents
 import it.neckar.open.formatting.formatEuro
 import it.neckar.open.i18n.CurrentI18nConfiguration
 import it.neckar.open.i18n.I18nConfiguration
+import it.neckar.open.kotlin.lang.Precision
 import it.neckar.open.kotlin.lang.WhitespaceConfig
 import it.neckar.open.kotlin.lang.requireFinite
 import it.neckar.open.unit.currency.EUR
@@ -46,9 +47,9 @@ import kotlin.jvm.JvmInline
 
 /**
  * An amount finer than a cent, such as the price of a kilowatt hour: `0.941` ct. Exact in cents; a [Double] that enters
- * through a factory or a factor rounds to [DoubleScale] digits after the cent's point.
+ * through a factory or a factor rounds to [DoublePrecision] of a cent.
  *
- * Serialized as cents by [MoneyFractionAsCentsSerializer]: JSON `0.941`, BSON the [Double] `0.941`.
+ * Serialized as cents by [MoneyFractionAsCentsSerializer]: JSON `0.941`, BSON the `Decimal128` `0.941`.
  */
 @CrossLayer("Money value object — identical shape across Domain, Mongo entity, and REST layers")
 @Serializable(with = MoneyFractionAsCentsSerializer::class)
@@ -126,7 +127,7 @@ value class MoneyFraction internal constructor(
   }
 
   fun roundToCents(): Money {
-    return Money(exactCents.setScale(0, RoundingStrategy.Default).toLongExact())
+    return Money(exactCents.round(Precision.Whole, RoundingStrategy.Default).toLongExact())
   }
 
   override fun toString(): String {
@@ -136,8 +137,8 @@ value class MoneyFraction internal constructor(
   companion object {
     val Zero: MoneyFraction = MoneyFraction(Decimal.of(0L))
 
-    /** Digits after the cent's point a [Double] keeps: 1/1 000 000 ct. */
-    const val DoubleScale: Int = 6
+    /** The precision a [Double] keeps: a millionth of a cent. */
+    val DoublePrecision: Precision = Precision.Millionths
 
     private const val CentsPerEuro: Int = 100
 
@@ -145,11 +146,11 @@ value class MoneyFraction internal constructor(
       return MoneyFraction(cents)
     }
 
-    /** Rounds to [DoubleScale] digits after the cent's point: `0.941` stays `0.941`. */
+    /** Rounds to [DoublePrecision] of a cent: `0.941` stays `0.941`. */
     fun cents(cents: @IsFinite @ct Double): MoneyFraction {
       cents.requireFinite { "Finite value required but was <$cents>" }
-      val unscaled = RoundingStrategy.Default.roundToLong(cents * PowerOfDoubleScale)
-      return MoneyFraction(Decimal.of(unscaled, DoubleScale).stripTrailingZeros())
+      val unscaled = RoundingStrategy.Default.roundToLong(cents * MillionthsPerCent)
+      return MoneyFraction(Decimal.of(unscaled, DoublePrecision).stripTrailingZeros())
     }
 
     fun cents(cents: @ct Int): MoneyFraction {
@@ -160,7 +161,7 @@ value class MoneyFraction internal constructor(
       return MoneyFraction(Decimal.of(cents))
     }
 
-    /** Rounds to [DoubleScale] digits after the cent's point. */
+    /** Rounds to [DoublePrecision] of a cent. */
     fun euros(euros: @IsFinite @EUR Double): MoneyFraction {
       euros.requireFinite { "Finite value required but was <$euros>" }
       return cents(euros * CentsPerEuro)
@@ -173,7 +174,8 @@ value class MoneyFraction internal constructor(
       return sum
     }
 
-    private const val PowerOfDoubleScale: Double = 1_000_000.0
+    /** Steps of [DoublePrecision] in one cent. */
+    private const val MillionthsPerCent: Double = 1_000_000.0
   }
 }
 

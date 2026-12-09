@@ -34,20 +34,6 @@ describe("sharedVitestTestOptions.reporters", () => {
   });
 });
 
-describe("sharedVitestTestOptions.testTimeout", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
-  it("allows 30 s per test in CI", async () => {
-    expect((await optionsWithCi("true")).testTimeout).toBe(30_000);
-  });
-
-  it("keeps Vitest's 5 s outside CI", async () => {
-    expect((await optionsWithCi(undefined)).testTimeout).toBe(5_000);
-  });
-});
-
 describe("sharedVitestTestOptions.detectAsyncLeaks", () => {
   afterEach(() => {
     vi.unstubAllEnvs();

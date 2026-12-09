@@ -103,7 +103,7 @@ catalog:
   nanoid: "6.0.2"
   nuqs: "2.10.3"
   orval: "8.51.0"
-  oxfmt: "0.80.0"
+  oxfmt: "0.81.0"
   oxlint: "1.95.0"
   oxlint-tsgolint: "7.0.2009"
   radix-ui: "1.8.1"

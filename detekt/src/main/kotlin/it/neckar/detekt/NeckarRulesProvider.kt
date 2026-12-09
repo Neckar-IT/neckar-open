@@ -40,6 +40,7 @@ class NeckarRulesProvider : RuleSetProvider {
       ::AccessReturnsNoCollection,
       ::AccessTakesItsCollection,
       ::BareMoneyOutsidePricePackages,
+      ::ClassHoldsNoMutableState,
       ::DataViewMustNotReferenceDomain,
       ::DataViewMustNotReferenceEntity,
       ::DomainMustNotBeSerializable,

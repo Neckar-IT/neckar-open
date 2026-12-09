@@ -44,7 +44,7 @@ class RepositoryReadInTestTest {
     val findings = rule.lint(
       """
       class SampleTest {
-        fun read() = findRepoRoot().resolve("products-catalog.yaml").readText()
+        fun read() = findRepoRoot().resolve("catalogs/products.yaml").readText()
         private fun findRepoRoot(): java.io.File = java.io.File("")
       }
       """.trimIndent(),

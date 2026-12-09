@@ -1,6 +1,8 @@
 import it.neckar.gradle.addAnnotationDependencies
 import it.neckar.gradle.addKotlinDependencies
 import it.neckar.gradle.addKotlinTestDependencies
+import it.neckar.projects.Projects
+import it.neckar.projects.project
 
 description = """DXF parser - reads header, layers, linetypes, blocks and entities from Autodesk DXF files"""
 
@@ -21,6 +23,7 @@ kotlin {
 
     commonTest {
       dependencies {
+        implementation(project(Projects.open.commons.kotlinLang))
       }
     }
   }

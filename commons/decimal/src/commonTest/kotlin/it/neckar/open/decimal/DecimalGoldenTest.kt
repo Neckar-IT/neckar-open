@@ -27,6 +27,7 @@
  */
 package it.neckar.open.decimal
 
+import it.neckar.open.kotlin.lang.Precision
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -34,7 +35,7 @@ import kotlin.test.assertNotEquals
 
 class DecimalGoldenTest {
   @Test
-  fun `text is read and written in plain notation with its scale`() {
+  fun `text is read and written in plain notation with its precision`() {
     val cases = listOf(
       "0" to "0",
       "-0" to "0",
@@ -85,7 +86,7 @@ class DecimalGoldenTest {
   }
 
   @Test
-  fun `arithmetic is exact with the scale rules of java math BigDecimal`() {
+  fun `arithmetic is exact with the precision rules of java math BigDecimal`() {
     assertEquals("3.55", (Decimal("1.25") + Decimal("2.30")).toString())
     assertEquals("-1.05", (Decimal("1.25") - Decimal("2.30")).toString())
     assertEquals("0.00", (Decimal("1.25") - Decimal("1.25")).toString())
@@ -102,22 +103,21 @@ class DecimalGoldenTest {
     assertFailsWith<ArithmeticException> { max * Decimal("2") }
     assertFailsWith<ArithmeticException> { Decimal("1.5") + Decimal("92233720368547758.07") }
     assertFailsWith<ArithmeticException> { Decimal("0.000000001") * Decimal("0.0000000001") }
-    assertFailsWith<ArithmeticException> { Decimal("1").setScale(19) }
   }
 
   @Test
-  fun `division rounds to the requested scale`() {
-    assertEquals("0.33333", Decimal("1").div(Decimal("3"), 5, RoundingStrategy.HalfAwayFromZero).toString())
-    assertEquals("-0.66667", Decimal("-2").div(Decimal("3"), 5, RoundingStrategy.HalfAwayFromZero).toString())
-    assertEquals("-0.66667", Decimal("2").div(Decimal("-3"), 5, RoundingStrategy.HalfAwayFromZero).toString())
-    assertEquals("0.12", Decimal("0.25").div(Decimal("2"), 2, RoundingStrategy.HalfToEven).toString())
-    assertEquals("0.00", Decimal("0").div(Decimal("3"), 2, RoundingStrategy.HalfAwayFromZero).toString())
-    assertFailsWith<ArithmeticException> { Decimal("1").div(Decimal("0.0"), 2, RoundingStrategy.HalfAwayFromZero) }
+  fun `division rounds to the requested precision`() {
+    assertEquals("0.33333", Decimal("1").div(Decimal("3"), Precision.HundredThousandths, RoundingStrategy.HalfAwayFromZero).toString())
+    assertEquals("-0.66667", Decimal("-2").div(Decimal("3"), Precision.HundredThousandths, RoundingStrategy.HalfAwayFromZero).toString())
+    assertEquals("-0.66667", Decimal("2").div(Decimal("-3"), Precision.HundredThousandths, RoundingStrategy.HalfAwayFromZero).toString())
+    assertEquals("0.12", Decimal("0.25").div(Decimal("2"), Precision.Hundredths, RoundingStrategy.HalfToEven).toString())
+    assertEquals("0.00", Decimal("0").div(Decimal("3"), Precision.Hundredths, RoundingStrategy.HalfAwayFromZero).toString())
+    assertFailsWith<ArithmeticException> { Decimal("1").div(Decimal("0.0"), Precision.Hundredths, RoundingStrategy.HalfAwayFromZero) }
   }
 
   @Test
-  fun `setScale rounds a half by the strategy and throws without one`() {
-    // input to HalfAwayFromZero, HalfToEven at scale 0
+  fun `round rounds a half by the strategy and toPrecision throws on a dropped digit`() {
+    // input to HalfAwayFromZero, HalfToEven at Precision.Whole
     val table = listOf(
       "5.5" to listOf("6", "6"),
       "2.5" to listOf("3", "2"),
@@ -130,13 +130,13 @@ class DecimalGoldenTest {
     )
     for ((input, expected) in table) {
       for ((rounding, want) in RoundingStrategy.entries.zip(expected)) {
-        assertEquals(want, Decimal(input).setScale(0, rounding).toString(), "$input setScale(0, $rounding)")
+        assertEquals(want, Decimal(input).round(Precision.Whole, rounding).toString(), "$input round(Whole, $rounding)")
       }
-      assertFailsWith<ArithmeticException>(input) { Decimal(input).setScale(0) }
+      assertFailsWith<ArithmeticException>(input) { Decimal(input).toPrecision(Precision.Whole) }
     }
-    assertEquals("12.500", Decimal("12.5").setScale(3).toString())
-    assertEquals("1", Decimal("1.0").setScale(0).toString())
-    assertEquals("1.00", Decimal("0.999").setScale(2, RoundingStrategy.HalfAwayFromZero).toString())
+    assertEquals("12.500", Decimal("12.5").toPrecision(Precision.Thousandths).toString())
+    assertEquals("1", Decimal("1.0").toPrecision(Precision.Whole).toString())
+    assertEquals("1.00", Decimal("0.999").round(Precision.Hundredths, RoundingStrategy.HalfAwayFromZero).toString())
   }
 
   @Test
@@ -146,8 +146,10 @@ class DecimalGoldenTest {
     assertEquals(12L, Decimal("12.00").toLongExact())
     assertFailsWith<ArithmeticException> { Decimal("12.5").toLongExact() }
     assertEquals(9.975, Decimal("9.975").toDouble())
-    assertEquals(Decimal("12.50"), Decimal.of(1250, 2))
-    assertFailsWith<IllegalArgumentException> { Decimal.of(1, 19) }
+    assertEquals("12.50", Decimal.of(1250, Precision.Hundredths).toString())
+    assertEquals(Precision.Thousandths, Decimal("9.975").precision)
+    assertFailsWith<IllegalArgumentException> { Precision.ofDigitsAfterPoint(19) }
+    assertFailsWith<IllegalArgumentException> { Decimal.of(Long.MIN_VALUE) }
   }
 
 }

@@ -113,4 +113,12 @@ class MathExtKtTest {
     assertThat((-94.0).roundDownToBase(5.0)).isEqualTo(-95.0)
     assertThat((-12.3).roundDownToBase(5.0)).isEqualTo(-15.0)
   }
+
+  @Test
+  fun `rounding to a precision takes its digits after the point`() {
+    assertThat(22.705.roundDecimalPlaces(Precision.Hundredths)).isEqualTo(22.70)
+    assertThat(22.705.roundDecimalPlacesHalfUp(Precision.Hundredths)).isEqualTo(22.71)
+    assertThat(22.701.ceilDecimalPlaces(Precision.Tenths)).isEqualTo(22.8)
+    assertThat(22.799.floorDecimalPlaces(Precision.Whole)).isEqualTo(22.0)
+  }
 }

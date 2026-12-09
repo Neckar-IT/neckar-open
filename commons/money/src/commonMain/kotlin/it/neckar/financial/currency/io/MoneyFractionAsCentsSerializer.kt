@@ -35,7 +35,7 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
 /**
- * Serializes a [MoneyFraction] as its exact cents through [DecimalSerializer]: JSON `0.941` and `179`, BSON the [Double]
+ * Serializes a [MoneyFraction] as its exact cents through [DecimalSerializer]: JSON `0.941` and `179`, BSON the `Decimal128`
  * `0.941`. Cents is the base unit money travels in across this repository, and the frontend states it in
  * `quantities/conversionFactors.ts`; a value class wrapping [MoneyFraction] inherits this format.
  */

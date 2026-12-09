@@ -18,6 +18,7 @@ kotlin {
   sourceSets {
     commonMain {
       dependencies {
+        api(project(Projects.open.commons.kotlinLang))
         api(project(Projects.open.units.unit))
         api(libs.kotlinx.serialization.core)
         implementation(libs.kotlinx.serialization.json)
