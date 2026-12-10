@@ -25,20 +25,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package it.neckar.gradle.git
+package it.neckar.task.rest.messages
 
-import kotlin.jvm.JvmInline
-import kotlinx.serialization.Serializable
+import it.neckar.task.TaskExample
 
-/**
- * Represents a shortened git hash (typically 7-11 characters).
- */
-@Serializable
-@JvmInline
-value class GitHashShort(val value: String) {
-  init {
-    require(value.length in 1..40) { "GitHashShort must be between 1 and 40 characters, but was ${value.length}: $value" }
-  }
-
-  override fun toString(): String = value
+object AssignTaskRequestExample {
+  /** Hands [TaskExample.CheckStatics] over to the project lead. */
+  val ToProjectLead: AssignTaskRequest = AssignTaskRequest(assignee = TaskExample.ProjectLead, baseVersion = TaskExample.CheckStatics.currentVersion)
 }

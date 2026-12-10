@@ -29,8 +29,8 @@ package it.neckar.rest.meta
 
 import assertk.*
 import assertk.assertions.*
-import it.neckar.gradle.git.GitHash
-import it.neckar.gradle.git.GitHashShort
+import it.neckar.open.git.GitHash
+import it.neckar.open.git.GitHashShort
 import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.time.TimeInstantExample
 import it.neckar.rest.error.GlobalHealth

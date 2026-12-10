@@ -1,0 +1,39 @@
+kind: valueObject
+name: TaskReference
+displayName: { de: "Bezug einer Aufgabe", en: "Task Reference" }
+purpose: >
+  Zeigt eine Aufgabe auf einen Knoten im Dokument eines Produkts: die Wurzel-Entity in ihrer eigenen
+  Collection, den Pfad zu einem eingebetteten Objekt oder einer Zeile einer eingebetteten Liste darin und
+  optional den Lifecycle-State dieses Knotens. Als Text lautet ein Bezug etwa
+  PvProjectConfiguration/3b9d0f62-1e47-4a8c-b5d3-7c2e91a04f58/gridAssessment#registration=Requested.
+
+properties:
+  - name: root
+    displayLabel: { de: "Wurzel-Entity" }
+    type: TaskReference.Root
+    required: true
+    description: "Spec-Name und Id der Entity, deren Dokument den Knoten enthält, etwa PvProjectConfiguration."
+
+  - name: path
+    displayLabel: { de: "Pfad" }
+    type: TaskReference.PathSegment[]
+    cardinality: "0..*"
+    description: >
+      Der Weg von der Wurzel-Entity zum Knoten, je eingebettetem Objekt ein Segment. Ein Segment nennt
+      die Property, etwa gridAssessment, und für eine Zeile einer eingebetteten Liste deren Schlüssel:
+      die Id der Zeile oder die Variante, etwa workflowSteps[RoofAssembly]. Leer, wenn die Aufgabe auf die
+      Wurzel-Entity selbst zeigt.
+
+  - name: state
+    displayLabel: { de: "Lifecycle-State" }
+    type: LifecycleStateReference
+    required: false
+    description: >
+      Die Lifecycle-Achse aus der Spec des Knotens und der Zustand auf dieser Achse, etwa registration und
+      Requested. Leer, wenn sich die Aufgabe auf den Knoten als Ganzes bezieht.
+
+rules:
+  - id: names-not-blank
+    rule: "Entity-Typ, Entity-Id, Property-Name, Zeilen-Schlüssel, Lifecycle-Achse und Lifecycle-State bestehen nicht nur aus Leerraum."
+  - id: names-without-separators
+    rule: "Kein Name und kein Schlüssel enthält eines der Trennzeichen / # = [ ], damit der Text eines Bezugs eindeutig zurückgelesen wird."

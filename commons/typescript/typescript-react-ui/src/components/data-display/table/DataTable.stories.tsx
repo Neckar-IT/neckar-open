@@ -1,6 +1,7 @@
 import { WithMemoryRouter } from "@neckar-hub/typescript-react-utils/storybook";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CheckCircle2Icon } from "lucide-react";
+import { Badge } from "../../primitives/badge";
 import { type HeaderContext, type TableConfig, DataTable } from "./DataTable";
 
 const meta = {
@@ -299,4 +300,53 @@ export const WithCustomColumnWidthsStory: StoryObj = {
       />
     );
   },
+};
+
+interface Book {
+  id: string;
+  title: string;
+  author: string;
+  publicationStatus: string;
+}
+
+const books: Book[] = [
+  { id: "b1", title: "Die unendliche Geschichte einer sehr langen Titelzeile", author: "Michael Ende", publicationStatus: "Veröffentlicht" },
+  { id: "b2", title: "Momo", author: "Michael Ende", publicationStatus: "In Vorbereitung" },
+  { id: "b3", title: "Jim Knopf", author: "Michael Ende", publicationStatus: "Vergriffen" },
+];
+
+/**
+ * The status column sets `fitContent` and grows to its widest badge, while the title column next to it clips its long
+ * value at the column boundary. The narrow container gives each of the evenly shared columns less width than
+ * „In Vorbereitung" needs. `tests/playwright/data-table-badge-column.test.ts` measures both columns.
+ */
+function BookTable({ withRowLink }: { withRowLink: boolean }): React.ReactElement {
+  const config: TableConfig<Book> = {
+    rowLink: withRowLink ? (item) => `/books/${item.id}` : undefined,
+    columns: [
+      { id: "title", header: "Titel", cell: (item) => item.title },
+      { id: "author", header: "Autor", cell: (item) => item.author },
+      { id: "year", header: "Jahr", cell: () => "1979" },
+      { id: "isbn", header: "ISBN", cell: () => "978-3-522-17684-8" },
+      { id: "publicationStatus", header: "Publikation", fitContent: true, cell: (item) => <Badge>{item.publicationStatus}</Badge> },
+      { id: "orders", header: "Bestellungen", cell: () => "12" },
+      { id: "reviews", header: "Rezensionen", cell: () => "4" },
+      { id: "actions", fixedWidth: "72px", cell: () => "…" },
+    ],
+  };
+  return (
+    <div className="w-[640px]" data-testid="book-table-container">
+      <DataTable config={config} data={books} />
+    </div>
+  );
+}
+
+export const BadgeColumnStory: StoryObj = {
+  name: "Badge Column",
+  render: () => <BookTable withRowLink={false} />,
+};
+
+export const BadgeColumnWithRowLinkStory: StoryObj = {
+  name: "Badge Column With Row Link",
+  render: () => <BookTable withRowLink />,
 };

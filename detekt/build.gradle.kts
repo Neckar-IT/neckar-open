@@ -25,7 +25,7 @@ dependencies {
     // FileProcessListenerExtensionsKt, which the test helpers we use (lint / lintWithContext /
     // createEnvironment / Config) never load — so satisfying the capability from the main detekt-api
     // jar is sufficient and loads no broken class.
-    // workaround: dependency=libs:dev-detekt:2.0.0-alpha.6 observed-on=2026-10-07 upstream=https://github.com/detekt/detekt/issues/9409
+    // workaround: dependency=libs:dev-detekt:2.0.0-alpha.7 observed-on=2026-12-03 upstream=https://github.com/detekt/detekt/issues/9409
     // The rule goes once a detekt release publishes the binary test-fixtures jar.
     withModule<DetektApiTestFixturesCapabilityRule>("dev.detekt:detekt-api")
   }

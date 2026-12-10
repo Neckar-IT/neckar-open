@@ -92,7 +92,7 @@ class RetryingTest {
   }
 
   @Test
-  suspend fun `rethrows a CancellationException even when retryOn accepts every exception`() {
+  fun `rethrows a CancellationException even when retryOn accepts every exception`() = runTest {
     var attempts = 0
 
     assertFailsWith<CancellationException> {
@@ -115,7 +115,7 @@ class RetryingTest {
   }
 
   @Test
-  suspend fun `rejects fewer than one attempt`() {
+  fun `rejects fewer than one attempt`() = runTest {
     assertFailsWith<IllegalArgumentException> {
       retrying(maxAttempts = 0, backoff = backoff) { "never" }
     }

@@ -128,6 +128,7 @@ export function CardsDataTable() {
     {
       id: "status",
       header: "Status",
+      fitContent: true,
       cell: (payment) => <div className="capitalize">{payment.status}</div>,
     },
     {

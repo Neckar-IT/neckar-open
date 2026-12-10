@@ -27,8 +27,8 @@
  */
 package it.neckar.rest.meta
 
-import it.neckar.gradle.git.GitHash
-import it.neckar.gradle.git.GitHashShort
+import it.neckar.open.git.GitHash
+import it.neckar.open.git.GitHashShort
 import kotlin.time.Instant
 
 /**

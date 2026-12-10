@@ -38,7 +38,7 @@ export function ResponsiveTable<ItemType, SortCriteria>({
 }: ResponsiveTableProps<ItemType, SortCriteria>): ReactElement {
   // The desktop show/hide toggle lives on a wrapper `<div>`, not on the `<table>` itself.
   // Putting `@3xl:block` on the `<table>` would set `display: block`, overriding its
-  // `display: table` and disabling `table-fixed` + the `<colgroup>` widths, so the table
+  // `display: table` and disabling the `<colgroup>` widths, so the table
   // would shrink to content instead of filling the container.
   return (
     <div className={cn("@container", className)}>

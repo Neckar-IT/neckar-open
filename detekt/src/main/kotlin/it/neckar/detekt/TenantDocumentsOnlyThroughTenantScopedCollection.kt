@@ -233,7 +233,7 @@ class TenantDocumentsOnlyThroughTenantScopedCollection(config: Config) : Rule(
       val exempt: Boolean = when (current) {
         is KtClassOrObject -> analyze(current) {
           val symbol = current.symbol as? KaClassSymbol ?: return@analyze false
-          symbol.annotations.contains(ALL_TENANTS_CLASS_ID) || symbol.superTypes.flatMap { listOf(it) + it.allSupertypes }.any { it.fqString() == MigratorFqn }
+          symbol.annotations.contains(ALL_TENANTS_CLASS_ID) || symbol.superTypes.flatMap { listOf(it) + it.allSupertypes }.any { it.fqString() == MongoDbMigratorFqn }
         }
 
         is KtNamedFunction -> analyze(current) { current.symbol.annotations.contains(ALL_TENANTS_CLASS_ID) }
@@ -256,7 +256,6 @@ class TenantDocumentsOnlyThroughTenantScopedCollection(config: Config) : Rule(
     const val ForAllTenantsFqn: String = "it.neckar.open.mongodb.query.MongoPageQuery.Companion.forAllTenants"
     const val MongoDatabaseConnectionFqn: String = "it.neckar.open.mongodb.MongoDatabaseConnection"
     const val TenantIdFqn: String = "it.neckar.open.tenancy.Tenant.Id"
-    const val MigratorFqn: String = "it.neckar.open.mongodb.migration.MongoDbMigrator"
     const val MongodbLibraryPackage: String = "it.neckar.open.mongodb"
     const val MongoCollectionDescriptorFqn: String = "it.neckar.open.mongodb.MongoCollectionDescriptor"
     const val GetCollectionName: String = "getCollection"

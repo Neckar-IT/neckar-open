@@ -30,7 +30,7 @@ package it.neckar.open.concurrent.repeating
 import kotlin.time.Duration
 
 /**
- * How long a [Repeating] job waits after a failed cycle, on top of its schedule, and how long [retrying] waits
+ * How long a `Repeating` job waits after a failed cycle, on top of its schedule, and how long [retrying] waits
  * between two attempts.
  *
  * Without one, a job whose dependency is down retries at full rate: a 15-second scheduler hammers a

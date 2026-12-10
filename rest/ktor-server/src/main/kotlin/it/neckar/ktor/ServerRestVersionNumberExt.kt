@@ -48,7 +48,7 @@ fun DefaultHeadersConfig.neckarITServerHeader() {
  */
 fun DefaultHeadersConfig.restVersionNumberHeader() {
   VersionInformation.gitHashOrNull?.let { gitHash ->
-    header(RestProtocolVersionInfo.ProtocolVersionHeaderKey, gitHash)
+    header(RestProtocolVersionInfo.ProtocolVersionHeaderKey, gitHash.value)
   }
 }
 
@@ -66,7 +66,7 @@ fun DefaultHeadersConfig.servedByHeader(serviceName: ServiceName) {
  */
 fun DefaultHeadersConfig.appGitHashHeader() {
   VersionInformation.gitHashOrNull?.let { gitHash ->
-    header(PlatformHeader.AppGitHash.headerName, gitHash)
+    header(PlatformHeader.AppGitHash.headerName, gitHash.value)
   }
 }
 

@@ -29,7 +29,7 @@ package it.neckar.open.console
 
 
 /**
- * Represents an ansi console (with colors), modified copy from buildSrc/src/main/kotlin/it/neckar/gradle/AnsiConsole.kt
+ * Represents an ansi console (with colors), modified copy from internal/buildplatform/conventions/src/main/kotlin/it/neckar/gradle/AnsiConsole.kt
  */
 class AnsiConsole {
   fun black(content: Any): String {

@@ -25,28 +25,21 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package it.neckar.gradle.git
+package it.neckar.task.rest.messages
 
-import kotlin.jvm.JvmInline
+import it.neckar.open.unit.number.Positive
+import it.neckar.open.unit.other.B
+import it.neckar.rest.RestRequest
+import it.neckar.rest.versioning.DocumentVersion
 import kotlinx.serialization.Serializable
 
-/**
- * Represents a full git hash (40 characters).
- */
+/** Requests [it.neckar.task.Task.start]; [baseVersion] is the version the client loaded, a task that moved past it is a version conflict. */
 @Serializable
-@JvmInline
-value class GitHash(val value: String) {
-  init {
-    require(value.length == 40) { "GitHash must be 40 characters, but was ${value.length}: $value" }
+data class StartTaskRequest(
+  val baseVersion: DocumentVersion,
+) : RestRequest {
+  companion object {
+    /** The largest body the start route of a product accepts: a version, with headroom. */
+    val MaximumBodySize: @B @Positive Long = 1024L
   }
-
-  /**
-   * Returns a shortened version of this hash.
-   */
-  fun shorten(length: Int = 8): GitHashShort {
-    require(length in 1..40) { "Length must be between 1 and 40, but was $length" }
-    return GitHashShort(value.take(length))
-  }
-
-  override fun toString(): String = value
 }

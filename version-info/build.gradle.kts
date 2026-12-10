@@ -99,6 +99,7 @@ kotlin {
       kotlin.srcDir(createVersionConstantsTask)
 
       dependencies {
+        api(project(Projects.open.commons.git))
       }
     }
 

@@ -42,6 +42,7 @@ export function statusColumn<TEntry extends TimelineEntryLike>({
     id: "status",
     header: <TranslateEmbedded textKey="timeline.fields.status" />,
     fixedWidth: "144px",
+    fitContent: true,
     cell: (entry) => <TimelineEntryBadge status={classifyTimelineEntry(entry, summary, now)} />,
   };
 }

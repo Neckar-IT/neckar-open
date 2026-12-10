@@ -27,9 +27,9 @@
  */
 package it.neckar.rest.meta
 
-import it.neckar.gradle.git.GitHash
-import it.neckar.gradle.git.GitHashShort
 import it.neckar.open.annotations.DataView
+import it.neckar.open.git.GitHash
+import it.neckar.open.git.GitHashShort
 import it.neckar.open.kotlin.serializers.NativeInstant
 import it.neckar.open.version.VersionInformation
 import kotlinx.serialization.Serializable
@@ -65,9 +65,9 @@ data class MetaTags(
  */
 fun VersionInformation.toMetaTags(): MetaTags {
   return MetaTags(
-    gitHash = gitHashOrNull?.let { GitHash(it) },
+    gitHash = gitHashOrNull,
     //Derived from the same source as the full hash - single length definition in VersionInformation
-    gitHashShort = gitHashOrNull?.let { GitHashShort(VersionInformation.gitHashShort) },
+    gitHashShort = gitHashOrNull?.shorten(VersionInformation.ShortHashLength),
     gitCommitDateTime = gitCommitInstantOrNull,
     imageDigest = imageDigestOrNull?.let { ImageDigest(it) },
   )

@@ -293,7 +293,7 @@ export const LongContentStory: StoryObj = {
  * the right edge instead of shrinking to its content.
  *
  * The original bug applied the desktop `@3xl:block` toggle to the `<table>` element, which
- * set `display: block` and disabled `table-fixed` + the `<colgroup>` widths, so the table
+ * set `display: block` and disabled the `<colgroup>` widths, so the table
  * collapsed to content width and left empty space on the right.
  */
 interface Place {

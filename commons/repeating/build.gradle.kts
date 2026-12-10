@@ -23,6 +23,9 @@ kotlin {
 
         api(libs.kotlinx.coroutines.core)
 
+        // ErrorBackoff, which Repeating applies after a failed cycle.
+        api(project(Projects.open.commons.retrying))
+
         api(project(Projects.open.commons.disposable))
         api(project(Projects.open.commons.logging))
 

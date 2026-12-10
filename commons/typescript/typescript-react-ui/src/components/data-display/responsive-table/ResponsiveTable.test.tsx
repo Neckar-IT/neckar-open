@@ -16,8 +16,8 @@ describe("ResponsiveTable", () => {
    *
    * Root cause: the desktop show/hide toggle (`hidden @3xl:block`) was applied to the
    * `<table>` element itself. `@3xl:block` sets `display: block`, which overrides the
-   * table's `display: table` and disables `table-fixed` + the `<colgroup>` percentage
-   * widths, so the browser falls back to an auto-layout table that shrinks to content.
+   * table's `display: table` and disables the `<colgroup>` percentage widths, so the
+   * table shrinks to its content.
    *
    * The toggle must live on a wrapper element so the `<table>` keeps `display: table`.
    * jsdom does not compute layout, so this asserts the structural contract (which class
@@ -40,7 +40,6 @@ describe("ResponsiveTable", () => {
     expect(table).not.toBeNull();
 
     const tableClasses = table?.className.split(/\s+/) ?? [];
-    expect(tableClasses).toContain("table-fixed");
     expect(tableClasses).toContain("w-full");
     // A `display: block` / hidden utility on the <table> would break table layout.
     expect(tableClasses).not.toContain("@3xl:block");

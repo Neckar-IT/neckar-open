@@ -1,0 +1,19 @@
+kind: valueObject
+name: TaskAction
+displayName: { de: "Aktion an einer Aufgabe", en: "Task Action" }
+purpose: >
+  Eine Ausführung einer Aktion an einer Aufgabe: Anlegen, Zuweisen, Beginnen, Erledigen oder Wiederöffnen,
+  mit Zeitpunkt und handelndem Benutzer.
+
+properties:
+  - name: at
+    displayLabel: { de: "Zeitpunkt" }
+    type: Instant
+    required: true
+    description: "Zeitpunkt der Aktion."
+
+  - name: by
+    displayLabel: { de: "Benutzer" }
+    type: UserId
+    required: true
+    description: "Der Benutzer, der die Aktion ausführt."

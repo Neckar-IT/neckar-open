@@ -37,8 +37,7 @@ Every other setting is overridden in the same place, for example `testDir: "./te
 ## Storybook web server
 
 `storybookWebServer({ basePort })` returns the `webServer` entry that serves the package's Storybook
-with `storybook dev`. The `basePort` is the package's slot in `StorybookDevPorts`
-([`build-logic/descriptors/src/jvmMain/kotlin/it/neckar/projects/common/StorybookDevPorts.kt`](../../../../../build-logic/descriptors/src/jvmMain/kotlin/it/neckar/projects/common/StorybookDevPorts.kt)),
+with `storybook dev`. The `basePort` is the package's slot in `StorybookDevPorts` of the build,
 checked by `./gradlew verifyStorybookPorts`. The Gradle task `integrationTest` overrides it through
 the environment variable `STORYBOOK_PORT` with the port of the current worktree.
 

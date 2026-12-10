@@ -34,57 +34,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 @DisableLogging
-class ErrorBackoffTest {
-  @Test
-  fun `exponential doubles with every consecutive failure`() {
-    val backoff = ErrorBackoff.exponential(initial = 30.seconds, maximum = 10.minutes)
-
-    assertThat(backoff.delayAfter(1)).isEqualTo(30.seconds)
-    assertThat(backoff.delayAfter(2)).isEqualTo(1.minutes)
-    assertThat(backoff.delayAfter(3)).isEqualTo(2.minutes)
-    assertThat(backoff.delayAfter(4)).isEqualTo(4.minutes)
-    assertThat(backoff.delayAfter(5)).isEqualTo(8.minutes)
-  }
-
-  @Test
-  fun `exponential stops at the maximum`() {
-    val backoff = ErrorBackoff.exponential(initial = 30.seconds, maximum = 10.minutes)
-
-    assertThat(backoff.delayAfter(6)).isEqualTo(10.minutes)
-    assertThat(backoff.delayAfter(100)).isEqualTo(10.minutes)
-  }
-
-  /**
-   * An outage lasting days produces a failure count that would overflow the doubling into a
-   * meaningless Duration — the cap has to hold before the multiplication, not after.
-   */
-  @Test
-  fun `exponential survives an absurd failure count`() {
-    val backoff = ErrorBackoff.exponential(initial = 1.seconds, maximum = 1.hours)
-
-    assertThat(backoff.delayAfter(Int.MAX_VALUE)).isEqualTo(1.hours)
-  }
-
-  @Test
-  fun `constant waits the same however often it failed`() {
-    val backoff = ErrorBackoff.constant(42.seconds)
-
-    assertThat(backoff.delayAfter(1)).isEqualTo(42.seconds)
-    assertThat(backoff.delayAfter(99)).isEqualTo(42.seconds)
-  }
-
-  @Test
-  fun `an inverted range is rejected`() {
-    assertFailure { ErrorBackoff.exponential(initial = 10.minutes, maximum = 1.minutes) }
-      .isInstanceOf(IllegalArgumentException::class)
-  }
-
+class RepeatingErrorBackoffTest {
   /**
    * The point of the whole thing: while the failures last, the retries thin out instead of hammering
    * a dependency that is already down.

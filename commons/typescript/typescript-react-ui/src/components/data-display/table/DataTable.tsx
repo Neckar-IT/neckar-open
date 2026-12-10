@@ -20,7 +20,7 @@ export interface HeaderContext<SortCriteria = unknown> {
  * By default the table will distribute the columns evenly (relativeWidth = 1).
  * You have two options to customize the column widths:
  * 1. fixedWidth: Specify a fixed width (as absolute CSS value, e.g., "100px", "20%") for the column. This will make the column take up exactly that much space.
- * 2. relativeWidth:
+ * 2. relativeWidth: The column's share of the width left after the fixed columns.
  */
 type ColumnWidthProps =
   | { fixedWidth: string; relativeWidth?: never }
@@ -41,6 +41,12 @@ export type ColumnDefinition<ItemType, SortCriteria = never> = {
   sortingIconVariant?: SortingIconVariant;
   cell: (item: ItemType) => React.ReactNode;
   cellClassName?: string;
+  /**
+   * The column grows to the widest content of its cells and never clips it. Set it on a column whose cell shows a badge,
+   * a status dropdown or another value that is unreadable when cut. A column without it clips its content at the
+   * boundary its width sets, so a long name, e-mail or URL keeps the other columns in place.
+   */
+  fitContent?: boolean;
 } & ColumnWidthProps;
 
 export type TableConfig<ItemType, SortCriteria = never> = {
@@ -103,11 +109,12 @@ export function DataTable<ItemType, SortCriteria>({
     ? { sortBy: sortBy, sortOrder: sortOrder ?? SortOrder.Asc }
     : undefined;
 
-  // `min-w-0 overflow-hidden` on header and body wrappers clips cell content at the column
-  // boundary. `table-fixed` + `<colgroup>` constrain the column *layout* but allow unbroken
-  // values (long emails, URLs) to *visually* paint over the next column.
+  // The automatic table layout keeps a column at least as wide as the content of its cells, and the `<colgroup>` widths
+  // distribute the rest. A clipping column wraps its content in `w-0 min-w-full overflow-hidden`: the zero width keeps an
+  // unbroken value (long e-mail, URL) out of the column's minimum, the full minimum width stretches the wrapper to the
+  // column, and the hidden overflow stops the value at the boundary instead of painting over the next column.
   return (
-    <TableRoot className={cn("table-fixed", className)}>
+    <TableRoot className={className}>
       <colgroup>
         {config.columns.map((column) => {
           if (column.fixedWidth !== undefined) {
@@ -123,7 +130,7 @@ export function DataTable<ItemType, SortCriteria>({
           <TableRow className="hover:bg-transparent data-[state=selected]:bg-transparent">
             {config.columns.map((column) => (
               <TableHead key={column.id}>
-                <div className={cn("flex items-center gap-2", column.headerClassName)}>
+                <div className={cn("flex items-center gap-2", { "w-0 min-w-full": !column.fitContent }, column.headerClassName)}>
                   <div className="min-w-0 overflow-hidden">
                     {flexRender(column.header, {
                       column: { id: column.id, sortBy: column.sortBy },
@@ -150,11 +157,11 @@ export function DataTable<ItemType, SortCriteria>({
             {config.columns.map((column) => (
               <TableCell key={column.id} className={cn({ "p-0": config.rowLink })}>
                 {config.rowLink ? (
-                  <RowLink item={item} linkTo={config.rowLink} className={column.cellClassName}>
+                  <RowLink item={item} linkTo={config.rowLink} fitContent={column.fitContent} className={column.cellClassName}>
                     {column.cell(item)}
                   </RowLink>
                 ) : (
-                  <div className={cn("min-w-0 overflow-hidden", column.cellClassName)}>{column.cell(item)}</div>
+                  <div className={cn({ [clipToColumn]: !column.fitContent }, column.cellClassName)}>{column.cell(item)}</div>
                 )}
               </TableCell>
             ))}
@@ -166,11 +173,17 @@ export function DataTable<ItemType, SortCriteria>({
 }
 
 /**
+ * Classes of a wrapper that fills its column and clips what is wider; see the layout comment in {@link DataTable}.
+ */
+const clipToColumn = "w-0 min-w-full overflow-hidden";
+
+/**
  * Prop Types for the RowLink component
  */
 type RowLinkProps<ItemType> = React.PropsWithChildren<{
   item: ItemType;
   linkTo?: (item: ItemType) => string;
+  fitContent?: boolean;
   className?: string;
 }>;
 
@@ -184,11 +197,11 @@ function RowLink<ItemType>(props: RowLinkProps<ItemType>): React.ReactElement {
 
   const linkTo = props.linkTo(props.item);
 
-  // Inner wrapper carries the column-boundary clip (matches the non-link branch). `className`
-  // also stays on `<Link>` so caller overrides like `py-0` still reach the row padding.
+  // A clipping `<Link>` fills its column like the wrapper of the non-link branch, and the inner wrapper clips at the
+  // padding. `className` also stays on `<Link>` so caller overrides like `py-0` still reach the row padding.
   return (
-    <Link className={cn("flex min-h-14 w-full items-center px-4 py-1", props.className)} to={linkTo}>
-      <div className={cn("min-w-0 flex-1 overflow-hidden", props.className)}>{props.children}</div>
+    <Link className={cn("flex min-h-14 items-center px-4 py-1", props.fitContent ? "w-full" : clipToColumn, props.className)} to={linkTo}>
+      <div className={cn("flex-1", { "min-w-0 overflow-hidden": !props.fitContent }, props.className)}>{props.children}</div>
     </Link>
   );
 }

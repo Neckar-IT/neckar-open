@@ -23,9 +23,8 @@ kotlin {
         // breaks the Kotlin/Native link for consumers bringing their own Mordant.
         api(libs.clikt.core)
 
-        // The file system behind the `.env` lookup, on every target. `api`, because Path is part
-        // of the FileSystemAccess signature every consumer calls.
-        api(libs.kotlinx.io.core)
+        // The `.env` lookup, on every target; DotEnvSupport builds on it.
+        api(project(Projects.open.commons.envFile))
       }
     }
 

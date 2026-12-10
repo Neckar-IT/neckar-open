@@ -1,0 +1,18 @@
+kind: valueObject
+name: TaskAssignment
+displayName: { de: "Zuweisung einer Aufgabe", en: "Task Assignment" }
+purpose: >
+  Die eine Person, bei der eine Aufgabe liegt, mit Zeitpunkt und Benutzer der Zuweisung.
+
+properties:
+  - name: assignee
+    displayLabel: { de: "Zuständig" }
+    type: UserId
+    required: true
+    description: "Der Benutzer, dem die Aufgabe zugewiesen ist."
+
+  - name: assigned
+    displayLabel: { de: "Zugewiesen" }
+    type: TaskAction
+    required: true
+    description: "Zeitpunkt der Zuweisung und Benutzer, der zuweist."

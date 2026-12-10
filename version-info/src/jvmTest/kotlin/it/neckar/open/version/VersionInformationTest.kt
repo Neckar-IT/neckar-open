@@ -71,6 +71,27 @@ class VersionInformationTest {
   }
 
   @Test
+  fun testEmptyEnvironmentValueResolvesToUnknown() {
+    // docker compose sets APP_GIT_HASH= when the .env lacks the variable.
+    assertThat(gitPropertyOf(null, "")).isEqualTo(VersionInformation.UnknownValue)
+  }
+
+  @Test
+  fun testUnreplacedPlaceholderResolvesToUnknown() {
+    assertThat(gitPropertyOf(null, "\${APP_GIT_HASH}")).isEqualTo(VersionInformation.UnknownValue)
+  }
+
+  @Test
+  fun testSystemPropertyWinsOverTheEnvironmentValue() {
+    assertThat(gitPropertyOf("cafebabe000000000000000000000000000000ff", GitHash)).isEqualTo("cafebabe000000000000000000000000000000ff")
+  }
+
+  @Test
+  fun testEmptySystemPropertyFallsBackToTheEnvironmentValue() {
+    assertThat(gitPropertyOf("", GitHash)).isEqualTo(GitHash)
+  }
+
+  @Test
   fun testGitHashShortIsDerivedFromGitHash() {
     assertThat(VersionInformation.gitHashShort).isEqualTo(VersionInformation.gitHash.take(12))
   }

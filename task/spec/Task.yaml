@@ -1,0 +1,101 @@
+kind: entity
+name: Task
+displayName: { de: "Aufgabe", en: "Task" }
+purpose: >
+  Eine Arbeit, die ein Produkt höchstens einer Person zuweist: was zu tun ist, worauf sie sich bezieht,
+  bis wann sie fällig ist, bei wem sie liegt, und zu jeder Aktion daran Zeitpunkt und handelnden Benutzer.
+standalone: true
+description: >
+  Jedes Produkt der Neckar IT führt Aufgaben mit diesem Typ, statt eigene zu modellieren. Eine Aufgabe
+  gehört einem Mandanten; den Mandanten hält das Dokument in MongoDB, nicht die Aufgabe selbst.
+
+  Der Bezug auf andere Entities steht in references: eine Aufgabe zeigt auf eine Entity eines Produkts,
+  auf ein darin eingebettetes Objekt oder auf einen Lifecycle-State davon, etwa auf die
+  PvProjectConfiguration im Zustand Accepted oder auf deren gridAssessment im Zustand Requested.
+  Das Modul kennt die Entities der Produkte nicht; das Produkt prüft, dass Entity, Pfad und Zustand existieren.
+
+properties:
+  - name: title
+    displayLabel: { de: "Titel" }
+    type: TaskTitle
+    required: true
+    description: "Was zu tun ist."
+
+  - name: description
+    displayLabel: { de: "Beschreibung" }
+    type: String
+    required: false
+    description: "Freitext zur Aufgabe."
+
+  - name: references
+    displayLabel: { de: "Bezüge" }
+    type: TaskReference[]
+    cardinality: "0..*"
+    description: "Die Entities, eingebetteten Objekte und Lifecycle-States, auf die sich die Aufgabe bezieht."
+
+  - name: created
+    displayLabel: { de: "Erstellt" }
+    type: TaskAction
+    required: true
+    description: "Zeitpunkt und Benutzer des Anlegens."
+
+  - name: dueDate
+    displayLabel: { de: "Fällig am" }
+    type: LocalDate
+    required: false
+    description: "Der Tag, an dem die Aufgabe erledigt sein soll. Leer, solange keine Frist vereinbart ist."
+
+  - name: assignment
+    displayLabel: { de: "Zuweisung" }
+    type: TaskAssignment
+    required: false
+    description: >
+      Die eine Person, bei der die Aufgabe liegt, mit Zeitpunkt und Benutzer der Zuweisung. Eine neue Zuweisung
+      ersetzt die alte; frühere Zuweisungen führt die Aufgabe nicht.
+
+  - name: started
+    displayLabel: { de: "Begonnen" }
+    type: TaskAction
+    required: false
+    description: >
+      Zeitpunkt und Benutzer des Beginns der Arbeit. Leer, solange die Aufgabe nicht begonnen ist,
+      und bei einer Aufgabe, die ohne Beginn erledigt wurde. Ein Wiederöffnen behält den Wert.
+
+  - name: completed
+    displayLabel: { de: "Erledigt" }
+    type: TaskAction
+    required: false
+    description: "Zeitpunkt und Benutzer der Erledigung. Leer, solange die Aufgabe offen ist."
+
+  - name: reopened
+    displayLabel: { de: "Wieder geöffnet" }
+    type: TaskAction
+    required: false
+    description: >
+      Zeitpunkt und Benutzer des letzten Wiederöffnens. Leer bei einer Aufgabe, die nie wieder geöffnet wurde.
+      Eine spätere Erledigung behält den Wert.
+
+rules:
+  - id: title-length
+    rule: "Der Titel besteht nicht nur aus Leerraum und ist höchstens 200 Zeichen lang."
+  - id: assigned-after-creation
+    rule: "Eine Aufgabe wird frühestens zum Zeitpunkt ihrer Erstellung zugewiesen."
+  - id: completed-after-creation
+    rule: "Eine Aufgabe wird frühestens zum Zeitpunkt ihrer Erstellung erledigt."
+  - id: started-after-creation
+    rule: "Eine Aufgabe wird frühestens zum Zeitpunkt ihrer Erstellung begonnen."
+  - id: completed-after-start
+    rule: "Eine begonnene Aufgabe wird frühestens zum Zeitpunkt ihres Beginns erledigt."
+  - id: reopened-after-completion
+    rule: "Eine erledigte Aufgabe wird frühestens zum Zeitpunkt ihrer Erledigung wieder geöffnet."
+  - id: completed-after-reopening
+    rule: "Eine wieder geöffnete Aufgabe wird frühestens zum Zeitpunkt ihres Wiederöffnens erneut erledigt."
+  - id: started-once
+    rule: "Nur eine offene Aufgabe, die noch nicht begonnen ist, wird begonnen."
+  - id: completed-once
+    rule: "Eine erledigte Aufgabe wird nicht erneut erledigt, und nur eine erledigte Aufgabe wird wieder geöffnet."
+  - id: state
+    rule: >
+      Der Zustand folgt aus Erledigung, Beginn und Zuweisung, in dieser Reihenfolge: Eine erledigte Aufgabe ist „Erledigt“,
+      eine begonnene „In Arbeit“, eine zugewiesene „Zugewiesen“, jede andere „Offen“. Eine wieder geöffnete, vorher
+      begonnene Aufgabe ist deshalb „In Arbeit“.

@@ -49,6 +49,7 @@ kotlin {
         api(project(Projects.open.commons.multiTenancy))
 
         api(project(Projects.open.versionInfo))
+        api(project(Projects.open.commons.git))
         api(project(Projects.open.rest.modelHealth))
         api(project(Projects.open.rest.modelPaging))
       }

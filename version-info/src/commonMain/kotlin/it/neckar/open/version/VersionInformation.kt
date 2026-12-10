@@ -27,6 +27,7 @@
  */
 package it.neckar.open.version
 
+import it.neckar.open.git.GitHash
 import kotlin.time.Instant
 
 /**
@@ -77,8 +78,8 @@ object VersionInformation {
    * The git hash of the current commit — null when unresolved ([UnknownValue]),
    * e.g. in local development where no deploy metadata is injected.
    */
-  val gitHashOrNull: String?
-    get() = gitHash.takeUnless { it == UnknownValue }
+  val gitHashOrNull: GitHash?
+    get() = gitHash.takeUnless { it == UnknownValue }?.let { GitHash(it) }
 
   /**
    * The short git hash of the current commit — derived from [gitHash] (single source, no drift).
@@ -233,6 +234,14 @@ internal fun formatCommitDateAndShortHash(commitDateTime: String, gitHashShort: 
   }
 
   return "${commitDate ?: VersionInformation.UnknownValue} - ${hash ?: VersionInformation.UnknownValue}"
+}
+
+/**
+ * Null for an empty string (envsubst or compose ran without the variable) and for an unreplaced `${…}` placeholder (a file served
+ * without the injecting entrypoint): both mean the deploy injected nothing.
+ */
+internal fun injectedValueOrNull(value: String?): String? {
+  return value?.takeUnless { it.isEmpty() || it.startsWith("\${") }
 }
 
 /** The deploy-injected value of [property], else [VersionInformation.UnknownValue]; each platform names its sources. */

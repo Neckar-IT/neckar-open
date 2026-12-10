@@ -71,7 +71,7 @@ class ExampleService(
   portOverride: Port? = null,
 ) : KtorService {
   /**
-   * Usually declared in `buildSrc/src/main/kotlin/it.neckar.projects...` and copied into the project using the `ProjectConfigurationPlugin`.
+   * Usually declared in the descriptors project of the product.
    */
   override val serviceDescriptor: ServiceDescriptor = object : ServiceDescriptor {
     override val serviceName: ServiceName = ServiceName("Example Service")

@@ -61,6 +61,7 @@ class NeckarRulesProvider : RuleSetProvider {
       ::JsonFromJsonFormat,
       ::MessagingMustNotReferenceDomain,
       ::MessagingMustNotReferenceEntity,
+      ::MigratorCarriesMigrationMarker,
       ::WireNameRequiresMarker,
       ::MissingClientSessionRule,
       ::MonotonicTimeSourceViaProvider,

@@ -37,7 +37,7 @@ import it.neckar.projects.common.ServiceDescriptor
 import org.junit.jupiter.api.Test
 
 /**
- * [ApiReference.ScalarRoute] lives in `build-logic/descriptors`, out of reach of [OpenApiEndpoints],
+ * [ApiReference.ScalarRoute] lives in `internal/open/commons/descriptors`, out of reach of [OpenApiEndpoints],
  * which installs the route. The landing page links what the descriptor states, so a route changed
  * in [OpenApiEndpoints] alone puts a 404 behind every API entry.
  */

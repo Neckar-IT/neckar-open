@@ -58,7 +58,7 @@ private fun findAppGitInfoValue(propertyKey: String): String? {
     return null
   }
   val value: String = injectedString(appGitInfo[propertyKey], "globalThis.__APP_GIT_INFO__.$propertyKey") ?: return null
-  return sanitizeInjectedValue(value)
+  return injectedValueOrNull(value)
 }
 
 /**
@@ -70,14 +70,6 @@ private fun injectedString(raw: dynamic, place: String): String? {
     return null
   }
   return raw as? String ?: error("$place holds ${jsTypeOf(raw)} instead of a string")
-}
-
-/**
- * Treats an empty string (envsubst ran without the env var) and an unreplaced `${…}` placeholder
- * (HTML served without the injecting entrypoint, e.g. local webpack dev server) as absent.
- */
-private fun sanitizeInjectedValue(value: String): String? {
-  return if (value.isEmpty() || value.startsWith("\${")) null else value
 }
 
 /**
@@ -100,7 +92,7 @@ private fun findMetaContent(metaName: String): String? {
   }
 
   val content: String = injectedString(metaElement.getAttribute("content"), "<meta name=\"$metaName\">") ?: return null
-  return sanitizeInjectedValue(content)
+  return injectedValueOrNull(content)
 }
 
 /** A browser bundle carries no artifact key. */

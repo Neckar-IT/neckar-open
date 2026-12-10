@@ -29,15 +29,20 @@ package it.neckar.open.version
 
 import java.util.Properties
 
-/** The system property (a run task overrides it), else the environment variable of a compose file, else [VersionInformation.UnknownValue]. */
+/** The system property (a run task overrides it), else the environment variable of a compose file; see [gitPropertyOf]. */
 internal actual fun resolveGitProperty(property: GitProperty): String {
-  return System.getProperty(property.systemProperty)
-    ?: System.getenv(property.envVar)
+  return gitPropertyOf(System.getProperty(property.systemProperty), System.getenv(property.envVar))
+}
+
+/** [systemPropertyValue] before [environmentValue], skipping an empty value and a `${…}` placeholder, else [VersionInformation.UnknownValue]. */
+internal fun gitPropertyOf(systemPropertyValue: String?, environmentValue: String?): String {
+  return injectedValueOrNull(systemPropertyValue)
+    ?: injectedValueOrNull(environmentValue)
     ?: VersionInformation.UnknownValue
 }
 
 internal actual fun resolveImageDigest(): String? {
-  return System.getenv(VersionInformation.ImageDigestEnvVar)?.takeUnless { it.isEmpty() || it.startsWith("\${") }
+  return injectedValueOrNull(System.getenv(VersionInformation.ImageDigestEnvVar))
 }
 
 internal actual fun resolveArtifactKey(): String? {
