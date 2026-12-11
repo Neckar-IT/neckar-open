@@ -36,6 +36,7 @@ import kotlinx.coroutines.test.*
 import kotlinx.serialization.Serializable
 import kotlin.test.Ignore
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.seconds
 
 /**
  *
@@ -44,7 +45,7 @@ import kotlin.test.Test
 class SimpleJsKtorClientTest {
   @Test
   fun testIt() = runTest {
-    val client: HttpClient = createHttpClient("test-client") {
+    val client: HttpClient = createHttpClient("test-client", requestTimeout = 5.seconds) {
       expectSuccess = false
     }
 

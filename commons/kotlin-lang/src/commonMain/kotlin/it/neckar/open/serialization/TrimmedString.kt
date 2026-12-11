@@ -29,6 +29,7 @@
 
 package it.neckar.open.serialization
 
+import it.neckar.open.kotlin.lang.ValueClassString
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -110,5 +111,22 @@ object TrimmedStringOrNullSerializer : KSerializer<String?> {
     }
     val trimmed = decoder.decodeString().trim()
     return trimmed.ifEmpty { null }
+  }
+}
+
+/**
+ * Serializer for a free-text [ValueClassString] in a REST request DTO: trims on decode, so the `init` check run by [create] sees the trimmed value.
+ * [descriptor] is the one of the value class, so OpenAPI and TypeScript types stay the same.
+ */
+abstract class TrimmedValueClassStringSerializer<T : ValueClassString>(
+  override val descriptor: SerialDescriptor,
+  private val create: (String) -> T,
+) : KSerializer<T> {
+  override fun serialize(encoder: Encoder, value: T) {
+    encoder.encodeString(value.value)
+  }
+
+  override fun deserialize(decoder: Decoder): T {
+    return create(decoder.decodeString().trim())
   }
 }

@@ -94,8 +94,8 @@ rules:
     rule: "Nur eine offene Aufgabe, die noch nicht begonnen ist, wird begonnen."
   - id: completed-once
     rule: "Eine erledigte Aufgabe wird nicht erneut erledigt, und nur eine erledigte Aufgabe wird wieder geöffnet."
-  - id: state
+  - id: status
     rule: >
-      Der Zustand folgt aus Erledigung, Beginn und Zuweisung, in dieser Reihenfolge: Eine erledigte Aufgabe ist „Erledigt“,
+      Der Status folgt aus Erledigung, Beginn und Zuweisung, in dieser Reihenfolge: Eine erledigte Aufgabe ist „Erledigt“,
       eine begonnene „In Arbeit“, eine zugewiesene „Zugewiesen“, jede andere „Offen“. Eine wieder geöffnete, vorher
       begonnene Aufgabe ist deshalb „In Arbeit“.

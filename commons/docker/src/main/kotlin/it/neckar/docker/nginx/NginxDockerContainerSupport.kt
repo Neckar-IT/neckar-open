@@ -88,7 +88,7 @@ class NginxDockerContainerSupport(
     val url = getExternalUrl()
     logger.info("Waiting for nginx to be ready at <$url>")
 
-    createHttpClient("nginxAvailabilityChecker").use { httpClient ->
+    createHttpClient("nginxAvailabilityChecker", requestTimeout = 5.seconds).use { httpClient ->
       withContext(Dispatchers.IO) {
         val deadline = monotonicTimeSource.markNow() + ReadyTimeout
         var attempts = 0

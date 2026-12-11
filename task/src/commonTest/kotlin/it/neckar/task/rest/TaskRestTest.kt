@@ -34,7 +34,8 @@ import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.task.Task
 import it.neckar.task.TaskAction
 import it.neckar.task.TaskExample
-import it.neckar.task.TaskState
+import it.neckar.task.TaskStatus
+import it.neckar.task.TaskTitle
 import it.neckar.task.rest.messages.AssignTaskRequest
 import it.neckar.task.rest.messages.AssignTaskRequestExample
 import it.neckar.task.rest.messages.CompleteTaskRequest
@@ -72,9 +73,16 @@ class TaskRestTest {
   }
 
   @Test
-  fun `a task request and a task state keep their wire names`() {
+  fun `a task request and a task status keep their wire names`() {
     assertThat(JsonFormat.Wire.encodeToString(StartTaskRequest.serializer(), StartTaskRequestExample.CheckStatics)).isEqualTo("""{"baseVersion":1}""")
-    assertThat(JsonFormat.Wire.encodeToString(TaskState.serializer(), TaskState.InProgress)).isEqualTo("\"InProgress\"")
+    assertThat(JsonFormat.Wire.encodeToString(TaskStatus.serializer(), TaskStatus.InProgress)).isEqualTo("\"InProgress\"")
+  }
+
+  @Test
+  fun `the title of a new task arrives trimmed`() {
+    val json: String = JsonFormat.Wire.encodeToString(CreateTaskRequest.serializer(), CreateTaskRequestExample.CheckStatics.copy(title = TaskTitle("  Statik prüfen  ")))
+
+    assertThat(JsonFormat.Wire.decodeFromString(CreateTaskRequest.serializer(), json).title).isEqualTo(TaskTitle("Statik prüfen"))
   }
 
   @Test
@@ -85,15 +93,15 @@ class TaskRestTest {
   }
 
   @Test
-  fun `views resolve the display name of every acting user and carry the state`() {
+  fun `views resolve the display name of every acting user and carry the status`() {
     val view: TaskView = TaskViewExample.CheckStatics
 
-    assertThat(view.state).isEqualTo(TaskState.Assigned)
+    assertThat(view.status).isEqualTo(TaskStatus.Assigned)
     assertThat(view.created).isEqualTo(TaskActionView(TaskExample.CheckStatics.created.at, TaskUserViewExample.ProjectLead))
     assertThat(view.assignment?.assignee).isEqualTo(TaskUserViewExample.Planner)
     assertThat(view.assignment?.assigned?.by).isEqualTo(TaskUserViewExample.ProjectLead)
     assertThat(TaskTableEntryExample.CheckStatics.assignee?.displayName).isEqualTo("Anna Planer")
-    assertThat(TaskTableEntryExample.CheckStatics.state).isEqualTo(TaskState.Assigned)
+    assertThat(TaskTableEntryExample.CheckStatics.status).isEqualTo(TaskStatus.Assigned)
     assertThat(TaskTableEntryExample.CheckStatics.created.by).isEqualTo(TaskUserViewExample.ProjectLead)
   }
 

@@ -21,7 +21,8 @@ tasks.named("pnpmRunBuild") {
   dependsOn(Projects.open.authRestApi.openapiSpecTask)
   dependsOn(Projects.open.businessDomain.openapiSpecTask)
   dependsOn(Projects.open.customer.openapiSpecTask)
-  // `openapi-merge.sh` joins all four specs before Orval runs, so all four are inputs. The Orval
+  dependsOn(Projects.open.task.openapiSpecTask)
+  // `openapi-merge.sh` joins every spec listed here before Orval runs, so each is an input. The Orval
   // frontends reach these types through this package's `dist` — a chain that only carries if this
   // package itself is invalidated.
   declaresOrvalCodegen(
@@ -29,5 +30,6 @@ tasks.named("pnpmRunBuild") {
     Projects.open.authRestApi.path.path,
     Projects.open.businessDomain.path.path,
     Projects.open.customer.path.path,
+    Projects.open.task.path.path,
   )
 }

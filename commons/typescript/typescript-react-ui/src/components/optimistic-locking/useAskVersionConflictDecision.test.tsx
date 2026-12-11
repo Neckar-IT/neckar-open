@@ -8,7 +8,7 @@ import userEvent from "@testing-library/user-event";
 import { createStore, Provider } from "jotai";
 import { describe, expect, it } from "vitest";
 import { DialogRegistry } from "../overlays/entity-dialog";
-import { useAskVersionConflictDecision } from "./useAskVersionConflictDecision";
+import { useAskVersionConflictDecision, type VersionConflictQuestion } from "./useAskVersionConflictDecision";
 import type { VersionConflictDecision } from "./VersionConflictDialog";
 
 /**
@@ -18,7 +18,7 @@ import type { VersionConflictDecision } from "./VersionConflictDialog";
  * clicked decision.
  */
 
-function renderPrompt(): () => Promise<VersionConflictDecision> {
+function renderPrompt(): (question: VersionConflictQuestion) => Promise<VersionConflictDecision> {
   const store = createStore();
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <I18nProvider>
@@ -36,7 +36,7 @@ describe("useAskVersionConflictDecision", () => {
 
     let decision: Promise<VersionConflictDecision> = Promise.resolve("Cancel");
     act(() => {
-      decision = ask();
+      decision = ask({});
     });
     await user.click(await screen.findByRole("button", { name: "Save anyway" }));
 
@@ -50,7 +50,7 @@ describe("useAskVersionConflictDecision", () => {
 
     let decision: Promise<VersionConflictDecision> = Promise.resolve("SaveAnyway");
     act(() => {
-      decision = ask();
+      decision = ask({});
     });
     await screen.findByRole("button", { name: "Save anyway" });
     await user.keyboard("{Escape}");

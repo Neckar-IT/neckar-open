@@ -39,7 +39,7 @@ function httpError(status: number): AxiosError {
     statusText: "",
     data: {},
     headers: {},
-    config: { headers: new AxiosHeaders() },
+    config: { url: "/me", headers: new AxiosHeaders() },
   });
 }
 

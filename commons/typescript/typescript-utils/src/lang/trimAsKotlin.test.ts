@@ -18,6 +18,10 @@ describe("trimAsKotlin", () => {
     expect(trimAsKotlin("\u001f \u001c")).toBe("");
   });
 
+  it("strips U+FEFF, which Kotlin keeps, so the form is never stricter", () => {
+    expect(trimAsKotlin("\uFEFF4111\uFEFF")).toBe("4111");
+  });
+
   it("keeps U+001B, which Kotlin's trim keeps as well", () => {
     expect(trimAsKotlin("\u001b4111\u001b")).toBe("\u001b4111\u001b");
   });

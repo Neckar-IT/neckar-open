@@ -59,6 +59,7 @@ const BARREL_GROUPS: ReadonlyArray<{ dir: string }> = [
   { dir: "entities" },
   { dir: "optimistic-locking" },
   { dir: "quote" },
+  { dir: "task" },
 ];
 
 /**

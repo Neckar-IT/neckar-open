@@ -1,18 +1,11 @@
-import { resetQueriesExceptPrevented, useQueryClient } from "@neckar-hub/typescript-react-query";
 import { SaveIcon } from "lucide-react";
 import { useRef } from "react";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
 import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
 import type { Action } from "../../actions/Action";
 import { toast, withActionFailedToast } from "../../feedback";
-import { useAskVersionConflictDecision } from "../../optimistic-locking/useAskVersionConflictDecision";
+import { useResolveVersionConflict, type VersionConflictResponse } from "../../optimistic-locking/useResolveVersionConflict";
 import { useInvalidFormSubmitHandler } from "../form/useInvalidFormSubmitHandler";
-
-interface VersionConflictResponse {
-  type: "bad/VersionConflict";
-  baseVersion: number | null;
-  actualVersion: number;
-}
 
 /** The answer of an upsert endpoint, discriminated by `type`; `good` carries the saved record in `data`. */
 export type UpsertResponse = { type: string };
@@ -75,8 +68,7 @@ export function useUpsertAction<TValues extends FieldValues, TRequest, TResponse
   const mapServerErrors = options.mapServerErrors as ((response: OtherBadResponse<TResponse>) => void) | undefined;
   const { t } = useEmbeddedTranslation();
   const onInvalidSubmit = useInvalidFormSubmitHandler<TValues>();
-  const askVersionConflictDecision = useAskVersionConflictDecision();
-  const queryClient = useQueryClient();
+  const resolveVersionConflict = useResolveVersionConflict();
   // Taken when the form loads and moved only by this form's own saves: a refetch on window focus
   // would otherwise pair a newer version with values built on the old one.
   const versionToSend = useRef<number | null>(mode === "new" ? null : (currentVersion ?? null));
@@ -89,22 +81,14 @@ export function useUpsertAction<TValues extends FieldValues, TRequest, TResponse
       toast.error(messages.alreadyCreated);
       return;
     }
-    const decision = await askVersionConflictDecision();
-    switch (decision) {
-      case "Cancel":
-        // The version stays, so the next save meets the same conflict and asks again.
-        return;
-      case "Reload":
-        void resetQueriesExceptPrevented(queryClient);
-        return;
-      case "SaveAnyway":
-        versionToSend.current = response.actualVersion;
+    // On `Cancel` the version stays, so the next save meets the same conflict and asks again.
+    await resolveVersionConflict(response, {
+      writeAgain: async (actualVersion) => {
+        versionToSend.current = actualVersion;
         // Awaited, so the surrounding handleSubmit keeps isSubmitting set until the retry is done.
         await submit(values);
-        return;
-      default:
-        throw new Error(`Unexpected value in Switch Statement: decision`);
-    }
+      },
+    });
   };
 
   const handleResponse = async (response: TResponse, values: TValues): Promise<void> => {

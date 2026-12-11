@@ -27,11 +27,15 @@
  */
 package it.neckar.open.serialization
 
+import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
+import it.neckar.open.kotlin.lang.ValueClassString
 import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.Serializable
+import kotlin.jvm.JvmInline
 import org.junit.jupiter.api.Test
 
 class TrimmedStringTest {
@@ -106,4 +110,40 @@ class TrimmedStringTest {
     val encoded = JsonFormat.Wire.encodeToString(NullableHolder.serializer(), NullableHolder("Anna"))
     assertThat(encoded).isEqualTo("""{"value":"Anna"}""")
   }
+
+  @Test
+  fun `trimmed value class runs its init check on the trimmed value`() {
+    val decoded = JsonFormat.Wire.decodeFromString<ShortNameHolder>("""{"value":"  Anna  "}""")
+    assertThat(decoded.value).isEqualTo(ShortName("Anna"))
+  }
+
+  @Test
+  fun `trimmed value class rejects a value that is blank after trim`() {
+    assertFailure { JsonFormat.Wire.decodeFromString<ShortNameHolder>("""{"value":"   "}""") }.isInstanceOf(IllegalArgumentException::class)
+  }
+
+  @Test
+  fun `encode of a trimmed value class writes its value`() {
+    val encoded = JsonFormat.Wire.encodeToString(ShortNameHolder.serializer(), ShortNameHolder(ShortName("Anna")))
+    assertThat(encoded).isEqualTo("""{"value":"Anna"}""")
+  }
+
+  @Test
+  fun `trimmed value class keeps the descriptor of the value class`() {
+    assertThat(ShortNameHolder.serializer().descriptor.getElementDescriptor(0)).isEqualTo(ShortName.serializer().descriptor)
+  }
+
+  @Serializable
+  @JvmInline
+  private value class ShortName(override val value: String) : ValueClassString {
+    init {
+      require(value.isNotBlank()) { "Name must not be blank" }
+      require(value.length <= 4) { "Name has ${value.length} characters, at most 4 are allowed" }
+    }
+  }
+
+  private object TrimmedShortNameSerializer : TrimmedValueClassStringSerializer<ShortName>(ShortName.serializer().descriptor, ::ShortName)
+
+  @Serializable
+  private data class ShortNameHolder(@Serializable(with = TrimmedShortNameSerializer::class) val value: ShortName)
 }

@@ -27,48 +27,61 @@
  */
 package it.neckar.ktor.client
 
-import io.ktor.client.*
-import io.ktor.client.engine.*
-import io.ktor.client.plugins.contentnegotiation.*
-import io.ktor.client.plugins.logging.*
-import io.ktor.serialization.kotlinx.json.*
+import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.engine.HttpClientEngineConfig
+import io.ktor.client.engine.HttpClientEngineFactory
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.serialization.kotlinx.json.json
 import it.neckar.logging.LoggerFactory
 import it.neckar.logging.debug
+import kotlin.time.Duration
 
 /**
  * Creates a http client.
  *
  * ATTENTION: Sets expectSuccess to true
+ *
+ * [requestTimeout] bounds connect, socket and the whole request; a caller's own `install(HttpTimeout)` in [config] overrides it.
  */
-fun createHttpClient(engine: HttpClientEngine?, clientName: String, config: HttpClientConfig<*>.() -> Unit = {}): HttpClient {
+fun createHttpClient(engine: HttpClientEngine?, clientName: String, requestTimeout: Duration, config: HttpClientConfig<*>.() -> Unit = {}): HttpClient {
   //A caller that has no engine of its own passes null: the engine then comes off the classpath.
   if (engine == null) {
-    return createHttpClient(clientName, config)
+    return createHttpClient(clientName, requestTimeout, config)
   }
 
   return HttpClient(engine) {
-    defaultConfig(clientName, config)
+    defaultConfig(clientName, requestTimeout, config)
   }
 }
 
-fun <T : HttpClientEngineConfig> createHttpClient(engine: HttpClientEngineFactory<T>, clientName: String, configBlock: HttpClientConfig<T>.() -> Unit = {}): HttpClient {
+fun <T : HttpClientEngineConfig> createHttpClient(engine: HttpClientEngineFactory<T>, clientName: String, requestTimeout: Duration, configBlock: HttpClientConfig<T>.() -> Unit = {}): HttpClient {
   return HttpClient(engine) {
-    defaultConfig(clientName, configBlock)
+    defaultConfig(clientName, requestTimeout, configBlock)
   }
 }
 
 /**
  * Default configuration that is called for every client
  */
-private fun <T : HttpClientEngineConfig> HttpClientConfig<T>.defaultConfig(clientName: String, config: HttpClientConfig<T>.() -> Unit) {
+private fun <T : HttpClientEngineConfig> HttpClientConfig<T>.defaultConfig(clientName: String, requestTimeout: Duration, config: HttpClientConfig<T>.() -> Unit) {
   //Call expect success first to allow overriding in the config block
   expectSuccess = true
 
+  //Installed before config(): Ktor chains the blocks of a repeated install, so the caller's HttpTimeout values win.
+  install(HttpTimeout) {
+    requestTimeoutMillis = requestTimeout.inWholeMilliseconds
+    connectTimeoutMillis = requestTimeout.inWholeMilliseconds
+    socketTimeoutMillis = requestTimeout.inWholeMilliseconds
+  }
+
   config()
 
-  //Apply default plugins.
-  //Plugins are only applied once, the second time they are ignored
-
+  //Installed after config(): the chained block runs last and adds the defaults to the caller's configuration.
   install(ContentNegotiation) {
     json()
   }
@@ -89,9 +102,9 @@ private fun <T : HttpClientEngineConfig> HttpClientConfig<T>.defaultConfig(clien
  *
  * See `setupTestClient` for setting up a client for tests.
  */
-fun createHttpClient(clientName: String, config: HttpClientConfig<*>.() -> Unit = {}): HttpClient {
+fun createHttpClient(clientName: String, requestTimeout: Duration, config: HttpClientConfig<*>.() -> Unit = {}): HttpClient {
   //No engine is handed over: Ktor picks the one on the classpath, and jvmMain's HttpClientJvm.FACTORY is private.
   return HttpClient {
-    defaultConfig(clientName, config)
+    defaultConfig(clientName, requestTimeout, config)
   }
 }

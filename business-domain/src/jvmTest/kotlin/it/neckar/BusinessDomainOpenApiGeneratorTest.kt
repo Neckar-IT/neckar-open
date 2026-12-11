@@ -75,7 +75,7 @@ import kotlin.reflect.KClass
  * here at all; a product registers the instantiation its article type uses, and for the pattern
  * service that happens transitively through the routes carrying them.
  *
- * See `internal/patterns/docs/kotlin/openapi-generation.md` for the other three specs this one is
+ * See `internal/patterns/docs/kotlin/openapi-generation.md` for the other specs this one is
  * merged with and for the step that joins them.
  */
 class BusinessDomainOpenApiGeneratorTest {

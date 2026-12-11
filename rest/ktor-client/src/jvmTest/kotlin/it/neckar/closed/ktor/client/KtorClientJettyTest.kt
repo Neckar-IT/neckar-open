@@ -35,6 +35,7 @@ import it.neckar.ktor.client.createHttpClient
 import org.eclipse.jetty.util.ssl.SslContextFactory
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Does *NOT* work with Java 8
@@ -43,7 +44,7 @@ import org.junit.jupiter.api.Test
 class KtorClientJettyTest {
   @Test
   suspend fun testPocJetty() {
-    val client = createHttpClient(Jetty, "test") {
+    val client = createHttpClient(Jetty, "test", requestTimeout = 5.seconds) {
       engine {
         configureClient {
           sslContextFactory = SslContextFactory.Client()

@@ -37,6 +37,7 @@ import it.neckar.open.http.Url
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
 import java.net.ConnectException
+import kotlin.time.Duration.Companion.seconds
 
 /**
  *
@@ -44,7 +45,7 @@ import java.net.ConnectException
 class AdvancedClientTest {
   @Test
   suspend fun testAdvancedClient() {
-    val client = createHttpClient(MockEngine { throw ConnectException("Could not connect") }, "test-client") {}
+    val client = createHttpClient(MockEngine { throw ConnectException("Could not connect") }, "test-client", requestTimeout = 5.seconds) {}
 
     val urlChain = UrlChain(
       listOf(

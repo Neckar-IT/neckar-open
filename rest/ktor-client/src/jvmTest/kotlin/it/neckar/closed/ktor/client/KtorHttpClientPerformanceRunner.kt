@@ -43,6 +43,7 @@ import it.neckar.open.kotlin.lang.fastFor
 import kotlinx.coroutines.*
 import org.slf4j.event.Level
 import kotlin.system.measureTimeMillis
+import kotlin.time.Duration.Companion.seconds
 
 fun main(): Unit = runBlocking {
   LogbackConfigurer.setLoggerLevel("io.ktor.client", Level.INFO)
@@ -111,7 +112,7 @@ internal fun printResult(result: MyResult) {
 }
 
 private suspend fun <T : HttpClientEngineConfig> runTestConnections(url: String, engine: HttpClientEngineFactory<T>, config: HttpClientConfig<out T>.() -> Unit = {}): MyResult {
-  val client = createHttpClient(engine, "test", config)
+  val client = createHttpClient(engine, "test", requestTimeout = 5.seconds, config)
   //assertThat(client.engine::class.qualifiedName.orEmpty()).contains("Apache")
 
   val count = 50

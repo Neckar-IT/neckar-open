@@ -53,6 +53,14 @@
       "import": "./dist/src/components/conditions-timeline/conditionsTimelineTestSupport.js",
       "types": "./dist/src/components/conditions-timeline/conditionsTimelineTestSupport.d.ts"
     },
+    "./task": {
+      "import": "./dist/src/components/task/index.js",
+      "types": "./dist/src/components/task/index.d.ts"
+    },
+    "./task-test-support": {
+      "import": "./dist/src/components/task/taskTestSupport.js",
+      "types": "./dist/src/components/task/taskTestSupport.d.ts"
+    },
     "./quote": {
       "import": "./dist/src/components/quote/index.js",
       "types": "./dist/src/components/quote/index.d.ts"

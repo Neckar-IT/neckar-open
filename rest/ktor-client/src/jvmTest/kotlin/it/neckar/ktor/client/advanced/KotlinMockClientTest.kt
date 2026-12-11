@@ -36,6 +36,7 @@ import io.ktor.client.statement.*
 import it.neckar.ktor.client.bodyAsTextSuccess
 import it.neckar.ktor.client.createHttpClient
 import org.junit.jupiter.api.Test
+import kotlin.time.Duration.Companion.seconds
 
 /**
  *
@@ -48,7 +49,7 @@ class KotlinMockClientTest {
     }
     val engine = MockEngine(handler)
 
-    val client = createHttpClient(engine, "test-client") {
+    val client = createHttpClient(engine, "test-client", requestTimeout = 5.seconds) {
     }
 
     val response = client.get("does-not-matter-at-all")

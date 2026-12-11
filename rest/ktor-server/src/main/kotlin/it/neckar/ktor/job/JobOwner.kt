@@ -25,19 +25,18 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package it.neckar.docker
+package it.neckar.ktor.job
+
+import it.neckar.ktor.jwt.ServiceAccountClientId
+import it.neckar.open.tenancy.Tenant
 
 /**
- * Represents a container id (64 characters long)
+ * The caller who started a job; no other caller reads it (ADL 0216).
  */
-@JvmInline
-value class ContainerId(val value: String) {
-  init {
-    require(value.isNotBlank()) { "Container id must not be blank" }
-    require(value.length == 64) { "Container id must be 64 characters long but was <$value>" }
-  }
+sealed interface JobOwner {
+  /** A person, registered as [userId] in [tenantId]. */
+  data class User(val tenantId: Tenant.Id, val userId: it.neckar.user.User.Id) : JobOwner
 
-  override fun toString(): String {
-    return value
-  }
+  /** Another service, identified by the Keycloak client of its service account. */
+  data class ServiceAccount(val clientId: ServiceAccountClientId) : JobOwner
 }

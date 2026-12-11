@@ -2,7 +2,7 @@
 
 Every directory directly under `src/components` is a functional category (`inputs`, `filters`, `forms`, `data-display`,
 `feedback`, `navigation`, `layout`, `overlays`, `actions`, `media`, `text`, `quantities`) or a domain export
-(`entities`, `draft-confirmed`, `price-timeline`, `value-timeline`, `conditions-timeline`, `optimistic-locking`, `quote`,
+(`entities`, `draft-confirmed`, `price-timeline`, `value-timeline`, `conditions-timeline`, `optimistic-locking`, `quote`, `task`,
 `pages`). The table of categories is in the [README](../../README.md#structure).
 
 ## primitives

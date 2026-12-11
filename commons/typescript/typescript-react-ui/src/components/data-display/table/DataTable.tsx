@@ -19,7 +19,7 @@ export interface HeaderContext<SortCriteria = unknown> {
 /**
  * By default the table will distribute the columns evenly (relativeWidth = 1).
  * You have two options to customize the column widths:
- * 1. fixedWidth: Specify a fixed width (as absolute CSS value, e.g., "100px", "20%") for the column. This will make the column take up exactly that much space.
+ * 1. fixedWidth: Specify a fixed width as absolute CSS length, e.g. "100px". The column takes up exactly that much space.
  * 2. relativeWidth: The column's share of the width left after the fixed columns.
  */
 type ColumnWidthProps =
@@ -113,6 +113,8 @@ export function DataTable<ItemType, SortCriteria>({
   // distribute the rest. A clipping column wraps its content in `w-0 min-w-full overflow-hidden`: the zero width keeps an
   // unbroken value (long e-mail, URL) out of the column's minimum, the full minimum width stretches the wrapper to the
   // column, and the hidden overflow stops the value at the boundary instead of painting over the next column.
+  // The automatic layout lets percentage columns take a fixed column's width down to its content; the zero-width wrapper
+  // has no content width, so every cell of a fixed column sets its width as `min-width`.
   return (
     <TableRoot className={className}>
       <colgroup>
@@ -129,7 +131,7 @@ export function DataTable<ItemType, SortCriteria>({
         <TableHeader>
           <TableRow className="hover:bg-transparent data-[state=selected]:bg-transparent">
             {config.columns.map((column) => (
-              <TableHead key={column.id}>
+              <TableHead key={column.id} style={fixedColumnStyle(column)}>
                 <div className={cn("flex items-center gap-2", { "w-0 min-w-full": !column.fitContent }, column.headerClassName)}>
                   <div className="min-w-0 overflow-hidden">
                     {flexRender(column.header, {
@@ -155,7 +157,7 @@ export function DataTable<ItemType, SortCriteria>({
         {data.map((item, index) => (
           <TableRow key={resolveRowKey(item, index)} data-row-index={index} className={config.rowClassName?.(item, index)}>
             {config.columns.map((column) => (
-              <TableCell key={column.id} className={cn({ "p-0": config.rowLink })}>
+              <TableCell key={column.id} className={cn({ "p-0": config.rowLink })} style={fixedColumnStyle(column)}>
                 {config.rowLink ? (
                   <RowLink item={item} linkTo={config.rowLink} fitContent={column.fitContent} className={column.cellClassName}>
                     {column.cell(item)}
@@ -176,6 +178,10 @@ export function DataTable<ItemType, SortCriteria>({
  * Classes of a wrapper that fills its column and clips what is wider; see the layout comment in {@link DataTable}.
  */
 const clipToColumn = "w-0 min-w-full overflow-hidden";
+
+function fixedColumnStyle(column: ColumnWidthProps): React.CSSProperties | undefined {
+  return column.fixedWidth === undefined ? undefined : { minWidth: column.fixedWidth };
+}
 
 /**
  * Prop Types for the RowLink component

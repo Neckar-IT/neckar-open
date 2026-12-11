@@ -1,4 +1,4 @@
-export { useAskVersionConflictDecision } from "./useAskVersionConflictDecision";
+export { useAskVersionConflictDecision, type VersionConflictQuestion } from "./useAskVersionConflictDecision";
 export {
   type VersionConflictDecision,
   VersionConflictDialog,

@@ -429,3 +429,27 @@ Barrel modules of one business domain that export several related symbols under 
 | --- | --- |
 | `FlatQuoteTable` | A quote as the rows of a bill: one row per section and per item, numbered by its place in the tree, the sum block below the table. |
 | `QuoteSumsBlock` | The sum block below a quote: the subtotal and the discount when there is one, then net, the tax per rate with the net amount it applies to, and gross — so a reader can recalculate the gross from the block itself. |
+
+### `@neckar-hub/typescript-react-ui/task`
+
+| Export | Description |
+| --- | --- |
+| `formatTaskReference` | The line form of `TaskReference.toString()` in Kotlin, such as `PvProject/4f1c…/workflowSteps[Statics]#status=Accepted`. |
+| `TaskActionTime` | The time of an action on a task, such as `19.10.2026, 10:30`. |
+| `TaskAssignee` | The assignee of a task, such as `Anna Planer`, or "Nicht zugewiesen" for a task nobody took yet. |
+| `taskCreateDefaultValues` | The empty form "Neue Aufgabe"; its blank title keeps an untouched form from being sent. |
+| `TaskCreatedOn` | The day a task was created, in the time zone of the browser, such as `19.10.2026`. |
+| `TaskCreateFormFields` | The fields of the form "Neue Aufgabe": title, description, due date and optionally the assignee. |
+| `taskCreateRequestSchema` | The validation of the form "Neue Aufgabe"; the page that opens the form sets the references. |
+| `TaskDescription` | The description of a task with its line breaks; a task without description renders as `NoValue`. |
+| `TaskDetails` | A task with title, "Bearbeiten", the next step, status, assignee as "Zuweisen", due date, description, references and log. |
+| `TaskDisplay` | The status of a task as icon with its text as tooltip, followed by the title. |
+| `TaskDueDate` | The due date of a task, such as `27.10.2026`; a task without due date renders as `NoValue`. |
+| `TaskReferenceLine` | A reference of a task in its line form, such as `PvProject/4f1c…/workflowSteps[Statics]`. |
+| `TaskStatusBadge` | Badge showing the status of a task as a toned Lucide icon; the `with-text` variant adds its text, such as "Zugewiesen". |
+| `TaskTable` | The tasks of a product with status icon and title, creator, creation date, assignee and due date. |
+| `taskTableColumns` | The columns of `TaskTable`, for a product that renders its own table of tasks. |
+| `TaskTitle` | The title of a task, such as `Statik prüfen`. |
+| `TaskUserDisplayName` | The name of a user acting on a task or assigned to it, such as `Anna Planer`; `null` renders as `NoValue`. |
+| `toTaskCreateRequest` | The request of the form "Neue Aufgabe" with the references the page that opened it sets. |
+| `useTaskCreateFormResolver` | The resolver of the form "Neue Aufgabe" over `taskCreateRequestSchema`. |

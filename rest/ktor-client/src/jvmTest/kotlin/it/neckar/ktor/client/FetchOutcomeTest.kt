@@ -41,11 +41,12 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import org.junit.jupiter.api.Test
 import java.net.ConnectException
+import kotlin.time.Duration.Companion.seconds
 
 class FetchOutcomeTest {
   @Test
   suspend fun `tryFetch reports a 401 as unauthorized`() {
-    createHttpClient(MockEngine { respondError(HttpStatusCode.Unauthorized) }, "test-client").use { client ->
+    createHttpClient(MockEngine { respondError(HttpStatusCode.Unauthorized) }, "test-client", requestTimeout = 5.seconds).use { client ->
       val outcome = tryFetch { client.get("http://localhost/").bodyAsText() }
 
       assertThat(outcome).isEqualTo(FetchOutcome.Unauthorized)
@@ -54,18 +55,18 @@ class FetchOutcomeTest {
 
   @Test
   suspend fun `tryFetch rethrows a 4xx other than 401 and a 5xx`() {
-    createHttpClient(MockEngine { respondError(HttpStatusCode.Forbidden) }, "test-client").use { client ->
+    createHttpClient(MockEngine { respondError(HttpStatusCode.Forbidden) }, "test-client", requestTimeout = 5.seconds).use { client ->
       assertFailure { tryFetch { client.get("http://localhost/").bodyAsText() } }.isInstanceOf(ClientRequestException::class)
     }
 
-    createHttpClient(MockEngine { respondError(HttpStatusCode.InternalServerError) }, "test-client").use { client ->
+    createHttpClient(MockEngine { respondError(HttpStatusCode.InternalServerError) }, "test-client", requestTimeout = 5.seconds).use { client ->
       assertFailure { tryFetch { client.get("http://localhost/").bodyAsText() } }.isInstanceOf(ServerResponseException::class)
     }
   }
 
   @Test
   suspend fun `tryFetch delivers the response of a server that answered`() {
-    createHttpClient(MockEngine { respondOk("OK") }, "test-client").use { client ->
+    createHttpClient(MockEngine { respondOk("OK") }, "test-client", requestTimeout = 5.seconds).use { client ->
       val outcome = tryFetch { client.get("http://localhost/").bodyAsText() }
 
       assertThat(outcome.getDelivered()).isEqualTo("OK")

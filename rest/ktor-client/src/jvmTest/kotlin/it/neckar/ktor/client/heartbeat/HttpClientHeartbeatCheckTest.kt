@@ -45,6 +45,7 @@ import it.neckar.rest.version.RestProtocolVersionProblemException
 import org.junit.jupiter.api.Test
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /**
  *
@@ -60,7 +61,7 @@ class HttpClientHeartbeatCheckTest {
         status = HttpStatusCode.BadRequest
       )
 
-    }, "test-client") { }
+    }, "test-client", requestTimeout = 5.seconds) { }
 
 
     val responseVerification: ResponseVerification = { response, responseTime ->
@@ -80,7 +81,7 @@ class HttpClientHeartbeatCheckTest {
         content = JsonFormat.Wire.encodeToString(ApplicationError.serializer(), IllegalStateException("not ready").toUnexpectedProblem()),
         status = HttpStatusCode.ServiceUnavailable,
       )
-    }, "test-client") { }
+    }, "test-client", requestTimeout = 5.seconds) { }
 
     val heartbeatCheck = HttpClientHeartbeatCheck(heartbeatUrl, httpClient)
 
@@ -96,7 +97,7 @@ class HttpClientHeartbeatCheckTest {
         content = JsonFormat.Wire.encodeToString(ApplicationError.serializer(), PermissionDeniedException("not allowed!").toUnexpectedProblem()),
         status = HttpStatusCode.Forbidden,
       )
-    }, "test-client") { }
+    }, "test-client", requestTimeout = 5.seconds) { }
 
 
     val responseVerification: ResponseVerification = { response, responseTime ->
@@ -119,7 +120,7 @@ class HttpClientHeartbeatCheckTest {
         ),
         status = HttpStatusCode.Forbidden
       )
-    }, "test-client") { }
+    }, "test-client", requestTimeout = 5.seconds) { }
 
 
     val responseVerification: ResponseVerification = { _, _ ->
@@ -139,7 +140,7 @@ class HttpClientHeartbeatCheckTest {
         content = "Ok",
         status = HttpStatusCode.OK
       )
-    }, "test-client") { }
+    }, "test-client", requestTimeout = 5.seconds) { }
 
 
     val heartbeatCheck = HttpClientHeartbeatCheck(heartbeatUrl, httpClient)

@@ -76,13 +76,13 @@ data class Task(
   val isStarted: Boolean
     get() = started != null
 
-  /** A start outranks the assignment, so a task started without assignee is [TaskState.InProgress]. */
-  val state: TaskState
+  /** A start outranks the assignment, so a task started without assignee is [TaskStatus.InProgress]. */
+  val status: TaskStatus
     get() = when {
-      completed != null -> TaskState.Completed
-      started != null -> TaskState.InProgress
-      assignment != null -> TaskState.Assigned
-      else -> TaskState.Open
+      completed != null -> TaskStatus.Completed
+      started != null -> TaskStatus.InProgress
+      assignment != null -> TaskStatus.Assigned
+      else -> TaskStatus.Open
     }
 
   fun assignTo(assignee: UserId, assigned: TaskAction): Task {

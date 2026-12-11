@@ -14,4 +14,5 @@ pnpm exec redocly join \
   "$openRoot/auth-rest-api/build/generated/openapi/main/openapi-auth.json" \
   "$openRoot/business-domain/build/generated/openapi/main/openapi-business-domain.json" \
   "$openRoot/customer/build/generated/openapi/main/openapi-customer.json" \
+  "$openRoot/task/build/generated/openapi/main/openapi-task.json" \
   -o build/generated/open-api/merged-openapi-source-files.json

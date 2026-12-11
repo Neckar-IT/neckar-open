@@ -27,17 +27,23 @@
  */
 package it.neckar.projects.common
 
+import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
 
 /**
  * Type-safe wrapper for a Git tag prefix used for releases.
  * Example: `"turboangebot"` → tags like `turboangebot-2026-04-10`.
  */
+@Serializable
 @JvmInline
-value class GitTagPrefix(val value: String) {
+value class GitTagPrefix(val value: String) : java.io.Serializable {
   init {
     require(value.isNotBlank()) { "GitTagPrefix must not be blank" }
   }
 
   override fun toString(): String = value
+
+  private companion object {
+    private const val serialVersionUID: Long = 1L
+  }
 }

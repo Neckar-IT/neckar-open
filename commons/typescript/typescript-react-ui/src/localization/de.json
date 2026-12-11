@@ -414,5 +414,52 @@
       "Current": "Aktuell",
       "Future": "Zukünftig"
     }
+  },
+  "task": {
+    "status": {
+      "Open": "Offen",
+      "Assigned": "Zugewiesen",
+      "InProgress": "In Arbeit",
+      "Completed": "Erledigt"
+    },
+    "fields": {
+      "title": "Titel",
+      "description": "Beschreibung",
+      "createdBy": "Ersteller",
+      "createdOn": "Erstellt am",
+      "assignee": "Bearbeiter",
+      "dueDate": "Fällig",
+      "dueOn": "Fällig am",
+      "references": "Referenzen"
+    },
+    "details": {
+      "unassigned": "Nicht zugewiesen"
+    },
+    "log": {
+      "title": "Verlauf",
+      "created": "Erstellt",
+      "assignedTo": "Zugewiesen an",
+      "started": "Gestartet",
+      "completed": "Erledigt",
+      "reopened": "Wieder geöffnet"
+    },
+    "actions": {
+      "edit": "Bearbeiten",
+      "assign": "Zuweisen",
+      "start": "Starten",
+      "complete": "Beenden",
+      "assigned": "Aufgabe zugewiesen.",
+      "started": "Aufgabe gestartet.",
+      "completed": "Aufgabe erledigt.",
+      "notFound": "Die Aufgabe existiert nicht mehr."
+    },
+    "assignDialog": {
+      "title": "Aufgabe zuweisen"
+    },
+    "versionConflict": {
+      "title": "Aufgabe inzwischen geändert",
+      "description": "Jemand hat diese Aufgabe geändert, seit Sie sie geöffnet haben. Laden Sie die Aufgabe neu und entscheiden Sie auf ihrem aktuellen Stand.",
+      "reload": "Aufgabe neu laden"
+    }
   }
 }

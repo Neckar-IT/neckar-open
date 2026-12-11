@@ -8,6 +8,9 @@ enum class OpenSharedFiles : SharedFileKind {
   /** `Slug.cases.json` of multi-tenancy, the corpus the Vitest of `tenantUpsertRequestSchema` in patterns admin-ui reads. */
   SlugCases,
 
+  /** `TaskTitle.cases.json`, `TaskReference.cases.json` and `TaskActions.cases.json` of task, the corpora the Vitest of `task` in typescript-react-ui reads. */
+  TaskCases,
+
   /** `scriptMoney.ts` of script-money, which `TypeScriptCode.fromClasspath` appends to every script. */
   ScriptMoneySource,
 

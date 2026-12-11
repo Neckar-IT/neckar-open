@@ -35,6 +35,7 @@ import it.neckar.open.test.utils.SlowTest
 import it.neckar.rest.test.ktor.RunningKtorServer
 import it.neckar.rest.test.ktor.WithLiveKtorServer
 import org.junit.jupiter.api.Test
+import kotlin.time.Duration.Companion.seconds
 
 @WithLiveKtorServer(service = ExampleService::class, serviceFactory = ExampleServiceFactory::class)
 @SlowTest
@@ -43,7 +44,7 @@ class ExampleRealServerTest {
   suspend fun testReal(runningKtorServer: RunningKtorServer) {
     assertThat(runningKtorServer).isNotNull()
 
-    val client = createHttpClient("testClient") {}
+    val client = createHttpClient("testClient", requestTimeout = 5.seconds) {}
 
     val response = client.get(runningKtorServer.baseUrl + "hello/world")
     assertThat(response.status.value).isEqualTo(200)

@@ -1,0 +1,9 @@
+{
+  "purpose": "Conformance corpus for the preconditions of it.neckar.task.Task.start and Task.complete per TaskStatus. Read by the Kotlin TaskCasesTest and the Vitest of taskActionsEnabledIn in @neckar-hub/typescript-react-ui/task, so a divergence of the two implementations fails both builds.",
+  "cases": [
+    {"status": "Open", "start": true, "complete": true},
+    {"status": "Assigned", "start": true, "complete": true},
+    {"status": "InProgress", "start": false, "complete": true},
+    {"status": "Completed", "start": false, "complete": false}
+  ]
+}

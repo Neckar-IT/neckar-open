@@ -24,12 +24,7 @@ This package contains utilities for typescript:
 
 The `openapi-types` subpath re-exports types and runtime constants generated from the Kotlin REST APIs.
 
-The OpenAPI files are produced by the following test classes:
-
-- REST-Model: `RestModelOpenapiGeneratorTest`
-- Auth: `AuthOpenapiGeneratorTest`
-- Tags: `TagOpenapiGeneratorTest`
-- Customer: `CustomerOpenapiGeneratorTest`
+The generator tests in the table of [openapi-generation.md](../../../../patterns/docs/kotlin/openapi-generation.md) write the OpenAPI files that `openapi-merge.sh` lists.
 
 The files are merged into a single OpenAPI document with `@redocly/cli join` (see the `openapi:merge` script in `package.json`) and converted into TypeScript with Orval (`orval.config.ts`).
 

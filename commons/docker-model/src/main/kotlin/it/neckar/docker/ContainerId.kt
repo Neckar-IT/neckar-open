@@ -25,21 +25,26 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package it.neckar.task
+package it.neckar.docker
 
 import kotlinx.serialization.Serializable
+import kotlin.jvm.JvmInline
 
-/** Where a task stands, derived from its completion, start and assignment by [Task.state]. */
+/** The ID docker gives a container when it creates it: the 64 lowercase hex digits `docker container inspect` prints as `.Id`. */
 @Serializable
-enum class TaskState {
-  /** Neither assigned, started nor completed; [Task.isOpen] also holds for an assigned or started task. */
-  Open,
+@JvmInline
+value class ContainerId(val value: String) : java.io.Serializable {
+  init {
+    require(IdRegex.matches(value)) { "A container ID is 64 lowercase hex digits: <$value>" }
+  }
 
-  /** Assigned and not started yet. */
-  Assigned,
+  override fun toString(): String {
+    return value
+  }
 
-  /** Started and not completed. */
-  InProgress,
+  private companion object {
+    private const val serialVersionUID: Long = 1L
 
-  Completed,
+    val IdRegex: Regex = Regex("""[0-9a-f]{64}""")
+  }
 }

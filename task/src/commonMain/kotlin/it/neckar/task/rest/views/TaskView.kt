@@ -33,7 +33,7 @@ import it.neckar.open.user.UserId
 import it.neckar.rest.versioning.DocumentVersion
 import it.neckar.task.Task
 import it.neckar.task.TaskReference
-import it.neckar.task.TaskState
+import it.neckar.task.TaskStatus
 import it.neckar.task.TaskTitle
 import kotlinx.serialization.Serializable
 
@@ -44,7 +44,7 @@ data class TaskView(
   val title: TaskTitle,
   val description: String?,
   val references: List<TaskReference>,
-  val state: TaskState,
+  val status: TaskStatus,
   val created: TaskActionView,
   val dueDate: LocalDate?,
   val assignment: TaskAssignmentView?,
@@ -60,7 +60,7 @@ fun Task.toView(displayNameOf: (UserId) -> String): TaskView {
     title = title,
     description = description,
     references = references,
-    state = state,
+    status = status,
     created = created.toView(displayNameOf),
     dueDate = dueDate,
     assignment = assignment?.toView(displayNameOf),

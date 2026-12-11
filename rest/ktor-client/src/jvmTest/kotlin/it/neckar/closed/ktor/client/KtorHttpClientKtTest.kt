@@ -33,13 +33,14 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import it.neckar.ktor.client.createHttpClient
 import org.junit.jupiter.api.Test
+import kotlin.time.Duration.Companion.seconds
 
 /**
  */
 class KtorHttpClientKtTest {
   @Test
   fun testInstantiation() {
-    val client = createHttpClient("test")
+    val client = createHttpClient("test", requestTimeout = 5.seconds)
     assertThat(client).isNotNull()
   }
 }

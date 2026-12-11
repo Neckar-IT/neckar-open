@@ -31,7 +31,7 @@ import it.neckar.datetime.minimal.LocalDate
 import it.neckar.open.annotations.DataView
 import it.neckar.open.user.UserId
 import it.neckar.task.Task
-import it.neckar.task.TaskState
+import it.neckar.task.TaskStatus
 import it.neckar.task.TaskTitle
 import kotlinx.serialization.Serializable
 
@@ -40,7 +40,7 @@ import kotlinx.serialization.Serializable
 data class TaskTableEntry(
   val id: Task.Id,
   val title: TaskTitle,
-  val state: TaskState,
+  val status: TaskStatus,
   val created: TaskActionView,
   val assignee: TaskUserView?,
   val dueDate: LocalDate?,
@@ -50,7 +50,7 @@ fun Task.toTableEntry(displayNameOf: (UserId) -> String): TaskTableEntry {
   return TaskTableEntry(
     id = id,
     title = title,
-    state = state,
+    status = status,
     created = created.toView(displayNameOf),
     assignee = assignment?.assignee?.toUserView(displayNameOf),
     dueDate = dueDate,

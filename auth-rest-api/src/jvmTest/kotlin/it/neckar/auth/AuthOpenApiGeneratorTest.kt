@@ -62,7 +62,7 @@ import java.io.File
  *
  * The list holds every type the frontend imports by name, including views a message only carries as
  * a property — see `internal/patterns/docs/kotlin/openapi-generation.md` for the rule and for the
- * other three specs this one is merged with.
+ * other specs this one is merged with.
  */
 class AuthOpenApiGeneratorTest {
   @Test

@@ -13,7 +13,7 @@
  *   Badges (EntityStatusBadge) render as `<div>` and are intentionally not truncated; a `[data-slot=badge]` span and a
  *   link holding one keep their width too. A date (`[data-slot=date]` of `FormattedDate`, `FormattedDateTime`) and the marker holding
  *   it never shrink: a date is short and of fixed width, and an ellipsis would destroy its meaning; its column makes room for it.
- *   This span/div distinction is the contract between text components and this truncation zone.
+ *   The span/div distinction plus the `badge` and `date` slots is the contract between text components and this truncation zone.
  * - `[data-text-content] > a` and `[data-text-content] > a > span` extend the contract through
  *   a single `<a>` wrapper between the marker and the text span, as inserted by entity links
  *   (`BookLink`, `AuthorLink`, `PublisherLink`, plain `Link`). The `<a>` itself is constrained

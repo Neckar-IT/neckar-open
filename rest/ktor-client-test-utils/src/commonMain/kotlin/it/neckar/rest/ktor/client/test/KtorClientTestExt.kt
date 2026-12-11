@@ -31,6 +31,13 @@ import io.ktor.client.*
 import io.ktor.client.engine.mock.*
 import io.ktor.client.request.*
 import it.neckar.ktor.client.createHttpClient
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * The requestTimeout of every mock client; a [MockEngine] answers without delay unless a test delays it.
+ */
+val TestRequestTimeout: Duration = 5.seconds
 
 /**
  * Creates a mock client with the given configuration
@@ -44,7 +51,7 @@ fun createMockClient(
   mockResponseCreator: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
 ): HttpClient {
   val engine = MockEngine(mockResponseCreator)
-  return createHttpClient(engine, clientName, clientConfig)
+  return createHttpClient(engine, clientName, requestTimeout = TestRequestTimeout, clientConfig)
 }
 
 fun createMockClient(
@@ -55,6 +62,6 @@ fun createMockClient(
   mockResponseCreator: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
 ): HttpClient {
   val engine = MockEngine(mockResponseCreator)
-  return createHttpClient(engine, clientName) { }
+  return createHttpClient(engine, clientName, requestTimeout = TestRequestTimeout) { }
 }
 

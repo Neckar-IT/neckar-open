@@ -39,7 +39,7 @@ component directory (`../inputs/text-input`), never a category barrel.
   `radix-ui`. The category barrels re-export the wrappers; apps never import `primitives/*` and never the primitives package.
   `Calendar`, `Command`, `Input` and the parts of `Select` are used only inside this package and no category exports them.
 - Domain directories with their own export: `entities`, `draft-confirmed`, `price-timeline`, `value-timeline`,
-  `conditions-timeline`, `optimistic-locking`, `quote`, `pages/*`.
+  `conditions-timeline`, `optimistic-locking`, `quote`, `task`, `pages/*`.
 
 ## Usage
 

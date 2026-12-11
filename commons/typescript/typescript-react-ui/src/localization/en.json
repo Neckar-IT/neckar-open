@@ -414,5 +414,52 @@
       "Current": "Current",
       "Future": "Future"
     }
+  },
+  "task": {
+    "status": {
+      "Open": "Open",
+      "Assigned": "Assigned",
+      "InProgress": "In progress",
+      "Completed": "Completed"
+    },
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "createdBy": "Created by",
+      "createdOn": "Created on",
+      "assignee": "Assignee",
+      "dueDate": "Due",
+      "dueOn": "Due on",
+      "references": "References"
+    },
+    "details": {
+      "unassigned": "Unassigned"
+    },
+    "log": {
+      "title": "History",
+      "created": "Created",
+      "assignedTo": "Assigned to",
+      "started": "Started",
+      "completed": "Completed",
+      "reopened": "Reopened"
+    },
+    "actions": {
+      "edit": "Edit",
+      "assign": "Assign",
+      "start": "Start",
+      "complete": "Complete",
+      "assigned": "Task assigned.",
+      "started": "Task started.",
+      "completed": "Task completed.",
+      "notFound": "The task no longer exists."
+    },
+    "assignDialog": {
+      "title": "Assign task"
+    },
+    "versionConflict": {
+      "title": "Task changed meanwhile",
+      "description": "Somebody changed this task since you opened it. Reload the task and decide on its current state.",
+      "reload": "Reload task"
+    }
   }
 }

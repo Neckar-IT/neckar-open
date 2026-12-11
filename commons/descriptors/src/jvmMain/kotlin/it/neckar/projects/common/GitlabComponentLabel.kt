@@ -27,6 +27,7 @@
  */
 package it.neckar.projects.common
 
+import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
 
 /**
@@ -35,6 +36,7 @@ import kotlin.jvm.JvmInline
  *
  * Example: `"Component::Turboangebot"`.
  */
+@Serializable
 @JvmInline
 value class GitlabComponentLabel(val value: String) {
   init {

@@ -1,0 +1,10 @@
+{
+  "purpose": "Conformance corpus for the line form of it.neckar.task.TaskReference.toString(). Read by the Kotlin TaskCasesTest and the Vitest of formatTaskReference in @neckar-hub/typescript-react-ui/task, so a divergence of the two implementations fails both builds.",
+  "cases": [
+    {"reference": {"root": {"entityType": "PvProject", "entityId": "4f1c9a2e-7b3d-4e8f-a1c5-6d2e9b0f3a71"}}, "line": "PvProject/4f1c9a2e-7b3d-4e8f-a1c5-6d2e9b0f3a71"},
+    {"reference": {"root": {"entityType": "PvProject", "entityId": "4f1c9a2e-7b3d-4e8f-a1c5-6d2e9b0f3a71"}, "path": [{"property": "workflowSteps", "key": "Statics"}]}, "line": "PvProject/4f1c9a2e-7b3d-4e8f-a1c5-6d2e9b0f3a71/workflowSteps[Statics]"},
+    {"reference": {"root": {"entityType": "PvProjectConfiguration", "entityId": "3b9d0f62-1e47-4a8c-b5d3-7c2e91a04f58"}, "path": [{"property": "gridAssessment"}], "state": {"axis": "registration", "state": "Requested"}}, "line": "PvProjectConfiguration/3b9d0f62-1e47-4a8c-b5d3-7c2e91a04f58/gridAssessment#registration=Requested"},
+    {"reference": {"root": {"entityType": "BookOrder", "entityId": "0c6f2b1e-5d4a-4e8b-9f3c-7a1d2e3f4b5c"}, "state": {"axis": "status", "state": "Finalized"}}, "line": "BookOrder/0c6f2b1e-5d4a-4e8b-9f3c-7a1d2e3f4b5c#status=Finalized"},
+    {"reference": {"root": {"entityType": "Book", "entityId": "0c6f2b1e"}, "path": [{"property": "editions", "key": "2"}, {"property": "summary"}]}, "line": "Book/0c6f2b1e/editions[2]/summary"}
+  ]
+}

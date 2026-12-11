@@ -1,4 +1,8 @@
 import com.github.gradle.node.pnpm.task.PnpmTask
+import it.neckar.projects.Projects
+import it.neckar.projects.project
+import it.neckar.projects.sharing.OpenSharedFiles
+import it.neckar.projects.sharing.resolvedFiles
 
 description = """ react component library """
 
@@ -17,3 +21,13 @@ tasks.register<PnpmTask>("generateComponentCatalog") {
   outputs.file(layout.projectDirectory.file("CATALOG.md"))
 }
 
+// The Vitest of `task` reads the corpora of the Kotlin `TaskTitle`, `TaskReference` and `Task` rules it mirrors.
+val taskCases by resolvedFiles(OpenSharedFiles.TaskCases)
+
+dependencies {
+  taskCases(project(Projects.open.task))
+}
+
+tasks.named("pnpmRunBuild") {
+  inputs.files(taskCases).withPropertyName("taskCases").withPathSensitivity(PathSensitivity.NAME_ONLY)
+}

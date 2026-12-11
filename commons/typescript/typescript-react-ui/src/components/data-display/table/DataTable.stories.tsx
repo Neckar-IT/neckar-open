@@ -310,7 +310,12 @@ interface Book {
 }
 
 const books: Book[] = [
-  { id: "b1", title: "Die unendliche Geschichte einer sehr langen Titelzeile", author: "Michael Ende", publicationStatus: "Veröffentlicht" },
+  {
+    id: "b1",
+    title: "Die unendliche Geschichte einer sehr langen Titelzeile",
+    author: "Michael Ende",
+    publicationStatus: "Veröffentlicht",
+  },
   { id: "b2", title: "Momo", author: "Michael Ende", publicationStatus: "In Vorbereitung" },
   { id: "b3", title: "Jim Knopf", author: "Michael Ende", publicationStatus: "Vergriffen" },
 ];

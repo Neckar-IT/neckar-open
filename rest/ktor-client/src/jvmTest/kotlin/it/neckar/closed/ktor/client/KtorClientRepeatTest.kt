@@ -36,6 +36,7 @@ import it.neckar.ktor.client.get
 import it.neckar.open.http.Url
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
+import kotlin.time.Duration.Companion.seconds
 
 /**
  *
@@ -44,7 +45,7 @@ import org.junit.jupiter.api.Test
 class KtorClientRepeatTest {
   @Test
   suspend fun testTimeout() {
-    val client = createHttpClient(OkHttp, "test") {
+    val client = createHttpClient(OkHttp, "test", requestTimeout = 5.seconds) {
       install(HttpTimeout) {
         requestTimeoutMillis = 100
         socketTimeoutMillis = 100
@@ -63,7 +64,7 @@ class KtorClientRepeatTest {
 
   @Test
   suspend fun test500() {
-    val client = createHttpClient(OkHttp, "test") {}
+    val client = createHttpClient(OkHttp, "test", requestTimeout = 5.seconds) {}
 
     assertFailure {
       client.get(Url.absolute("https://httpbin.org/status/500"))

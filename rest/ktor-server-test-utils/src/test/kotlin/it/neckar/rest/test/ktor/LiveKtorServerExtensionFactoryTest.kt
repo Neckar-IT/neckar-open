@@ -44,6 +44,7 @@ import it.neckar.projects.common.ServiceDescriptor
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.reflect.KClass
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Ensures the service factory can be configured in a setup method before the server is started.
@@ -57,7 +58,7 @@ class LiveKtorServerExtensionFactoryTest {
 
   @Test
   suspend fun `factory configuration is applied before service creation`(runningKtorServer: RunningKtorServer) {
-    val client = createHttpClient("factory-test") {}
+    val client = createHttpClient("factory-test", requestTimeout = 5.seconds) {}
 
     val response = client.get(runningKtorServer.baseUrl + "configured")
 

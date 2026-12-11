@@ -122,29 +122,29 @@ class TaskTest {
     assertThat(reopenedTask.started).isEqualTo(started)
     assertThat(reopenedTask.isStarted).isTrue()
     assertThat(reopenedTask.isOpen).isTrue()
-    assertThat(reopenedTask.state).isEqualTo(TaskState.InProgress)
+    assertThat(reopenedTask.status).isEqualTo(TaskStatus.InProgress)
   }
 
   @Test
-  fun `state is open without assignment and start and completion`() {
-    assertThat(task.copy(assignment = null).state).isEqualTo(TaskState.Open)
+  fun `status is open without assignment and start and completion`() {
+    assertThat(task.copy(assignment = null).status).isEqualTo(TaskStatus.Open)
   }
 
   @Test
-  fun `state is assigned for an assigned task before its start`() {
-    assertThat(task.state).isEqualTo(TaskState.Assigned)
+  fun `status is assigned for an assigned task before its start`() {
+    assertThat(task.status).isEqualTo(TaskStatus.Assigned)
   }
 
   @Test
-  fun `state is in progress for a started task with and without assignee`() {
-    assertThat(task.start(started).state).isEqualTo(TaskState.InProgress)
-    assertThat(task.copy(assignment = null).start(started).state).isEqualTo(TaskState.InProgress)
+  fun `status is in progress for a started task with and without assignee`() {
+    assertThat(task.start(started).status).isEqualTo(TaskStatus.InProgress)
+    assertThat(task.copy(assignment = null).start(started).status).isEqualTo(TaskStatus.InProgress)
   }
 
   @Test
-  fun `state is completed for a completed task with and without start`() {
-    assertThat(task.complete(completed).state).isEqualTo(TaskState.Completed)
-    assertThat(task.start(started).complete(completed).state).isEqualTo(TaskState.Completed)
+  fun `status is completed for a completed task with and without start`() {
+    assertThat(task.complete(completed).status).isEqualTo(TaskStatus.Completed)
+    assertThat(task.start(started).complete(completed).status).isEqualTo(TaskStatus.Completed)
   }
 
   @Test

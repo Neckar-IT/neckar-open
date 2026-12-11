@@ -190,6 +190,10 @@ suspend inline fun HttpClient.post(server: Url.Absolute, path: Url.Relative, blo
   return post(server + path, block)
 }
 
+suspend inline fun HttpClient.preparePost(url: Url.Absolute, block: HttpRequestBuilder.() -> Unit = {}): HttpStatement {
+  return preparePost(url.value, block)
+}
+
 @Deprecated("Use Url.Absolute instead", level = DeprecationLevel.ERROR)
 suspend inline fun HttpClient.put(url: Url, block: HttpRequestBuilder.() -> Unit = {}): HttpResponse {
   return put(url.value, block)

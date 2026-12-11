@@ -40,13 +40,13 @@ allprojects {
 // verifyMavenCentralPublishing for the published modules below; the plugin makes every publish task sign, snapshots included.
 apply(plugin = BuildplatformPlugins.MavenCentralPublishing)
 
-// Collect published coordinates for the final summary
-val publishedArtifacts = mutableListOf<String>()
-
-// The Central Portal deployment id printed by publishToMavenCentral. Captured from the build output
-// (see the output listener below) so the summary can hand it straight to poll-deployment.sh instead of
-// leaving the reader to grep it out of the log.
-val capturedDeploymentId = java.util.concurrent.atomic.AtomicReference<String?>(null)
+// Every publish task writes its coordinates into a file of its own here, which publishingSummary prints; the files keep the
+// configuration cache free of state shared between tasks.
+val publishingSummaryDirectory: File = layout.buildDirectory.dir("publishing-summary").get().asFile
+val clearPublishingSummary: TaskProvider<Delete> = tasks.register<Delete>("clearPublishingSummary") {
+  description = "Deletes the coordinates an earlier build staged or installed, so publishingSummary names those of this build alone"
+  delete(publishingSummaryDirectory)
+}
 
 subprojects {
   if (Projects.open.isPublishedModule(this).not()) {
@@ -68,28 +68,34 @@ subprojects {
   }
 
   // Track staged artifacts for the final summary
+  val summaryDirectory: File = publishingSummaryDirectory
   tasks.withType<PublishToMavenRepository>().configureEach {
-    notCompatibleWithConfigurationCache("adds its coordinates to publishedArtifacts of the build script, which publishingSummary prints")
+    dependsOn(clearPublishingSummary)
+    val console = ansiConsole
+    val summaryFile: File = summaryDirectory.resolve(path.removePrefix(":").replace(':', '_'))
+    // Read when the configuration cache stores the task, which discards the publication and the repository.
+    val coordinates: Provider<String> = project.provider { "${publication.groupId}:${publication.artifactId}:${publication.version}" }
+    val stagesNothing: Provider<Boolean> = project.provider { repository.name == MavenCentralPublishingPlugin.RepositoryName }
     doLast {
       // verifyMavenCentralPublishing stages nothing.
-      if (repository.name == MavenCentralPublishingPlugin.RepositoryName) return@doLast
-      val coords = "${publication.groupId}:${publication.artifactId}:${publication.version}"
-      synchronized(publishedArtifacts) {
-        publishedArtifacts.add(coords)
-      }
-      val console = ansiConsole
+      if (stagesNothing.get()) return@doLast
+      val coords = coordinates.get()
+      summaryFile.parentFile.mkdirs()
+      summaryFile.writeText(coords)
       logger.lifecycle("  📦 Staged ${console.green(coords)}")
     }
   }
   tasks.withType<PublishToMavenLocal>().configureEach {
-    notCompatibleWithConfigurationCache("adds its coordinates to publishedArtifacts of the build script, which publishingSummary prints")
+    dependsOn(clearPublishingSummary)
+    val console = ansiConsole
+    val summaryFile: File = summaryDirectory.resolve(path.removePrefix(":").replace(':', '_'))
+    // Read when the configuration cache stores the task, which discards the publication.
+    val coordinates: Provider<String> = project.provider { "${publication.groupId}:${publication.artifactId}:${publication.version}" }
     doLast {
-      val coords = "${publication.groupId}:${publication.artifactId}:${publication.version}"
-      synchronized(publishedArtifacts) {
-        publishedArtifacts.add(coords)
-      }
-      val console = ansiConsole
-      logger.lifecycle("  📦 Installed ${console.green(coords)} → ${console.cyan(repositories.mavenLocal().url.toString())}")
+      val coords = coordinates.get()
+      summaryFile.parentFile.mkdirs()
+      summaryFile.writeText(coords)
+      logger.lifecycle("  📦 Installed ${console.green(coords)} → ${console.cyan("Maven Local")}")
     }
   }
 
@@ -197,42 +203,24 @@ tasks.register("verifyPublishedModuleDescriptions") {
 
 // Print a final summary after the build completes
 val taskNames = gradle.startParameter.taskNames
-// The tasks of MavenCentralPublishingPlugin upload nothing: no deployment id to capture, no summary to print.
+// The tasks of MavenCentralPublishingPlugin upload nothing: no summary to print.
 val isMavenCentral = taskNames.any {
   it.contains("MavenCentral", ignoreCase = true) && it.contains(MavenCentralPublishingPlugin.RepositoryName).not() && it.endsWith(MavenCentralPublishingPlugin.VerifyTaskName).not()
 }
 val isMavenLocal = taskNames.any { it.contains("MavenLocal", ignoreCase = true) }
 
 if (isMavenCentral || isMavenLocal) {
-  // Capture the Central Portal deployment id from the build output — whichever task the Vanniktech
-  // plugin logs it from — so the summary can print a ready-to-run poll command. The id line
-  // ("... deployment id: <uuid>") is not exposed as a task property, so a build-wide output listener is
-  // the reliable hook. The publish tasks and publishingSummary are not compatible with the configuration cache.
-  if (isMavenCentral) {
-    val deploymentIdRegex = Regex("""deployment id:\s*([0-9a-fA-F-]+)""")
-    val outputBuffer = StringBuilder()
-    val loggingOutput = (gradle as org.gradle.api.internal.GradleInternal).services
-      .get(org.gradle.internal.logging.LoggingOutputInternal::class.java)
-    loggingOutput.addStandardOutputListener(org.gradle.api.logging.StandardOutputListener { output ->
-      outputBuffer.append(output)
-      deploymentIdRegex.find(outputBuffer)?.let {
-        capturedDeploymentId.set(it.groupValues[1])
-        outputBuffer.setLength(0)
-      }
-      // Bound the buffer so a long build does not accumulate all output while waiting for the id line;
-      // keep a small tail so a match split across two chunks is still found.
-      if (outputBuffer.length > 4096) outputBuffer.delete(0, outputBuffer.length - 512)
-    })
-  }
-
   gradle.projectsEvaluated {
+    val summaryDirectory: File = publishingSummaryDirectory
+    val console = ansiConsole
+    val installsToMavenLocal: Boolean = isMavenLocal
+    val uploadsToMavenCentral: Boolean = isMavenCentral
     rootProject.tasks.register("publishingSummary") {
       description = "Prints a summary of all published artifacts"
-      notCompatibleWithConfigurationCache("collects the published coordinates across tasks and reads the build output through GradleInternal")
       doLast {
+        val publishedArtifacts: List<String> = summaryDirectory.listFiles().orEmpty().map { it.readText() }
         if (publishedArtifacts.isEmpty()) return@doLast
 
-        val console = ansiConsole
         val version = publishedArtifacts.first().substringAfterLast(':')
         val uniqueArtifacts = publishedArtifacts.distinct().sorted()
         val isSnapshot = version.endsWith("-SNAPSHOT")
@@ -249,11 +237,11 @@ if (isMavenCentral || isMavenLocal) {
         }
         logger.lifecycle("")
 
-        if (isMavenLocal) {
+        if (installsToMavenLocal) {
           logger.lifecycle(console.green("  ✅ Installed to local Maven repository (~/.m2/repository/)"))
         }
 
-        if (isMavenCentral) {
+        if (uploadsToMavenCentral) {
           if (isSnapshot) {
             logger.lifecycle(console.green("  ✅ Snapshots uploaded to Sonatype Snapshots"))
             logger.lifecycle("")
@@ -262,19 +250,10 @@ if (isMavenCentral || isMavenLocal) {
           } else {
             logger.lifecycle(console.green("  ✅ Staged on Central Portal (not yet released)"))
             logger.lifecycle("")
-            val deploymentId = capturedDeploymentId.get()
-            if (deploymentId != null) {
-              logger.lifecycle("  Deployment id: ${console.orange(deploymentId)}")
-              logger.lifecycle("")
-            }
             logger.lifecycle("  Next steps:")
             logger.lifecycle("    1. Release the deployment once it is validated:")
-            if (deploymentId != null) {
-              logger.lifecycle("       ${console.cyan("tools/bin/nit-maven-central poll --publish $deploymentId")}")
-            } else {
-              logger.lifecycle("       ${console.cyan("tools/bin/nit-maven-central poll --publish <deployment-id>")}")
-              logger.lifecycle("       ${console.gray("(deployment id not captured — copy the 'deployment id:' line from the log above)")}")
-            }
+            logger.lifecycle("       ${console.cyan("tools/bin/nit-maven-central poll --publish <deployment-id>")}")
+            logger.lifecycle("       ${console.gray("(the deployment id stands in the 'deployment id:' line of the log above)")}")
             logger.lifecycle("       ${console.gray("The job 📦 Publish open to Maven Central of the tag pipeline runs this for a release tag open-$version.")}")
             logger.lifecycle("    2. Artifacts visible after ~10-30 min:")
             logger.lifecycle("       ${console.cyan("https://central.sonatype.com/search?q=it.neckar.open")}")

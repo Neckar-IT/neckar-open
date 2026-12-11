@@ -34,13 +34,12 @@ import it.neckar.open.unit.other.B
 import it.neckar.open.user.UserId
 import it.neckar.rest.RestRequest
 import it.neckar.task.TaskReference
-import it.neckar.task.TaskTitle
 import kotlinx.serialization.Serializable
 
 /** Creates a task, assigned to [assignee] right away when it is set. */
 @Serializable
 data class CreateTaskRequest(
-  val title: TaskTitle,
+  val title: TrimmedTaskTitle,
   val description: TrimmedStringOrNull,
   val dueDate: LocalDate?,
   val assignee: UserId?,

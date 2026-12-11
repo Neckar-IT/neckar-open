@@ -35,6 +35,7 @@ import io.ktor.client.request.*
 import it.neckar.ktor.client.createHttpClient
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Does *NOT* work with Java 8
@@ -43,7 +44,7 @@ import org.junit.jupiter.api.Test
 class KtorClientOkHttpTest {
   @Test
   suspend fun testPocOkHttp() {
-    val client = createHttpClient(OkHttp, "test") {
+    val client = createHttpClient(OkHttp, "test", requestTimeout = 5.seconds) {
       engine {
       }
     }
