@@ -59,13 +59,13 @@ class UrlPatternTest {
     (Url.pattern("foo-bar") + UrlParameterName("bar")).let {
       assertThat(it.toString()).isEqualTo("foo-bar/{bar}")
       assertThat(it.resolve("val1").toString()).isEqualTo("foo-bar/val1")
-      it.resolve(Uuid.random())
+      val _ = it.resolve(Uuid.random())
     }
 
     (Url.pattern("foo-bar") + UrlParameterName("bar") + UrlParameterName("foo")).let {
       assertThat(it.toString()).isEqualTo("foo-bar/{bar}/{foo}")
       assertThat(it.resolve("val1", "val2").toString()).isEqualTo("foo-bar/val1/val2")
-      it.resolve(Uuid.random(), Uuid.random())
+      val _ = it.resolve(Uuid.random(), Uuid.random())
     }
 
     (Url.pattern("foo-bar") + UrlParameterName("one") + UrlParameterName("two") + UrlParameterName("three")).let {
@@ -82,7 +82,7 @@ class UrlPatternTest {
       assertThat(it.parameterNames).hasSize(4)
       assertThat(it.resolve("v1", "v2", "v3", "v4").toString()).isEqualTo("foo-bar/v1/v2/v3/v4")
       assertThat((it + "leaf").toString()).isEqualTo("foo-bar/{one}/{two}/{three}/{four}/leaf")
-      it.resolve(Uuid.random(), Uuid.random(), Uuid.random(), Uuid.random())
+      val _ = it.resolve(Uuid.random(), Uuid.random(), Uuid.random(), Uuid.random())
     }
   }
 

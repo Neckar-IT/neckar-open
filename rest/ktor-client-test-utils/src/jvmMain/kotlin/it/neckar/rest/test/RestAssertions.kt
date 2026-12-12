@@ -124,6 +124,7 @@ inline fun assertUnauthorized(request: () -> HttpResponse) {
  * Asserts that the response is a [RestResponse.BadResponse] of the specified subtype.
  */
 @Suppress("BOUNDS_NOT_ALLOWED_IF_BOUNDED_BY_TYPE_PARAMETER")
+@IgnorableReturnValue
 inline fun <reified ResponseType : RestResponse<DataType>, DataType, reified ResponseBadType>
 
   Assert<ResponseType>.isBad(): Assert<ResponseBadType>
@@ -137,6 +138,7 @@ inline fun <reified ResponseType : RestResponse<DataType>, DataType, reified Res
 }
 
 @Suppress("BOUNDS_NOT_ALLOWED_IF_BOUNDED_BY_TYPE_PARAMETER")
+@IgnorableReturnValue
 inline fun <reified ResponseType : RestResponse<DataType>, DataType, reified ResponseBadType>
 
   Assert<ResponseType>.isBadOfType(expectedType: KClass<ResponseBadType>): Assert<ResponseBadType>
@@ -154,6 +156,7 @@ inline fun <reified ResponseType : RestResponse<DataType>, DataType, reified Res
  * Asserts that the response is a [RestResponse.GoodResponse].
  * Returns an assertion for [RestResponse.GoodResponse] to allow further assertions on the data.
  */
+@IgnorableReturnValue
 inline fun <reified ResponseType : RestResponse<DataType>, DataType>
   Assert<ResponseType>.isGood(): Assert<RestResponse.GoodResponse<DataType>> {
   return transform(name) { current ->
@@ -275,6 +278,7 @@ fun <DataType> Assert<RestResponse<DataType>>.isGoodWithData(expectedData: DataT
 }
 
 @Suppress("BOUNDS_NOT_ALLOWED_IF_BOUNDED_BY_TYPE_PARAMETER")
+@IgnorableReturnValue
 inline fun <reified ResponseType : RestResponse<*>, reified ResponseBadType> Assert<ResponseType>.isBad(
   badObject: ResponseBadType,
 ): Assert<ResponseBadType> where ResponseBadType : RestResponse.BadResponse<*>,

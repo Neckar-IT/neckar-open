@@ -7,6 +7,7 @@ export { VisuallyHidden } from "../primitives/visually-hidden";
 export { AppContentColumn, AppDesktopHeader, AppMain, AppMobileHeader } from "./app-frame";
 export { BadgeBar } from "./badge-bar";
 export { ButtonBar } from "./button-bar";
+export { ContainerViewSwitch, type ContainerViewSwitchBreakpoint, type ContainerViewSwitchProps } from "./container-view-switch";
 export {
   DataSliceCardList,
   type DataSliceCardListProps,
@@ -47,5 +48,16 @@ export { ListEntryCard, ListEntryStack } from "./list-entry-card";
 export { MetaRow } from "./meta-row";
 export { OptionContainer } from "./option-container";
 export { Page, PageSection, PageSectionHeader, PageSectionHeading, useAutoPageTitle, useDocumentTitle } from "./page";
+export {
+  ResizableGroup,
+  type ResizableGroupProps,
+  ResizableHandle,
+  type ResizableHandleProps,
+  ResizablePanel,
+  type ResizablePanelProps,
+} from "./resizable";
 export { StepDivider } from "./step-divider";
 export { TableFrame } from "./table-frame";
+export { PanelHeading } from "./panel-heading";
+export { RegionHeader } from "./region-header";
+export { SectionHeading } from "./section-heading";

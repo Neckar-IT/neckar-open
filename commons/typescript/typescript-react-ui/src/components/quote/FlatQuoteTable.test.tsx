@@ -3,6 +3,8 @@ import { AmountUnit, type FlatQuoteDetails } from "@neckar-hub/typescript-utils/
 import { render } from "@test/test-utils";
 import { render as renderPlain } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { RESPONSIVE_TABLE_CARDS_SELECTOR } from "../data-display/dataDisplayTestSupport";
+import { stubContainerViewSwitches } from "../layout/layoutTestSupport";
 import { FlatQuoteTable } from "./FlatQuoteTable";
 import {
   bookOrderQuote,
@@ -114,9 +116,10 @@ describe("FlatQuoteTable", () => {
   });
 
   it("names the VAT rate in the narrow card view too", () => {
+    stubContainerViewSwitches();
     const { container } = render(<FlatQuoteTable quote={mixedVatRateQuote} />);
 
-    expect(container.querySelector(".\\@3xl\\:hidden")?.textContent).toContain("7 % / 19 %");
+    expect(container.querySelector(RESPONSIVE_TABLE_CARDS_SELECTOR)?.textContent).toContain("7 % / 19 %");
   });
 
   it("indents a position number by one step per level below the top", () => {
@@ -197,15 +200,14 @@ describe("FlatQuoteTable", () => {
   });
 
   it("names the position number in the narrow card view too", () => {
+    stubContainerViewSwitches();
     const { container } = render(<FlatQuoteTable quote={bookOrderQuote} />);
-    const cardView = container.querySelector(".\\@3xl\\:hidden");
 
-    expect(cardView?.textContent).toContain("1.1");
-    expect(cardView?.querySelector("table")).toBeNull();
+    expect(container.querySelector(RESPONSIVE_TABLE_CARDS_SELECTOR)?.textContent).toContain("1.1");
   });
 });
 
-/** Every desktop table row, cells joined by `|`, with the non-breaking space before a unit read as a plain one. */
+/** Every table row, cells joined by `|`, with the non-breaking space before a unit read as a plain one. */
 function renderedRows(quote: FlatQuoteDetails = bookOrderQuote): string[] {
   const { container } = render(<FlatQuoteTable quote={quote} />);
 

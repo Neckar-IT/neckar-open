@@ -176,14 +176,13 @@ export const WithMobileHeaderStory: StoryObj = {
 /**
  * Long Content (Card View)
  *
- * Forces the CardView by constraining the container below the `@3xl` breakpoint and feeds
+ * Forces the CardView by constraining the container below 48rem and feeds
  * the table extremely long titles, country names, and detail values wrapped in
  * `data-text-content` spans. Wrapped in `TruncateTextContent` because Storybook does not
  * install the body-level truncation classes that `main.tsx` applies in the real app.
  *
- * Regression coverage for #1924: the card layout must keep the surrounding card width
- * and let `data-text-content` clip with an ellipsis on every slot — primary header,
- * secondary header, and every detail row.
+ * The card layout keeps the surrounding card width and lets `data-text-content` clip
+ * with an ellipsis in the primary header, the secondary header and every detail row.
  */
 interface Author {
   id: string;
@@ -287,14 +286,8 @@ export const LongContentStory: StoryObj = {
 /**
  * Two-Column Full Width
  *
- * Regression coverage for #2244: a two-column table (Name / Adresse) with short content
- * must fill the full container width at the desktop breakpoint, with both columns sharing
- * the width 50/50. The red dashed frame marks the container edge — the `<table>` must reach
- * the right edge instead of shrinking to its content.
- *
- * The original bug applied the desktop `@3xl:block` toggle to the `<table>` element, which
- * set `display: block` and disabled the `<colgroup>` widths, so the table
- * collapsed to content width and left empty space on the right.
+ * A two-column table (Name / Adresse) with short content fills the container from 48rem on,
+ * both columns sharing the width 50/50; the red dashed frame marks the container edge.
  */
 interface Place {
   id: string;

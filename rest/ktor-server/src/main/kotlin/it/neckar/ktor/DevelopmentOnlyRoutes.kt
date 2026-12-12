@@ -37,6 +37,7 @@ import it.neckar.runtime.context.RuntimeContext
  *
  * The stage is read once, when the routes are built; a test passes a [stage] of its own.
  */
+@IgnorableReturnValue
 fun Route.developmentOnly(stage: DeploymentStage = initializedDeploymentStage(), build: Route.() -> Unit): Route {
   when (stage) {
     DeploymentStage.Development -> build()

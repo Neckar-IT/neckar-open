@@ -72,7 +72,7 @@ describe("DataSliceTable", () => {
       />,
     );
 
-    expect(screen.getAllByText("Flux Capacitor").length).toBeGreaterThan(0);
+    expect(screen.getByText("Flux Capacitor")).toBeInTheDocument();
     expect(screen.queryByText("There are no Contraptions yet.")).not.toBeInTheDocument();
   });
 

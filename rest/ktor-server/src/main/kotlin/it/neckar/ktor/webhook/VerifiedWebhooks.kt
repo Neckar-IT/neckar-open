@@ -49,6 +49,7 @@ import it.neckar.open.time.now
  * }
  * ```
  */
+@IgnorableReturnValue
 fun Route.verifiedWebhooks(verifier: WebhookVerifier, build: Route.() -> Unit): Route {
   // A new selector per call: Ktor reuses the child of an equal selector, and a second plugin install on it throws.
   val guarded = createChild(WebhookRouteSelector())

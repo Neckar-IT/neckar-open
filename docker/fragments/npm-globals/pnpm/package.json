@@ -3,6 +3,6 @@
   "private": true,
   "description": "The pnpm of the ubuntu-node image, installed by npm ci from package-lock.json; its version is package.json#packageManager.",
   "dependencies": {
-    "pnpm": "12.23.0"
+    "pnpm": "12.29.0"
   }
 }

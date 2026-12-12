@@ -101,6 +101,10 @@
       "import": "./dist/src/components/layout/index.js",
       "types": "./dist/src/components/layout/index.d.ts"
     },
+    "./layout-test-support": {
+      "import": "./dist/src/components/layout/layoutTestSupport.js",
+      "types": "./dist/src/components/layout/layoutTestSupport.d.ts"
+    },
     "./overlays": {
       "import": "./dist/src/components/overlays/index.js",
       "types": "./dist/src/components/overlays/index.d.ts"
@@ -170,6 +174,7 @@
     "react-highlight-words": "catalog:",
     "react-hook-form": "catalog:",
     "react-icons": "catalog:",
+    "react-resizable-panels": "catalog:",
     "react-router": "catalog:",
     "recharts": "catalog:",
     "sonner": "catalog:"

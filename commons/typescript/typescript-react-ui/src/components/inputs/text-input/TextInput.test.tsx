@@ -91,4 +91,10 @@ describe("TextInput", () => {
 
     expect(screen.getByPlaceholderText("Type here…")).toBeInTheDocument();
   });
+
+  it("renders the compact height for size sm", () => {
+    render(<TextInput value="hello" onChange={() => {}} size="sm" />);
+
+    expect(screen.getByRole("textbox").closest(".border-input")).toHaveClass("h-8");
+  });
 });

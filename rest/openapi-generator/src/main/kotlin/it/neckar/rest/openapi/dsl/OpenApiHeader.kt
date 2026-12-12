@@ -91,6 +91,7 @@ class OpenApiHeaderBuilder<ExampleType : Any>(var name: String, var type: Schema
   fun summary(summary: String?): OpenApiHeaderBuilder<ExampleType> = apply { this.summary = summary }
   fun required(required: Boolean?): OpenApiHeaderBuilder<ExampleType> = apply { this.required = required }
 
+  @IgnorableReturnValue
   fun archiveState(archiveState: ArchiveState): OpenApiHeaderBuilder<ExampleType> = apply { this.archiveState = archiveState }
 
   fun build(): OpenApiHeader {

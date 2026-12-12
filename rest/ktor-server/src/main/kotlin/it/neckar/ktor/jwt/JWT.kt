@@ -241,6 +241,7 @@ fun jwtVerifier(audience: JwtAudience, tokenUsageType: JwtTokenUsageType = JwtTo
   .build()
 
 
+@IgnorableReturnValue
 fun Verification.withAudience(audience: JwtAudience): Verification = withAudience(
   audience.value
 )

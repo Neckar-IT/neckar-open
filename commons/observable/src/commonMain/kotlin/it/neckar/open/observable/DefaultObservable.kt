@@ -52,6 +52,7 @@ open class DefaultObservable<T> : Observable<T>, Disposable, DependentObjectSupp
    */
   private val upstreamSubscriptions: MutableList<Disposable> = mutableListOf()
 
+  @IgnorableReturnValue
   override fun consume(action: ConsumeAction<T>): Disposable {
     return consumeChanges { _, newValue -> action(newValue) }
   }

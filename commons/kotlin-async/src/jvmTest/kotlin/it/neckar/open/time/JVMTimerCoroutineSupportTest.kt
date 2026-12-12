@@ -49,7 +49,7 @@ class JVMTimerCoroutineSupportTest {
 
     val timer = JVMTimerCoroutineImplementation(CoroutineScope(context), CoroutineScope(context))
 
-    timer.delay(500.milliseconds, callback)
+    val _ = timer.delay(500.milliseconds, callback)
     advanceTimeBy(5000)
 
     assertThat(callbackCounter).isEqualTo(1)
@@ -112,10 +112,10 @@ class JVMTimerCoroutineSupportTest {
 
     val timer = JVMTimerCoroutineImplementation(CoroutineScope(context), CoroutineScope(context))
 
-    timer.delay(500.milliseconds, callback)
-    timer.delay(600.milliseconds, callback)
-    timer.delay(700.milliseconds, callback)
-    timer.delay(800.milliseconds, callback)
+    val _ = timer.delay(500.milliseconds, callback)
+    val _ = timer.delay(600.milliseconds, callback)
+    val _ = timer.delay(700.milliseconds, callback)
+    val _ = timer.delay(800.milliseconds, callback)
     advanceTimeBy(501)
     assertThat(callbackCounter).isEqualTo(1)
 
@@ -134,10 +134,10 @@ class JVMTimerCoroutineSupportTest {
 
     val timer = JVMTimerCoroutineImplementation(CoroutineScope(context), CoroutineScope(context))
 
-    timer.delay(500.milliseconds, callback)
+    val _ = timer.delay(500.milliseconds, callback)
     timer.delay(600.milliseconds, callback).dispose()
     val job3 = timer.delay(700.milliseconds, callback)
-    timer.delay(800.milliseconds, callback)
+    val _ = timer.delay(800.milliseconds, callback)
     advanceTimeBy(501)
     assertThat(callbackCounter).isEqualTo(1)
 

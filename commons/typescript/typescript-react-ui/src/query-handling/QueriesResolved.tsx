@@ -19,7 +19,7 @@ type ExtractQueryResultSuccess<T extends readonly QueryResult<unknown>[]> = {
  *
  * Blocks on Pending and passes Success/Fetching results to children.
  *
- * - Pending: renders `<LoadingIndicator />`
+ * - Pending: renders [pending], by default `<LoadingIndicator />`
  * - Fetching / Success: calls children with `QueryResultSuccess[]`
  *
  * `QueryStatus` has no error variant — `throwOnError` is configured globally, so
@@ -34,16 +34,19 @@ type ExtractQueryResultSuccess<T extends readonly QueryResult<unknown>[]> = {
  */
 export function QueriesResolved<T extends readonly QueryResult<TResponse>[], TResponse extends RestResponse<unknown>>({
   queries,
+  pending = <LoadingIndicator />,
   children,
 }: {
   queries: [...T]; // Force tuple inference
+  /** Shows while a query is pending: a skeleton of the content keeps its layout, so the content replaces it without a jump. */
+  pending?: React.ReactElement;
   children: (queryResultsSuccess: ExtractQueryResultSuccess<T>) => React.ReactElement;
 }) {
   return (
     <QueriesRaw<T, TResponse> queries={queries}>
       {(rawQueries) => {
         if (rawQueries.some((query) => query.status === QueryStatus.Pending)) {
-          return <LoadingIndicator />;
+          return pending;
         }
 
         return children(rawQueries as ExtractQueryResultSuccess<T>);

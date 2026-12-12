@@ -17,6 +17,7 @@ Import: `@neckar-hub/typescript-react-ui/inputs`
 
 | Component | Description |
 | --- | --- |
+| `AddEntryInput` | One input line that adds something with Enter or its ↵ button and stays open for the next entry; it closes on Escape and when the focus leaves it empty. |
 | `AdjustableValueNumberInput` | Input Component for Adjustable Number Values |
 | `AdjustableValueSelect` | Select counterpart of [AdjustableValueTextInput]: edits an `AdjustableValue<T>` whose effective value is one of a fixed option list rather than free text. |
 | `AdjustableValueTextInput` | Input component for adjustable text values |
@@ -27,6 +28,7 @@ Import: `@neckar-hub/typescript-react-ui/inputs`
 | `DateTimePicker` | Combined calendar + time-of-day picker — a single popover trigger that opens onto a `Calendar` for the date and a `TimeInput` for the time portion of an `Instant` value. |
 | `DurationInput` | MM:SS duration input with increment/decrement buttons, storing the value in milliseconds. |
 | `FileInput` | Select a file from the user's device and pass it to the parent component via the onChange callback. |
+| `InlineTextEdit` | A value that a click edits in place: Enter or leaving the input saves, Escape discards. |
 | `InputWrapper` | Component that wraps any input and renders a border as well as a clear button |
 | `NumberInput` | Locale-aware numeric input with optional increment/decrement buttons, unit display, and clear action. |
 | `PasswordInput` | Password input with show/hide toggle and clear button. |
@@ -42,7 +44,7 @@ Import: `@neckar-hub/typescript-react-ui/inputs`
 | `Slider` | Single-thumb slider for selecting one numeric value along a track. |
 | `Switch` | Toggle switch for a binary on/off setting, rendered as a sliding thumb control. |
 | `TagPicker` | Multi-select popover for picking tags from a list, showing selected tags as removable badges. |
-| `Textarea` | Multi-line text input with null-as-empty normalization and optional resize handle. |
+| `Textarea` | Multi-line text input with null-as-empty normalization, optional resize handle and, like `TextInput`, a clear button while it holds text; [className] styles the bordered frame around the text and the button. |
 | `TextInput` | Single-line text input (text, email, or url) with a clear button and optional left/right add-ons. |
 | `TextList` | A list of free texts: one input per entry with a remove button beside it, and an add button below. |
 | `TimeInput` | Time-of-day input for an HH:MM (or HH:MM:SS) string value, with an integrated clear button. |
@@ -125,6 +127,7 @@ Import: `@neckar-hub/typescript-react-ui/data-display`
 | `ChartTooltip` | Convenience wrapper components for recharts from shadcn (https://ui.shadcn.com/docs/components/chart) |
 | `ChartTooltipContent` | Convenience wrapper components for recharts from shadcn (https://ui.shadcn.com/docs/components/chart) |
 | `CodeBlock` | Preformatted block for displaying code or monospace text with a muted background. |
+| `ColorDot` | Small decorative dot in a color, such as the color of a group or the mark of a running process; hidden from assistive technology, so the text beside it names what it marks. |
 | `ColumnHeaderWithHint` | Column header with a hint on what the column's figures mean, such as their unit or how they are calculated. |
 | `dateColumn` | Column helper for `LocalDate` wire values. |
 | `dateTimeColumn` | Column helper for `Instant` wire values. |
@@ -140,9 +143,11 @@ Import: `@neckar-hub/typescript-react-ui/data-display`
 | `Marker` | Inline status or section label; the `separator` variant centres the label between two dividing lines. |
 | `NumberOutput` | Component to display a formatted number |
 | `RatingStars` | Displays a rating as 5 star icons, filled up to the given rating value. |
-| `ResponsiveTable` | Data table that renders a list of items by column config, collapsing to stacked cards on mobile. |
+| `RemovableBadge` | Badge of one entry in a list, such as a tag, with a × that removes it; the text truncates, the × stays. |
+| `ResponsiveTable` | Data table that renders a list of items by column config, as stacked cards in a container narrower than 48rem. |
 | `selectEntityColumn` | Column helper for entity select dialogs: a right-aligned link button per row that reports the row via `onSelect` and is disabled while `isSelected` holds for it. |
 | `Table` | Scrollable HTML table wrapper; compose with TableHeader, TableBody, TableRow, and TableCell. |
+| `VirtualList` | Scrolling list of [count] rows of [rowHeight] pixels that mounts only the rows in view, for lists of thousands of rows. |
 
 ## Feedback
 
@@ -197,6 +202,7 @@ Import: `@neckar-hub/typescript-react-ui/layout`
 | `ButtonBar` | Horizontal bar laying out buttons with configurable alignment. |
 | `Card` | Bordered surface grouping related content, with header, title, description, action, content, and footer slots. |
 | `Collapsible` | Collapsible show/hide container (Radix Collapsible root). |
+| `ContainerViewSwitch` | Renders `wideView` in a container from `breakpoint` on, `narrowView` in a narrower one, and nothing before the first reading. |
 | `DataSliceView` | Layout wrapper for a paginated, filtered, and sorted data slice with toolbar, content, and pagination footer. |
 | `EntityOverviewPurePage` | Page frame of an entity overview: the translated title as primary heading, the children (typically the table) below it. |
 | `FieldArray` | Vertical stack of the rows of a `useFieldArray` form section, plus its add button. |
@@ -206,7 +212,13 @@ Import: `@neckar-hub/typescript-react-ui/layout`
 | `MetaRow` | Row of short context values belonging to one entity — status, type, timestamps, counts. |
 | `OptionContainer` | Component to display some option either as a plain div, a button or a radio |
 | `Page` | Page layout wrapper with max-width, document title, and stacked sections. |
+| `PanelHeading` | Title of a side panel, such as the item it shows, with its [actions] at the end of the first line; a long title wraps beside them. |
+| `RegionHeader` | Header of a region of a board, such as a column: one line with the title, its addition and the actions, one line of muted mono figures below. |
+| `ResizableGroup` | Panels side by side or stacked with a draggable `ResizableHandle` between two of them; restores the sizes of the last visit from `localStorage`. |
+| `ResizableHandle` | The draggable line between two `ResizablePanel`s: one pixel wide, with a wider hit area and an accent while hovered, focused or dragged. |
+| `ResizablePanel` | One panel of a `ResizableGroup`. |
 | `ScrollArea` | Overflow container with a custom-styled scrollbar replacing the browser default. |
+| `SectionHeading` | Small uppercase mono heading above the values of a section, with an optional [aside] at the end of its line. |
 | `Separator` | Thin horizontal or vertical dividing line for separating sections of content. |
 | `StepDivider` | Diagonal SVG chevron used as a visual separator between steps in a step bar. |
 | `TableFrame` | The frame around a table's rows: the single place that decides how a table is set off from the page. |
@@ -228,6 +240,7 @@ Import: `@neckar-hub/typescript-react-ui/overlays`
 | `EntityUnarchiveDialog` | Dialog to confirm reactivating (unarchiving) an entity. |
 | `FormDialog` | Dialog that wraps a form with a cancel and submit button. |
 | `HoverCard` | Popover card that appears when the user hovers over a trigger element, used to show preview details. |
+| `OverflowTooltip` | Tooltip with the full text of a line that truncates: it opens only while the line or an element in it is cut, so a list of short lines stays quiet; `showsMore` opens it for a fitting line too. |
 | `Popover` | Floating popover anchored to a trigger element, with optional lock-open behavior. |
 | `SaveDialog` | Base Dialog with preconfigured Header and Footer |
 | `Sheet` | Side-drawer dialog that slides in from any edge of the viewport over existing content. |
@@ -243,14 +256,18 @@ Import: `@neckar-hub/typescript-react-ui/actions`
 | `ActionLockProvider` | Locks every `ActionButton`, `FormSubmitActionButton`, `ActionsDropdown`, `ConfirmationDialog`, `FormSubmitButton`, `ConfirmButton`, `SaveDialog`, `CascadingDraftResetWarningDialog` and generated lifecycle dropdown below, e.g. while the device is offline. |
 | `ActionsDropdown` | Dropdown menu grouping several `Action`s behind a single trigger button. |
 | `AddButton` | Button that can be used to open a dialog to add a new item to an entity |
+| `AddEntryButton` | Small ghost + beside the heading of a list that opens the input for a new entry, the counterpart of `RemoveButton`. |
 | `Button` | Clickable button with multiple style variants, sizes, and an optional built-in loading spinner. |
 | `ButtonGroup` | Row or column of buttons joined into one control, with separators and text segments between them. |
 | `CancelButton` | This button can be used to close dialogs or cancel other actions. |
 | `ClearButton` | Ghost icon button with an X icon for clearing an input or selection. |
 | `CopyTextToClipboardButton` | Button that copies the given text to the clipboard. |
+| `DeleteButton` | Trash icon button that deletes in two clicks without a dialog: the first click asks, the second deletes, leaving the asking button cancels. [asking] is controlled, so a menu entry can ask as well. |
 | `DropdownMenu` | Trigger-anchored menu with items, checkboxes, radio groups, sub-menus, and a destructive item variant. |
+| `ExpandToggle` | Chevron that opens and closes the children of a tree row. |
 | `FormSubmitActionButton` | A submit button that executes an Action directly on click (not via form submission). |
 | `LanguageSwitcher` | Dropdown to switch the active UI language. |
+| `RemoveButton` | Small ghost × that removes one entry of a list, such as a tag, a link or a reference; it turns destructive on hover. |
 | `SortingToggle` | Component to toggle through sorting options |
 | `ThemeSwitcher` | Dropdown to switch the active theme and — for themes with a selectable color scheme — the color mode (light / dark / system). |
 | `Toggle` | Two-state pressed/unpressed button for toolbar actions and formatting controls. |

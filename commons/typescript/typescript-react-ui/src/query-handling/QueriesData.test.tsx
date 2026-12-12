@@ -12,13 +12,23 @@ import { QueriesData } from "./QueriesData";
  * Test Component
  */
 
-function TestComponent({ queryFn }: { queryFn: () => Promise<{ type: "good"; data: string } | { type: `bad/${string}` }> }) {
+function TestComponent({
+  queryFn,
+  pending,
+}: {
+  queryFn: () => Promise<{ type: "good"; data: string } | { type: `bad/${string}` }>;
+  pending?: React.ReactElement;
+}) {
   const queryResult = useQueryForStaticData({
     queryKey: ["test-query"],
     queryFn,
   });
 
-  return <QueriesData queries={[queryResult]}>{([data]) => <div data-testid="query-data">{data}</div>}</QueriesData>;
+  return (
+    <QueriesData pending={pending} queries={[queryResult]}>
+      {([data]) => <div data-testid="query-data">{data}</div>}
+    </QueriesData>
+  );
 }
 
 /**
@@ -56,6 +66,26 @@ describe("QueriesData", () => {
 
     expect(screen.getByText("Loading ...")).toBeInTheDocument();
     expect(await screen.findByTestId("query-data")).toHaveTextContent("some-data");
+  });
+
+  it("should render the pending element in place of the spinner while the query is loading", async () => {
+    const queryClient = createQueryClient();
+
+    const mockQueryFn = async () => {
+      await delay(50);
+      return { type: "good" as const, data: "some-data" };
+    };
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <TestComponent pending={<div data-testid="skeleton" />} queryFn={mockQueryFn} />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+    expect(screen.queryByText("Loading ...")).toBeNull();
+    expect(await screen.findByTestId("query-data")).toHaveTextContent("some-data");
+    expect(screen.queryByTestId("skeleton")).toBeNull();
   });
 
   it("should render the fallback for failure/NotFound", async () => {

@@ -19,7 +19,7 @@ type FileInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "type" | "value" | "onChange" | "defaultValue" | "multiple" | "hidden"
 > &
-  Omit<InputWrapperProps, "onClear"> & {
+  Omit<InputWrapperProps, "onClear" | "size"> & {
     value: File | null | undefined;
     onChange: (value: File | null) => void;
     textKeys?: Partial<FileInputTextKeys>;

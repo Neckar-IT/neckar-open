@@ -51,6 +51,7 @@ import it.neckar.open.authorization.Capability
  * }
  * ```
  */
+@IgnorableReturnValue
 fun Route.authorize(capability: Capability, build: Route.() -> Unit): Route {
   val guarded = createChild(CapabilityRouteSelector(capability))
   guarded.install(AuthorizationPlugin) { this.capability = capability }

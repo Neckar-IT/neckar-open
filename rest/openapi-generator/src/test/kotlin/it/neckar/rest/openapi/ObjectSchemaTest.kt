@@ -253,7 +253,7 @@ class ObjectSchemaTest {
     ////
 
     val wildCard = kClass as KClass<*>
-    val wildProperty = wildCard.memberProperties.toList()[0] as KProperty1<Any, *>
+    val wildProperty = wildCard.memberProperties.first { it.name == "bar" } as KProperty1<Any, *>
 
     assertThat(wildProperty.get(FooBarObject)).isEqualTo(17)
   }

@@ -5,8 +5,9 @@
 import type { TextKey } from "@neckar-hub/typescript-react-i18n";
 import type { Tag } from "@neckar-hub/typescript-utils/openapi-types";
 import { cn } from "cn";
-import { CheckIcon, ChevronDownIcon, MinusIcon, PlusIcon, XIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
+import { RemovableBadge } from "../../data-display/removable-badge";
 import { Badge } from "../../primitives/badge";
 import { Button } from "../../primitives/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../../primitives/command";
@@ -66,21 +67,15 @@ export function TagPicker(props: TagPickerProps): React.ReactElement {
           {props.value && props.value.length > 0 ? (
             <div className="flex flex-wrap gap-1 py-2 pl-4">
               {props.value.map((tag) => (
-                <Badge key={tag.id} className="flex items-center gap-1" variant="outline">
+                <RemovableBadge
+                  disabled={props.disabled}
+                  key={tag.id}
+                  onRemove={() => handleSelect(tag)}
+                  removeLabel={`${t("tagPicker.remove")} ${tag.name}`}
+                  variant="outline"
+                >
                   <span className={cn({ "text-muted-foreground": props.disabled })}>{tag.name}</span>
-                  <Button
-                    className="h-3.5 w-3.5 p-0"
-                    disabled={props.disabled}
-                    type="button"
-                    variant="ghost"
-                    onClick={(event) => {
-                      handleSelect(tag);
-                      event.stopPropagation();
-                    }}
-                  >
-                    <XIcon className="h-3.5 w-3.5" />
-                  </Button>
-                </Badge>
+                </RemovableBadge>
               ))}
             </div>
           ) : null}

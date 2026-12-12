@@ -3,7 +3,7 @@
  */
 
 import type { Tag } from "@neckar-hub/typescript-utils/openapi-types";
-import { elementAt, render, screen, within } from "@test/test-utils";
+import { elementAt, render, screen } from "@test/test-utils";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { TagPicker } from "./TagPicker";
@@ -77,10 +77,7 @@ describe("TagPicker", () => {
     const onChange = vi.fn();
     render(<TagPicker options={options} value={[red, blue]} onChange={onChange} />);
 
-    // Scope to the "Red" badge and click its remove (X) button.
-    const redBadge = screen.getByText("Red").parentElement;
-    if (redBadge === null) throw new Error("Red badge not found");
-    await user.click(within(redBadge).getByRole("button"));
+    await user.click(screen.getByRole("button", { name: "Remove tag Red" }));
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith([blue]);
   });

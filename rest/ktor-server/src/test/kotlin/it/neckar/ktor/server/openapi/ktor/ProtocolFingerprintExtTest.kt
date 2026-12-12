@@ -65,7 +65,7 @@ class ProtocolFingerprintExtTest {
 
       assertThat(attributes.contains(ProtocolFingerprintKey)).isFalse()
 
-      protocolFingerprint()
+      val _ = protocolFingerprint()
 
       assertThat(attributes.contains(ProtocolFingerprintKey)).isTrue()
     }

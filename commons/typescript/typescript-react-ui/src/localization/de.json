@@ -195,7 +195,8 @@
   "tagPicker": {
     "placeholder": "Tags auswählen",
     "search": "Tags suchen ...",
-    "empty": "Keine Tags gefunden."
+    "empty": "Keine Tags gefunden.",
+    "remove": "Tag entfernen"
   },
   "textList": {
     "add": "Eintrag hinzufügen",
@@ -461,5 +462,20 @@
       "description": "Jemand hat diese Aufgabe geändert, seit Sie sie geöffnet haben. Laden Sie die Aufgabe neu und entscheiden Sie auf ihrem aktuellen Stand.",
       "reload": "Aufgabe neu laden"
     }
+  },
+  "inlineTextEdit": {
+    "edit": "Bearbeiten",
+    "singleLineKeys": "Enter speichert · Esc verwirft",
+    "multiLineKeys": "Strg+Enter speichert · Esc verwirft"
+  },
+  "addEntryInput": {
+    "add": "Hinzufügen",
+    "addTitle": "Hinzufügen (Enter)",
+    "suggestions": "Vorschläge"
+  },
+  "deleteButton": {
+    "label": "Löschen",
+    "ask": "Löschen?",
+    "confirmTitle": "Zum Löschen erneut klicken:"
   }
 }

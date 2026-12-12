@@ -34,8 +34,8 @@ const searchFilter: TableFilter = {
   render: ({ label }) => <button type="button">{label}</button>,
 };
 
-/** `ResponsiveTable` renders the desktop table and the mobile cards at once; the assertions read the desktop table. */
-function desktopSelectButtons(): HTMLButtonElement[] {
+/** The select buttons of the table, which `ResponsiveTable` renders in a container from 48rem on. */
+function tableSelectButtons(): HTMLButtonElement[] {
   return within(screen.getByRole("table")).getAllByRole<HTMLButtonElement>("button", { name: "Select" });
 }
 
@@ -67,23 +67,23 @@ describe("EntitySelectTable", () => {
   it("renders the passed columns and a select button per row", () => {
     renderTable({});
 
-    expect(screen.getAllByText("Flux Capacitor").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Time Circuit").length).toBeGreaterThan(0);
-    expect(desktopSelectButtons()).toHaveLength(2);
+    expect(screen.getByText("Flux Capacitor")).toBeInTheDocument();
+    expect(screen.getByText("Time Circuit")).toBeInTheDocument();
+    expect(tableSelectButtons()).toHaveLength(2);
   });
 
   it("disables the select button of a row whose id is already picked", () => {
     renderTable({ selectedIds: [fluxCapacitor.id] });
 
-    expect(elementAt(desktopSelectButtons(), 0)).toBeDisabled();
-    expect(elementAt(desktopSelectButtons(), 1)).toBeEnabled();
+    expect(elementAt(tableSelectButtons(), 0)).toBeDisabled();
+    expect(elementAt(tableSelectButtons(), 1)).toBeEnabled();
   });
 
   it("reports the row whose select button is clicked", async () => {
     const onSelect = vi.fn();
     renderTable({ onSelect });
 
-    await userEvent.click(elementAt(desktopSelectButtons(), 1));
+    await userEvent.click(elementAt(tableSelectButtons(), 1));
 
     expect(onSelect).toHaveBeenCalledWith(timeCircuit);
   });

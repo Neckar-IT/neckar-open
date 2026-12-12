@@ -21,7 +21,11 @@ export interface InputWrapperProps extends PropsWithChildren {
   customClearIcon?: React.ReactElement;
   addOnLeft?: React.ReactNode;
   addOnRight?: React.ReactNode;
+  /** `sm` is the compact height of a dense board or toolbar, `default` the height of a form. */
+  size?: InputSize;
 }
+
+export type InputSize = "default" | "sm";
 
 /**
  * Component that wraps any input and renders a border as well as a clear button
@@ -36,11 +40,13 @@ export function InputWrapper({
   onClear,
   addOnLeft,
   addOnRight,
+  size = "default",
 }: InputWrapperProps): React.ReactElement {
   return (
     <div
       className={cn(
-        "border-input bg-background flex h-10 w-full items-center overflow-hidden rounded-md border",
+        "border-input bg-background flex w-full items-center overflow-hidden rounded-md border",
+        size === "sm" ? "h-8" : "h-10",
         "focus-within:ring-ring focus-within:ring-2",
         { "border-border/50 opacity-50": disabled, "border-destructive focus-within:ring-destructive/30": isInvalid },
         className,
@@ -48,7 +54,7 @@ export function InputWrapper({
     >
       <AddOnLeft addOnLeft={addOnLeft} disabled={disabled} />
       <div className="flex-1 overflow-hidden">{children}</div>
-      <AddOnRight addOnRight={addOnRight} hideClearButton={hideClearButton} disabled={disabled} onClear={onClear} />
+      <AddOnRight addOnRight={addOnRight} hideClearButton={hideClearButton} disabled={disabled} onClear={onClear} size={size} />
     </div>
   );
 }
@@ -63,11 +69,13 @@ export function AddOnRight({
   hideClearButton,
   disabled,
   onClear,
+  size = "default",
 }: {
   hideClearButton?: boolean;
   addOnRight?: React.ReactNode;
   disabled?: boolean;
   onClear: () => void;
+  size?: InputSize;
 }): React.ReactElement | null {
   if (isDefined(addOnRight)) {
     return (
@@ -85,7 +93,7 @@ export function AddOnRight({
   return (
     <>
       <Separator orientation="vertical" className={cn({ "opacity-50": disabled })} />
-      <ClearButton disabled={disabled} onClick={onClear} className="shrink-0 rounded-s-none" />
+      <ClearButton disabled={disabled} onClick={onClear} className={cn("shrink-0 rounded-s-none", { "h-7.5 w-7.5": size === "sm" })} />
     </>
   );
 }

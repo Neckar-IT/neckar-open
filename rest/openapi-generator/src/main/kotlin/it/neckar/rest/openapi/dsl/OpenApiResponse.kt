@@ -102,11 +102,13 @@ class OpenApiResponseBuilder(var description: String) {
 
   fun description(description: String): OpenApiResponseBuilder = apply { this.description = description }
 
+  @IgnorableReturnValue
   fun statusCode(statusCode: HttpStatusCode): OpenApiResponseBuilder = apply { this.statusCode = statusCode }
 
   /**
    * Adds multiple headers to the response.
    */
+  @IgnorableReturnValue
   fun header(header: OpenApiHeaderBuilder<*>): OpenApiResponseBuilder {
     this.headers.add(header)
     return this
@@ -115,6 +117,7 @@ class OpenApiResponseBuilder(var description: String) {
   /**
    * Adds a header to the response.
    */
+  @IgnorableReturnValue
   fun <ExampleType : Any> header(name: String, type: SchemaDescriptor.NativePrimitiveSchema, block: OpenApiHeaderBuilder<ExampleType>.() -> Unit): OpenApiResponseBuilder {
     val builder = OpenApiHeaderBuilder<ExampleType>(name, type)
     builder.block()

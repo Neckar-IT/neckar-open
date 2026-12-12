@@ -1,5 +1,6 @@
 import { elementAt, fireEvent, render, screen } from "@test/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { stubContainerViewSwitches } from "../../layout/layoutTestSupport";
 import { ResponsiveTable } from "./ResponsiveTable";
 import { selectEntityColumn } from "./selectEntityColumn";
 
@@ -11,10 +12,6 @@ interface Row {
 const firstRow: Row = { id: "r1", name: "First" };
 const secondRow: Row = { id: "r2", name: "Second" };
 
-/**
- * `ResponsiveTable` renders the desktop table and the mobile card view at the same time, so every
- * row contributes two select buttons. The assertions therefore count buttons instead of picking one.
- */
 function renderTable({ data, isSelected, onSelect }: { data: Row[]; isSelected: (row: Row) => boolean; onSelect: (row: Row) => void }) {
   return render(
     <ResponsiveTable
@@ -27,6 +24,10 @@ function renderTable({ data, isSelected, onSelect }: { data: Row[]; isSelected: 
       }}
     />,
   );
+}
+
+function selectButton(): HTMLButtonElement {
+  return screen.getByRole<HTMLButtonElement>("button", { name: "Select" });
 }
 
 function selectButtons(): HTMLButtonElement[] {
@@ -43,13 +44,14 @@ describe("selectEntityColumn", () => {
   it("aligns the button to the right of its cell", () => {
     renderTable({ data: [firstRow], isSelected: () => false, onSelect: () => {} });
 
-    expect(selectButtons().every((button) => button.closest(".text-right") !== null)).toBe(true);
+    expect(selectButton().closest(".text-right")).not.toBeNull();
   });
 
-  it("renders into the mobile card header, not as a detail row against an empty label", () => {
+  it("renders into the card header, not as a detail row against an empty label", () => {
     const column = selectEntityColumn<Row, never>({ isSelected: () => false, onSelect: () => {}, selectLabel: "Select" });
     expect(column.viewOnMobile).toBe("secondary-header");
 
+    stubContainerViewSwitches();
     const { container } = renderTable({ data: [firstRow], isSelected: () => false, onSelect: () => {} });
 
     // The name column is the only one left in the card's detail list; a headerless select column
@@ -61,7 +63,7 @@ describe("selectEntityColumn", () => {
     const onSelect = vi.fn();
     renderTable({ data: [firstRow], isSelected: () => false, onSelect });
 
-    fireEvent.click(elementAt(selectButtons(), 0));
+    fireEvent.click(selectButton());
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith(firstRow);
@@ -70,7 +72,7 @@ describe("selectEntityColumn", () => {
   it("disables the button of a row the predicate reports as selected", () => {
     renderTable({ data: [firstRow], isSelected: () => true, onSelect: () => {} });
 
-    expect(selectButtons().every((button) => button.disabled)).toBe(true);
+    expect(selectButton()).toBeDisabled();
   });
 
   it("keeps the buttons of the remaining rows enabled", () => {
@@ -78,7 +80,7 @@ describe("selectEntityColumn", () => {
     renderTable({ data: [firstRow, secondRow], isSelected: (row) => row.id === firstRow.id, onSelect });
 
     const enabledButtons = selectButtons().filter((button) => !button.disabled);
-    expect(enabledButtons).toHaveLength(2);
+    expect(enabledButtons).toHaveLength(1);
 
     fireEvent.click(elementAt(enabledButtons, 0));
 

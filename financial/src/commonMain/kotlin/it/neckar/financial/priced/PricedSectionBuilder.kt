@@ -80,6 +80,7 @@ class PricedSectionBuilder(
 
 
   @PricedDsl
+  @IgnorableReturnValue
   fun item(
     headline: String,
     /**
@@ -107,11 +108,13 @@ class PricedSectionBuilder(
   }
 
   @PricedDsl
+  @IgnorableReturnValue
   fun item(headline: String, priceForOneElement: PriceWithProfit, amount: Double = 1.0, factor: @pct Double = 1.0, relevance: Tag, visibility: Visibility, vatTreatment: VatTreatment, config: PricedItemBuilder.() -> Unit = {}): PricedItemBuilder {
     return item(headline, priceForOneElement, amount, factor, relevance.toTagsOrEmpty(), visibility, vatTreatment, config)
   }
 
   @PricedDsl
+  @IgnorableReturnValue
   fun optionalItem(
     configuredOptionality: ConfiguredOptionality,
 
@@ -153,6 +156,7 @@ class PricedSectionBuilder(
   }
 
   @PricedDsl
+  @IgnorableReturnValue
   fun optionalItem(
     configuredOptionality: ConfiguredOptionality,
     headline: String,
@@ -476,6 +480,7 @@ class PricedSectionBuilder(
 
 
   @PricedDsl
+  @IgnorableReturnValue
   fun section(headline: String, visibility: Visibility, config: PricedSectionBuilder.() -> Unit): PricedSectionBuilder {
     return pricedSectionBuilder(headline = headline, visibility = visibility, config = config).also {
       add(it)

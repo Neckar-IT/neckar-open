@@ -57,7 +57,7 @@ class RandomIntervalScheduleTest {
    */
   @Test
   fun `the first cycle waits as well`() = runTest {
-    schedule.awaitCycle(after = null)
+    val _ = schedule.awaitCycle(after = null)
 
     assertThat(currentTime).isGreaterThanOrEqualTo(10_000)
   }

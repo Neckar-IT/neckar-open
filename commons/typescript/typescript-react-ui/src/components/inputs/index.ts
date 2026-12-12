@@ -41,3 +41,5 @@ export { TextList, type TextListProps } from "./text-list";
 export { Textarea } from "./textarea";
 export { TimeInput, type TimeInputProps } from "./time";
 export { ToggleGroupFromEnum } from "./toggle-group-from-enum";
+export { AddEntryInput, AddEntryPairInput, matchingSuggestions } from "./add-entry-input";
+export { InlineTextEdit } from "./inline-text-edit";

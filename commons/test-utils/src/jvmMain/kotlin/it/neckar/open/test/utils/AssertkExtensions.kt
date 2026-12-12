@@ -49,6 +49,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Peeks into the actual value
 
  */
+@IgnorableReturnValue
 fun <T> Assert<T>.peek(
   block: (T) -> Unit,
 ): Assert<T> = apply { given(block) }

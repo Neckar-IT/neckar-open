@@ -98,6 +98,7 @@ class OpenApiRequestParameterBuilder<ExampleType : Any>(val name: UrlParameterNa
 
   fun location(location: OpenApiRequestParameter.Location): OpenApiRequestParameterBuilder<ExampleType> = apply { this.location = location }
 
+  @IgnorableReturnValue
   fun archiveState(archiveState: ArchiveState): OpenApiRequestParameterBuilder<ExampleType> = apply { this.archiveState = archiveState }
 
   fun build(): OpenApiRequestParameter {

@@ -386,7 +386,9 @@ internal class OpenApiSchemaGenerator(
         requiredPropertyNames.add("type")
       }
 
+      // Sorted by name: the order of memberProperties differs between Kotlin versions.
       clazz.memberProperties
+        .sortedBy { it.name }
         .filter(propertiesFilter)
         .forEach { property ->
           put(property.name, buildJsonObject {
@@ -457,7 +459,7 @@ internal class OpenApiSchemaGenerator(
       }
     })
 
-    clazz.memberProperties.filter { property ->
+    clazz.memberProperties.sortedBy { it.name }.filter { property ->
       propertiesFilter(property).not()
     }.map { it.name }.let { ignoredPropertyNames ->
       if (ignoredPropertyNames.isNotEmpty()) {

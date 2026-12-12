@@ -36,7 +36,7 @@ window.HTMLElement.prototype.releasePointerCapture = vi.fn();
 window.HTMLElement.prototype.hasPointerCapture = vi.fn();
 
 /**
- * jsdom lacks `ResizeObserver`, which Radix-based fields (date picker, popovers) observe on mount.
+ * jsdom lacks `ResizeObserver`, which Radix-based fields (date picker, popovers) and `ResponsiveTable` observe on mount.
  */
 class MockResizeObserver {
   observe(): void {}

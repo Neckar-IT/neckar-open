@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { FormattedDateTime } from "./formatted-date-time";
+import { RESPONSIVE_TABLE_CARDS_SLOT } from "./responsive-table/ResponsiveTable";
 
 /** The value element `EntityDetailsList` renders behind the label; throws for a label without a value element. */
 export function detailsValueElementOf(label: string): HTMLElement {
@@ -28,3 +29,6 @@ export function renderedTextOf(element: ReactElement): string {
   unmount();
   return text;
 }
+
+/** Selects the card list of a `ResponsiveTable` or `SkeletonResponsiveTable`. */
+export const RESPONSIVE_TABLE_CARDS_SELECTOR = `[data-slot="${RESPONSIVE_TABLE_CARDS_SLOT}"]`;

@@ -17,18 +17,28 @@ import { Toaster } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Toaster>;
 
-const ToastProvider = ({ ...props }: ToasterProps) => {
+/**
+ * Sonner draws a toast from its own variables; its unlayered stylesheet beats Tailwind utilities, so the colors of the theme reach
+ * the toast only through these variables.
+ */
+const themeColors = {
+  "--normal-bg": "var(--popover)",
+  "--normal-text": "var(--popover-foreground)",
+  "--normal-border": "var(--border)",
+} as React.CSSProperties;
+
+const ToastProvider = ({ style, ...props }: ToasterProps) => {
   return (
     <Toaster
       className="toaster group"
+      style={{ ...themeColors, ...style }}
       theme={props.theme}
       icons={{
         error: <AlertCircleIcon className="size-5" />,
       }}
       toastOptions={{
         classNames: {
-          toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
+          toast: "group toast group-[.toaster]:shadow-lg",
           // utilities need to be marked as important (!) to overwrite the default sonner styles
           description: "group-[.toast]:!text-muted-foreground group-data-[type=error]:!text-destructive-foreground/90",
           actionButton: "group-[.toast]:!bg-primary group-[.toast]:!text-primary-foreground",

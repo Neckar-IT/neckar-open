@@ -24,7 +24,7 @@ This package contains utilities for typescript:
 
 The `openapi-types` subpath re-exports types and runtime constants generated from the Kotlin REST APIs.
 
-The generator tests in the table of [openapi-generation.md](../../../../patterns/docs/kotlin/openapi-generation.md) write the OpenAPI files that `openapi-merge.sh` lists.
+The generator tests in the table of [openapi-generation.md](../../../../patterns/docs/kotlin/openapi-generation.md) write the OpenAPI files. The configuration `openapiSpecs` in `build.gradle.kts` names their producer projects; the task `collectOpenapiSpecs` copies the files into `build/openapi-specs`, which `openapi-merge.sh` joins. A `pnpm run build` outside Gradle merges the specs of the last Gradle run.
 
 The files are merged into a single OpenAPI document with `@redocly/cli join` (see the `openapi:merge` script in `package.json`) and converted into TypeScript with Orval (`orval.config.ts`).
 

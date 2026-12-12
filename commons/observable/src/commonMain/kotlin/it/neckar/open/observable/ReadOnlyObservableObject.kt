@@ -58,6 +58,7 @@ interface ReadOnlyObservableObject<out T> : Observable<T>, DependentObjectSuppor
   /**
    * Registers an action that is called when the value is changed
    */
+  @IgnorableReturnValue
   fun consume(immediately: Boolean = false, action: ConsumeAction<T>): Disposable {
     return consumeChanges(immediately = immediately) { _, newValue -> action(newValue) }
   }
@@ -65,6 +66,7 @@ interface ReadOnlyObservableObject<out T> : Observable<T>, DependentObjectSuppor
   /**
    * Registers an action that is called immediately (with the current value) and when the value is changed
    */
+  @IgnorableReturnValue
   fun consumeImmediately(action: ConsumeAction<T>): Disposable {
     return consume(immediately = true, action = action)
   }

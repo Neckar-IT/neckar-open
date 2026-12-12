@@ -21,6 +21,7 @@ export default meta;
 interface Args {
   isInvalid: boolean;
   disabled: boolean;
+  size: "default" | "sm";
 }
 
 export const TextInputStory: StoryObj<Args> = {
@@ -28,6 +29,10 @@ export const TextInputStory: StoryObj<Args> = {
   args: {
     disabled: false,
     isInvalid: false,
+    size: "default",
+  },
+  argTypes: {
+    size: { control: "inline-radio", options: ["default", "sm"] },
   },
   render: (args: Args) => {
     const [value, setValue] = useState<string | null>(null);

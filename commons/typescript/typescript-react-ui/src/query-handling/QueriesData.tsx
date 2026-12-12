@@ -22,7 +22,7 @@ type ExtractSuccessResponseData<T extends readonly QueryResult<TResponse>[], TRe
  *
  * Blocks on Pending, handles failure responses, and passes only the success data to children.
  *
- * - Pending: renders `<LoadingIndicator />` (via QueriesResolved)
+ * - Pending: renders [pending], by default `<LoadingIndicator />` (via QueriesResolved)
  * - Fetching/Success + bad/NotFound: renders `<BadResponseFallback />`
  * - Fetching/Success + other bad response: throws (caught by ErrorBoundary)
  * - Fetching/Success + good: calls children with `T[]` (extracted data)
@@ -32,13 +32,19 @@ type ExtractSuccessResponseData<T extends readonly QueryResult<TResponse>[], TRe
  */
 export function QueriesData<T extends readonly QueryResult<TResponse>[], TResponse extends RestResponse<unknown>>({
   queries,
+  pending,
   children,
 }: {
   queries: [...T]; // Force tuple inference
+  /**
+   * Shows while a query is pending, by default `<LoadingIndicator />`. A details view passes itself without its entity: every
+   * entity property renderer shows a `TextSkeleton` for an entity that is `undefined`.
+   */
+  pending?: React.ReactElement;
   children: (data: ExtractSuccessResponseData<T, TResponse>) => React.ReactElement;
 }) {
   return (
-    <QueriesResolved<T, TResponse> queries={queries}>
+    <QueriesResolved<T, TResponse> pending={pending} queries={queries}>
       {(queryResultsSuccess) => {
         const data = [];
         for (const result of queryResultsSuccess) {

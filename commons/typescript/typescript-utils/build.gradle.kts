@@ -1,7 +1,6 @@
-import it.neckar.gradle.declaresOrvalCodegen
-import it.neckar.gradle.openapi.openapiSpecTask
 import it.neckar.projects.Projects
 import it.neckar.projects.project
+import it.neckar.projects.sharing.BuildplatformSharedFiles
 import it.neckar.projects.sharing.OpenSharedFiles
 import it.neckar.projects.sharing.resolvedFiles
 
@@ -10,26 +9,30 @@ description = """ common typescript utilities """
 // The Vitest of `src/payment-formats` reads the corpora of the Kotlin value classes it mirrors.
 val paymentFormatCases by resolvedFiles(OpenSharedFiles.PaymentFormatCases)
 
+// `openapi-merge.sh` joins these specs into the one Orval converts to `openapi-types`.
+val openapiSpecs by resolvedFiles(BuildplatformSharedFiles.OpenapiSpec)
+
 dependencies {
   paymentFormatCases(project(Projects.open.customer))
   paymentFormatCases(project(Projects.open.commons.payment))
+
+  openapiSpecs(project(Projects.open.rest.model))
+  openapiSpecs(project(Projects.open.authRestApi))
+  openapiSpecs(project(Projects.open.businessDomain))
+  openapiSpecs(project(Projects.open.customer))
+  openapiSpecs(project(Projects.open.task))
+}
+
+// A fixed directory, so `pnpm run build` outside Gradle merges the specs of the last Gradle run.
+val collectOpenapiSpecs by tasks.registering(Sync::class) {
+  description = "Copies the OpenAPI specs of the configuration `openapiSpecs` into build/openapi-specs, which `openapi-merge.sh` joins"
+  from(openapiSpecs)
+  into(layout.buildDirectory.dir("openapi-specs"))
+  duplicatesStrategy = DuplicatesStrategy.FAIL
 }
 
 tasks.named("pnpmRunBuild") {
   inputs.files(paymentFormatCases).withPropertyName("paymentFormatCases").withPathSensitivity(PathSensitivity.NAME_ONLY)
-  dependsOn(Projects.open.rest.model.openapiSpecTask)
-  dependsOn(Projects.open.authRestApi.openapiSpecTask)
-  dependsOn(Projects.open.businessDomain.openapiSpecTask)
-  dependsOn(Projects.open.customer.openapiSpecTask)
-  dependsOn(Projects.open.task.openapiSpecTask)
-  // `openapi-merge.sh` joins every spec listed here before Orval runs, so each is an input. The Orval
-  // frontends reach these types through this package's `dist` — a chain that only carries if this
-  // package itself is invalidated.
-  declaresOrvalCodegen(
-    Projects.open.rest.model.path.path,
-    Projects.open.authRestApi.path.path,
-    Projects.open.businessDomain.path.path,
-    Projects.open.customer.path.path,
-    Projects.open.task.path.path,
-  )
+  inputs.files(collectOpenapiSpecs).withPropertyName("openapiSpecs").withPathSensitivity(PathSensitivity.RELATIVE)
+  outputs.dir(layout.buildDirectory.dir("generated/open-api")).withPropertyName("orvalGeneratedTypes")
 }

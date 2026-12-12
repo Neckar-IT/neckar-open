@@ -2,6 +2,7 @@ export * from "./useCountdown";
 export * from "./useCurrentDevice";
 export * from "./useCustomEvent";
 export * from "./useDebounceOnChange";
+export * from "./useIsDisplayed";
 export * from "./usePaginationState";
 export * from "./useSetAsState";
 export {

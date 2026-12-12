@@ -1,5 +1,7 @@
 export {
   DescriptionList,
+  type DescriptionListDensity,
+  DescriptionListItem,
   DescriptionListLabel,
   DescriptionListRow,
   DescriptionListValue,

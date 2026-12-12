@@ -69,10 +69,9 @@ window.HTMLElement.prototype.releasePointerCapture = vi.fn();
 window.HTMLElement.prototype.hasPointerCapture = vi.fn();
 
 /**
- * JSDOM does not implement ResizeObserver, which cmdk (the Command component) instantiates on mount.
- * Provide a no-op implementation so Command-based components render in tests.
+ * JSDOM does not implement ResizeObserver, which cmdk (the Command component), Radix primitives, `ResponsiveTable` and
+ * `FittingLabelActionButton` construct on mount.
  */
-
 class MockResizeObserver {
   observe() {}
   unobserve() {}

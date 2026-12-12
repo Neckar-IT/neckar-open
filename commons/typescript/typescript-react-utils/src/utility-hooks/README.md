@@ -12,6 +12,8 @@
 
 ## Own hooks
 
-`useCurrentDevice`, `useCustomEvent`, `useDebounceOnChange`, `usePaginationState`, `useSetAsState`.
+`useCurrentDevice`, `useCustomEvent`, `useDebounceOnChange`, `useIsDisplayed`, `usePaginationState`, `useSetAsState`.
+
+`useIsDisplayed` reads whether an element has a CSS `display` other than `none`, so a media or container query in CSS decides which subtree a component renders. `ContainerViewSwitch` in `@neckar-hub/typescript-react-ui/layout` uses it.
 
 `usePaginationState` keeps the pagination of a list in the component rather than in the URL. Its URL sibling is `usePaginationSearchParams` in `../search-params/`, and both read `PaginationParams` and the defaults from `../search-params/paginationParams.ts`.

@@ -15,8 +15,7 @@ interface TextLinesProps {
 /**
  * A list of free texts, one line per entry, each highlighting the current search terms.
  *
- * A list with no entry renders nothing: a list nothing was put into says as little as an absent one,
- * and a placeholder would need a text the value itself does not carry.
+ * A list with no entry renders nothing.
  */
 export function TextLines({ texts, className }: TextLinesProps): React.ReactElement | null {
   if (texts == null || texts.length === 0) {

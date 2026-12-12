@@ -59,7 +59,7 @@ class WallClockScheduleAwaitTest {
   @Test
   @WithVirtualTime(value = PinnedClock)
   fun `an hourly schedule waits until the next matching minute`() = runTest {
-    HourlySchedule(15, berlin).awaitCycle(after = null)
+    val _ = HourlySchedule(15, berlin).awaitCycle(after = null)
 
     //11:00 -> 11:15
     assertThat(currentTime).isEqualTo(15.minutes.inWholeMilliseconds)
@@ -68,7 +68,7 @@ class WallClockScheduleAwaitTest {
   @Test
   @WithVirtualTime(value = PinnedClock)
   fun `a daily schedule waits until the time comes round`() = runTest {
-    DailySchedule(LocalTime.of(3, 0), berlin).awaitCycle(after = null)
+    val _ = DailySchedule(LocalTime.of(3, 0), berlin).awaitCycle(after = null)
 
     //11:00 Monday -> 03:00 Tuesday
     assertThat(currentTime).isEqualTo(16.hours.inWholeMilliseconds)
@@ -77,7 +77,7 @@ class WallClockScheduleAwaitTest {
   @Test
   @WithVirtualTime(value = PinnedClock)
   fun `a weekly schedule waits until its day comes round`() = runTest {
-    WeeklySchedule(DayOfWeek.THURSDAY, LocalTime.of(22, 0), berlin).awaitCycle(after = null)
+    val _ = WeeklySchedule(DayOfWeek.THURSDAY, LocalTime.of(22, 0), berlin).awaitCycle(after = null)
 
     //11:00 Monday -> 22:00 Thursday
     assertThat(currentTime).isEqualTo((3 * 24 + 11).hours.inWholeMilliseconds)
@@ -96,7 +96,7 @@ class WallClockScheduleAwaitTest {
     nowProvider.advance(15.minutes - 5.milliseconds)
     val afterFirst = currentTime
 
-    schedule.awaitCycle(firstCycleAt)
+    val _ = schedule.awaitCycle(firstCycleAt)
 
     assertThat(currentTime - afterFirst).isEqualTo((1.hours + 5.milliseconds).inWholeMilliseconds)
   }
@@ -121,7 +121,7 @@ class WallClockScheduleAwaitTest {
 
     //Wakes at 13:00 by the wall clock, past the slots at 11:15 and 12:15; the next cycle waits for 13:15
     assertThat(firstCycleAt).isEqualTo(PinnedInstant + 2.hours)
-    schedule.awaitCycle(firstCycleAt)
+    val _ = schedule.awaitCycle(firstCycleAt)
     assertThat(currentTime - afterFirst).isEqualTo(15.minutes.inWholeMilliseconds)
   }
 

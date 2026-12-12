@@ -54,6 +54,7 @@ interface Observable<out T> {
    * Registers an action that will be called when the value is changed.
    * @return a dispose action to unregister the given action
    */
+  @IgnorableReturnValue
   fun consume(action: ConsumeAction<T>): Disposable
 
   /**

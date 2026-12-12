@@ -47,7 +47,7 @@ class CoAsyncTest {
   @Test
   fun testSimple() = runTest {
     val async = CoAsync()
-    async.start(CoroutineScope(testScheduler))
+    val _ = async.start(CoroutineScope(testScheduler))
 
     val lastRun = AtomicBoolean(false)
     val firstExecuted = AtomicBoolean(false)
@@ -89,7 +89,7 @@ class CoAsyncTest {
     }
 
     val async = CoAsync()
-    async.start(CoroutineScope(testScheduler + exceptionHandler))
+    val _ = async.start(CoroutineScope(testScheduler + exceptionHandler))
 
     try {
       var counter = 0
@@ -131,7 +131,7 @@ class CoAsyncTest {
   fun testIt() {
     runTest {
       val async = CoAsync()
-      async.start(CoroutineScope(testScheduler))
+      val _ = async.start(CoroutineScope(testScheduler))
 
       try {
         val calledFor = AtomicInteger()
@@ -166,7 +166,7 @@ class CoAsyncTest {
   @Test
   fun testDelay() = runTest {
     val async = CoAsync()
-    async.start(CoroutineScope(testScheduler))
+    val _ = async.start(CoroutineScope(testScheduler))
 
     try {
       val calledFor = AtomicInteger()

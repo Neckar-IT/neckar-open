@@ -156,7 +156,7 @@ class JwksRefreshPlannerTest {
 
     batches.forEach { batch ->
       batch.forEach {
-        flooded.planRefreshFor(it)
+        val _ = flooded.planRefreshFor(it)
         advance(1.seconds)
       }
       flooded.onFetchSucceeded(emptySet())
@@ -181,7 +181,7 @@ class JwksRefreshPlannerTest {
     val strangers = (0 until JwksRefreshPlanner.MaxRememberedKeyIds).map { JwkKeyId("stranger-$it") }
 
     strangers.forEach {
-      unbounded.planRefreshFor(it)
+      val _ = unbounded.planRefreshFor(it)
       advance(1.seconds)
     }
     unbounded.onFetchSucceeded(setOf(JwkKeyId("ours")))

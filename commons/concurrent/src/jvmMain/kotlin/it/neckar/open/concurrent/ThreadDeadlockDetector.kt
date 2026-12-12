@@ -113,6 +113,7 @@ public class ThreadDeadlockDetector
    * @param listener a ThreadDeadlockDetector.Listener object.
    * @return a boolean.
    */
+  @IgnorableReturnValue
   public fun addListener(listener: Listener): Boolean {
     return listeners.add(listener)
   }

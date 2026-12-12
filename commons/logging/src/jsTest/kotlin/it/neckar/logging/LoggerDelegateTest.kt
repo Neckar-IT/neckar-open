@@ -39,7 +39,7 @@ class LoggerDelegateTest {
   @Test
   fun name() {
     assertThat(loggerInClass.name).isEqualTo("LoggerDelegateTest")
-    assertThat(loggerInCompanionObject.name).isEqualTo("Companion")
+    assertThat(loggerInCompanionObject.name).isEqualTo("LoggerDelegateTest\$Companion")
   }
 
   @Test

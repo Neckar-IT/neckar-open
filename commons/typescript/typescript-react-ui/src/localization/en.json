@@ -195,7 +195,8 @@
   "tagPicker": {
     "placeholder": "Select Tags",
     "search": "Find Tags ...",
-    "empty": "No Tags found."
+    "empty": "No Tags found.",
+    "remove": "Remove tag"
   },
   "textList": {
     "add": "Add entry",
@@ -461,5 +462,20 @@
       "description": "Somebody changed this task since you opened it. Reload the task and decide on its current state.",
       "reload": "Reload task"
     }
+  },
+  "inlineTextEdit": {
+    "edit": "Edit",
+    "singleLineKeys": "Enter saves · Esc discards",
+    "multiLineKeys": "Ctrl+Enter saves · Esc discards"
+  },
+  "addEntryInput": {
+    "add": "Add",
+    "addTitle": "Add (Enter)",
+    "suggestions": "Suggestions"
+  },
+  "deleteButton": {
+    "label": "Delete",
+    "ask": "Delete?",
+    "confirmTitle": "Click again to delete"
   }
 }

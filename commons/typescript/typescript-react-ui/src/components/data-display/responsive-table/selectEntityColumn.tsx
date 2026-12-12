@@ -19,7 +19,7 @@ export function selectEntityColumn<ItemType, SortCriteria>({
 }): ResponsiveColumnDefinition<ItemType, SortCriteria> {
   return {
     id: "select",
-    // The column has no header, so on mobile it belongs into the card header next to the entity
+    // The column has no header, so on the card it belongs into the header next to the entity
     // name — as a detail row it would render against an empty `<dt>`.
     viewOnMobile: "secondary-header",
     cell: (item) => (

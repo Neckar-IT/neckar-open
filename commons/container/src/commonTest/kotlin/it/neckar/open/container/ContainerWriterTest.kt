@@ -111,7 +111,7 @@ class ContainerWriterTest {
   fun rejectsAnEntryAfterAFailedOne() {
     assertFailure {
       container {
-        runCatching { writeEntry(versionedName("volume/2.1.0")) { error("tar failed") } }
+        val _ = runCatching { writeEntry(versionedName("volume/2.1.0")) { error("tar failed") } }
         writeEntry(versionedName("mongodb/1.0.0")) { }
       }
     }.isInstanceOf<IllegalStateException>().hasMessage("An earlier entry failed")

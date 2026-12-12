@@ -1,5 +1,5 @@
 export { Alert, AlertDescription, AlertTitle } from "../primitives/alert";
-export { Badge, badgeVariants } from "../primitives/badge";
+export { Badge, type BadgeProps, badgeVariants } from "../primitives/badge";
 export { Progress } from "../primitives/progress";
 export { Skeleton } from "../primitives/skeleton";
 export { CircularProgress } from "./circular-progress";

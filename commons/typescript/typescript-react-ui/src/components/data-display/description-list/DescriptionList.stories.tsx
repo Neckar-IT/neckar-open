@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MailIcon } from "lucide-react";
+import { fn } from "storybook/test";
+import { AddEntryButton } from "../../actions/add-entry-button";
 import {
   DescriptionList,
+  DescriptionListItem,
   DescriptionListLabel,
   DescriptionListRow,
   DescriptionListValue,
@@ -52,6 +55,21 @@ export const DescriptionListStory: StoryObj = {
             </DescriptionListValueStack>
           </DescriptionListValue>
         </DescriptionListRow>
+      </DescriptionList>
+    );
+  },
+};
+
+export const CompactWithActionStory: StoryObj = {
+  name: "Compact, with an action at a label",
+  render: () => {
+    return (
+      <DescriptionList className="w-80" density="compact">
+        <DescriptionListItem label="Key">OBJ-12</DescriptionListItem>
+        <DescriptionListItem action={<AddEntryButton label="Add a label" onAdd={fn()} />} label="Labels">
+          ci, release
+        </DescriptionListItem>
+        <DescriptionListItem label="Decider">{null}</DescriptionListItem>
       </DescriptionList>
     );
   },

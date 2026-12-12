@@ -12,6 +12,7 @@ export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, Tabl
 export { AddressOutput } from "./address-output";
 export { AdjustableValueDisplay, type AdjustableValueDisplayProps, type AdjustableValueLike } from "./adjustable-value-display";
 export { CodeBlock } from "./code-block";
+export { ColorDot } from "./color-dot";
 export { ColumnHeaderWithHint } from "./column-header-with-hint";
 export {
   BuildInfoValues,
@@ -26,6 +27,8 @@ export {
 } from "./deployment-info";
 export {
   DescriptionList,
+  type DescriptionListDensity,
+  DescriptionListItem,
   DescriptionListLabel,
   DescriptionListRow,
   DescriptionListValue,
@@ -60,3 +63,5 @@ export {
   type TableConfig,
   type TableProps,
 } from "./table";
+export { RemovableBadge } from "./removable-badge";
+export { VirtualList } from "./virtual-list";

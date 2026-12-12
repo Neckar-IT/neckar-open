@@ -39,6 +39,7 @@ export {
   SheetTrigger,
 } from "../primitives/sheet";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives/tooltip";
+export { OverflowTooltip } from "./overflow-tooltip";
 export {
   ConfirmationDialog,
   type ConfirmationDialogProps,

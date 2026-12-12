@@ -46,6 +46,7 @@ interface ObservableProperties : Observable<Any?> {
 
   fun consumeAllPropertiesChanges(action: ConsumeChangesAction<Any?>): Disposable
 
+  @IgnorableReturnValue
   override fun consume(action: ConsumeAction<Any?>): Disposable {
     return consumeAllProperties(action)
   }

@@ -34,6 +34,7 @@ import io.ktor.server.testing.*
 /**
  * Starts the application and returns the application instance.
  */
+@IgnorableReturnValue
 suspend fun ApplicationTestBuilder.startApplication2(): Application {
   lateinit var instance: Application
   application {

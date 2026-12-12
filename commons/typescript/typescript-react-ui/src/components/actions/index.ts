@@ -25,9 +25,13 @@ export {
 export { Toggle, toggleVariants } from "../primitives/toggle";
 export { UnstyledButton, type UnstyledButtonProps } from "../primitives/unstyled-button";
 export { AddButton } from "./add-button";
+export { AddEntryButton } from "./add-entry-button";
 export { CancelButton, type CancelButtonProps } from "./cancel-button";
 export { ClearButton } from "./clear-button";
+export { RemoveButton } from "./remove-button";
+export { ExpandToggle } from "./expand-toggle";
 export { CopyTextToClipboardButton } from "./copy-text-to-clipboard-button";
+export { DeleteButton } from "./delete-button";
 export { LanguageSwitcher } from "./language-switcher";
 export { type SortingIconVariant, SortingToggle } from "./sorting-toggle";
 export { ThemeSwitcher } from "./theme-switcher";
