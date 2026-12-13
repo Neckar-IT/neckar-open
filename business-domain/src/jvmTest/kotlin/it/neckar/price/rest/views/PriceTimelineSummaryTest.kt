@@ -41,6 +41,9 @@ import kotlin.time.Duration.Companion.days
 class PriceTimelineSummaryTest {
   private val now = TimeInstantExample._2026_04_24_03_10_00_000Z
 
+  private val currentEntry = PriceTimelineEntryView(price = 4.00.euroNet, validFrom = now - 30.days)
+  private val nextFutureEntry = PriceTimelineEntryView(price = 5.00.euroNet, validFrom = now + 30.days)
+
   @Test
   fun `projects the latest entry valid at now as current and the earliest future entry as next`() {
     val pastLaunch = TimelineEntry(value = 4.00.euroNet, validFrom = now - 800.days)
@@ -71,5 +74,45 @@ class PriceTimelineSummaryTest {
 
     assertThat(summary.currentEntry).isNull()
     assertThat(summary.nextFutureEntry).isEqualTo(earliest.toView())
+  }
+
+  @Test
+  fun `counts a next entry that started since the summary was projected as in force`() {
+    val started = nextFutureEntry.copy(validFrom = now - 1.days)
+
+    assertThat(PriceTimelineSummary(currentEntry = currentEntry, nextFutureEntry = started).entryInForceAt(now)).isEqualTo(started)
+  }
+
+  @Test
+  fun `counts a next entry that starts at now as in force`() {
+    val starting = nextFutureEntry.copy(validFrom = now)
+
+    assertThat(PriceTimelineSummary(currentEntry = currentEntry, nextFutureEntry = starting).entryInForceAt(now)).isEqualTo(starting)
+  }
+
+  @Test
+  fun `keeps the current entry in force while the next entry starts after now`() {
+    val future = nextFutureEntry.copy(validFrom = now + 1.days)
+
+    assertThat(PriceTimelineSummary(currentEntry = currentEntry, nextFutureEntry = future).entryInForceAt(now)).isEqualTo(currentEntry)
+  }
+
+  @Test
+  fun `has no entry in force for an empty summary`() {
+    assertThat(PriceTimelineSummary.empty.entryInForceAt(now)).isNull()
+  }
+
+  @Test
+  fun `names a next entry that starts after now as upcoming`() {
+    val future = nextFutureEntry.copy(validFrom = now + 1.days)
+
+    assertThat(PriceTimelineSummary(currentEntry = currentEntry, nextFutureEntry = future).entryUpcomingAt(now)).isEqualTo(future)
+  }
+
+  @Test
+  fun `names no upcoming entry once the next entry starts at now`() {
+    val starting = nextFutureEntry.copy(validFrom = now)
+
+    assertThat(PriceTimelineSummary(currentEntry = currentEntry, nextFutureEntry = starting).entryUpcomingAt(now)).isNull()
   }
 }

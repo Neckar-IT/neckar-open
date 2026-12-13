@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-q
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useForm } from "react-hook-form";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { companionQueryKey, useConnectFormCompanion } from "./useConnectFormCompanion";
+import { useConnectFormCompanion } from "./useConnectFormCompanion";
 
 const fetchSpy = vi.fn();
 const applySpy = vi.fn();
@@ -21,7 +21,7 @@ function renderFormCompanion() {
         input: form.watch("name"),
         inputEquals: (left, right) => left === right,
         debounceMs: 10,
-        queryKey: (input) => companionQueryKey("tests", "test-id", "name", input),
+        queryKey: (input) => ["tests", "test-id", "companion", "name", input],
         fetchValue: (input) => fetchSpy(input),
         applyValue: (derived) => applySpy(derived),
       });
@@ -58,17 +58,5 @@ describe("useConnectFormCompanion", () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     expect(fetchSpy).not.toHaveBeenCalled();
-  });
-});
-
-describe("companionQueryKey", () => {
-  it("follows the entity-id-companion-aspect-input convention", () => {
-    expect(companionQueryKey("authors", "a1", "display-name", { firstName: "x" })).toEqual([
-      "authors",
-      "a1",
-      "companion",
-      "display-name",
-      { firstName: "x" },
-    ]);
   });
 });

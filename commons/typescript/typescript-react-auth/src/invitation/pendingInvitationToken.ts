@@ -6,8 +6,7 @@
 export const PendingInvitationTokenKey = "pendingInvitationToken";
 
 /**
- * Query parameter that carries the invitation token into an app (built by the inviter as
- * `${window.location.origin}/?invitation=${token}`).
+ * Query parameter that carries the invitation token into an app; `invitationLink` builds the link.
  */
 export const InvitationQueryParam = "invitation";
 

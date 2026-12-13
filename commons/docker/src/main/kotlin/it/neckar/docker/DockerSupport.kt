@@ -60,8 +60,7 @@ open class DockerSupport(
   val image: DockerImageDescriptor,
 ) : Disposable {
   /**
-   * Pulls [image]; returns when the pull has completed. An image the registry lacks fails naming its reference, an own base image also
-   * the job that pushes it.
+   * Pulls [image]; returns when the pull has completed. An image the registry lacks fails naming its reference.
    */
   @Blocking
   fun pullDockerImage() {

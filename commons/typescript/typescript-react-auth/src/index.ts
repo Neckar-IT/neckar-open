@@ -15,10 +15,10 @@ export { keycloakOtlpHeaders } from "./keycloak/keycloakOtlpHeaders";
 export { keycloakServerUrl } from "./keycloak/keycloakServerUrl";
 export { registerKeycloakAxiosInterceptor } from "./keycloak/registerKeycloakAxiosInterceptor";
 export { captureInvitationTokenFromUrl } from "./invitation/captureInvitationTokenFromUrl";
+export { invitationLink } from "./invitation/invitationLink";
 export { registerInvitationTokenAxiosInterceptor } from "./invitation/registerInvitationTokenAxiosInterceptor";
 export {
   clearPendingInvitationToken,
-  InvitationQueryParam,
   InvitationTokenHeader,
   PendingInvitationTokenKey,
   readPendingInvitationToken,

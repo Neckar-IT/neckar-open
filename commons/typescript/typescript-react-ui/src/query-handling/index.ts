@@ -6,7 +6,7 @@ export { BadResponseFallback } from "./BadResponseFallback";
 export { requireGoodResponse } from "./requireGoodResponse";
 export { createMutationErrorToastHandler, type MutationErrorToastHandlerOptions } from "./createMutationErrorToastHandler";
 export { useConnectCompanion, type UseConnectCompanionOptions } from "./useConnectCompanion";
-export { companionQueryKey, useConnectFormCompanion } from "./useConnectFormCompanion";
+export { useConnectFormCompanion } from "./useConnectFormCompanion";
 export {
   type DisplayNameCompanionResponse,
   type DisplayNameFormValues,

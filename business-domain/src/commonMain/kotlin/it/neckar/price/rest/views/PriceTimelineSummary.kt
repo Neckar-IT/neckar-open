@@ -52,6 +52,19 @@ data class PriceTimelineSummary(
   /** The next upcoming entry (earliest with `validFrom > now`), or `null`. */
   val nextFutureEntry: PriceTimelineEntryView?,
 ) {
+  /**
+   * The entry in force at [now]. The summary was projected when its owner was last stored, so [nextFutureEntry] may
+   * have started since.
+   */
+  fun entryInForceAt(now: Instant): PriceTimelineEntryView? = nextFutureEntry?.takeIf { it.hasStartedAt(now) } ?: currentEntry
+
+  /**
+   * The [nextFutureEntry] while it has not started at [now]; `null` from its start.
+   */
+  fun entryUpcomingAt(now: Instant): PriceTimelineEntryView? = nextFutureEntry?.takeUnless { it.hasStartedAt(now) }
+
+  private fun PriceTimelineEntryView.hasStartedAt(now: Instant): Boolean = validFrom <= now
+
   companion object {
     /** Empty summary — no current entry, no upcoming entry. */
     val empty: PriceTimelineSummary = PriceTimelineSummary(currentEntry = null, nextFutureEntry = null)

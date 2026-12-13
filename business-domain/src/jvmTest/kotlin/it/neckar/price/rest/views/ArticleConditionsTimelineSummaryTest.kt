@@ -47,13 +47,17 @@ import kotlin.time.Duration.Companion.days
 
 /**
  * Tests the REST projection of an [ArticleConditionsTimeline]: which entry the detail view shows
- * as current and which one as upcoming, relative to a server-defined reference time.
+ * as current and which one as upcoming, relative to a server-defined reference time, and which entry
+ * of a stored summary is in force at a later time.
  */
 class ArticleConditionsTimelineSummaryTest {
   private val now = TimeInstantExample._2026_04_24_03_10_00_000Z
 
   private val current = ArticleConditionsExample.withoutAccessoryAndInstallationTime
   private val upcoming = ArticleConditionsExample.withAccessoryAndInstallationTime
+
+  private val currentEntry = TimelineEntry(value = current, validFrom = now - 30.days).toView()
+  private val nextFutureEntry = TimelineEntry(value = upcoming, validFrom = now + 30.days).toView()
 
   private val timeline: ArticleConditionsTimeline<FullArticleConditions> = ArticleConditionsTimeline(
     entries = listOf(
@@ -114,5 +118,45 @@ class ArticleConditionsTimelineSummaryTest {
         }
       """.trimIndent()
     }
+  }
+
+  @Test
+  fun `counts a next entry that started since the summary was projected as in force`() {
+    val started = nextFutureEntry.copy(validFrom = now - 1.days)
+
+    assertThat(ArticleConditionsTimelineSummary(currentEntry = currentEntry, nextFutureEntry = started).entryInForceAt(now)).isEqualTo(started)
+  }
+
+  @Test
+  fun `counts a next entry that starts at now as in force`() {
+    val starting = nextFutureEntry.copy(validFrom = now)
+
+    assertThat(ArticleConditionsTimelineSummary(currentEntry = currentEntry, nextFutureEntry = starting).entryInForceAt(now)).isEqualTo(starting)
+  }
+
+  @Test
+  fun `keeps the current entry in force while the next entry starts after now`() {
+    val future = nextFutureEntry.copy(validFrom = now + 1.days)
+
+    assertThat(ArticleConditionsTimelineSummary(currentEntry = currentEntry, nextFutureEntry = future).entryInForceAt(now)).isEqualTo(currentEntry)
+  }
+
+  @Test
+  fun `has no entry in force for an empty summary`() {
+    assertThat(ArticleConditionsTimelineSummary.empty<FullArticleConditions>().entryInForceAt(now)).isNull()
+  }
+
+  @Test
+  fun `names a next entry that starts after now as upcoming`() {
+    val future = nextFutureEntry.copy(validFrom = now + 1.days)
+
+    assertThat(ArticleConditionsTimelineSummary(currentEntry = currentEntry, nextFutureEntry = future).entryUpcomingAt(now)).isEqualTo(future)
+  }
+
+  @Test
+  fun `names no upcoming entry once the next entry starts at now`() {
+    val starting = nextFutureEntry.copy(validFrom = now)
+
+    assertThat(ArticleConditionsTimelineSummary(currentEntry = currentEntry, nextFutureEntry = starting).entryUpcomingAt(now)).isNull()
   }
 }

@@ -21,6 +21,10 @@
       "import": "./dist/src/download-utilities/index.js",
       "types": "./dist/src/download-utilities/index.d.ts"
     },
+    "./feature-flags": {
+      "import": "./dist/src/feature-flags/index.js",
+      "types": "./dist/src/feature-flags/index.d.ts"
+    },
     "./formatters": {
       "import": "./dist/src/formatters/index.js",
       "types": "./dist/src/formatters/index.d.ts"

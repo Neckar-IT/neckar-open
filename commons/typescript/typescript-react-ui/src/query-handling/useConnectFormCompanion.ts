@@ -1,15 +1,5 @@
-import { type QueryKey } from "@neckar-hub/typescript-react-query";
 import { type FieldValues, type UseFormReturn } from "react-hook-form";
 import { type UseConnectCompanionOptions, useConnectCompanion } from "./useConnectCompanion";
-
-/**
- * Builds the query key for a companion request: `[entity, entityId, "companion", aspect, input]`.
- *
- * One convention for every companion aspect, so identical inputs share the cache entry.
- */
-export function companionQueryKey(entity: string, entityId: string, aspect: string, input: unknown): QueryKey {
-  return [entity, entityId, "companion", aspect, input];
-}
 
 /**
  * Connects a form to a companion endpoint (form-companion pattern): reads the companion's inputs from

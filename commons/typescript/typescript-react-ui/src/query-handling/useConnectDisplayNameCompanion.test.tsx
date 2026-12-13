@@ -4,7 +4,6 @@ import { useForm, useWatch } from "react-hook-form";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AdjustableValueTextExtended } from "../components/inputs/adjustable-value-text-input/AdjustableValueTextInput";
 import { type DisplayNameCompanionResponse, useConnectDisplayNameCompanion } from "./useConnectDisplayNameCompanion";
-import { companionQueryKey } from "./useConnectFormCompanion";
 
 const fetchSpy = vi.fn<(input: { firstName: string | null; lastName: string | null }) => Promise<DisplayNameCompanionResponse>>();
 
@@ -23,7 +22,7 @@ function renderDisplayNameCompanion(displayName: AdjustableValueTextExtended | n
       const [firstName, lastName] = useWatch({ control: form.control, name: ["firstName", "lastName"] });
       useConnectDisplayNameCompanion(form, {
         input: { firstName, lastName },
-        queryKey: (input) => companionQueryKey("tests", form.getValues("id"), "display-name", input),
+        queryKey: (input) => ["tests", form.getValues("id"), "companion", "display-name", input],
         fetch: fetchSpy,
       });
       return form;

@@ -56,6 +56,19 @@ data class ArticleConditionsTimelineSummary<Conditions : ArticleConditions>(
   /** The next upcoming entry (earliest with `validFrom > now`), or `null`. */
   val nextFutureEntry: ArticleConditionsTimelineEntryView<Conditions>?,
 ) {
+  /**
+   * The entry in force at [now]. The summary was projected when its owner was last stored, so [nextFutureEntry] may
+   * have started since.
+   */
+  fun entryInForceAt(now: Instant): ArticleConditionsTimelineEntryView<Conditions>? = nextFutureEntry?.takeIf { it.hasStartedAt(now) } ?: currentEntry
+
+  /**
+   * The [nextFutureEntry] while it has not started at [now]; `null` from its start.
+   */
+  fun entryUpcomingAt(now: Instant): ArticleConditionsTimelineEntryView<Conditions>? = nextFutureEntry?.takeUnless { it.hasStartedAt(now) }
+
+  private fun ArticleConditionsTimelineEntryView<Conditions>.hasStartedAt(now: Instant): Boolean = validFrom <= now
+
   companion object {
     /** Empty summary — no current entry, no upcoming entry. */
     fun <Conditions : ArticleConditions> empty(): ArticleConditionsTimelineSummary<Conditions> =
