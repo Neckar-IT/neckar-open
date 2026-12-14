@@ -45,6 +45,7 @@ export {
   type WrappedComponent,
 } from "./life-cycle-wrapper";
 export { ListEntryCard, ListEntryStack } from "./list-entry-card";
+export { MediaBeside } from "./media-beside";
 export { MetaRow } from "./meta-row";
 export { OptionContainer } from "./option-container";
 export { Page, PageSection, PageSectionHeader, PageSectionHeading, useAutoPageTitle, useDocumentTitle } from "./page";

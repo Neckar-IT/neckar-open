@@ -65,7 +65,7 @@ interface ServiceHost {
      * Creates a [ServiceHost] identified solely by its [hostname], with no product-specific host
      * type. For a hostname that arrives as text at runtime — a secrets directory name, a
      * configured deploy target. A build script names a `Fleet` constant instead, which
-     * `verifyFleet` enforces.
+     * `checkFleet` enforces.
      */
     fun of(hostname: Hostname): ServiceHost = HostnameServiceHost(hostname)
   }

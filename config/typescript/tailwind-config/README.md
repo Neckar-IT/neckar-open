@@ -186,7 +186,7 @@ Import the manifest of every Tailwind-carrying library the `package.json` declar
 come along automatically: `typescript-react-ui/tailwind-sources.css` imports the manifest of
 `typescript-react-router`, so an app that imports the first scans the second without naming it.
 
-`./gradlew verifyTailwindSources` (part of `verifyMergeRequest`) fails when a declared library's manifest is
+`./gradlew checkTailwindSources` (part of `checkMergeRequest`) fails when a declared library's manifest is
 not reached, when a library renders classes without shipping a manifest, or when an `@source` points into
 `node_modules`. Full rule and the two constraints on writing a manifest: pattern doc
 [tailwind-source-manifest](../../../../patterns/docs/typescript/tailwind-source-manifest.md).

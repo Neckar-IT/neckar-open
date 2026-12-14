@@ -50,7 +50,11 @@ export function DescriptionListLabel({
   return (
     <dt
       data-slot="description-list-label"
-      className={cn("text-muted-foreground mb-1 text-xs tracking-tight uppercase @3xl:mb-0", { "flex items-center justify-between": action !== undefined }, className)}
+      className={cn(
+        "text-muted-foreground mb-1 text-xs tracking-tight uppercase @3xl:mb-0",
+        { "flex items-center justify-between": action !== undefined },
+        className,
+      )}
       {...rest}
     >
       {children}
@@ -67,7 +71,11 @@ export function DescriptionListValue({
 }: React.ComponentProps<"dd"> & { fallback?: React.ReactNode }): React.ReactElement {
   const density = useContext(DensityContext);
   return (
-    <dd data-slot="description-list-value" className={cn("text-sm", density === "compact" ? "font-normal" : "font-medium", className)} {...rest}>
+    <dd
+      data-slot="description-list-value"
+      className={cn("text-sm", density === "compact" ? "font-normal" : "font-medium", className)}
+      {...rest}
+    >
       <OrNoValue fallback={fallback}>{children}</OrNoValue>
     </dd>
   );

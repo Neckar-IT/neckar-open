@@ -209,6 +209,7 @@ Import: `@neckar-hub/typescript-react-ui/layout`
 | `FullScreenCenter` | Screen-height area centering its content - the layout of every screen that stands in for the application: auth loading and error states, login and registration cards. |
 | `LifeCycleWrapper` | Wraps a component in a DIV-element of a well-defined size. |
 | `ListEntryCard` | One entry of a bordered list: a framed, padded block stacking its content vertically. |
+| `MediaBeside` | Image column beside the content of one entity, such as a portrait next to its details list. |
 | `MetaRow` | Row of short context values belonging to one entity — status, type, timestamps, counts. |
 | `OptionContainer` | Component to display some option either as a plain div, a button or a radio |
 | `Page` | Page layout wrapper with max-width, document title, and stacked sections. |

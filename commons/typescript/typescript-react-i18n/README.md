@@ -146,6 +146,6 @@ Two things enforce it:
 
 - `languageResources` constrains each language file to mirror the other's key structure, so the
   mismatch is a type error at the call site.
-- `./gradlew verifyTranslationKeyParity`, part of `verifyMergeRequest`, compares the key sets and
+- `./gradlew checkTranslationKeyParity`, part of `checkMergeRequest`, compares the key sets and
   the placeholder names of every `de`/`en` pair in the repository, including the frontends'
   `locales/` directories.

@@ -57,7 +57,7 @@ export const storybookSuiteConfig: PlaywrightTestConfig = defineConfig({
  * Web server entry that serves a package's Storybook stories for screenshot tests.
  *
  * `basePort` is the package's slot in `StorybookDevPorts` (Kotlin side, checked by
- * `./gradlew verifyStorybookPorts`). Gradle's `integrationTest` task overrides it through
+ * `./gradlew checkStorybookPorts`). Gradle's `integrationTest` task overrides it through
  * `STORYBOOK_PORT` with the port of the current worktree.
  */
 export function storybookWebServer(options: { basePort: number }): WebServerConfig {

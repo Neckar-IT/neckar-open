@@ -71,9 +71,9 @@ value class WorktreeOffset(val value: Int) {
  * product whose domain has a UI or a service; a product without such a domain and the hand-written
  * Lizergy descriptors hold their index without an entry there.
  *
- * Which indices are taken is not written down here. `verifyProjectDeclarations` fails on an index,
+ * Which indices are taken is not written down here. `checkProjectDeclarations` fails on an index,
  * a domain or a port two projects declare. Two hand-written descriptors outside this module keep slots 4 and 5;
- * `verifyProjectDeclarations` keeps them from every declaration.
+ * `checkProjectDeclarations` keeps them from every declaration.
  *
  * ## Shell-side mirror
  *

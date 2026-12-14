@@ -54,7 +54,8 @@ class ReadinessGatingConfig {
 private val ReadinessGatingExemptAttribute: AttributeKey<Unit> = AttributeKey("ReadinessGatingExempt")
 
 /**
- * Keeps exactly this route reachable in every service state; reserved for diagnosis. Routes below it stay gated.
+ * Keeps exactly this route reachable in every service state; reserved for diagnosis and for an inbound webhook whose sender disables it
+ * after failed deliveries. Routes below it stay gated.
  */
 @IgnorableReturnValue
 fun Route.exemptFromReadinessGating(): Route {

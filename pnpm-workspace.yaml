@@ -11,7 +11,7 @@ catalogPrune: true
 minimumReleaseAge: 1440
 
 overrides:
-  form-data@<4.0.6: 4.0.6
+  form-data@<4.0.6: 4.0.7
 
   "@types/node": "catalog:"
 
@@ -52,7 +52,7 @@ catalog:
   "@fontsource-variable/outfit": "5.3.1"
   "@fontsource-variable/sora": "5.3.1"
   "@fontsource-variable/space-grotesk": "5.3.1"
-  "@hookform/resolvers": "7.0.12"
+  "@hookform/resolvers": "7.0.15"
   "@opentelemetry/api": "1.10.0"
   "@opentelemetry/core": "3.1.2"
   "@opentelemetry/exporter-logs-otlp-http": "0.302.0"
@@ -63,7 +63,7 @@ catalog:
   "@opentelemetry/semantic-conventions": "1.45.0"
   "@orval/core": "8.53.0"
   "@playwright/test": "1.65.2"
-  "@redocly/cli": "2.88.0"
+  "@redocly/cli": "2.91.0"
   "@storybook/addon-docs": "11.0.3"
   "@storybook/react-vite": "11.0.3"
   "@tailwindcss/cli": "4.3.5"
@@ -74,7 +74,7 @@ catalog:
   "@testing-library/dom": "10.4.2"
   "@testing-library/jest-dom": "8.0.0"
   "@testing-library/react": "16.3.3"
-  "@testing-library/user-event": "14.6.14"
+  "@testing-library/user-event": "14.6.15"
   "@types/lodash": "4.17.28"
   "@types/node": "26.6.12"
   "@types/react": "19.3.3"
@@ -103,14 +103,14 @@ catalog:
   nanoid: "6.0.2"
   nuqs: "2.10.3"
   orval: "8.53.0"
-  oxfmt: "0.81.0"
+  oxfmt: "0.82.0"
   oxlint: "1.97.0"
   oxlint-tsgolint: "7.0.2009"
   radix-ui: "1.8.4"
   react: "19.3.1"
   react-day-picker: "10.0.2"
   react-dom: "19.3.1"
-  react-error-boundary: "6.1.6"
+  react-error-boundary: "6.1.7"
   react-highlight-words: "1.0.0"
   react-hook-form: "7.93.0"
   react-i18next: "18.0.3"

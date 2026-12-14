@@ -159,12 +159,9 @@ class JwksKeyManager(
   val backgroundJobName: BackgroundJobName = BackgroundJobName.of("jwks-fetch", realmName)
 
   /**
-   * The probe that makes the key set a dependency: without an active set the service is not ready, with
-   * a seed-only set it is degraded.
+   * The probe that makes the key set a dependency under [name]: without an active set it is down, with a
+   * seed-only set it is degraded; [classification] decides whether down gates the service.
    */
-  val probe: JwksDependencyProbe = JwksDependencyProbe(store)
-
-  /** A probe beside [probe] under [name], for a second realm the service validates against. */
   fun probe(name: DependencyName, classification: DependencyClassification): JwksDependencyProbe = JwksDependencyProbe(store, name, classification)
 
   /**

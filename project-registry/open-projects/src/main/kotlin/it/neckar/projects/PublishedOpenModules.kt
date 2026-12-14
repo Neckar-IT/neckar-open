@@ -4,7 +4,7 @@ import org.gradle.api.Project
 
 /**
  * True for a project below these open projects that Maven Central carries: no parent of subprojects, no intermediate, other or pnpm
- * project, no demo. The publish configuration, `verifyPublishedModuleDescriptions` and `neckarHubPackagesModules` ask it alike.
+ * project, no demo. The publish configuration, `checkPublishedModuleDescriptions` and `neckarHubPackagesModules` ask it alike.
  */
 fun OpenProjects.isPublishedModule(project: Project): Boolean {
   val projectPath = GradleProjectPath(project.path)

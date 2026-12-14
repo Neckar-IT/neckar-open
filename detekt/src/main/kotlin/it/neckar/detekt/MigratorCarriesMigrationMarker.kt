@@ -45,7 +45,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
 /**
- * Requires `// migration: observed-on=<YYYY-MM-DD>` above every class that implements `MongoDbMigrator` (ADL 0276); `verifyMigrationMarkerAges` judges its age.
+ * Requires `// migration: observed-on=<YYYY-MM-DD>` above every class that implements `MongoDbMigrator` (ADL 0276); `checkMigrationMarkerAges` judges its age.
  * An abstract or sealed class is a base and needs none; an anonymous object has no place for the marker and is reported.
  */
 class MigratorCarriesMigrationMarker(config: Config) : Rule(
@@ -113,7 +113,7 @@ class MigratorCarriesMigrationMarker(config: Config) : Rule(
     /** The migrator types of `it.neckar.open.mongodb.migration`: one interface and two abstract bases. */
     val MigratorSupertypeNames: Set<String> = setOf("MongoDbMigrator", "DocumentMigrator", "DropAndRecreateMigrator")
 
-    /** The marker; the day is checked by [isDate], its age by `verifyMigrationMarkerAges`. */
+    /** The marker; the day is checked by [isDate], its age by `checkMigrationMarkerAges`. */
     val MarkerPattern: Regex = Regex("""^// migration: observed-on=(\S+)$""")
   }
 }

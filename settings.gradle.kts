@@ -1,4 +1,4 @@
-// Read by the export of internal/open alone. verifyStandaloneIncludes keeps the includes equal to the internal/open modules of
+// Read by the export of internal/open alone. checkStandaloneIncludes keeps the includes equal to the internal/open modules of
 // the root settings.gradle.kts, minus those the root build.gradle.kts leaves out.
 
 import org.gradle.util.GradleVersion

@@ -58,7 +58,7 @@ export function commonsSourceExports(options: CommonsSourceExportsOptions = {}):
       if (existsSync(asTsx)) return asTsx;
 
       // No source beside the compiled output: keep it. The dist/src/ layout the mapping relies on is
-      // enforced by verifyWorkspacePackageEmitLayout.
+      // enforced by checkWorkspacePackageEmitLayout.
       return;
     },
   };

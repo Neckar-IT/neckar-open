@@ -38,7 +38,7 @@ Every other setting is overridden in the same place, for example `testDir: "./te
 
 `storybookWebServer({ basePort })` returns the `webServer` entry that serves the package's Storybook
 with `storybook dev`. The `basePort` is the package's slot in `StorybookDevPorts` of the build,
-checked by `./gradlew verifyStorybookPorts`. The Gradle task `integrationTest` overrides it through
+checked by `./gradlew checkStorybookPorts`. The Gradle task `integrationTest` overrides it through
 the environment variable `STORYBOOK_PORT` with the port of the current worktree.
 
 Test files read the stories of `/index.json` with `storybookStories(url)` and open a story in the preview frame:

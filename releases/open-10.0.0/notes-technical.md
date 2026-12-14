@@ -48,7 +48,7 @@ Renamed artifacts (groupId `it.neckar.open` unchanged):
 - `InlineValueObjectListFormSection` for embedded value-object lists ([!15666](https://git.neckar.it/neckarit/neckar-hub/-/merge_requests/15666), [!15589](https://git.neckar.it/neckarit/neckar-hub/-/merge_requests/15589))
 - `@Hot` annotation plus Detekt rules against value-class boxing in hot paths ([!15641](https://git.neckar.it/neckarit/neckar-hub/-/merge_requests/15641)), extended to deny `@Slow`/`@Allocates` calls and property reads inside `@Hot` bodies ([!15662](https://git.neckar.it/neckarit/neckar-hub/-/merge_requests/15662))
 - Pluggable theming with the terminal, aurora, paper and fjord themes plus `ThemeProvider`/`ThemeSwitcher` ([!15615](https://git.neckar.it/neckarit/neckar-hub/-/merge_requests/15615))
-- `${image:<repository>}` placeholder as the single source for deployment image references, validated by `verifyDeploymentImages` ([!15614](https://git.neckar.it/neckarit/neckar-hub/-/merge_requests/15614))
+- `${image:<repository>}` placeholder as the single source for deployment image references, validated by `checkDeploymentImages` ([!15614](https://git.neckar.it/neckarit/neckar-hub/-/merge_requests/15614))
 - Endpoint-driven OpenTelemetry enablement, superseding ADR 0155 ([!15583](https://git.neckar.it/neckarit/neckar-hub/-/merge_requests/15583))
 - JFR-based per-paint allocation recording for MeisterCharts ([!15550](https://git.neckar.it/neckarit/neckar-hub/-/merge_requests/15550))
 - `wasmJs` target added to the `meistercharts-canvas` `commonMain` tree ([!15549](https://git.neckar.it/neckarit/neckar-hub/-/merge_requests/15549))

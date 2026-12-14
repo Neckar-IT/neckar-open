@@ -72,7 +72,7 @@ Ein Registry-Item kann Dependencies des Style-Items `index` weglassen, die seine
 
 ## Consumer
 
-`@neckar-hub/typescript-react-ui` ist der einzige Consumer. Apps und andere Packages importieren Components aus den Kategorie-Exports `@neckar-hub/typescript-react-ui/<kategorie>`. `verifyPnpmWorkspaceDependencies` meldet jede andere `package.json` eines registrierten pnpm-Moduls, die `@neckar-hub/typescript-react-ui-primitives` deklariert, mit Pfad und Zeile.
+`@neckar-hub/typescript-react-ui` ist der einzige Consumer. Apps und andere Packages importieren Components aus den Kategorie-Exports `@neckar-hub/typescript-react-ui/<kategorie>`. `checkPnpmWorkspaceDependencies` meldet jede andere `package.json` eines registrierten pnpm-Moduls, die `@neckar-hub/typescript-react-ui-primitives` deklariert, mit Pfad und Zeile.
 
 ## Exports
 

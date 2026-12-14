@@ -130,7 +130,7 @@ subprojects {
       // The description is maintained per module via `description = "..."` in its build.gradle.kts.
       // Read lazily so the module's own build script (which runs after this subprojects block) has
       // set it by pom-generation time, and fail the publish rather than shipping a placeholder when
-      // it is missing. `verifyPublishedModuleDescriptions` catches the same gap in CI before a publish.
+      // it is missing. `checkPublishedModuleDescriptions` catches the same gap in CI before a publish.
       description.set(project.provider {
         project.description?.takeIf { it.isNotBlank() }
           ?: error(
@@ -170,10 +170,10 @@ subprojects {
   }
 }
 
-// Fails if any published module lacks a POM description. Wired into `verifyMergeRequest` (root
+// Fails if any published module lacks a POM description. Wired into `checkMergeRequest` (root
 // build.gradle.kts) so a new module without a description is caught in CI before a publish, and
 // mirrors the fail-on-missing that the pom `description` provider enforces at publish time.
-tasks.register("verifyPublishedModuleDescriptions") {
+tasks.register("checkPublishedModuleDescriptions") {
   group = "verification"
   description = "Fails if any published internal/open module lacks a POM description"
 
