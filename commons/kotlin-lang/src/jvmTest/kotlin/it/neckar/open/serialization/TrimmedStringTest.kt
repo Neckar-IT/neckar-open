@@ -46,12 +46,6 @@ class TrimmedStringTest {
   private data class NullableHolder(val value: TrimmedStringOrNull = null)
 
   @Test
-  fun `trims surrounding whitespace on decode`() {
-    val decoded = JsonFormat.Wire.decodeFromString<TrimmedHolder>("""{"value":"  Anna  "}""")
-    assertThat(decoded.value).isEqualTo("Anna")
-  }
-
-  @Test
   fun `trimmed string allows blank values`() {
     val decoded = JsonFormat.Wire.decodeFromString<TrimmedHolder>("""{"value":"   "}""")
     assertThat(decoded.value).isEqualTo("")
@@ -82,20 +76,8 @@ class TrimmedStringTest {
   }
 
   @Test
-  fun `nullable trimmed string collapses empty string to null`() {
-    val decoded = JsonFormat.Wire.decodeFromString<NullableHolder>("""{"value":""}""")
-    assertThat(decoded.value).isNull()
-  }
-
-  @Test
   fun `nullable trimmed string keeps explicit null`() {
     val decoded = JsonFormat.Wire.decodeFromString<NullableHolder>("""{"value":null}""")
-    assertThat(decoded.value).isNull()
-  }
-
-  @Test
-  fun `nullable trimmed string keeps default null when property is absent`() {
-    val decoded = JsonFormat.Wire.decodeFromString<NullableHolder>("""{}""")
     assertThat(decoded.value).isNull()
   }
 

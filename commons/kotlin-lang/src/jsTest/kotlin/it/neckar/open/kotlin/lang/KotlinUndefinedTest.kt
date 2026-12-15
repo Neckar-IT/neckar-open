@@ -56,39 +56,4 @@ class KotlinUndefinedTest {
     assertThat(actual = isUndefined(js("null"))).isFalse()
     assertThat(actual = isUndefined(js("'foobar'"))).isFalse()
   }
-
-  @kotlin.test.Ignore
-  @Test
-  fun testUndefined() {
-    println("Undefined")
-    println("-------------------------------")
-    callChecks(js("undefined"))
-    println("-------------------------------")
-  }
-
-  @kotlin.test.Ignore
-  @Test
-  fun testNull() {
-    println("Null")
-    println("-------------------------------")
-    callChecks(js("null"))
-    println("-------------------------------")
-  }
-
-  private fun callChecks(jsDynamic: Any?) {
-    println(jsDynamic != null)
-    println(jsDynamic == null)
-    println(jsDynamic == undefined)
-
-    assertThat<Any?>(actual = jsDynamic).isNull()
-    assertThat<Any?>(actual = jsDynamic).isEqualTo(undefined)
-    assertThat<Any?>(actual = null).isEqualTo(undefined)
-
-
-    val isUndefined = jsDynamic === undefined
-    val isUndefinedEquals = jsDynamic == undefined
-
-    val isNull = jsDynamic == null
-    println("isUndefined: $isUndefined, isUndefinedEquals: $isUndefinedEquals, isNull: $isNull")
-  }
 }

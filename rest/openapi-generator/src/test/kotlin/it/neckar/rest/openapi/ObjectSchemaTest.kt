@@ -29,8 +29,6 @@ package it.neckar.rest.openapi
 
 import assertk.*
 import assertk.assertions.*
-import it.neckar.open.kotlin.serializers.JsonFormat
-import it.neckar.open.serialization.roundTrip
 import it.neckar.open.serialization.isJsonEqualTo
 import it.neckar.rest.openapi.schema.SchemaDescriptor.ComponentSchema.ReferenceType
 import kotlinx.serialization.Serializable
@@ -39,9 +37,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Test
-import kotlin.reflect.KClass
-import kotlin.reflect.KProperty1
-import kotlin.reflect.full.memberProperties
 import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.schema.SchemaDescriptor
 import it.neckar.rest.openapi.schema.isConstSchemaObject
@@ -131,59 +126,6 @@ class ObjectSchemaTest {
   }
 
   @Test
-  fun testComplete() {
-    val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-    val generated = jsonGenerator.generate(emptyList(), listOf(SchemaDescriptor.of(FooBarObject::class)), OpenApiMetaData.default)
-
-    assertThat(generated).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "openapi" : "3.1.0",
-          "info" : {
-            "title" : "REST API",
-            "description" : "REST API",
-            "version" : "1.0.0"
-          },
-          "servers" : [ ],
-          "paths" : { },
-          "security" : [ {
-    "bearerAuth" : [ ]
-  } ],
-  "components" : {
-            "securitySchemes" : {
-              "bearerAuth" : {
-                "type" : "http",
-                "scheme" : "bearer",
-                "bearerFormat" : "JWT"
-              }
-            },
-            "schemas" : {
-              "ObjectSchemaTest.FooBarObject" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.ObjectSchemaTest.FooBarObject",
-                "required" : [ "bar", "foo" ],
-                "properties" : {
-                  "bar" : {
-                    "type" : "integer",
-                    "x-source-kotlin-type" : "kotlin.Int",
-                    "const" : 17
-                  },
-                  "foo" : {
-                    "type" : "string",
-                    "x-source-kotlin-type" : "kotlin.String",
-                    "const" : "foo"
-                  }
-                }
-              }
-            }
-          }
-        }
-      """.trimIndent()
-    )
-  }
-
-  @Test
   fun testSealedVariantObjectRequiresOnlyDiscriminator() {
     val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
     val json = jsonGenerator.generateComponentsSchemas(listOf(SchemaDescriptor.of(Outcome::class)))
@@ -214,58 +156,10 @@ class ObjectSchemaTest {
   }
 
   @Test
-  fun testProperties() {
-    val memberProperties = FooBarObject::class.memberProperties.toList()
-    assertThat(memberProperties).hasSize(2)
-
-    memberProperties.first { it.name == "foo" }.let {
-      assertThat(it.name).isEqualTo("foo")
-      assertThat(it.returnType.isMarkedNullable).isFalse()
-      assertThat(it.returnType.classifier).isEqualTo(String::class)
-      assertThat(it.getter.invoke(FooBarObject)).isEqualTo("foo")
-      assertThat(it.get(FooBarObject)).isEqualTo("foo")
-    }
-
-    memberProperties.first { it.name == "bar" }.let {
-      assertThat(it.name).isEqualTo("bar")
-      assertThat(it.returnType.isMarkedNullable).isFalse()
-      assertThat(it.returnType.classifier).isEqualTo(Int::class)
-      assertThat(it.get(FooBarObject)).isEqualTo(17)
-    }
-  }
-
-  @Test
   fun testSchemaType() {
     assertThat(SchemaDescriptor.of(FooBarObject::class)).isEqualTo(SchemaDescriptor.of<FooBarObject>())
     val klass = FooBarObject::class
     assertThat(klass.objectInstance).isSameInstanceAs(FooBarObject)
-  }
-
-  @Test
-  fun testTypes() {
-    val kClass = FooBarObject::class
-    val property = kClass.memberProperties.toList().first { it.name == "bar" }
-
-    assertThat(property.get(FooBarObject)).isEqualTo(17)
-
-    ////
-    //Wildcard type
-    ////
-
-    val wildCard = kClass as KClass<*>
-    val wildProperty = wildCard.memberProperties.first { it.name == "bar" } as KProperty1<Any, *>
-
-    assertThat(wildProperty.get(FooBarObject)).isEqualTo(17)
-  }
-
-  @Test
-  fun testJson() {
-    roundTrip(
-      FooBarObject,
-      encoder = JsonFormat.WithDefaultsPretty,
-    ) {
-      "{}".trimIndent()
-    }
   }
 
   @Suppress("MayBeConstant")

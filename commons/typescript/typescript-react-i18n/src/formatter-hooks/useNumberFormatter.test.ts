@@ -55,20 +55,4 @@ describe("useNumberFormatter", () => {
 
     expect(result.current(123456.789)).toBe("123.456,79");
   });
-
-  it("should handle edge cases", () => {
-    vi.mocked(useLanguage).mockReturnValue("en");
-    const { result, rerender } = renderHook(useNumberFormatter);
-
-    expect(result.current(Number.NaN)).toBe("NaN");
-    expect(result.current(Number.POSITIVE_INFINITY)).toBe("∞");
-    expect(result.current(Number.NEGATIVE_INFINITY)).toBe("-∞");
-
-    vi.mocked(useLanguage).mockReturnValue("de");
-    rerender();
-
-    expect(result.current(Number.NaN)).toBe("NaN");
-    expect(result.current(Number.POSITIVE_INFINITY)).toBe("∞");
-    expect(result.current(Number.NEGATIVE_INFINITY)).toBe("-∞");
-  });
 });

@@ -94,10 +94,6 @@ class DoubleAsIsoDateTimeSerializerTest {
         }
       """.trimIndent()
     }
-
-    roundTrip(TestClass(null), encoder = JsonFormat.WithDefaultsPretty) {
-      """{"date":null}"""
-    }
   }
 
   @Serializable

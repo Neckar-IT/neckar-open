@@ -26,7 +26,7 @@ All components are located in `src/components` and grouped by function. Each cat
 | `overlays`     | Dialogs, popovers, sheets: `FormDialog`, `SaveDialog`, `ConfirmationDialog`, `Dialog`, `Sheet`, `Tooltip`, `createEntityDialogAtom`, `DialogRegistry` |
 | `actions`      | Triggers: `Button`, `AddButton`, `ActionButton`, `DropdownMenu`, `Toggle`                                                                             |
 | `media`        | Images, icons, uploads: `Image`, `ImageUpload`, `IconWithTooltip`, `Avatar`                                                                           |
-| `text`         | Text rendering: `HighlightText`, `NoValue`, `EMail`, `PhoneNumber`                                                                                    |
+| `text`         | Text rendering: `HighlightText`, `NoValue`, `EMail`, `PhoneNumber`, `MiddleTruncate`                                                                  |
 | `quantities`   | Units: `current`, `energy`, `fraction`, `money`, `percentage`, `power`, `time`, `voltage`                                                             |
 
 Every component lives in its own directory `src/components/<category>/<component>/`. Inside the package, import the

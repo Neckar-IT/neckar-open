@@ -34,23 +34,11 @@ import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.OpenApiJsonGenerator
 import it.neckar.rest.openapi.schema.SchemaDescriptor
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.descriptors.elementDescriptors
-import kotlinx.serialization.descriptors.elementNames
 import kotlinx.serialization.json.buildJsonObject
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import kotlin.reflect.full.starProjectedType
 
 class OpenApiJsonGeneratorCollectionsTest {
-  private lateinit var generator: OpenApiJsonGenerator
-
-  @BeforeEach
-  fun setUp() {
-    generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-  }
-
   @Test
   fun testUrl() {
     val generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
@@ -116,36 +104,6 @@ class OpenApiJsonGeneratorCollectionsTest {
         }
       """.trimIndent()
     )
-  }
-
-  @Disabled
-  @Test
-  fun testPrintSerializer() {
-    val serializer = FooBar.serializer()
-    val descriptor = serializer.descriptor
-
-    printDescriptor(descriptor, 1)
-  }
-
-  fun printDescriptor(descriptor: SerialDescriptor, depth: Int) {
-    require(depth < 10)
-
-    val indent = "  ".repeat(depth)
-
-    println("---------------------------------------")
-    println("$indent Name: " + descriptor.serialName)
-    println("---------------------------------------")
-
-    println("$indent Kind: " + "Kind: " + descriptor.kind)
-    println("$indent Elements Count: " + descriptor.elementsCount)
-    println("$indent Annotations: " + descriptor.annotations)
-    println("$indent isInline" + descriptor.isInline)
-    println("$indent isNullable" + descriptor.isNullable)
-    println("$indent Element Names: " + descriptor.elementNames.joinToString())
-
-    descriptor.elementDescriptors.forEach {
-      printDescriptor(it, depth + 1)
-    }
   }
 
   @Serializable

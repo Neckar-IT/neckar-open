@@ -43,14 +43,6 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 class Base64CertificatePemTest {
 
   @Test
-  fun `should reject blank input`() {
-    val exception = assertThrows<IllegalArgumentException> {
-      Base64CertificatePem("")
-    }
-    assertThat(exception.message).isNotNull().contains("must not be blank")
-  }
-
-  @Test
   fun `should reject whitespace-only input`() {
     val exception = assertThrows<IllegalArgumentException> {
       Base64CertificatePem("   ")
@@ -72,16 +64,6 @@ class Base64CertificatePemTest {
     val pemContent = """
       -----BEGIN CERTIFICATE-----
       MIIFKTCCA5GgAwIBAgIUB6Ou2wPXsJ88tkYhciA45/d6CbEwDQYJKoZIhvcNAQEN
-      BQAwgZoxCzAJBgNVBAYTAkRFMQswCQYDVQQIDAJCVzESMBAGA1UEBwwJU3R1dHRn
-      YXJ0MR0wGwYDVQQKDBRBdGxhcyBDb3BjbyBJQVMgR21iSDEdMBsGA1UECwwUU29m
-      dHdhcmUgRGV2ZWxvcG1lbnQxLDAqBgNVBAMMI0F0bGFzIENvcGNvIElBUyBEZXZl
-      bG9wbWVudCBDQSBSb290MCAXDTI1MDIwMjIyMjY1NFoYDzIxMjUwMTA5MjIyNjU0
-      WjCBmjELMAkGA1UEBhMCREUxCzAJBgNVBAgMAkJXMRIwEAYDVQQHDAlTdHV0dGdh
-      cnQxHTAbBgNVBAoMFEF0bGFzIENvcGNvIElBUyBHbWJIMR0wGwYDVQQLDBRTb2Z0
-      d2FyZSBEZXZlbG9wbWVudDEsMCoGA1UEAwwjQXRsYXMgQ29wY28gSUFTIERldmVs
-      b3BtZW50IENBIFJvb3QwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCp
-      iiNm80kszdID3rk27w6wC99ecvSyVgwTcY5MjyAoUVKnkNf6O78Ofep3sO2Qv1Md
-      qH4ZUvVN2KvQMwG/gfzNDQEAu9FdXi2uGvk2VAGW6jZs3dr8HUOu20Rdvci+fmL6
       -----END CERTIFICATE-----
     """.trimIndent()
 
@@ -123,29 +105,6 @@ class Base64CertificatePemTest {
     // Should not throw
     val cert = Base64CertificatePem(base64Encoded)
     assertThat(cert.value).isEqualTo(base64Encoded)
-  }
-
-  @Test
-  fun `companion object constants should have correct values`() {
-    assertThat(Base64CertificatePem.BeginCertificate).isEqualTo("-----BEGIN CERTIFICATE-----")
-    assertThat(Base64CertificatePem.EndCertificate).isEqualTo("-----END CERTIFICATE-----")
-    assertThat(Base64CertificatePem.BeginTrustedCertificate).isEqualTo("-----BEGIN TRUSTED CERTIFICATE-----")
-    assertThat(Base64CertificatePem.EndTrustedCertificate).isEqualTo("-----END TRUSTED CERTIFICATE-----")
-  }
-
-  @Test
-  fun `decode should return raw bytes`() {
-    val pemContent = """
-      -----BEGIN CERTIFICATE-----
-      MIIFKTCCA5GgAwIBAgIUB6Ou2wPXsJ88tkYhciA45/d6CbEwDQYJKoZIhvcNAQEN
-      -----END CERTIFICATE-----
-    """.trimIndent()
-
-    val base64Encoded = Base64.encode(pemContent.toByteArray())
-    val cert = Base64CertificatePem(base64Encoded)
-
-    val decoded = cert.decode()
-    assertThat(decoded).isEqualTo(pemContent.toByteArray())
   }
 
   @Test

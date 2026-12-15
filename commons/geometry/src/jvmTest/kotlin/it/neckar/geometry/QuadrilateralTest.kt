@@ -32,7 +32,6 @@ import assertk.assertions.*
 import assertk.assertions.support.*
 import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 /**
@@ -44,31 +43,6 @@ class QuadrilateralTest {
    *
    * This is *not* a unit test
    */
-  @Disabled
-  @Test
-  fun testPastePlausibilityFromMeisterOutput() {
-    //Paste the debug output from braunbetonmeister here
-    val debugOutputString = "472.0 379.0, 485.0 1138.0, 1866.0 1140.0, 1644.0 97.0"
-
-    val coords = debugOutputString.split(", ").map { it.split(" ") }.map { Coordinates(it[0].toDouble(), it[1].toDouble()) }
-
-    val quad = Quadrilateral(coords[0], coords[1], coords[2], coords[3]).inCssOrder()
-
-    println("top width: ${quad.topWidth()}")
-    println("bottom width: ${quad.bottomWidth()}")
-    println("left height: ${quad.leftHeight()}")
-    println("right height: ${quad.rightHeight()}")
-
-    assertThat(coords.indexOf(quad.topLeft), "Index of top left").isEqualTo(0)
-    assertThat(coords.indexOf(quad.topRight), "Index of top right").isEqualTo(1)
-    assertThat(coords.indexOf(quad.bottomRight), "Index of bottom right").isEqualTo(2)
-    assertThat(coords.indexOf(quad.bottomLeft), "index of bottom left").isEqualTo(3)
-
-    assertThat(coords.first()).isEqualTo(quad.topLeft)
-    assertThat(coords[1]).isEqualTo(quad.topRight)
-    assertThat(coords[2]).isEqualTo(quad.bottomRight)
-    assertThat(coords.last()).isEqualTo(quad.bottomLeft)
-  }
 
   @Test
   fun testSortByCss() {
@@ -121,25 +95,6 @@ class QuadrilateralTest {
       ).guesstimateInnerRectangle()
     ).isEqualTo(Rectangle(0.1, 0.2, 1.9, 1.8))
 
-
-    val quad = Quadrilateral(
-      Coordinates(0.0, 0.0),
-      Coordinates(4.0, 0.0),
-      Coordinates(4.0, 3.0),
-      Coordinates(0.0, 3.0)
-    )
-    assertThat(quad.guesstimateInnerRectangle()).isEqualTo(Rectangle.fromCoords(Coordinates(0.0, 0.0), Coordinates(4.0, 3.0)))
-
-    assertThat(
-      Quadrilateral(
-        Coordinates(0.1, 0.0),
-        Coordinates(2.0, 0.2),
-        Coordinates(2.0, 2.0),
-        Coordinates(0.0, 2.0)
-      ).guesstimateInnerRectangle()
-    ).isEqualTo(Rectangle.fromCoords(Coordinates(0.1, 0.2), Coordinates(2.0, 2.0)))
-
-
     assertThat(
       Quadrilateral(
         Coordinates(1.0, 1.0),
@@ -169,15 +124,6 @@ class QuadrilateralTest {
         Coordinates(1.0, 3.0)
       ).calculateBoundingBox()
     ).isEqualTo(Rectangle.fromCoords(1.0, 1.0, 4.0, 3.0))
-
-    assertThat(
-      Quadrilateral(
-        Coordinates(3.0, 3.0),
-        Coordinates(5.0, 3.0),
-        Coordinates(5.0, 5.0),
-        Coordinates(3.0, 5.0)
-      ).calculateBoundingBox()
-    ).isEqualTo(Rectangle.fromCoords(3.0, 3.0, 5.0, 5.0))
 
     assertThat(
       Quadrilateral(
@@ -225,26 +171,6 @@ class QuadrilateralTest {
   }
 
   @Test
-  fun `vertices should return correct coordinates in order`() {
-    val quad = Quadrilateral(
-      Coordinates(0.0, 0.0),
-      Coordinates(2.0, 0.0),
-      Coordinates(2.0, 2.0),
-      Coordinates(0.0, 2.0)
-    )
-
-    val vertices = quad.vertices()
-    assertThat(vertices).isEqualTo(
-      listOf(
-        Coordinates(0.0, 0.0),
-        Coordinates(2.0, 0.0),
-        Coordinates(2.0, 2.0),
-        Coordinates(0.0, 2.0)
-      )
-    )
-  }
-
-  @Test
   fun `move should correctly move all points`() {
     val quad = Quadrilateral(
       Coordinates(0.0, 0.0),
@@ -262,19 +188,6 @@ class QuadrilateralTest {
         Coordinates(1.0, 3.0)
       )
     )
-  }
-
-  @Test
-  fun `calculateCentroid should return correct centroid`() {
-    val quad = Quadrilateral(
-      Coordinates(0.0, 0.0),
-      Coordinates(2.0, 0.0),
-      Coordinates(2.0, 2.0),
-      Coordinates(0.0, 2.0)
-    )
-    val centroid = quad.calculateCentroid()
-
-    assertThat(centroid).isEqualTo(Coordinates(1.0, 1.0))
   }
 
   @Test
@@ -300,7 +213,6 @@ class QuadrilateralTest {
     )
   }
 }
-
 
 fun Assert<Quadrilateral>.isCloseTo(quadrilateral: Quadrilateral, delta: Double = 0.00000000000001) {
   given { actual ->

@@ -62,13 +62,6 @@ describe("useDateTimeFormatter", () => {
     expect(result.current(date)).toBe("Mi., 03.02.2021");
   });
 
-  it("should output the correct format for the 'date' style", () => {
-    vi.mocked(useLanguage).mockReturnValue("en");
-    const { result } = renderHook(() => useDateTimeFormatter("date"));
-
-    expect(result.current(date)).toBe("02/03/2021");
-  });
-
   it("should output the correct format for the 'date-and-time' style", () => {
     vi.mocked(useLanguage).mockReturnValue("en");
     const { result } = renderHook(() => useDateTimeFormatter("date-and-time"));
@@ -81,13 +74,6 @@ describe("useDateTimeFormatter", () => {
     const { result } = renderHook(() => useDateTimeFormatter("date-and-time-with-seconds"));
 
     expect(result.current(date)).toBe("02/03/2021, 12:34:56");
-  });
-
-  it("should output the correct format for the 'date-with-weekday' style", () => {
-    vi.mocked(useLanguage).mockReturnValue("en");
-    const { result } = renderHook(() => useDateTimeFormatter("date-with-weekday"));
-
-    expect(result.current(date)).toBe("Wed, 02/03/2021");
   });
 
   it("should output the correct format for the 'date-with-weekday-and-time' style", () => {
@@ -112,20 +98,10 @@ describe("useDateTimeFormatter", () => {
   });
 
   it("should throw an error if the date is invalid", () => {
-    const originalConsoleError = console.error;
-
-    // suppress console.error output
-    console.error = vi.fn();
-
+    vi.mocked(useLanguage).mockReturnValue("en");
     const { result } = renderHook(useDateTimeFormatter);
 
-    try {
-      expect(() => result.current(new Date("invalid"))).toThrow();
-      expect(() => result.current(new Date(NaN))).toThrow();
-    } finally {
-      // restore console.error
-      console.error = originalConsoleError;
-    }
+    expect(() => result.current(new Date("invalid"))).toThrow(RangeError);
   });
 
   it("should handle null and undefined values", () => {

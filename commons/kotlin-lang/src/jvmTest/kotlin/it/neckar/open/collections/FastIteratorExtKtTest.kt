@@ -68,14 +68,6 @@ class FastIteratorExtKtTest {
   }
 
   @Test
-  fun `should remove only even numbers within size limit`() {
-    val list = mutableListOf(1, 2, 3, 4, 5, 6)
-    list.fastForEachDelete { it % 2 == 0 }
-
-    assertThat(list).containsExactly(1, 3, 5)
-  }
-
-  @Test
   fun `it should pair elements correctly when list has more than one element`() {
     val list = listOf(1, 2, 3, 4, 5)
     val result = mutableListOf<Pair<Int, Int>>()

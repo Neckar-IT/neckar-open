@@ -44,37 +44,13 @@ describe("Patchable", () => {
 
       expect(patch).toEqual({ type: "Keep" });
     });
-
-    it("should work with different value types", () => {
-      expect(Patchable.from(42)).toEqual({ type: "Update", value: 42 });
-      expect(Patchable.from({ name: "test" })).toEqual({ type: "Update", value: { name: "test" } });
-      expect(Patchable.from([1, 2, 3])).toEqual({ type: "Update", value: [1, 2, 3] });
-    });
   });
 
   describe("patchable() shorthand", () => {
-    it("should create Update from non-null value", () => {
-      const patch = patchable("value");
-
-      expect(patch).toEqual({ type: "Update", value: "value" });
-    });
-
-    it("should create Delete from null", () => {
-      const patch = patchable(null);
-
-      expect(patch).toEqual({ type: "Delete" });
-    });
-
-    it("should create Keep from undefined", () => {
-      const patch = patchable(undefined);
-
-      expect(patch).toEqual({ type: "Keep" });
-    });
-
-    it("should work with different value types", () => {
-      expect(patchable(42)).toEqual({ type: "Update", value: 42 });
-      expect(patchable({ name: "test" })).toEqual({ type: "Update", value: { name: "test" } });
-      expect(patchable([1, 2, 3])).toEqual({ type: "Update", value: [1, 2, 3] });
+    it("should map each input like Patchable.from()", () => {
+      expect(patchable("value")).toEqual({ type: "Update", value: "value" });
+      expect(patchable(null)).toEqual({ type: "Delete" });
+      expect(patchable(undefined)).toEqual({ type: "Keep" });
     });
   });
 
@@ -121,36 +97,6 @@ describe("Patchable", () => {
       const del: Patchable<string> = { type: "Delete" };
 
       expect(getPatchableValue(del, "current")).toBe(null);
-    });
-
-    it("should handle null current value with Keep", () => {
-      const keep: Patchable<string> = { type: "Keep" };
-
-      expect(getPatchableValue(keep, null)).toBe(null);
-    });
-  });
-
-  describe("discriminated union narrowing", () => {
-    it("should narrow type correctly in switch statement", () => {
-      const patchValue = { type: "Update", value: "test" } as Patchable<string>;
-
-      let result: string | null = null;
-
-      switch (patchValue.type) {
-        case "Update":
-          result = patchValue.value;
-          break;
-        case "Keep":
-          result = "kept";
-          break;
-        case "Delete":
-          result = null;
-          break;
-        default:
-          throw new Error(`Unexpected value in Switch Statement: patchValue.type`);
-      }
-
-      expect(result).toBe("test");
     });
   });
 });

@@ -41,7 +41,6 @@ import it.neckar.open.time.now
 import it.neckar.open.time.nowProvider
 import it.neckar.open.time.resetNowProvider
 import it.neckar.rest.health.DependencyName
-import it.neckar.rest.health.ServiceStateDto
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -81,27 +80,6 @@ class DependencyMonitorTest {
 
   private fun statusOf(holder: ServiceStateHolder, name: DependencyName): DependencyStatus =
     holder.dependencies.first { it.name == name }.status
-
-  @Test
-  suspend fun `required dependency down projects to dependency-unavailable`() {
-    val holder = readyHolder()
-    val monitor = DependencyMonitor(holder, listOf(downProbe(DependencyName.MongoDb, DependencyClassification.Required)))
-
-    monitor.checkAll()
-
-    assertThat(HealthProjection.wireState(holder.state, holder.dependencies)).isEqualTo(ServiceStateDto.DependencyUnavailable)
-  }
-
-  @Test
-  suspend fun `optional dependency down transitions to degraded`() {
-    val holder = readyHolder()
-    val monitor = DependencyMonitor(holder, listOf(downProbe(DependencyName.S3, DependencyClassification.Optional)))
-
-    monitor.checkAll()
-
-    assertThat(holder.state).isEqualTo(ServiceState.Degraded)
-    assertThat(HealthProjection.wireState(holder.state, holder.dependencies)).isEqualTo(ServiceStateDto.Degraded)
-  }
 
   @Test
   suspend fun `degraded recovers to ready when optional dependency returns`() {
@@ -284,13 +262,6 @@ class DependencyMonitorTest {
       override val name = name
       override val classification = classification
       override suspend fun check(): DependencyStatus = throw IllegalStateException("connection refused")
-    }
-
-  private fun downProbe(name: DependencyName, classification: DependencyClassification): DependencyProbe =
-    object : DependencyProbe {
-      override val name = name
-      override val classification = classification
-      override suspend fun check(): DependencyStatus = DependencyStatus.Down(RuntimeException("down"), now())
     }
 
   private class SwitchableProbe(

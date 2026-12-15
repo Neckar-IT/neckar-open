@@ -40,12 +40,4 @@ class VerifyJvmDepTest {
     //Ensure the correct version at *RUNTIME*
     assertThat(System.getProperty("java.version")).startsWith("25")
   }
-
-  @Test
-  fun testJavaVersionCompile() {
-    //Ensure JavaFX is available
-    javafx.application.Platform::class.java.let {
-      assertThat(it.name).isEqualTo("javafx.application.Platform")
-    }
-  }
 }

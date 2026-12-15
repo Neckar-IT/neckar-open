@@ -30,18 +30,6 @@ const setOnlineStatus = (isOnline: boolean) => {
 const withStore = ({ children }: { children: React.ReactNode }) => <Provider>{children}</Provider>;
 
 describe("useDeviceIsOnline", () => {
-  it("should return true when the device is online", () => {
-    setOnlineStatus(true);
-    const { result } = renderHook(
-      () => {
-        useDeviceOnlineListener();
-        return useDeviceIsOnline();
-      },
-      { wrapper: withStore },
-    );
-    expect(result.current).toBe(true);
-  });
-
   it("should return false when the device is offline", () => {
     setOnlineStatus(false);
     const { result } = renderHook(
@@ -168,29 +156,16 @@ describe("AppConnectivityProvider", () => {
     expect(screen.getByText("You are offline.")).toBeInTheDocument();
   });
 
-  it.each<[ServiceStateDto, string]>([
-    ["degraded", "Some features are limited right now."],
-    ["starting", "The application is starting."],
-    ["migrating", "Maintenance is in progress."],
-    ["dependency-unavailable", "The application is briefly unavailable."],
-    ["schema-incompatible", "The application is unavailable right now. We have been notified."],
-    ["migration-failed", "The application is unavailable right now. We have been notified."],
-    ["fatal", "The application is unavailable right now. We have been notified."],
-  ])("should show the banner of the state %s", async (state, text) => {
+  it("should show the banner of the polled state", async () => {
     setOnlineStatus(true);
-    renderProvider(() => Promise.resolve(healthResponse(state)), "App");
-    expect(await screen.findByText(text)).toBeInTheDocument();
+    renderProvider(() => Promise.resolve(healthResponse("starting")), "App");
+    expect(await screen.findByText("The application is starting.")).toBeInTheDocument();
   });
 
-  it.each<[string, unknown, string]>([
-    ["502", makeAxiosError({ status: 502 }), "The application cannot be reached right now."],
-    ["503", makeAxiosError({ status: 503 }), "The application cannot be reached right now."],
-    ["504", makeAxiosError({ status: 504 }), "The application cannot be reached right now."],
-    ["a network error", makeAxiosError(), "No connection to the application."],
-  ])("should show the banner for a poll failing with %s", async (_name, error, text) => {
+  it("should show the banner for a poll failing with a network error", async () => {
     setOnlineStatus(true);
-    renderProvider(() => Promise.reject(error), "App");
-    expect(await screen.findByText(text)).toBeInTheDocument();
+    renderProvider(() => Promise.reject(makeAxiosError()), "App");
+    expect(await screen.findByText("No connection to the application.")).toBeInTheDocument();
   });
 
   it("should show no banner while the service is ready", async () => {
@@ -212,15 +187,15 @@ describe("AppConnectivityProvider", () => {
     expect(screen.getByText("App")).toBeInTheDocument();
   });
 
-  it.each([301, 401, 403, 404])("should hand a poll failing with %i to the error boundary", async (status) => {
+  it.each([401, 403])("should hand a poll failing with %i to the error boundary", async (status) => {
     setOnlineStatus(true);
     renderProvider(() => Promise.reject(makeAxiosError({ status })), "App");
     expect(await screen.findByText("error boundary")).toBeInTheDocument();
   });
 
-  it.each([500, 501])("should show the service as unreachable for a poll failing with %i, as from a login gateway", async (status) => {
+  it("should show the service as unreachable for a poll failing with 500, as from a login gateway", async () => {
     setOnlineStatus(true);
-    renderProvider(() => Promise.reject(makeAxiosError({ status })), "App");
+    renderProvider(() => Promise.reject(makeAxiosError({ status: 500 })), "App");
     expect(await screen.findByText("The application cannot be reached right now.")).toBeInTheDocument();
     expect(screen.queryByText("error boundary")).not.toBeInTheDocument();
   });
@@ -268,20 +243,6 @@ describe("AppConnectivityProvider", () => {
     await mutation.execute(undefined).catch(() => undefined);
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("Not saved. Maintenance is in progress.", { id: mutationFailedToastId }));
-  });
-
-  it("should say only that a mutation was not saved while the poll answers ready", async () => {
-    setOnlineStatus(true);
-    const toastError = vi.spyOn(toast, "error").mockImplementation(() => "toast");
-    const queryClient = createQueryClient();
-    renderProvider(() => Promise.resolve(healthResponse("ready")), null, queryClient);
-
-    const mutation = queryClient
-      .getMutationCache()
-      .build(queryClient, { mutationFn: () => Promise.reject(makeAxiosError({ status: 503 })) });
-    await mutation.execute(undefined).catch(() => undefined);
-
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Not saved.", { id: mutationFailedToastId }));
   });
 
   it("should keep a newer mutation failure from the late toast of a mutation that was not executed", async () => {

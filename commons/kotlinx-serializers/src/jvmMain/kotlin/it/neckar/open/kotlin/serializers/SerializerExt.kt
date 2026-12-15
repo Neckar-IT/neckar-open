@@ -39,13 +39,16 @@ import java.io.File
 
 /**
  * Deserializes a JSON file.
- * Throws an improved exception including the file name if a [SerializationException] is thrown
+ * Throws a [SerializationException] naming the file for malformed JSON and for a value a deserializer rejects.
  */
 inline fun <reified T> Json.deserializeJsonFile(jsonFile: File): T {
   try {
     val fileContent = jsonFile.readText()
     return decodeFromString(fileContent)
-  } catch (e: SerializationException) {
+  } catch (e: IllegalArgumentException) {
+    throw SerializationException("Could not deserialize ${jsonFile.absolutePath}", e)
+  } catch (e: IllegalStateException) {
+    // A model refusing its value with check().
     throw SerializationException("Could not deserialize ${jsonFile.absolutePath}", e)
   }
 }

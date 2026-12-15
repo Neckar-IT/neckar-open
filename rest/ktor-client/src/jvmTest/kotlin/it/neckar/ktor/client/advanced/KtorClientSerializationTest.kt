@@ -126,20 +126,6 @@ class KtorClientSerializationTest {
     }
 
     verifySerialization(
-      typeInfo<FooBarInterface>(),
-      FooBar("foo", 42),
-      json
-    ) {
-      //language=JSON
-      """
-        {
-          "foo" : "foo",
-          "bar" : 42
-        }
-       """
-    }
-
-    verifySerialization(
       typeInfo<FooBarInterfaceSealed>(),
       FooBar("foo", 42),
       json
@@ -169,20 +155,6 @@ class KtorClientSerializationTest {
           "bar" : 42
         }
       """
-    }
-
-    verifySerialization(
-      typeInfo<FooBarInterface>(),
-      FooBar("foo", 42),
-      jsonWithPolymorphic
-    ) {
-      //language=JSON
-      """
-        {
-          "foo" : "foo",
-          "bar" : 42
-        }
-       """
     }
 
     verifySerialization(

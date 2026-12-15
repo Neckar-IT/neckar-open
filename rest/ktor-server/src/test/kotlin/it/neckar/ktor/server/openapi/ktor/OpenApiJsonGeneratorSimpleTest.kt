@@ -92,8 +92,6 @@ class OpenApiJsonGeneratorSimpleTest {
     startApplication()
 
 
-    assertThat(application).isNotNull()
-    assertThat(application.attributes).isNotNull()
 
     val routes: List<Route> = application.collectRoutes()
     val docs = routes.openApiRoutes()

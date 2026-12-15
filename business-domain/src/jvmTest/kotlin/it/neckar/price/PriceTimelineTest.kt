@@ -42,45 +42,21 @@ import org.junit.jupiter.api.Test
 import kotlin.time.Duration.Companion.minutes
 
 /**
- *
+ * Tests the price functions of [PriceTimeline]; the timeline operations themselves are proven by `ValueTimelineTest`.
  */
 class PriceTimelineTest {
+  private val priceTimeline = PriceTimeline(
+    entries = listOf(
+      TimelineEntry(value = 199.99.euroNet, validFrom = TimeInstantExample._2026_04_24_03_10_00_000Z),
+      TimelineEntry(value = 149.99.euroNet, validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z),
+    )
+  )
+
   @Test
-  fun testAddOrReplace_Add() {
-    val initial = PriceTimeline(
-      entries = listOf(
-        TimelineEntry(
-          value = 199.99.euroNet,
-          validFrom = TimeInstantExample._2026_04_24_03_10_00_000Z,
-        ),
-        TimelineEntry(
-          value = 149.99.euroNet,
-          validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z,
-        ),
-      )
-    )
-
-    val entryBetween = TimelineEntry(
-      value = 179.99.euroNet,
-      validFrom = TimeInstantExample._2024_09_12_06_44_17_500Z,
-    )
-    val withAdded = initial.withAddedOrReplaced(entryBetween)
-
-    assertThat(withAdded.entries).hasSize(3)
-    assertThat(withAdded.entries.map { it.validFrom }).containsExactly(
-      TimeInstantExample._2026_04_24_03_10_00_000Z,
-      TimeInstantExample._2024_09_12_06_44_17_500Z,
-      TimeInstantExample._2020_05_21_15_00_41_500Z,
-    )
-    assertThat(withAdded.priceAt(TimeInstantExample._2026_04_24_03_10_00_000Z)).isEqualTo(199.99.euroNet)
-    assertThat(withAdded.priceAt(TimeInstantExample._2024_09_12_06_44_17_500Z.plus(5.minutes))).isEqualTo(179.99.euroNet)
-    assertThat(withAdded.priceAt(TimeInstantExample._2020_05_21_15_00_41_500Z.plus(5.minutes))).isEqualTo(149.99.euroNet)
-    assertThat(initial.entries).hasSize(2)
-
-    val withReplaced = withAdded.withAddedOrReplaced(entryBetween.copy(value = 200.99.euroNet))
-    assertThat(withReplaced.entries).hasSize(3)
-    assertThat(withReplaced.priceAt(TimeInstantExample._2024_09_12_06_44_17_500Z.plus(5.minutes))).isEqualTo(200.99.euroNet)
-
+  fun testPriceAt() {
+    assertThat(priceTimeline.priceAt(TimeInstantExample._2026_04_24_03_10_00_000Z)).isEqualTo(199.99.euroNet)
+    assertThat(priceTimeline.priceAt(TimeInstantExample._2020_05_21_15_00_41_500Z.plus(5.minutes))).isEqualTo(149.99.euroNet)
+    assertThat(priceTimeline.priceAtOrNull(TimeInstantExample._2020_05_21_15_00_41_500Z.minus(5.minutes))).isNull()
   }
 
   /**
@@ -89,12 +65,6 @@ class PriceTimelineTest {
    */
   @Test
   fun testPriceAtNamesWhatTheTimelineCovers() {
-    val priceTimeline = PriceTimeline(
-      entries = listOf(
-        TimelineEntry(value = 149.99.euroNet, validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z),
-      )
-    )
-
     assertFailure {
       priceTimeline.priceAt(TimeInstantExample._2020_05_21_15_00_41_500Z.minus(5.minutes))
     }
@@ -112,139 +82,14 @@ class PriceTimelineTest {
   }
 
   @Test
-  fun testFind() {
-    val priceTimeline = PriceTimeline(
-      entries = listOf(
-        TimelineEntry(
-          value = 199.99.euroNet,
-          validFrom = TimeInstantExample._2026_04_24_03_10_00_000Z,
-        ),
-        TimelineEntry(
-          value = 149.99.euroNet,
-          validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z,
-        ),
-      )
-    )
-
-    //Check for exact matches
-    assertThat(priceTimeline.entryAt(TimeInstantExample._2026_04_24_03_10_00_000Z)?.value).isEqualTo(199.99.euroNet)
-    assertThat(priceTimeline.entryAt(TimeInstantExample._2020_05_21_15_00_41_500Z)?.value).isEqualTo(149.99.euroNet)
-
-    //Check for after matches
-    assertThat(priceTimeline.entryAt(TimeInstantExample._2026_04_24_03_10_00_000Z.plus(5.minutes))?.value).isEqualTo(199.99.euroNet)
-    assertThat(priceTimeline.entryAt(TimeInstantExample._2020_05_21_15_00_41_500Z.plus(5.minutes))?.value).isEqualTo(149.99.euroNet)
-
-    //check before matches
-    assertThat(priceTimeline.entryAt(TimeInstantExample._2020_05_21_15_00_41_500Z.minus(5.minutes))).isNull()
-  }
-
-  @Test
-  fun testAdd() {
-    var priceTimeline: PriceTimeline = PriceTimeline.empty()
-
-    assertThat(priceTimeline.newestPriceOrNull()).isNull()
-
-    priceTimeline += TimelineEntry(
-      value = 1.99.euroNet,
-      validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z,
-    )
-
-    assertThat(priceTimeline.newestPriceOrNull()).isEqualTo(1.99.euroNet)
-
-    assertFailure {
-      //Duplicate entry!
-      priceTimeline += TimelineEntry(
-        value = 77.99.euroNet,
-        validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z,
-      )
-    }
-
-    priceTimeline += TimelineEntry(
-      value = 82.99.euroNet,
-      validFrom = TimeInstantExample._2026_04_24_03_10_00_000Z,
-    )
-
-    assertThat(priceTimeline.newestPriceOrNull()).isEqualTo(82.99.euroNet)
-  }
-
-  @Test
-  fun testCurrentPrice() {
-    val priceTimeline = PriceTimeline(
-      entries = listOf(
-        TimelineEntry(
-          value = 199.99.euroNet,
-          validFrom = TimeInstantExample._2026_04_24_03_10_00_000Z,
-        ),
-        TimelineEntry(
-          value = 149.99.euroNet,
-          validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z,
-        ),
-      )
-    )
-
+  fun testNewestPrice() {
     assertThat(priceTimeline.newestPrice()).isEqualTo(199.99.euroNet)
-  }
-
-  @Test
-  fun testValidation() {
-    val younger = TimelineEntry(
-      value = 199.99.euroNet,
-      validFrom = TimeInstantExample._2026_04_24_03_10_00_000Z,
-    )
-    val older = TimelineEntry(
-      value = 149.99.euroNet,
-      validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z,
-    )
-
-    //This works
-    assertThat(
-      PriceTimeline(
-        entries = listOf(
-          younger,
-          older,
-        )
-      )
-    ).isNotNull()
-
-    assertFailure {
-      PriceTimeline(
-        entries = listOf(
-          older,
-          younger,
-        )
-      )
-    }
-  }
-
-  @Test
-  fun testJsonEmpty() {
-    roundTrip(PriceTimeline(entries = emptyList()), encoder = JsonFormat.WithDefaultsPretty) {
-      //language=JSON
-      """
-        {
-          "entries" : [ ]
-        }
-      """.trimIndent()
-    }
+    assertThat(PriceTimeline.empty<Money.Net>().newestPriceOrNull()).isNull()
   }
 
   @Test
   fun testJsonRealistic() {
-    roundTrip(
-      PriceTimeline(
-        entries = listOf(
-          TimelineEntry(
-            value = 199.99.euroNet,
-            validFrom = TimeInstantExample._2026_04_24_03_10_00_000Z,
-          ),
-          TimelineEntry(
-            value = 149.99.euroNet,
-            validFrom = TimeInstantExample._2020_05_21_15_00_41_500Z,
-          ),
-        )
-      ),
-      encoder = JsonFormat.WithDefaultsPretty
-    ) {
+    roundTrip(priceTimeline, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

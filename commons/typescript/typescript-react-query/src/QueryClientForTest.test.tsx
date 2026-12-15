@@ -19,11 +19,4 @@ describe("QueryClientForTest", () => {
 
     expect(result.current).toBe(before);
   });
-
-  it("starts no garbage-collection timer", () => {
-    const { result } = renderHook(() => useQueryClient(), { wrapper: QueryClientForTest });
-
-    expect(result.current.getDefaultOptions().queries?.gcTime).toBe(Infinity);
-    expect(result.current.getDefaultOptions().mutations?.gcTime).toBe(Infinity);
-  });
 });

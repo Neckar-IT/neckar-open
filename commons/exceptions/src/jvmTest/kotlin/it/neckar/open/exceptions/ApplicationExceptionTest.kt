@@ -27,18 +27,19 @@
  */
 package it.neckar.open.exceptions
 
-import assertk.*
-import assertk.assertions.*
+import assertk.assertThat
+import assertk.assertions.isEqualTo
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class ApplicationExceptionTest {
   @Test
-  fun testDefaultLocale() {
-    assertThat(TestException(parameters = mapOf("myParam" to "a")).fallbackMessage).isEqualTo("the test-exception")
-    assertThat(TestException(parameters = mapOf("myParam" to "b")).message).isEqualTo("TD-701")
-    assertThat(TestException(errorCode = ErrorCode(TestException.PREFIX, 702), parameters = mapOf("myParam" to "d")).message).isEqualTo("TD-702")
+  fun `the message is the formatted error code`() {
+    val exception = object : ApplicationException(null) {
+      override val errorCode: ErrorCode = ErrorCode.create("TD", 701)
+      override val fallbackMessage: String = "the test-exception"
+      override val parameters: Map<String, Any>? = null
+    }
+
+    assertThat(exception.message).isEqualTo("TD-701")
   }
 }

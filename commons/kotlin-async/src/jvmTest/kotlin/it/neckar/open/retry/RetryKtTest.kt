@@ -33,23 +33,6 @@ import kotlinx.coroutines.test.*
 import org.junit.jupiter.api.Test
 
 class RetryKtTest {
-  @Test
-  fun testRetry() = runTest {
-    var callCount = 0
-
-    val result = retry(exceptionHandler = { _, _ -> //noop
-    }) {
-      callCount++
-      if (it < 2) {
-        throw IllegalStateException("In retry! $it")
-      }
-      "The result"
-    }
-
-    assertThat(result).isEqualTo("The result")
-    assertThat(callCount).isEqualTo(3)
-  }
-
   /**
    * Pins the tryIndex sequence: the indices passed to `block` must be
    * `[0, 1, ..., retryCount - 1]` without gaps. Before the fix the last
@@ -59,7 +42,7 @@ class RetryKtTest {
   fun `block receives consecutive tryIndex values up to retryCount minus one`() = runTest {
     val seenIndices = mutableListOf<Int>()
 
-    val _ = retry(
+    val result = retry(
       retryCount = 3,
       exceptionHandler = { _, _ -> //noop
       },
@@ -71,5 +54,6 @@ class RetryKtTest {
     }
 
     assertThat(seenIndices).containsExactly(0, 1, 2)
+    assertThat(result).isEqualTo("ok-2")
   }
 }

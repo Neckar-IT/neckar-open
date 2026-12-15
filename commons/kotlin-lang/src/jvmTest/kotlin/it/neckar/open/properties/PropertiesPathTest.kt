@@ -30,7 +30,6 @@ package it.neckar.open.properties
 import assertk.*
 import assertk.assertions.*
 import org.junit.jupiter.api.Test
-import kotlin.reflect.KProperty1
 
 /**
  *
@@ -43,8 +42,6 @@ class PropertiesPathTest {
     val path3: PropertiesPath<Child?> = Parent::nullableChild + Child::child
     val path4: PropertiesPath<Child?> = Child::child + Child::child
 
-    val property: KProperty1<Child, Child?> = Child::child
-
     assertThat((Parent::child + Child::child + Child::child).asString()).isEqualTo("child.child.child")
     assertThat((Parent::nullableChild + Child::child + Child::child).asString()).isEqualTo("nullableChild.child.child")
     assertThat((Child::child + Child::child).asString()).isEqualTo("child.child")
@@ -52,11 +49,7 @@ class PropertiesPathTest {
 
   @Test
   fun testOperator() {
-    assertThat(Parent::child.plus(Child::name).properties()).hasSize(2)
     assertThat((Parent::child + Child::name).properties()).hasSize(2)
-
-    assertThat((Parent::child + Child::leaf).plus(Leaf::value).properties()).hasSize(3)
-    assertThat((Parent::child + Child::leaf + (Leaf::value)).properties()).hasSize(3)
     assertThat((Parent::child + Child::leaf + Leaf::value).properties()).hasSize(3)
   }
 
@@ -66,9 +59,6 @@ class PropertiesPathTest {
       val builder: PropertiesPath<Child> = PropertiesPath(Parent::child)
       val builder2: PropertiesPath<String> = builder.add(Child::name)
       assertThat(builder2.properties()).hasSize(2)
-
-      val path = builder2
-      assertThat(path.properties()).hasSize(2)
     }
 
     run {
@@ -79,9 +69,6 @@ class PropertiesPathTest {
       val builder5 = builder4.add(Leaf::value)
 
       assertThat(builder5.properties()).hasSize(5)
-
-      val path = builder5
-      assertThat(path.properties()).hasSize(5)
     }
 
 

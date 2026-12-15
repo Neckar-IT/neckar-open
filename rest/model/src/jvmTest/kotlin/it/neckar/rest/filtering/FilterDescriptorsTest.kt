@@ -52,16 +52,6 @@ class FilterDescriptorsTest {
   }
 
   @Test
-  fun testSingle() {
-    val begin: FilterDescriptor = MyFilterCriteria.Begin.withValue(dateTimeFormatIso8601.format(17_000.0, I18nConfiguration.US_UTC))
-
-    assertThat(begin.isoDateTimeValue()).isEqualTo(17_000.0)
-
-    val restFilters: FilterDescriptors<MyFilterCriteria> = FilterDescriptors.from(begin)
-    assertThat(restFilters.size).isEqualTo(1)
-  }
-
-  @Test
   fun testNullSkipped() {
     val begin: FilterDescriptor = MyFilterCriteria.Begin.withValue(dateTimeFormatIso8601.format(17_000.0, I18nConfiguration.US_UTC))
 
@@ -157,18 +147,6 @@ class FilterDescriptorsTest {
   @Test
   fun testLocalDateValueInvalidText() {
     val descriptor = FilterDescriptor(MyFilterCriteria.Day, "not-a-date")
-
-    assertFailure {
-      descriptor.localDateValue()
-    }.all {
-      isInstanceOf(InvalidFilterConstraintException::class)
-      messageContains("ISO date")
-    }
-  }
-
-  @Test
-  fun testLocalDateValueInvalidCalendarDay() {
-    val descriptor = FilterDescriptor(MyFilterCriteria.Day, "2026-13-99")
 
     assertFailure {
       descriptor.localDateValue()

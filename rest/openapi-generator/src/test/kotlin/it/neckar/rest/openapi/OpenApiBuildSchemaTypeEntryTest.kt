@@ -122,12 +122,8 @@ class OpenApiBuildSchemaTypeEntryTest {
     val bar: String
   )
 
-  /**
-   * Response for
-   */
   @Serializable
   private sealed interface FooBarResponse : RestResponse<FooBar> {
-
     @Serializable
     @SerialName("good")
     data class Good(override val data: FooBar) : FooBarResponse, RestResponse.GoodResponse<FooBar>
@@ -135,29 +131,5 @@ class OpenApiBuildSchemaTypeEntryTest {
     @Serializable
     @SerialName("bad/Failed")
     data object Failed : FooBarResponse, RestResponse.BadResponse<FooBar>
-
-    companion object {
-      /**
-       * Helper method to create a success object - with the correct type
-       */
-      fun good(data: FooBar): FooBarResponse = Good(data)
-
-      /**
-       * Helper method to create a failure object - with the correct type
-       */
-      fun bad(): FooBarResponse = Failed
-
-      /**
-       * Creates a success method for non-null results, failure for null results
-       */
-      fun createFor(data: FooBar?): FooBarResponse {
-        return if (data != null) {
-          good(data)
-        } else {
-          bad()
-        }
-      }
-    }
   }
-
 }

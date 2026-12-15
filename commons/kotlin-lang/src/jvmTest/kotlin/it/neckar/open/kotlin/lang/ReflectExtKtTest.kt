@@ -39,7 +39,6 @@ import it.neckar.open.kotlin.reflect.classForName
 import org.junit.jupiter.api.Test
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createType
-import kotlin.reflect.full.isSubclassOf
 import kotlin.reflect.full.primaryConstructor
 import kotlin.reflect.full.starProjectedType
 import kotlin.reflect.jvm.isAccessible
@@ -110,12 +109,6 @@ class ReflectExtKtTest {
     }
 
   @Test
-  fun testTypeArguments() {
-    val type = typeOf<WithArgs<String, Int>>()
-    assertThat(type.arguments).hasSize(2)
-  }
-
-  @Test
   fun testFindSupertype() {
     assertThat(SealedInterface1::class.findSupertype<SealedInterface>()).isEqualTo(SealedInterface::class.starProjectedType)
     assertThat(SealedInterface1::class.findSupertype<String>()).isNull()
@@ -149,7 +142,6 @@ class ReflectExtKtTest {
 
   @Test
   fun testGetSealedSubclasses() {
-    assertThat(Sealed::class.sealedSubclasses).containsExactly(Sealed.SealedImpl1::class)
     assertThat(Sealed::class.getAllSealedSubclasses()).containsExactly(Sealed.SealedImpl1::class)
   }
 
@@ -159,8 +151,6 @@ class ReflectExtKtTest {
 
   @Test
   fun testSealedSubclasses() {
-    assertThat(SealedInterface::class.sealedSubclasses).containsExactly(SealedInterface1::class, SealedInterface2::class)
-
     assertThat(SealedInterface::class.getAllSealedSubclasses()).hasSize(2)
     assertThat(SealedInterface::class.getAllSealedSubclasses().toSet()).containsOnly(
       Child1Object::class,
@@ -187,61 +177,17 @@ class ReflectExtKtTest {
 
   @Test
   fun testSealedInterfaces() {
-    assertThat(Child1Object::class.isSealed).isFalse()
     assertThat(Child1Object::class.getSealedInterface()).isEqualTo(Child1::class)
-    assertThat(Child1::class.simpleName).isEqualTo("Child1")
-    assertThat(Child1::class.simpleNameWithEnclosing).isEqualTo("ReflectExtKtTest.SealedInterface.SealedInterface1.Child1")
-    assertThat(Child1::class.supertypes).containsExactly(SealedInterface1::class.starProjectedType, Any::class.starProjectedType)
     assertThat(Child1::class.getSealedInterface()).isEqualTo(SealedInterface1::class)
+  }
 
+  @Test
+  fun `classes share a sealed ancestor when both descend from the same sealed interface`() {
     assertThat(Child1Object::class.hasCommonSealedAncestorWith(Child1Object::class)).isTrue()
     assertThat(Child1Object::class.hasCommonSealedAncestorWith(Child2Object::class)).isTrue()
-    assertThat(Child1Object::class.hasCommonSealedAncestorWith(Child1::class)).isTrue()
-    assertThat(Child1Object::class.hasCommonSealedAncestorWith(Child2::class)).isTrue()
-    assertThat(Child1Object::class.hasCommonSealedAncestorWith(SealedInterface1::class)).isTrue()
-    assertThat(Child1Object::class.hasCommonSealedAncestorWith(SealedInterface2::class)).isTrue()
-    assertThat(Child1Object::class.hasCommonSealedAncestorWith(SealedInterface::class)).isFalse()
-
-    assertThat(Child2Object::class.hasCommonSealedAncestorWith(Child1Object::class)).isTrue()
-    assertThat(Child2Object::class.hasCommonSealedAncestorWith(Child2Object::class)).isTrue()
-    assertThat(Child2Object::class.hasCommonSealedAncestorWith(Child1::class)).isTrue()
-    assertThat(Child2Object::class.hasCommonSealedAncestorWith(Child2::class)).isTrue()
-    assertThat(Child2Object::class.hasCommonSealedAncestorWith(SealedInterface1::class)).isTrue()
-    assertThat(Child2Object::class.hasCommonSealedAncestorWith(SealedInterface2::class)).isTrue()
-    assertThat(Child2Object::class.hasCommonSealedAncestorWith(SealedInterface::class)).isFalse()
-
-    assertThat(Child1::class.hasCommonSealedAncestorWith(Child1Object::class)).isTrue()
-    assertThat(Child1::class.hasCommonSealedAncestorWith(Child2Object::class)).isTrue()
-    assertThat(Child1::class.hasCommonSealedAncestorWith(Child1::class)).isTrue()
-    assertThat(Child1::class.hasCommonSealedAncestorWith(Child2::class)).isTrue()
-    assertThat(Child1::class.hasCommonSealedAncestorWith(SealedInterface1::class)).isTrue()
-    assertThat(Child1::class.hasCommonSealedAncestorWith(SealedInterface2::class)).isTrue()
-    assertThat(Child1::class.hasCommonSealedAncestorWith(SealedInterface::class)).isFalse()
-
-    assertThat(Child2::class.hasCommonSealedAncestorWith(Child1Object::class)).isTrue()
-    assertThat(Child2::class.hasCommonSealedAncestorWith(Child2Object::class)).isTrue()
-    assertThat(Child2::class.hasCommonSealedAncestorWith(Child1::class)).isTrue()
-    assertThat(Child2::class.hasCommonSealedAncestorWith(Child2::class)).isTrue()
-    assertThat(Child2::class.hasCommonSealedAncestorWith(SealedInterface1::class)).isTrue()
-    assertThat(Child2::class.hasCommonSealedAncestorWith(SealedInterface2::class)).isTrue()
-    assertThat(Child2::class.hasCommonSealedAncestorWith(SealedInterface::class)).isFalse()
-
-    assertThat(SealedInterface1::class.hasCommonSealedAncestorWith(Child1Object::class)).isTrue()
-    assertThat(SealedInterface1::class.hasCommonSealedAncestorWith(Child2Object::class)).isTrue()
-    assertThat(SealedInterface1::class.hasCommonSealedAncestorWith(Child1::class)).isTrue()
     assertThat(SealedInterface1::class.hasCommonSealedAncestorWith(Child2::class)).isTrue()
-    assertThat(SealedInterface1::class.hasCommonSealedAncestorWith(SealedInterface1::class)).isTrue()
-    assertThat(SealedInterface1::class.hasCommonSealedAncestorWith(SealedInterface2::class)).isTrue()
-    assertThat(SealedInterface1::class.hasCommonSealedAncestorWith(SealedInterface::class)).isFalse()
-
-    assertThat(SealedInterface2::class.hasCommonSealedAncestorWith(Child1Object::class)).isTrue()
-    assertThat(SealedInterface2::class.hasCommonSealedAncestorWith(Child2Object::class)).isTrue()
-    assertThat(SealedInterface2::class.hasCommonSealedAncestorWith(Child1::class)).isTrue()
-    assertThat(SealedInterface2::class.hasCommonSealedAncestorWith(Child2::class)).isTrue()
-    assertThat(SealedInterface2::class.hasCommonSealedAncestorWith(SealedInterface1::class)).isTrue()
-    assertThat(SealedInterface2::class.hasCommonSealedAncestorWith(SealedInterface2::class)).isTrue()
-    assertThat(SealedInterface2::class.hasCommonSealedAncestorWith(SealedInterface::class)).isFalse()
-
+    assertThat(Child1Object::class.hasCommonSealedAncestorWith(SealedInterface::class)).isFalse()
+    assertThat(SealedInterface::class.hasCommonSealedAncestorWith(Child1Object::class)).isFalse()
   }
 
   @Test
@@ -257,17 +203,11 @@ class ReflectExtKtTest {
     assertThat(SealedInterface1::class.hasSupertype<SealedInterface>()).isTrue()
     assertThat(Child1::class.hasSupertype<SealedInterface>()).isTrue()
     assertThat(Child1Object::class.hasSupertype<SealedInterface>()).isTrue()
-
-    assertThat(SealedInterface::class.isSubclassOf(SealedInterface::class)).isTrue()
-    assertThat(SealedInterface1::class.isSubclassOf(SealedInterface::class)).isTrue()
-    assertThat(Child1::class.isSubclassOf(SealedInterface::class)).isTrue()
-    assertThat(Child1Object::class.isSubclassOf(SealedInterface::class)).isTrue()
   }
 
   @Test
   fun testIsEnum() {
     assertThat(FooEnum::class.isEnum()).isTrue()
-    assertThat(FooEnum.FOO::class).isEqualTo(FooEnum::class)
 
     val enumEntriesKnownType: Array<FooEnum> = FooEnum::class.enumEntries
     assertThat(enumEntriesKnownType).hasSize(2)

@@ -55,8 +55,7 @@ class AwaitilityExtensionsKtTest {
   fun testTimeout() {
     val atomicBoolean = AtomicBoolean(false)
     assertFailsWith<ConditionTimeoutException> {
-      Awaitility.await().atMost(30, TimeUnit.SECONDS)
-        .atMost(101, TimeUnit.MILLISECONDS)
+      Awaitility.await().atMost(101, TimeUnit.MILLISECONDS)
         .untilAtomicIsTrue(atomicBoolean)
     }
   }
@@ -102,22 +101,8 @@ class AwaitilityExtensionsKtTest {
   }
 
   @Test
-  fun testWaitUntil() = runTest {
-    assertFailure {
-      val atomicBoolean = AtomicBoolean(false)
-      atomicBoolean.waitUntil(true, 100.milliseconds)
-    }.isInstanceOf(IllegalStateException::class)
-  }
-
-  @Test
   suspend fun testWaitUntil1() {
     val atomicBoolean = AtomicBoolean(false)
     atomicBoolean.waitUntil(false, 100.milliseconds)
-  }
-
-  @Test
-  suspend fun testWaitUntil2() {
-    val atomicBoolean = AtomicBoolean(true)
-    atomicBoolean.waitUntil(true, 100.milliseconds)
   }
 }

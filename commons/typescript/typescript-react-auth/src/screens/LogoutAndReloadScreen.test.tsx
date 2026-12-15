@@ -88,21 +88,10 @@ function createPendingLogout() {
  */
 
 describe("LogoutAndReloadScreen", () => {
-  it("should show the loading indicator while the logout is pending", async () => {
+  it("should show the loading indicator and not the pending state of the mutation while the logout is pending", async () => {
     const logout = createPendingLogout();
     renderLogoutScreen(logout.onLogout);
 
-    expect(await screen.findByText("Signing out ...")).toBeInTheDocument();
-
-    logout.finish();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
-  });
-
-  it("should not render the pending state of the mutation as text", async () => {
-    const logout = createPendingLogout();
-    renderLogoutScreen(logout.onLogout);
-
-    // Awaited first, so the assertion below sees the rendered screen
     expect(await screen.findByText("Signing out ...")).toBeInTheDocument();
     expect(screen.queryByText(/pending/i)).not.toBeInTheDocument();
 

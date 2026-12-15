@@ -36,7 +36,6 @@ import javafx.beans.property.SimpleIntegerProperty
 import javafx.beans.property.SimpleStringProperty
 import javafx.beans.property.StringProperty
 import javafx.beans.value.ChangeListener
-import javafx.beans.value.ObservableValue
 import org.junit.jupiter.api.Test
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -51,6 +50,10 @@ internal class KotlinFxPropertiesKtTest {
     foo.name = "asdf"
     assertThat(foo.name).isEqualTo("asdf")
     assertThat(foo.nameProperty.get()).isEqualTo("asdf")
+
+    foo.age = 17.0
+    assertThat(foo.age).isEqualTo(17.0)
+    assertThat(foo.ageProperty.get()).isEqualTo(17.0)
   }
 
   @Test

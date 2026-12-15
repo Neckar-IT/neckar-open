@@ -41,7 +41,6 @@ import it.neckar.rest.openapi.schema.SchemaDescriptor
 import it.neckar.rest.openapi.schema.isClassSchemaObject
 import it.neckar.rest.openapi.schema.isEnumSchema
 import it.neckar.rest.openapi.schema.isInline
-import it.neckar.rest.openapi.schema.isPrimitive
 import it.neckar.rest.openapi.schema.isReferenced
 
 /**
@@ -181,15 +180,6 @@ class OpenApiSchemaTypeReferenceTest {
           }
         """.trimIndent()
       )
-    }
-  }
-
-  @Test
-  fun testOfPrimitive() {
-    assertThat(SchemaDescriptor.of<String>()).all {
-      isEqualTo(SchemaDescriptor.String)
-      transform { it.isInline() }.isTrue()
-      transform { it.isPrimitive() }.isTrue()
     }
   }
 

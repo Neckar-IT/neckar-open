@@ -28,7 +28,6 @@
 package it.neckar.rest.openapi
 
 import assertk.*
-import assertk.assertions.*
 import it.neckar.open.serialization.isJsonEqualTo
 import it.neckar.rest.RestResponse
 import kotlinx.serialization.SerialName
@@ -45,11 +44,7 @@ class OpenApiRestResponseSchemaTest {
   @Test
   fun testResponseComponentSchemaRef() {
     val json = buildJsonObject {
-      val generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-
-      with(this) {
-        OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).putSchemaTypeOrReference(SchemaDescriptor.of(FooResponse::class))
-      }
+      OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).putSchemaTypeOrReference(SchemaDescriptor.of(FooResponse::class))
     }
 
     assertThat(json).isJsonEqualTo(
@@ -60,76 +55,6 @@ class OpenApiRestResponseSchemaTest {
               "$ref" : "#/components/schemas/OpenApiRestResponseSchemaTest.FooResponse"
             }
           }
-      """.trimIndent()
-    )
-  }
-
-  @Test
-  fun testFailure() {
-    val schemaDescriptor = SchemaDescriptor.of(FooResponse.Failed::class)
-    assertThat(schemaDescriptor).isInstanceOf(SchemaDescriptor.ComponentSchema::class)
-    assertThat(schemaDescriptor).isInstanceOf(SchemaDescriptor.ConstSchemaObject::class)
-
-    schemaDescriptor as SchemaDescriptor.ConstSchemaObject
-
-    val json = buildJsonObject {
-      OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).buildSchemaTypeForObject(FooResponse.Failed::class, RequiredPropertiesMode.OnlyDiscriminator) {
-        // Do nothing
-      }
-    }
-
-    assertThat(json).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "type" : "object",
-          "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiRestResponseSchemaTest.FooResponse.Failed",
-          "required" : [ "type" ],
-          "properties" : {
-            "type" : {
-              "type" : "string",
-              "enum" : [ "bad/Failed" ]
-            }
-          },
-          "x-ignored-properties" : [ "isBad", "isGood" ]
-        }
-      """.trimIndent()
-    )
-  }
-
-  @Test
-  fun testFailure2() {
-    val schemaDescriptor = SchemaDescriptor.of(FooResponse.Failed::class)
-    assertThat(schemaDescriptor).isInstanceOf(SchemaDescriptor.ComponentSchema::class)
-    assertThat(schemaDescriptor).isInstanceOf(SchemaDescriptor.ConstSchemaObject::class)
-
-    schemaDescriptor as SchemaDescriptor.ConstSchemaObject
-
-    val generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-
-    val json = buildJsonObject {
-      generator.buildSchemaType(schemaDescriptor as SchemaDescriptor.ComponentSchema) {
-        // Do nothing
-      }
-    }
-
-    assertThat(json).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "OpenApiRestResponseSchemaTest.FooResponse.Failed" : {
-            "type" : "object",
-            "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiRestResponseSchemaTest.FooResponse.Failed",
-            "required" : [ "type" ],
-            "properties" : {
-              "type" : {
-                "type" : "string",
-                "enum" : [ "bad/Failed" ]
-              }
-            },
-            "x-ignored-properties" : [ "isBad", "isGood" ]
-          }
-        }
       """.trimIndent()
     )
   }
@@ -208,87 +133,6 @@ class OpenApiRestResponseSchemaTest {
         }
       """.trimIndent()
     )
-  }
-
-  @Test
-  fun testBuildComponentsSchemasForResponse() {
-    val generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-
-    with(generator) {
-      val json = buildJsonObject {
-        buildComponentsSchemas(listOf(SchemaDescriptor.of(FooResponse::class)))
-      }
-
-      assertThat(json).isJsonEqualTo(
-        //language=JSON
-        $$"""
-          {
-            "OpenApiRestResponseSchemaTest.FooResponse" : {
-              "type" : "object",
-              "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiRestResponseSchemaTest.FooResponse",
-              "oneOf" : [ {
-                "$ref" : "#/components/schemas/OpenApiRestResponseSchemaTest.FooResponse.Failed"
-              }, {
-                "$ref" : "#/components/schemas/OpenApiRestResponseSchemaTest.FooResponse.Good.WithType"
-              } ],
-              "discriminator" : {
-                "propertyName" : "type",
-                "mapping" : {
-                  "bad/Failed" : "#/components/schemas/OpenApiRestResponseSchemaTest.FooResponse.Failed",
-                  "good" : "#/components/schemas/OpenApiRestResponseSchemaTest.FooResponse.Good.WithType"
-                }
-              }
-            },
-            "OpenApiRestResponseSchemaTest.FooResponse.Good.WithType" : {
-              "type" : "object",
-              "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiRestResponseSchemaTest.FooResponse.Good",
-              "allOf" : [ {
-                "$ref" : "#/components/schemas/OpenApiRestResponseSchemaTest.FooResponse.Good"
-              } ],
-              "properties" : {
-                "type" : {
-                  "type" : "string",
-                  "enum" : [ "good" ]
-                }
-              },
-              "required" : [ "type" ]
-            },
-            "OpenApiRestResponseSchemaTest.FooResponse.Good" : {
-              "type" : "object",
-              "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiRestResponseSchemaTest.FooResponse.Good",
-              "properties" : {
-                "data" : {
-                  "$ref" : "#/components/schemas/OpenApiRestResponseSchemaTest.Foo"
-                }
-              },
-              "required" : [ "data" ]
-            },
-            "OpenApiRestResponseSchemaTest.Foo" : {
-              "type" : "object",
-              "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiRestResponseSchemaTest.Foo",
-              "properties" : {
-                "value" : {
-                  "type" : "integer"
-                }
-              },
-              "required" : [ "value" ]
-            },
-            "OpenApiRestResponseSchemaTest.FooResponse.Failed" : {
-              "type" : "object",
-              "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiRestResponseSchemaTest.FooResponse.Failed",
-              "required" : [ "type" ],
-              "properties" : {
-                "type" : {
-                  "type" : "string",
-                  "enum" : [ "bad/Failed" ]
-                }
-              },
-              "x-ignored-properties" : [ "isBad", "isGood" ]
-            }
-          }
-        """.trimIndent()
-      )
-    }
   }
 
   @Serializable

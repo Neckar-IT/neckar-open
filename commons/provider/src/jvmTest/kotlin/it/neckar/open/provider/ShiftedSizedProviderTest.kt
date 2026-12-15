@@ -29,10 +29,7 @@ package it.neckar.open.provider
 
 import assertk.*
 import assertk.assertions.*
-import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.TestInstance
-import org.junit.jupiter.api.TestInstance.Lifecycle
 
 class ShiftedSizedProviderTest {
   @Test
@@ -50,38 +47,16 @@ class ShiftedSizedProviderTest {
   }
 
   @Test
-  fun testOffset() {
-    val sizedProvider = SizedProvider.mapped(listOf(0, 1, 2, 3, 4)) {
-      it.toString()
-    }
-
-    val shifted = sizedProvider.shiftedBy(2)
-    assertThat(shifted.size()).isEqualTo(sizedProvider.size())
-    assertThat(shifted.valueAt(0)).isEqualTo("3")
-    assertThat(shifted.valueAt(1)).isEqualTo("4")
-    assertThat(shifted.valueAt(2)).isEqualTo("0")
-    assertThat(shifted.valueAt(3)).isEqualTo("1")
-  }
-
-  @Test
   fun `shifted provider returns correct value`() {
     val listSizedProvider = ListSizedProvider(listOf("A", "B", "C", "D", "E"))
 
     val shiftedBy0 = listSizedProvider.shiftedBy(0)
     val shiftedBy1 = listSizedProvider.shiftedBy(1)
-    val shiftedBy2 = listSizedProvider.shiftedBy(2)
-    val shiftedBy3 = listSizedProvider.shiftedBy(3)
-    val shiftedBy4 = listSizedProvider.shiftedBy(4)
     val shiftedBy5 = listSizedProvider.shiftedBy(5)
-
     val shiftedBy77 = listSizedProvider.shiftedBy(77)
-
 
     assertThat(shiftedBy0.size()).isEqualTo(5)
     assertThat(shiftedBy1.size()).isEqualTo(5)
-    assertThat(shiftedBy2.size()).isEqualTo(5)
-    assertThat(shiftedBy3.size()).isEqualTo(5)
-    assertThat(shiftedBy4.size()).isEqualTo(5)
     assertThat(shiftedBy5.size()).isEqualTo(5)
     assertThat(shiftedBy77.size()).isEqualTo(5)
 

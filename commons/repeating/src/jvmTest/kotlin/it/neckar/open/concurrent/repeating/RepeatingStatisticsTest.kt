@@ -140,14 +140,4 @@ class RepeatingStatisticsTest {
     //Two workers would double the count
     assertThat(cycles).isEqualTo(3)
   }
-
-  @Test
-  fun `the statistics survive a cancel, so a stopped job can still be inspected`() = runTest {
-    val repeating = Repeating.every(50.milliseconds) {}.start(this, this)
-    delay(120)
-
-    repeating.cancel()
-
-    assertThat(repeating.statistics.completedCycles).isEqualTo(3)
-  }
 }

@@ -51,27 +51,6 @@ class WithUnitFormatTest {
   }
 
   @Test
-  fun testCached() {
-    var callCounter = 0
-
-    val delegate = object : NumberFormat {
-      override fun format(value: Double, i18nConfiguration: I18nConfiguration, whitespaceConfig: WhitespaceConfig): String {
-        callCounter++
-        return decimalFormat.format(value, i18nConfiguration, whitespaceConfig)
-      }
-    }
-
-    val format = WithUnitFormat(delegate, "daUnit").cached()
-
-    assertThat(callCounter).isEqualTo(0)
-    assertThat(format.format(17.01234, whitespaceConfig = WhitespaceConfig.Spaces)).isEqualTo("17.01 daUnit")
-    assertThat(callCounter).isEqualTo(1)
-
-    assertThat(format.format(17.01234, whitespaceConfig = WhitespaceConfig.Spaces)).isEqualTo("17.01 daUnit")
-    assertThat(callCounter).isEqualTo(1)
-  }
-
-  @Test
   fun testProvider() {
     var callCounter = 0
 

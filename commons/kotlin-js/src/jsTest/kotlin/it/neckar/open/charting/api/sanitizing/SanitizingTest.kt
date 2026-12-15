@@ -187,21 +187,6 @@ class SanitizingTest {
     }
   }
 
-
-  @Test
-  fun testFilledObjectWithoutSanitization() {
-    val jsObject = js("""{ 'name': 'MyName', 'age': 77, 'myDouble': 99.4, 'myBool': true, 'type': 'Option1' }""")
-
-    val myPerson = jsObject.unsafeCast<MyPerson>()
-
-    assertThat(myPerson.type).isEqualTo("Option1") //enums are returned as strings
-    assertThat(myPerson.name).isEqualTo("MyName")
-    assertThat(myPerson.age).isEqualTo(77)
-    assertThat(myPerson.myDouble).isEqualTo(99.4)
-    assertThat(myPerson.myBool).isTrue()
-  }
-
-
   @Test
   fun testFilledObjectWithSanitization() {
     val jsObject = js("""{ 'name': 'MyName', 'age': 77, 'myDouble': 99.4, 'myBool': true, 'type': 'Option1' }""")
@@ -211,12 +196,7 @@ class SanitizingTest {
     assertThat(myPerson.type.sanitize()).isEqualTo(PersonType.Option1) //enums are returned as strings
     assertThat(myPerson.name.sanitize()).isEqualTo("MyName")
     assertThat(myPerson.age.sanitize()).isEqualTo(77)
-    assertThat(myPerson.myDouble).isEqualTo(99.4)
+    assertThat(myPerson.myDouble.sanitize()).isEqualTo(99.4)
     assertThat(myPerson.myBool.sanitize()).isTrue()
   }
 }
-
-fun jsTypeOf(o: Any): String {
-  return js("typeof o")
-}
-

@@ -29,8 +29,7 @@ package it.neckar.rest.openapi
 
 import assertk.*
 import io.ktor.http.*
-import it.neckar.open.serialization.isOpenApiEqualTo
-import org.junit.jupiter.api.BeforeEach
+import it.neckar.open.serialization.isJsonEqualTo
 import org.junit.jupiter.api.Test
 import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.schema.SchemaDescriptor
@@ -40,15 +39,8 @@ import it.neckar.rest.openapi.dsl.openApiRoute
  *
  */
 class OpenApiJsonNothingGeneratorTest {
-  private lateinit var generator: OpenApiJsonGenerator
-
-  @BeforeEach
-  fun setUp() {
-    generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-  }
-
   @Test
-  fun testDefaults() {
+  fun testNoContentResponse() {
     val route = openApiRoute("/foobar", HttpMethod.Put, emptyList()) {
       request {
         body<Nothing>(SchemaDescriptor.EmptySchema) {
@@ -58,8 +50,8 @@ class OpenApiJsonNothingGeneratorTest {
       noResponseBody()
     }
 
-    val json = generator.generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
-    assertThat(json).isOpenApiEqualTo(
+    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
+    assertThat(json).isJsonEqualTo(
       //language=JSON
       """
         {

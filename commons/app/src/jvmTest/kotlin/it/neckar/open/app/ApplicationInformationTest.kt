@@ -31,27 +31,9 @@ import it.neckar.open.version.Version
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class ApplicationInformationTest {
   @Test
-  fun testIt() {
-    (val name, val version) = ApplicationInformation("Gimp", Version(3, 1, 6))
-    assertEquals("Gimp", name)
-    assertEquals(version, Version(3, 1, 6))
-  }
-
-  @Test
-  fun testEquals() {
-    assertEquals(ApplicationInformation("Gimp", Version(3, 1, 6)), ApplicationInformation("Gimp", Version(3, 1, 6)))
+  fun `prints name and version`() {
     assertEquals("Gimp (3.1.6)", ApplicationInformation("Gimp", Version(3, 1, 6)).toString())
-  }
-
-  @Test
-  fun testEquals2() {
-    assertEquals(ApplicationInformation("Gimp", Version(3, 1, 6)).hashCode().toLong(), ApplicationInformation("Gimp", Version(3, 1, 6)).hashCode().toLong())
-    val app = ApplicationInformation("Gimp", Version(3, 1, 6))
-    assertEquals(app, app)
   }
 }

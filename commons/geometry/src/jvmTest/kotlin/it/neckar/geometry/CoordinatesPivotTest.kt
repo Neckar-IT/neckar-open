@@ -32,8 +32,6 @@ import assertk.assertions.*
 import assertk.assertions.support.*
 import it.neckar.open.kotlin.lang.isCloseTo
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
-import org.opentest4j.AssertionFailedError
 
 /**
  *
@@ -45,11 +43,6 @@ class CoordinatesPivotTest {
     assertThat(Coordinates(2.0, 3.0).rotateAround(Coordinates.origin, 90.0)).isEqualTo(Coordinates(-3.0, 2.0))
     assertThat(Coordinates(2.0, 3.0).rotateAround(Coordinates.origin, 180.0)).isCloseTo(Coordinates(-2.0, -3.0))
     assertThat(Coordinates(2.0, 3.0).rotateAround(Coordinates.origin, 270.0)).isCloseTo(Coordinates(3.0, -2.0))
-  }
-
-  @Test
-  fun `rotate around pivot by 0 degrees should return the same coordinates`() {
-    assertThat(Coordinates(2.0, 3.0).rotateAround(Coordinates(1.0, 1.0), 0.0)).isCloseTo(Coordinates(2.0, 3.0))
   }
 
   @Test
@@ -72,14 +65,6 @@ class CoordinatesPivotTest {
     assertThat(Coordinates(2.0, 3.0).rotateAround(Coordinates(1.0, 1.0), 360.0)).isCloseTo(Coordinates(2.0, 3.0))
   }
 
-  @Test
-  fun testErrorMessage() {
-    assertThrows<AssertionFailedError> {
-      assertThat(Coordinates(2.0, 3.0)).isCloseTo(Coordinates(77.0, 88.0))
-    }.let {
-      assertThat(it.message).isEqualTo("expected to be close to <77.0/88.0>, but was <2.0/3.0>")
-    }
-  }
 }
 
 fun Assert<Coordinates>.isCloseTo(coordinates: Coordinates, delta: Double = 0.00000000000001) {

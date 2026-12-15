@@ -31,15 +31,11 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.resource.loading.loadResource
 import org.junit.jupiter.api.Test
-import java.nio.charset.Charset
 
 class LoadResourceJvmTest {
   @Test
-  suspend fun testLoading() {
-    val url = "/data/StatistikGeburtenDE.csv"
-    val resource = loadResource(url)
-    assertThat(resource).isNotNull()
-    val content = resource.toString(Charset.defaultCharset())
-    assertThat(content).contains("1950;Januar;49505;46331;95836")
+  suspend fun `loads a classpath resource by its root relative URL`() {
+    val resource = loadResource("/data/births.csv")
+    assertThat(resource.toString(Charsets.UTF_8)).contains("1950;Januar;49505;46331;95836")
   }
 }

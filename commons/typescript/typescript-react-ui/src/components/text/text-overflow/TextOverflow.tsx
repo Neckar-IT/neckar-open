@@ -6,9 +6,10 @@
  * truncated by default.
  *
  * How it works:
- * - `[data-text-content]` targets the inline-flex container (BookTitle, PublisherName, etc.)
+ * - `[data-text-content]` targets the container (BookTitle, PublisherName, etc.)
  *   and constrains it to `max-w-full` so it respects parent width; `flex-nowrap` keeps a renderer that wraps its
- *   items elsewhere on one line here.
+ *   items elsewhere on one line here. The container is `inline-flex` unless its own classes set a display: the
+ *   `:where()` rule has zero specificity, so a `grid` in the `baseClassName` of a two-line renderer wins.
  * - `[data-text-content] > span` targets the text elements (HighlightText renders a `<span>`).
  *   Badges (EntityStatusBadge) render as `<div>` and are intentionally not truncated; a `[data-slot=badge]` span and a
  *   link holding one keep their width too. A date (`[data-slot=date]` of `FormattedDate`, `FormattedDateTime`) and the marker holding
@@ -39,7 +40,7 @@ export const truncateTextContentClass: readonly string[] = [
   "[&_[data-text-content]]:overflow-clip",
   "[&_[data-text-content]]:text-ellipsis",
   "[&_[data-text-content]]:whitespace-nowrap",
-  "[&_[data-text-content]]:inline-flex",
+  "[:where(&_[data-text-content])]:inline-flex",
   "[&_[data-text-content]]:flex-nowrap",
   "[&_[data-text-content]]:[overflow-clip-margin:0.25em]",
   "[&_[data-text-content]>span]:overflow-clip",

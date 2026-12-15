@@ -40,7 +40,7 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.writeText
 
 class FileJwksPersistenceTest {
-  private val key = JwksTestKey.generate("persisted-key")
+  private val key = JwksTestKey.named("persisted-key")
 
   @Test
   fun `reads back nothing before anything was written`(@TempDir directory: Path) {
@@ -70,7 +70,7 @@ class FileJwksPersistenceTest {
   @Test
   fun `replaces the document it wrote before`(@TempDir directory: Path) {
     val persistence = FileJwksPersistence(directory.resolve("internal.json"))
-    val rotated = JwksTestKey.generate("rotated-key")
+    val rotated = JwksTestKey.named("rotated-key")
 
     persistence.write(jwksDocumentOf(key))
     persistence.write(jwksDocumentOf(rotated))

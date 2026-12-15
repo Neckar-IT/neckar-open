@@ -27,47 +27,18 @@
  */
 package it.neckar.open.kotlin.reflect
 
-import assertk.*
-import assertk.assertions.*
-import it.neckar.open.kotlin.lang.requireNotNull
+import assertk.assertThat
+import assertk.assertions.isEqualTo
 import org.junit.jupiter.api.Test
-import kotlin.reflect.KClass
 
 class FqClassNameTest {
   @Test
-  fun `fqNameToClassForName converts top-level class names correctly`() {
-    assertThat(fqNameToClassForName("com.example.MyClass")).isEqualTo("com.example.MyClass")
-  }
-
-  @Test
-  fun `fqNameToClassForName converts inner class names correctly`() {
-    assertThat(fqNameToClassForName("com.example.OuterClass.InnerClass")).isEqualTo("com.example.OuterClass\$InnerClass")
-  }
-
-  @Test
-  fun testIt() {
-    verifyFqName(kClass = FqClassNameTest::class, kotlinFqName = "it.neckar.open.kotlin.reflect.FqClassNameTest", javaFqName = $$"it.neckar.open.kotlin.reflect.FqClassNameTest")
-    verifyFqName(kClass = Foo::class, kotlinFqName = "it.neckar.open.kotlin.reflect.FqClassNameTest.Foo", javaFqName = $$"it.neckar.open.kotlin.reflect.FqClassNameTest$Foo")
-    verifyFqName(kClass = Foo.Bar::class, kotlinFqName = "it.neckar.open.kotlin.reflect.FqClassNameTest.Foo.Bar", javaFqName = $$"it.neckar.open.kotlin.reflect.FqClassNameTest$Foo$Bar")
-    verifyFqName(kClass = Foo.Bar.FooBar::class, kotlinFqName = "it.neckar.open.kotlin.reflect.FqClassNameTest.Foo.Bar.FooBar", javaFqName = $$"it.neckar.open.kotlin.reflect.FqClassNameTest$Foo$Bar$FooBar")
-  }
-
-  private fun verifyFqName(kClass: KClass<*>, kotlinFqName: String, javaFqName: String) {
-    val fqName = kClass.qualifiedName.requireNotNull()
-
-    assertThat(fqName).isEqualTo(kotlinFqName)
-    assertThat(kClass.java.name).isEqualTo(javaFqName)
-
-    val converted = fqNameToClassForName(fqName)
-    assertThat(converted).isEqualTo(javaFqName)
-
-    assertThat(Class.forName(converted)).isNotNull()
+  fun `fqNameToClassForName converts a Kotlin class name to the binary name Class forName loads`() {
+    assertThat(fqNameToClassForName("it.neckar.open.kotlin.reflect.FqClassNameTest")).isEqualTo(FqClassNameTest::class.java.name)
+    assertThat(fqNameToClassForName("it.neckar.open.kotlin.reflect.FqClassNameTest.Foo.Bar")).isEqualTo(Foo.Bar::class.java.name)
   }
 
   class Foo {
-    class Bar {
-      class FooBar {
-      }
-    }
+    class Bar
   }
 }

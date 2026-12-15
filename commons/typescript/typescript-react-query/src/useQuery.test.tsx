@@ -5,7 +5,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { AxiosError, AxiosHeaders } from "axios";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createQueryClient } from "./createQueryClient";
 import { QueryStatus, useQuery } from "./useQuery";
 
@@ -31,68 +31,19 @@ function BookStatus(props: { queryFn: () => Promise<string> }) {
 }
 
 /**
- * Test Component
- */
-
-const queryClient = createQueryClient();
-
-function TestComponent() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <QueryComponent />
-    </QueryClientProvider>
-  );
-}
-
-function QueryComponent() {
-  const queryResult = useQuery({
-    queryKey: ["test"],
-    queryFn: () => ({ type: "good", data: "some-data" }),
-  });
-
-  switch (queryResult.status) {
-    case QueryStatus.Pending:
-      return <div>Pending ...</div>;
-    case QueryStatus.Fetching:
-    case QueryStatus.Success:
-      return (
-        <div data-testid="resolved">
-          <p data-testid="status">{queryResult.status}</p>
-          <p data-testid="response.type">{queryResult.response.type}</p>
-          <p data-testid="response.data">{queryResult.response.data}</p>
-        </div>
-      );
-    default:
-      throw new Error(`Unexpected value in Switch Statement: queryResult.status`);
-  }
-}
-
-/**
  * Tests
  */
 
 describe("useQuery", () => {
-  // The cached answer of one test would otherwise skip the pending state of the next.
-  afterEach(() => {
-    queryClient.clear();
-  });
+  it("is pending first and then succeeds with the good response of the query function", async () => {
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <BookStatus queryFn={async () => "book 42"} />
+      </QueryClientProvider>,
+    );
 
-  it("should return the correct status", async () => {
-    render(<TestComponent />);
-
-    expect(screen.getByText("Pending ...")).toBeInTheDocument();
-
-    await screen.findByTestId("resolved");
-
-    expect(screen.getByTestId("status").textContent).toBe("success");
-  });
-
-  it("should return the data as response", async () => {
-    render(<TestComponent />);
-    await screen.findByTestId("resolved");
-
-    expect(screen.getByTestId("response.type").textContent).toBe("good");
-    expect(screen.getByTestId("response.data").textContent).toBe("some-data");
+    expect(screen.getByTestId("book").textContent).toBe("pending");
+    expect(await screen.findByText("success book 42")).toBeInTheDocument();
   });
 });
 

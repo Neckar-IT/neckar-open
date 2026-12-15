@@ -37,7 +37,6 @@ import it.neckar.ksp.test.KspTestUtils
 import it.neckar.ksp.ts.ConstObjectTsGenerator
 import it.neckar.ksp.ts.TypeScriptDefinitionGenerationProcessorProvider
 import it.neckar.ksp.ts.TypescriptDeclarationGenerator
-import it.neckar.ksp.ts.generation.sample.ExampleClassWithLambdas
 import it.neckar.ksp.ts.generation.sample.ExampleClassWithNestedValueClass
 import it.neckar.ksp.ts.generation.sample.ExampleDataClass
 import it.neckar.ksp.ts.generation.sample.ExampleTestClass
@@ -60,7 +59,6 @@ import it.neckar.open.test.utils.isEqualIgnoringWhitespacesEmptyLines
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -86,7 +84,6 @@ class CollectTypesToExportFileVisitorTest {
   private val testInterfaceNestedFile = File("src/test/kotlin/it/neckar/ksp/ts/generation/sample/ExampleTestInterfaceWithNested.kt")
   private val testClassNestedFile = File("src/test/kotlin/it/neckar/ksp/ts/generation/sample/ExampleClassWithNested.kt")
   private val testClassWithNestedValueClassFile = File("src/test/kotlin/it/neckar/ksp/ts/generation/sample/ExampleClassWithNestedValueClass.kt")
-  private val testClassWithLambdas = File("src/test/kotlin/it/neckar/ksp/ts/generation/sample/ExampleClassWithLambdas.kt")
   private val testClassWithJsName = File("src/test/kotlin/it/neckar/ksp/ts/generation/sample/ExampleClassWithJsName.kt")
   private val testDataClassWithJsName = File("src/test/kotlin/it/neckar/ksp/ts/generation/sample/ExampleDataClassWithJsName.kt")
   private val testBuiltinNameCollisionFile = File("src/test/kotlin/it/neckar/ksp/ts/generation/sample/collision/ExampleClassWithBuiltinNameCollision.kt")
@@ -107,7 +104,6 @@ class CollectTypesToExportFileVisitorTest {
     testClassWithNestedValueClassFile,
     testClassWithJsName,
     testDataClassWithJsName,
-    //testClassWithLambdas,
   )
 
   @BeforeEach
@@ -145,27 +141,6 @@ class CollectTypesToExportFileVisitorTest {
   }
 
   private lateinit var unitTestOptions: Map<String, String>
-
-  @Disabled
-  @Test
-  fun testLambda() {
-    assertThat(ExampleClassWithLambdas::class).isNotNull()
-
-    val collectingContext = executeCollect(listOf(testClassWithLambdas))
-
-    assertThat(collectingContext.classes()).hasSize(1)
-    val classWithLambdas = collectingContext.classes()[0]
-
-    assertThat(classWithLambdas.name).isEqualTo("ExampleClassWithLambdas")
-
-    assertThat(classWithLambdas.functions).hasSize(2)
-
-    classWithLambdas.functions[0].let { function ->
-      assertThat(function.name).isEqualTo("withCallbackParameter")
-      assertThat(function.parameters).hasSize(1)
-      assertThat(function.parameters[0].type).isEqualTo(TsType.defaultClass("Unit", importedFrom = TsModuleReference.SameFile))
-    }
-  }
 
   @Test
   fun testDataClass() {
@@ -485,32 +460,30 @@ class CollectTypesToExportFileVisitorTest {
     assertThat(collectingContext.valueClasses()).hasSize(0)
     assertThat(collectingContext.enums()).hasSize(0)
 
-    val tsInterface = collectingContext.interfaces()[0]
+    val writer = StringWriter()
+    TypescriptDeclarationGenerator().generateDeclarationFile(collectingContext, writer)
 
-    assertThat(tsInterface.name).isEqualTo("ExampleSealedInterface")
-    assertThat(tsInterface.doc?.trim()).isEqualTo("This is a sealed interface")
-    assertThat(tsInterface.superTypes).isEmpty()
-    assertThat(tsInterface.typeParameters).isEmpty()
-    assertThat(tsInterface.properties).hasSize(1)
-
-    collectingContext.interfaces().first().let { sealedInterface ->
-      assertThat(sealedInterface.name).isEqualTo("ExampleSealedInterface")
-    }
-
-    collectingContext.classes()[0].let { sealedClass1 ->
-      assertThat(sealedClass1.name).isEqualTo("SealedClass1")
-      assertThat(sealedClass1.superTypes).hasSize(1)
-      assertThat(sealedClass1.typeParameters).isEmpty()
-      assertThat(sealedClass1.properties).hasSize(1)
-    }
-    collectingContext.classes()[1].let { sealedClass2 ->
-      assertThat(sealedClass2.name).isEqualTo("SealedClass2")
-      assertThat(sealedClass2.superTypes).hasSize(1)
-      assertThat(sealedClass2.typeParameters).isEmpty()
-      assertThat(sealedClass2.properties).hasSize(1)
-    }
-
-    //TODO find sealed classes references!
+    assertThat(writer.toString()).isEqualIgnoringWhitespacesEmptyLines(
+      //language=TypeScript
+      """
+        /**
+         * This is a sealed interface
+         */
+        export declare interface ExampleSealedInterface {
+          bar: string;
+        }
+        export declare namespace ExampleSealedInterface {
+          export declare class SealedClass1 implements ExampleSealedInterface {
+            value: string;
+            constructor(value: string);
+          }
+          export declare class SealedClass2 implements ExampleSealedInterface {
+            value: string;
+            constructor(value: string);
+          }
+        }
+      """.trimIndent()
+    )
   }
 
   @Test

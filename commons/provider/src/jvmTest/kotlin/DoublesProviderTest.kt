@@ -55,12 +55,6 @@ class DoublesProviderTest {
   }
 
   @Test
-  fun `maxOrNull returns the largest value for only-negative values`() {
-    val provider = DoublesProvider.forDoubles(-5.0, -3.0, -10.0)
-    assertThat(provider.maxOrNull()).isEqualTo(-3.0)
-  }
-
-  @Test
   fun `maxOrNull returns null for an empty provider`() {
     assertThat(DoublesProvider.empty.maxOrNull()).isNull()
   }

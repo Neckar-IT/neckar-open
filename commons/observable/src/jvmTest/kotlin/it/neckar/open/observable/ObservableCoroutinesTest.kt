@@ -29,17 +29,11 @@ package it.neckar.open.observable
 
 import assertk.*
 import assertk.assertions.*
-import it.neckar.open.dispose.Disposable
 import kotlinx.coroutines.*
-import kotlinx.coroutines.channels.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.test.*
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class ObservableCoroutinesTest {
 
   @Test
@@ -53,104 +47,16 @@ class ObservableCoroutinesTest {
     assertThat(first.await()).isEqualTo("changed")
   }
 
-  @Disabled("test blocks")
   @Test
-  fun testFlow() = runTest {
-    val fooBar = FooBar()
-    val flow = fooBar.asFlow()
+  fun `asFlow of observable properties emits the new value of any property`() = runTest {
+    val foo = ObservableString("foo")
+    val bar = ObservableString("bar")
+    val properties = ObservablePropertiesSupport(foo, bar)
+    val first = async { properties.asFlow().first() }
+    runCurrent()
 
-    val received = CompletableDeferred<Any?>()
+    bar.value = "changed"
 
-    val job = launch(Dispatchers.Default + CoroutineName("LaunchFlowCollector")) {
-      println("Start collecting flow")
-      val scope = CoroutineScope(Dispatchers.Default)
-
-      flow
-        .collect {
-          received.complete(it)
-          println("## Flow collected: $it. Will call cancel")
-          cancel() // stop after first val
-          println("## cancel called")
-        }
-    }
-
-    assertThat(received.isActive).isTrue()
-
-    runBlocking(Dispatchers.Default) {
-      println("Setting foo to new value")
-      fooBar.foo = "the-new-value"
-      println("done setting foo to new value")
-    }
-
-
-    println("Waiting for flow to be collected")
-    advanceUntilIdle()
-
-    val value = received.await()
-    assertThat(value).isEqualTo("the-new-value")
-
-    job.cancel()
+    assertThat(first.await()).isEqualTo("changed")
   }
-
-  private class FooBar : ObservableProperties {
-    val fooProperty = ObservableObject("foo")
-    var foo: String by fooProperty
-
-    val barProperty = ObservableObject("bar")
-    var bar: String by barProperty
-
-    val observablePropertiesSupport = ObservablePropertiesSupport(
-      listOf(
-        fooProperty,
-        barProperty,
-      )
-    )
-
-    override fun consumeAllPropertiesChanges(action: ConsumeChangesAction<Any?>): Disposable {
-      return observablePropertiesSupport.consumeAllPropertiesChanges(action)
-    }
-  }
-
-  @Disabled("test blocks")
-  @Test
-  fun `callback sends value through flow`() = runTest {
-    val emitter = CallbackEmitter()
-    val flow = listenToCallback(emitter)
-
-    // Wir starten eine Coroutine, die den Wert sendet – leicht verzögert, damit der Flow bereit ist
-    launch {
-      delay(10) // kleine Verzögerung, damit Flow .first() erreicht
-      emitter.emit("Hello from real callback!")
-    }
-
-    val result = flow.first()
-    assertThat(result).isEqualTo("Hello from real callback!")
-  }
-}
-
-interface MyListener {
-  fun onValue(value: String)
-}
-
-class CallbackEmitter {
-  private var listener: MyListener? = null
-
-  fun setListener(listener: MyListener?) {
-    this@CallbackEmitter.listener = listener
-  }
-
-  fun emit(value: String) {
-    listener?.onValue(value)
-  }
-}
-
-fun listenToCallback(emitter: CallbackEmitter): Flow<String> = callbackFlow {
-  val listener = object : MyListener {
-    override fun onValue(value: String) {
-      trySend(value)
-    }
-  }
-
-  emitter.setListener(listener)
-  awaitClose { emitter.setListener(null) }
 }

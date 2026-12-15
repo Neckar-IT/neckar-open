@@ -64,30 +64,6 @@ internal class BidirectionalBindingTest {
   }
 
   @Test
-  fun testWithConverter() {
-    val doubleProperty: DoubleProperty = SimpleDoubleProperty(0.0)
-    val stringProperty: StringProperty = SimpleStringProperty("7")
-
-    bindBidirectional(doubleProperty,
-      stringProperty,
-      { number: Number -> number.toDouble().toString() }, { s: String -> s.toDouble() })
-
-
-    assertThat(doubleProperty.doubleValue()).isEqualTo(0.0)
-    assertThat(stringProperty.value).isEqualTo("0.0")
-
-    //assign new double
-    doubleProperty.value = 17.0
-    assertThat(doubleProperty.doubleValue()).isEqualTo(17.0)
-    assertThat(stringProperty.value).isEqualTo("17.0")
-
-    //assign string
-    stringProperty.value = "22.2"
-    assertThat(doubleProperty.doubleValue()).isEqualTo(22.2)
-    assertThat(stringProperty.value).isEqualTo("22.2")
-  }
-
-  @Test
   fun bindBidirectional() {
     val lengthCommunication: DoubleProperty = SimpleDoubleProperty(0.0)
     val lengthUI: DoubleProperty = SimpleDoubleProperty(0.0)

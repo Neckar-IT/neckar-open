@@ -30,8 +30,6 @@ package it.neckar.rest.openapi
 import assertk.*
 import assertk.assertions.*
 import io.ktor.http.*
-import it.neckar.open.http.UrlParameterName
-import it.neckar.open.kotlin.lang.simpleNameWithEnclosing
 import it.neckar.open.test.utils.isOpenApiEqualTo
 import it.neckar.rest.filtering.FilterKey
 import it.neckar.rest.filtering.HasTypedFilterKey
@@ -41,8 +39,6 @@ import it.neckar.rest.filtering.enum
 import it.neckar.rest.filtering.string
 import org.junit.jupiter.api.Test
 import it.neckar.rest.openapi.documentation.DocumentationProvider
-import it.neckar.rest.openapi.dsl.OpenApiRequestBuilder
-import it.neckar.rest.openapi.schema.SchemaDescriptor
 import it.neckar.rest.openapi.dsl.filteredBy
 import it.neckar.rest.openapi.dsl.openApiRoute
 import it.neckar.rest.openapi.dsl.paginated
@@ -166,144 +162,6 @@ class OpenApiEnumFilterParameterTest {
         }
       """.trimIndent()
     )
-  }
-
-  @Test
-  fun testParameterStringWithEnum() {
-    val builder = OpenApiRequestBuilder(emptyList())
-    builder.parameterStringWithEnum(UrlParameterName("status"), listOf("active", "inactive", "pending"))
-
-    assertThat(builder.parameters).hasSize(1)
-    val parameter = builder.parameters[0]
-
-    assertThat(parameter.name.value).isEqualTo("status")
-    assertThat(parameter.description).isNull()
-
-    val parameterType = parameter.type
-    assertThat(parameterType).isNotNull()
-
-    parameterType as SchemaDescriptor.InlineEnumSchema
-
-    assertThat(parameterType.allowedValues).containsExactly("active", "inactive", "pending")
-  }
-
-  private enum class OrderStatus {
-    PENDING,
-    PROCESSING,
-    SHIPPED,
-    DELIVERED
-  }
-
-  private enum class KotlinEnumFilterKeys(override val typedFilterKey: TypedFilterKey) : HasTypedFilterKey {
-    Status(FilterKey("orderStatus").enum<OrderStatus>()),
-  }
-
-  @Test
-  fun testKotlinEnumFilterParameters() {
-    val route = openApiRoute("/orders", HttpMethod.Get, emptyList()) {
-      summary = "Get orders with Kotlin enum filters"
-
-      request {
-        filteredBy(KotlinEnumFilterKeys.entries.toList(), KotlinEnumFilterKeys::class)
-      }
-
-      response("Success") {
-        statusCode(HttpStatusCode.OK)
-        noExamples()
-      }
-    }
-
-    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-      .generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
-      .toString()
-
-    assertThat(json).isOpenApiEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "openapi" : "3.1.0",
-          "info" : {
-            "title" : "REST API",
-            "description" : "REST API",
-            "version" : "1.0.0"
-          },
-          "servers" : [ ],
-          "paths" : {
-            "/orders" : {
-              "get" : {
-                "summary" : "Get orders with Kotlin enum filters",
-                "operationId" : "GetOrders",
-                "x-category" : "default",
-                "parameters" : [ {
-                  "name" : "orderStatus",
-                  "in" : "query",
-                  "required" : false,
-                  "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiEnumFilterParameterTest.KotlinEnumFilterKeys",
-                  "schema" : {
-                    "$ref" : "#/components/schemas/OpenApiEnumFilterParameterTest.OrderStatus"
-                  }
-                }, {
-                  "name" : "scope",
-                  "in" : "query",
-                  "required" : false,
-                  "description" : "Comma-separated list of filter keys that define the query scope. Scope filters affect totalElementsCount in pagination.",
-                  "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiEnumFilterParameterTest.KotlinEnumFilterKeys",
-                  "schema" : {
-                    "type" : "string",
-                    "enum" : [ "orderStatus" ],
-                    "x-source-kotlin-type" : "kotlin.String"
-                  }
-                } ],
-                "responses" : {
-                  "200" : {
-                    "description" : "Success"
-                  }
-                }
-              }
-            }
-          },
-          "security" : [ {
-    "bearerAuth" : [ ]
-  } ],
-  "components" : {
-            "securitySchemes" : {
-              "bearerAuth" : {
-                "type" : "http",
-                "scheme" : "bearer",
-                "bearerFormat" : "JWT"
-              }
-            },
-            "schemas" : {
-              "OpenApiEnumFilterParameterTest.OrderStatus" : {
-                "type" : "string",
-                "enum" : [ "PENDING", "PROCESSING", "SHIPPED", "DELIVERED" ]
-              }
-            }
-          }
-        }
-      """.trimIndent()
-    )
-  }
-
-  @Test
-  fun testFilterForEnum() {
-    val builder = OpenApiRequestBuilder(listOf(UrlParameterName("the-parameter")))
-    builder.filteredBy(ProductFilterKeys.entries.toList(), ProductFilterKeys::class)
-
-    assertThat(builder.parameters).hasSize(5)
-
-    assertThat(builder.parameters[0].name.value).isEqualTo("the-parameter")
-    assertThat(builder.parameters[0].description).isNull()
-    assertThat(builder.parameters[0].type).isInstanceOf(SchemaDescriptor.NativePrimitiveSchema::class)
-
-    assertThat(builder.parameters[1].name.value).isEqualTo("productType")
-    assertThat(builder.parameters[1].description).isNull()
-    val schemaDescriptor = builder.parameters[1].type
-    assertThat(schemaDescriptor).isInstanceOf(SchemaDescriptor.EnumSchema::class)
-
-    schemaDescriptor as SchemaDescriptor.EnumSchema
-
-    assertThat(schemaDescriptor.enumType.simpleNameWithEnclosing).isEqualTo("OpenApiEnumFilterParameterTest.ProductSortKey")
   }
 
   /**

@@ -40,7 +40,6 @@ import it.neckar.rest.openapi.documentation.KotlinSourceInfo
 import it.neckar.rest.openapi.OpenApiJsonGenerator
 import it.neckar.rest.openapi.OpenApiMetaData
 import it.neckar.rest.openapi.dsl.openApiRoute
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import it.neckar.open.test.utils.DisableLogging
 
@@ -49,13 +48,6 @@ import it.neckar.open.test.utils.DisableLogging
  */
 @DisableLogging
 class OpenApiJsonGeneratorLocationExtensionTest {
-  private lateinit var generator: OpenApiJsonGenerator
-
-  @BeforeEach
-  fun setUp() {
-    generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-  }
-
   @Test
   fun testLocation() {
     val route = openApiRoute(
@@ -100,8 +92,6 @@ class OpenApiJsonGeneratorLocationExtensionTest {
     startApplication()
 
 
-    assertThat(application).isNotNull()
-    assertThat(application.attributes).isNotNull()
 
     val routes: List<Route> = application.collectRoutes()
 

@@ -14,6 +14,7 @@ import {
   integerParam,
   localDateParam,
   type ParamDefinition,
+  preselectedEnumParam,
   stringParam,
 } from "./paramCodecs";
 import { useDataSliceControllerFromState } from "./useDataSliceControllerFromState";
@@ -55,6 +56,14 @@ const orderParams: ParamDefinition<OrderParams> = {
   amountMin: integerParam(),
   amountMax: integerParam(),
   powerMin: floatParam(),
+};
+
+interface ShipmentParams extends DataSliceParams<OrderSortCriteria> {
+  status?: OrderStatus;
+}
+
+const shipmentParams: ParamDefinition<ShipmentParams> = {
+  status: preselectedEnumParam(OrderStatus, OrderStatus.Open),
 };
 
 function makeWrapper(searchParams: string, onUrlUpdate: (event: UrlUpdateEvent) => void = () => {}) {
@@ -157,6 +166,38 @@ describe("useDataSliceControllerFromUrl", () => {
     });
   });
 
+  it("filters by the preselected value while the URL names none and names the state without filter all", async () => {
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    const { result } = renderHook(() => useDataSliceControllerFromUrl<ShipmentParams>(shipmentParams, OrderSortCriteria), {
+      wrapper: makeWrapper("", onUrlUpdate),
+    });
+    expect(result.current.params.status).toBe(OrderStatus.Open);
+
+    await act(async () => {
+      result.current.setParam("status", undefined);
+    });
+    await vi.waitFor(() => expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe("?status=all"));
+    expect(result.current.params.status).toBeUndefined();
+
+    await act(async () => {
+      result.current.setParam("status", OrderStatus.Shipped);
+    });
+    await vi.waitFor(() => expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe("?status=Shipped"));
+
+    await act(async () => {
+      result.current.setParam("status", OrderStatus.Open);
+    });
+    await vi.waitFor(() => expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe(""));
+  });
+
+  it("reads an unreadable value of a preselected parameter as the preselected value", () => {
+    const { result } = renderHook(() => useDataSliceControllerFromUrl<ShipmentParams>(shipmentParams, OrderSortCriteria), {
+      wrapper: makeWrapper("?status=Cancelled"),
+    });
+
+    expect(result.current.params.status).toBe(OrderStatus.Open);
+  });
+
   it("refuses a parameter outside the definition", async () => {
     const { result } = renderHook(() => useDataSliceControllerFromUrl<OrderParams>(orderParams, OrderSortCriteria), {
       wrapper: makeWrapper(""),
@@ -184,6 +225,16 @@ describe("useDataSliceControllerFromState", () => {
     });
 
     expect(fromState.result.current.params).toEqual(fromUrl.result.current.params);
+  });
+
+  it("starts on the preselected value and filters nothing without a value", async () => {
+    const { result } = renderHook(() => useDataSliceControllerFromState<ShipmentParams>(shipmentParams));
+    expect(result.current.params.status).toBe(OrderStatus.Open);
+
+    await act(async () => {
+      result.current.setParam("status", undefined);
+    });
+    expect(result.current.params.status).toBeUndefined();
   });
 
   it("goes back to the first page on every change", async () => {
@@ -216,5 +267,11 @@ describe("useDataSliceControllerFromState", () => {
     expect(() => result.current.setParams({ unknownParam: "x" } as Partial<OrderParams>)).toThrow(
       'No codec for the parameter "unknownParam"',
     );
+  });
+});
+
+describe("preselectedEnumParam", () => {
+  it("refuses an enum with the value all", () => {
+    expect(() => preselectedEnumParam({ All: "all", Open: "Open" } as const, "Open")).toThrow('The enum value "all" collides');
   });
 });

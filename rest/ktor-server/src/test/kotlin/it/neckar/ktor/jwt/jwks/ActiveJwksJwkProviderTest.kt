@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
 class ActiveJwksJwkProviderTest {
-  private val key = JwksTestKey.generate("active-key")
+  private val key = JwksTestKey.named("active-key")
 
   /**
    * Answers nothing and counts every call: a provider that reads only the active set must never ask it.

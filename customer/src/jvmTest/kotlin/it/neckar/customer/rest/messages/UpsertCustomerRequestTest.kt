@@ -52,16 +52,8 @@ class UpsertCustomerRequestTest {
   )
 
   @Test
-  fun `JSON decode turns an empty phone into null`() {
-    val request = decode(phone = "\"\"", cellphone = "null")
-
-    assertThat(request.phone).isNull()
-    assertThat(request.cellphone).isNull()
-  }
-
-  @Test
-  fun `JSON decode turns an empty cellphone into null`() {
-    val request = decode(phone = "null", cellphone = "\"\"")
+  fun `JSON decode turns an empty phone and cellphone into null`() {
+    val request = decode(phone = "\"\"", cellphone = "\"\"")
 
     assertThat(request.phone).isNull()
     assertThat(request.cellphone).isNull()

@@ -1,15 +1,5 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-
-interface OxlintDiagnostic {
-  message: string;
-  code?: string;
-  filename?: string;
-  labels?: ReadonlyArray<{ span: { offset: number; length: number } }>;
-}
+import { lintAll, type OxlintDiagnostic } from "./oxlintTestSupport";
 
 interface Fixture {
   readonly name: string;
@@ -25,18 +15,12 @@ interface ViolationFixture extends Fixture {
   readonly reportedReads: ReadonlyArray<string>;
 }
 
-const PLUGIN_ENTRY = resolve(import.meta.dirname, "../index.mjs");
-const RULE_CODE = "neckar(no-raw-entity-property)";
 const MESSAGE =
   "Render this entity property through its entity property renderer (<Entity><Property>, <Entity>DisplayName, <Entity><SubPage>Title) instead of reading the field here.";
 const ENTITY_IMPORT = `import type { Book } from "@/build/generated/open-api/model";\n`;
 
 function fileContent({ source, withoutEntityImport }: Fixture): string {
   return withoutEntityImport === true ? source : ENTITY_IMPORT + source;
-}
-
-function slug(name: string): string {
-  return name.replace(/[^a-zA-Z0-9]+/g, "-");
 }
 
 /** The source text of every reported node, sorted because oxlint does not emit the diagnostics of one file in source order. */
@@ -54,56 +38,12 @@ function reportedReadsOf(diagnostics: Map<string, OxlintDiagnostic[]>, fixture: 
     .sort();
 }
 
-/**
- * Writes each fixture to its own .tsx file under a fresh temp dir, runs oxlint
- * once against all of them, and returns a `Map<fixtureName, diagnostics>`.
- */
-function lintAll(fixtures: ReadonlyArray<Fixture>): Map<string, OxlintDiagnostic[]> {
-  const workDir = mkdtempSync(join(tmpdir(), "no-raw-entity-property-"));
-  const configFile = join(workDir, ".oxlintrc.json");
-
-  const fileToName = new Map<string, string>();
-  const sourceFiles: string[] = [];
-
-  for (const fixture of fixtures) {
-    const filepath = join(workDir, `${slug(fixture.name)}${fixture.fileSuffix ?? ".tsx"}`);
-    writeFileSync(filepath, fileContent(fixture));
-    fileToName.set(filepath, fixture.name);
-    sourceFiles.push(filepath);
-  }
-
-  writeFileSync(
-    configFile,
-    JSON.stringify({
-      jsPlugins: [PLUGIN_ENTRY],
-      rules: { "neckar/no-raw-entity-property": "error" },
-    }),
+/** Lints each fixture as a `.tsx` file below the entity import, unless the fixture says otherwise. */
+function lintFixtures(fixtures: ReadonlyArray<Fixture>): Map<string, OxlintDiagnostic[]> {
+  return lintAll(
+    "no-raw-entity-property",
+    fixtures.map((fixture) => ({ name: fixture.name, source: fileContent(fixture), fileSuffix: fixture.fileSuffix ?? ".tsx" })),
   );
-
-  let stdout = "";
-  try {
-    stdout = execFileSync("pnpm", ["exec", "oxlint", "--config", configFile, "--format=json", ...sourceFiles], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-  } catch (err) {
-    stdout = (err as { stdout?: string }).stdout ?? "";
-  }
-
-  rmSync(workDir, { recursive: true, force: true });
-
-  const result = new Map<string, OxlintDiagnostic[]>();
-  for (const name of fileToName.values()) result.set(name, []);
-
-  if (!stdout.trim()) return result;
-  const parsed = JSON.parse(stdout) as { diagnostics?: OxlintDiagnostic[] };
-  for (const diag of parsed.diagnostics ?? []) {
-    if (diag.code !== RULE_CODE) continue;
-    const name = diag.filename ? fileToName.get(diag.filename) : undefined;
-    if (name === undefined) continue;
-    result.get(name)!.push(diag);
-  }
-  return result;
 }
 
 const VIOLATIONS: ReadonlyArray<ViolationFixture> = [
@@ -269,7 +209,7 @@ describe("no-raw-entity-property", () => {
     let diagnostics: Map<string, OxlintDiagnostic[]>;
 
     beforeAll(() => {
-      diagnostics = lintAll(VIOLATIONS);
+      diagnostics = lintFixtures(VIOLATIONS);
     });
 
     it.each(VIOLATIONS)("flags $name", (fixture) => {
@@ -281,7 +221,7 @@ describe("no-raw-entity-property", () => {
     let diagnostics: Map<string, OxlintDiagnostic[]>;
 
     beforeAll(() => {
-      diagnostics = lintAll([...NON_VIOLATIONS, CANARY]);
+      diagnostics = lintFixtures([...NON_VIOLATIONS, CANARY]);
     });
 
     it(`flags the ${CANARY.name}`, () => {

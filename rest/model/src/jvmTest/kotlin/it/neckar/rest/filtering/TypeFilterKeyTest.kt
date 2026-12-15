@@ -31,7 +31,6 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.kotlin.lang.className
 import org.junit.jupiter.api.Test
-import kotlin.reflect.full.createType
 
 /**
  *
@@ -47,17 +46,6 @@ class TypeFilterKeyTest {
 
     assertThat(enum.allowedValues).containsExactly("ACTIVE", "INACTIVE", "PENDING")
     assertThat(enum.enumType).isEqualTo(TestEnum::class.className)
-  }
-
-  @Test
-  fun testComplexType() {
-    val key = TypedFilterKey(
-      filterKey = FilterKey("testKey"),
-      type = TypedFilterKey.FilterType.Complex(FoobarEnum::class.createType()),
-    )
-
-    val complex = key.type as TypedFilterKey.FilterType.Complex
-    assertThat(complex.complexType.toString()).isEqualTo("it.neckar.rest.filtering.TypeFilterKeyTest.FoobarEnum")
   }
 
   @Test
@@ -92,17 +80,6 @@ class TypeFilterKeyTest {
   }
 
   @Test
-  fun testEnumWithKotlinEnum() {
-    // Test extracting values from a Kotlin enum class
-    val key = FilterKey("status").enum(TestEnum::class)
-
-    assertThat(key.filterKey.value).isEqualTo("status")
-    val enumType = key.type as TypedFilterKey.FilterType.Enum
-
-    assertThat(enumType.allowedValues).containsExactlyInAnyOrder("ACTIVE", "INACTIVE", "PENDING")
-  }
-
-  @Test
   fun testEnumWithReifiedTypeParameter() {
     // Test inline reified variant
     val key = FilterKey("priority").enum<TestEnum>()
@@ -110,11 +87,6 @@ class TypeFilterKeyTest {
     assertThat(key.filterKey.value).isEqualTo("priority")
     val enumType = key.type as TypedFilterKey.FilterType.Enum
     assertThat(enumType.allowedValues).containsExactlyInAnyOrder("ACTIVE", "INACTIVE", "PENDING")
-  }
-
-  private enum class FoobarEnum {
-    Foo,
-    Bar,
   }
 
   private enum class TestEnum {

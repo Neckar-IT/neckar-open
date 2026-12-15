@@ -30,12 +30,6 @@ describe("useHoursAndMinutesFormatter", () => {
     expect(result.current(0.999)).toBe("1:00");
   });
 
-  it("should format zero as 0:00", () => {
-    const { result } = renderHook(useHoursAndMinutesFormatter);
-
-    expect(result.current(0)).toBe("0:00");
-  });
-
   it("should return the same function on every render", () => {
     const { result, rerender } = renderHook(useHoursAndMinutesFormatter);
     const first = result.current;

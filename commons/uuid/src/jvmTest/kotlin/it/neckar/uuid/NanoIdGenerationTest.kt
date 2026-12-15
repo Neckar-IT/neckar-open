@@ -32,7 +32,6 @@ import assertk.assertions.*
 import it.neckar.open.kotlin.lang.random
 import it.neckar.open.test.utils.RandomWithSeed
 import org.junit.jupiter.api.Test
-import kotlin.uuid.Uuid
 
 class NanoIdGenerationTest {
   @RandomWithSeed(75)
@@ -40,15 +39,6 @@ class NanoIdGenerationTest {
   fun testRandomNanoId() {
     val id = NanoId.randomNanoId(random = random)
     assertThat(id.value).isEqualTo("xWJBvGD_7GyzKpRglSLMx")
-
-    assertThat(id.value).hasLength(21)
-    assertThat(NanoId.DefaultAlphabet).hasSize(64) //6 bits of information
-    assertThat(21 * 6).isEqualTo(126)
-  }
-
-  @Test
-  fun testCompareToUuid() {
-    assertThat(Uuid.pseudoRandom().toByteArray()).hasSize(16)
-    assertThat(16 * 8).isEqualTo(128) //UUID has 128 Bits - but 6 bits are hard coded
+    assertThat(NanoId.DefaultAlphabet).hasSize(64)
   }
 }

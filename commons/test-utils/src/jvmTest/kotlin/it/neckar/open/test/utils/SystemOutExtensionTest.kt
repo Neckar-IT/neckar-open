@@ -47,7 +47,6 @@ class SystemOutExtensionTest {
   @BeforeEach
   fun setUp() {
     n = System.getProperty("line.separator")
-    assertThat(n.length).isGreaterThanOrEqualTo(1)
   }
 
   @Test
@@ -57,14 +56,6 @@ class SystemOutExtensionTest {
     assertEquals("Hey" + n + "2" + n + "", systemOutExtension.outAsString)
     println("3")
     assertEquals("Hey" + n + "2" + n + "3" + n + "", systemOutExtension.outAsString)
-  }
-
-  @Test
-  fun testOut2(@Nonnull systemOutExtension: SystemOutExtension) {
-    println("2")
-    assertEquals("2$n", systemOutExtension.outAsString)
-    println("3")
-    assertEquals("2" + n + "3" + n + "", systemOutExtension.outAsString)
   }
 
   @Test

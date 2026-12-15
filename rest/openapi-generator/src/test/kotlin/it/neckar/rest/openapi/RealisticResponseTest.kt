@@ -30,7 +30,7 @@ package it.neckar.rest.openapi
 import assertk.*
 import assertk.assertions.*
 import io.ktor.http.*
-import it.neckar.open.serialization.isOpenApiEqualTo
+import it.neckar.open.serialization.isJsonEqualTo
 import it.neckar.rest.RestResponse
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -42,7 +42,8 @@ import it.neckar.rest.openapi.schema.SchemaDescriptor
 import it.neckar.rest.openapi.dsl.build
 
 /**
- *
+ * The route details of a sealed [RestResponse] with an example for each variant.
+ * The component schemas of such a response: [OpenApiRestResponseSchemaTest.testResponseComponentSchema].
  */
 class RealisticResponseTest {
 
@@ -63,152 +64,51 @@ class RealisticResponseTest {
 
     val route = openApiRouteBuilder.build()
 
-    OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).collectTypesToGenerate(listOf(route)).let { typesToGenerate ->
-      assertThat(typesToGenerate).hasSize(1)
-      assertThat(typesToGenerate).containsExactly(SchemaDescriptor.of(FooBarResponse::class.starProjectedType))
-    }
+    assertThat(OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).collectTypesToGenerate(listOf(route)))
+      .containsExactly(SchemaDescriptor.of(FooBarResponse::class.starProjectedType))
 
+    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generateRouteDetails(route)
 
-    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
-
-    assertThat(json).isOpenApiEqualTo(
+    assertThat(json).isJsonEqualTo(
       //language=JSON
       $$"""
         {
-          "openapi" : "3.1.0",
-          "info" : {
-            "title" : "REST API",
-            "description" : "REST API",
-            "version" : "1.0.0"
-          },
-          "servers" : [ ],
-          "paths" : {
-            "/daPath" : {
-              "get" : {
-                "operationId" : "GetDaPath",
-                "x-category" : "default",
-                "parameters" : [ ],
-                "responses" : {
-                  "200" : {
-                    "description" : "The response",
-                    "content" : {
-                      "application/json" : {
-                        "schema" : {
-                          "$ref" : "#/components/schemas/RealisticResponseTest.FooBarResponse"
+          "operationId" : "GetDaPath",
+          "x-category" : "default",
+          "parameters" : [ ],
+          "responses" : {
+            "200" : {
+              "description" : "The response",
+              "content" : {
+                "application/json" : {
+                  "schema" : {
+                    "$ref" : "#/components/schemas/RealisticResponseTest.FooBarResponse"
+                  },
+                  "examples" : {
+                    "good" : {
+                      "summary" : "Returns a foo value for 42",
+                      "x-source-kotlin-type" : "it.neckar.rest.openapi.RealisticResponseTest.FooBarResponse.Good",
+                      "x-type-ref" : "#/components/schemas/RealisticResponseTest.FooBarResponse.Good.WithType",
+                      "value" : {
+                        "data" : {
+                          "foo" : "foo",
+                          "bar" : 42,
+                          "bazNullable" : null,
+                          "bazOption" : null
                         },
-                        "examples" : {
-                          "good" : {
-                            "summary" : "Returns a foo value for 42",
-                            "x-source-kotlin-type" : "it.neckar.rest.openapi.RealisticResponseTest.FooBarResponse.Good",
-                            "x-type-ref" : "#/components/schemas/RealisticResponseTest.FooBarResponse.Good.WithType",
-                            "value" : {
-                              "data" : {
-                                "foo" : "foo",
-                                "bar" : 42,
-                                "bazNullable" : null,
-                                "bazOption" : null
-                              },
-                              "type" : "good"
-                            }
-                          },
-                          "bad" : {
-                            "summary" : "Example for a failure",
-                            "x-source-kotlin-type" : "it.neckar.rest.openapi.RealisticResponseTest.FooBarResponse.Failed",
-                            "x-type-ref" : "#/components/schemas/RealisticResponseTest.FooBarResponse.Failed",
-                            "value" : {
-                              "type" : "bad/Failed"
-                            }
-                          }
-                        }
+                        "type" : "good"
+                      }
+                    },
+                    "bad" : {
+                      "summary" : "Example for a failure",
+                      "x-source-kotlin-type" : "it.neckar.rest.openapi.RealisticResponseTest.FooBarResponse.Failed",
+                      "x-type-ref" : "#/components/schemas/RealisticResponseTest.FooBarResponse.Failed",
+                      "value" : {
+                        "type" : "bad/Failed"
                       }
                     }
                   }
                 }
-              }
-            }
-          },
-          "security" : [ {
-    "bearerAuth" : [ ]
-  } ],
-  "components" : {
-            "securitySchemes" : {
-              "bearerAuth" : {
-                "type" : "http",
-                "scheme" : "bearer",
-                "bearerFormat" : "JWT"
-              }
-            },
-            "schemas" : {
-              "RealisticResponseTest.FooBarResponse" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.RealisticResponseTest.FooBarResponse",
-                "oneOf" : [ {
-                  "$ref" : "#/components/schemas/RealisticResponseTest.FooBarResponse.Failed"
-                }, {
-                  "$ref" : "#/components/schemas/RealisticResponseTest.FooBarResponse.Good.WithType"
-                } ],
-                "discriminator" : {
-                  "propertyName" : "type",
-                  "mapping" : {
-                    "bad/Failed" : "#/components/schemas/RealisticResponseTest.FooBarResponse.Failed",
-                    "good" : "#/components/schemas/RealisticResponseTest.FooBarResponse.Good.WithType"
-                  }
-                }
-              },
-              "RealisticResponseTest.FooBarResponse.Good.WithType" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.RealisticResponseTest.FooBarResponse.Good",
-                "allOf" : [ {
-                  "$ref" : "#/components/schemas/RealisticResponseTest.FooBarResponse.Good"
-                } ],
-                "properties" : {
-                  "type" : {
-                    "type" : "string",
-                    "enum" : [ "good" ]
-                  }
-                },
-                "required" : [ "type" ]
-              },
-              "RealisticResponseTest.FooBarResponse.Good" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.RealisticResponseTest.FooBarResponse.Good",
-                "properties" : {
-                  "data" : {
-                    "$ref" : "#/components/schemas/RealisticResponseTest.FooBar"
-                  }
-                },
-                "required" : [ "data" ]
-              },
-              "RealisticResponseTest.FooBar" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.RealisticResponseTest.FooBar",
-                "properties" : {
-                  "foo" : {
-                    "type" : "string"
-                  },
-                  "bar" : {
-                    "type" : "integer"
-                  },
-                  "bazNullable" : {
-                    "type" : [ "boolean", "null" ]
-                  },
-                  "bazOption" : {
-                    "type" : [ "boolean", "null" ]
-                  }
-                },
-                "required" : [ "foo", "bar", "bazNullable" ]
-              },
-              "RealisticResponseTest.FooBarResponse.Failed" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.RealisticResponseTest.FooBarResponse.Failed",
-                "required" : [ "type" ],
-                "properties" : {
-                  "type" : {
-                    "type" : "string",
-                    "enum" : [ "bad/Failed" ]
-                  }
-                },
-                "x-ignored-properties" : [ "isBad", "isGood" ]
               }
             }
           }

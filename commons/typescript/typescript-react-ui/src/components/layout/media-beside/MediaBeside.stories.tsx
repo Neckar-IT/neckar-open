@@ -15,7 +15,9 @@ export default meta;
 export const MediaBeside: StoryObj = {
   render: () => {
     return (
-      <MediaBesideComponent media={<div className="aspect-square w-full rounded-md bg-muted" role="img" aria-label="Portrait placeholder" />}>
+      <MediaBesideComponent
+        media={<div className="bg-muted aspect-square w-full rounded-md" role="img" aria-label="Portrait placeholder" />}
+      >
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
           <dt className="text-muted-foreground">Name</dt>
           <dd>Ada Lovelace</dd>

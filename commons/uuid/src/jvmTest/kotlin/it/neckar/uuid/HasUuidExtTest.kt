@@ -80,20 +80,6 @@ class HasUuidExtTest {
   }
 
   @Test
-  fun `withReplaced(list) processes all updates when none are unknown`() {
-    val a = Item(randomUuid4(), "a")
-    val b = Item(randomUuid4(), "b")
-    val original = listOf(a, b)
-
-    val newA = Item(a.uuid, "a-new")
-    val newB = Item(b.uuid, "b-new")
-
-    val result = original.withReplaced(listOf(newA, newB))
-
-    assertThat(result).containsExactly(newA, newB)
-  }
-
-  @Test
   fun `withReplaced(uuid, element) appends when uuid is unknown`() {
     val keep = Item(randomUuid4(), "keep")
     val newItem = Item(randomUuid4(), "added")

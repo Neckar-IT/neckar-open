@@ -121,28 +121,6 @@ class PolymorphicSerializationCallRequiresExplicitTypeTest {
   }
 
   @Test
-  fun `accepts respond with explicit type argument`() {
-    val findings = rule.lintWithContext(
-      environment,
-      """
-      package example.routing
-      import example.responses.UpsertResponse
-      import io.ktor.server.application.ApplicationCall
-      import io.ktor.server.response.respond
-
-      fun handle(call: ApplicationCall) {
-        call.respond<UpsertResponse>(UpsertResponse.good("payload"))
-      }
-      """.trimIndent(),
-      ktorServerStub,
-      ktorResponseStub,
-      responseStub,
-    )
-
-    assertThat(findings).isEmpty()
-  }
-
-  @Test
   fun `flags respondNullable without type argument`() {
     val findings = rule.lintWithContext(
       environment,
@@ -189,28 +167,6 @@ class PolymorphicSerializationCallRequiresExplicitTypeTest {
   }
 
   @Test
-  fun `accepts receive with explicit type argument`() {
-    val findings = rule.lintWithContext(
-      environment,
-      """
-      package example.routing
-      import example.responses.UpsertRequest
-      import io.ktor.server.application.ApplicationCall
-      import io.ktor.server.request.receive
-
-      fun handle(call: ApplicationCall) {
-        val request = call.receive<UpsertRequest>()
-      }
-      """.trimIndent(),
-      ktorServerStub,
-      ktorRequestStub,
-      responseStub,
-    )
-
-    assertThat(findings).isEmpty()
-  }
-
-  @Test
   fun `flags setBody without type argument`() {
     val findings = rule.lintWithContext(
       environment,
@@ -230,27 +186,6 @@ class PolymorphicSerializationCallRequiresExplicitTypeTest {
 
     assertThat(findings).hasSize(1)
     assertThat(findings[0].message).contains("setBody")
-  }
-
-  @Test
-  fun `accepts setBody with explicit type argument`() {
-    val findings = rule.lintWithContext(
-      environment,
-      """
-      package example.client
-      import example.responses.UpsertRequest
-      import io.ktor.client.request.HttpRequestBuilder
-      import io.ktor.client.request.setBody
-
-      fun build(builder: HttpRequestBuilder, request: UpsertRequest) {
-        builder.setBody<UpsertRequest>(request)
-      }
-      """.trimIndent(),
-      ktorClientStub,
-      responseStub,
-    )
-
-    assertThat(findings).isEmpty()
   }
 
   @Test
@@ -297,26 +232,6 @@ class PolymorphicSerializationCallRequiresExplicitTypeTest {
   }
 
   @Test
-  fun `accepts encodeToString with explicit type argument`() {
-    val findings = rule.lintWithContext(
-      environment,
-      """
-      package example.serialization
-      import example.responses.UpsertResponse
-      import kotlinx.serialization.encodeToString
-
-      fun encode(response: UpsertResponse): String {
-        return encodeToString<UpsertResponse>(response)
-      }
-      """.trimIndent(),
-      kotlinxSerializationStub,
-      responseStub,
-    )
-
-    assertThat(findings).isEmpty()
-  }
-
-  @Test
   fun `flags decodeFromString without type argument when inferred from val type`() {
     val findings = rule.lintWithContext(
       environment,
@@ -360,58 +275,57 @@ class PolymorphicSerializationCallRequiresExplicitTypeTest {
   }
 
   @Test
-  fun `ignores user-defined function with the same name on a different receiver`() {
+  fun `accepts every watched call with an explicit type argument`() {
+    val findings = rule.lintWithContext(
+      environment,
+      """
+      package example.routing
+      import example.responses.UpsertRequest
+      import example.responses.UpsertResponse
+      import io.ktor.client.request.HttpRequestBuilder
+      import io.ktor.client.request.setBody
+      import io.ktor.server.application.ApplicationCall
+      import io.ktor.server.request.receive
+      import io.ktor.server.response.respond
+      import kotlinx.serialization.encodeToString
+
+      fun handle(call: ApplicationCall, builder: HttpRequestBuilder) {
+        call.respond<UpsertResponse>(UpsertResponse.good("payload"))
+        val request = call.receive<UpsertRequest>()
+        builder.setBody<UpsertRequest>(request)
+        val json = encodeToString<UpsertRequest>(request)
+      }
+      """.trimIndent(),
+      ktorServerStub,
+      ktorResponseStub,
+      ktorRequestStub,
+      ktorClientStub,
+      kotlinxSerializationStub,
+      responseStub,
+    )
+
+    assertThat(findings).isEmpty()
+  }
+
+  @Test
+  fun `ignores a function outside the watch list`() {
     val findings = rule.lintWithContext(
       environment,
       """
       package example.routing
       import example.responses.UpsertResponse
+      import io.ktor.server.application.ApplicationCall
+      import io.ktor.server.response.respondText
 
       class CustomReceiver {
         fun respond(message: Any) {}
       }
 
-      fun handle() {
-        val custom = CustomReceiver()
-        custom.respond(UpsertResponse.good("payload"))
-      }
-      """.trimIndent(),
-      responseStub,
-    )
-
-    assertThat(findings).isEmpty()
-  }
-
-  @Test
-  fun `ignores unrelated reified function not in watchlist`() {
-    val findings = rule.lintWithContext(
-      environment,
-      """
-      package example.routing
-      import example.responses.UpsertResponse
-
       inline fun <reified T : Any> doSomething(value: T) {}
 
-      fun handle() {
-        doSomething(UpsertResponse.good("payload"))
-      }
-      """.trimIndent(),
-      responseStub,
-    )
-
-    assertThat(findings).isEmpty()
-  }
-
-  @Test
-  fun `ignores respondText`() {
-    val findings = rule.lintWithContext(
-      environment,
-      """
-      package example.routing
-      import io.ktor.server.application.ApplicationCall
-      import io.ktor.server.response.respondText
-
       fun handle(call: ApplicationCall) {
+        CustomReceiver().respond(UpsertResponse.good("payload"))
+        doSomething(UpsertResponse.good("payload"))
         call.respondText("plain")
       }
       """.trimIndent(),
@@ -421,6 +335,7 @@ class PolymorphicSerializationCallRequiresExplicitTypeTest {
       import io.ktor.server.application.ApplicationCall
       fun ApplicationCall.respondText(text: String) {}
       """.trimIndent(),
+      responseStub,
     )
 
     assertThat(findings).isEmpty()

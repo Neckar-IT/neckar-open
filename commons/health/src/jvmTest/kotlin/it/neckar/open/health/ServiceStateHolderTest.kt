@@ -84,14 +84,6 @@ class ServiceStateHolderTest {
   }
 
   @Test
-  fun `updateDependency records per-dependency state`() {
-    val holder = ServiceStateHolder()
-    holder.updateDependency(DependencyName.MongoDb, DependencyClassification.Required, DependencyStatus.Up())
-    holder.updateDependency(DependencyName.S3, DependencyClassification.Optional, DependencyStatus.Down(RuntimeException("x"), now()))
-    assertThat(holder.dependencies).hasSize(2)
-  }
-
-  @Test
   fun `recordUncaughtException keeps the latest exception, counts up and keeps the first timestamp`() {
     val holder = ServiceStateHolder()
 

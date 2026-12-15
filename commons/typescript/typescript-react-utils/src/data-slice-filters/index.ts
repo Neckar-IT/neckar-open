@@ -12,6 +12,7 @@ export {
   noParams,
   type ParamCodec,
   type ParamDefinition,
+  preselectedEnumParam,
   stringParam,
 } from "./paramCodecs";
 export { useDataSliceControllerFromState } from "./useDataSliceControllerFromState";

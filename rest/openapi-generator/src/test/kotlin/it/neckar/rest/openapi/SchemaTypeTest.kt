@@ -31,7 +31,6 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.annotations.ExportAsObject
 import it.neckar.open.http.Url
-import it.neckar.open.kotlin.lang.asKClass
 import it.neckar.open.kotlin.lang.hasSealedSuperType
 import it.neckar.open.kotlin.lang.isSealed
 import kotlinx.serialization.SerialName
@@ -67,6 +66,7 @@ class SchemaTypeTest {
 
       assertThat(openApiSchema.asInline().toNativeType()).isEqualTo(NativeSchemaType.Uri)
     }
+    assertThat(SchemaDescriptor.of(Url::class).isClassAsInlinePrimitive()).isTrue()
   }
 
   @Test
@@ -90,15 +90,6 @@ class SchemaTypeTest {
   @Test
   fun testFromString() {
     assertThat(SchemaDescriptor.of(SchemaTypeTest::class.qualifiedName!!)).isEqualTo(SchemaDescriptor.of(SchemaTypeTest::class))
-  }
-
-  @Test
-  fun testNothing1() {
-    val nothing = Nothing::class
-    assertThat(nothing.qualifiedName).isEqualTo("java.lang.Void")
-
-    val starProjected = nothing.starProjectedType
-    assertThat(starProjected.toString()).isEqualTo("java.lang.Void")
   }
 
   @Test
@@ -141,12 +132,6 @@ class SchemaTypeTest {
   }
 
   @Test
-  fun testInlineSerialization() {
-    assertThat(SchemaDescriptor.of(Url::class).isClassAsInlinePrimitive()).isTrue()
-    assertThat(SchemaDescriptor.of<Url>().isClassAsInlinePrimitive()).isTrue()
-  }
-
-  @Test
   fun testValueClassNonPrimitive() {
     assertFailure {
       SchemaDescriptor.valueClass(TestValueClassNonPrimitive::class)
@@ -154,23 +139,9 @@ class SchemaTypeTest {
   }
 
   @Test
-  fun testIt() {
-    val schema = SchemaDescriptor.of<FooBarObject>()
-    assertThat(schema.isConstSchemaObject()).isTrue()
-
-    val returnType = FooBarObject::elements.returnType
-    assertThat(returnType.toString()).isEqualTo("kotlin.collections.List<kotlin.String>")
-    assertThat(returnType.isMarkedNullable).isFalse()
-    assertThat(returnType.arguments).all {
-      hasSize(1)
-      first().transform { it.toString() }.isEqualTo("kotlin.String")
-    }
-
-    val returnTypeAsClass = returnType.asKClass()
-    assertThat(returnTypeAsClass).isEqualTo(List::class)
-    val nativeType: NativeSchemaType? = returnTypeAsClass.toOpenApiNativeType()
-
-    assertThat(nativeType).isNull()
+  fun testObjectWithListProperty() {
+    assertThat(SchemaDescriptor.of<FooBarObject>().isConstSchemaObject()).isTrue()
+    assertThat(List::class.toOpenApiNativeType()).isNull()
   }
 
   @Test

@@ -68,9 +68,9 @@ class JwksKeyManagerTest {
   private val realm = "https://auth.neckar.it/realms/internal"
   private val client = "patterns.neckar.it"
 
-  private val seedKey = JwksTestKey.generate("seed-key")
-  private val liveKey = JwksTestKey.generate("live-key")
-  private val rotatedKey = JwksTestKey.generate("rotated-key")
+  private val seedKey = JwksTestKey.named("seed-key")
+  private val liveKey = JwksTestKey.named("live-key")
+  private val rotatedKey = JwksTestKey.named("rotated-key")
 
   private lateinit var virtualNow: VirtualNowProvider
 

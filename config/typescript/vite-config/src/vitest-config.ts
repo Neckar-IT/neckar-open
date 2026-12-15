@@ -9,9 +9,9 @@ import { configDefaults } from "vitest/config";
 interface SharedVitestTestOptions {
   detectAsyncLeaks: boolean;
   isolate: boolean;
+  maxWorkers: `${number}%`;
   passWithNoTests: boolean;
   reporters: string[];
-  testTimeout: number;
 }
 
 /**
@@ -40,6 +40,10 @@ export const sharedVitestTestOptions: SharedVitestTestOptions = {
   // of the module state and the order of the others, and `--sequence.shuffle` finds the ones that are not.
   isolate: false,
 
+  // A build runs Vitest next to the other Gradle workers; more workers overbook the cores, and a component
+  // test then misses the 1 s wait of Testing Library.
+  maxWorkers: "20%",
+
   // Not every package has tests yet; an empty run is not a failure.
   passWithNoTests: true,
 
@@ -47,8 +51,4 @@ export const sharedVitestTestOptions: SharedVitestTestOptions = {
   // full. Elsewhere Vitest's default adapts to the session. The copy is required — `configDefaults`
   // is only shallow-frozen, so this would otherwise hand out Vitest's own mutable array.
   reporters: process.env.CI ? ["dot"] : [...configDefaults.reporters],
-
-  // A build of the whole repository, in CI or locally, runs Vitest next to eight Gradle workers, where a test
-  // using `userEvent.type` takes several times its duration on an idle machine.
-  testTimeout: 30_000,
 };

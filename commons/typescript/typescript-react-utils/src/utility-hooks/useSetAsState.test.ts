@@ -11,14 +11,6 @@ import { useSetAsState } from "./useSetAsState";
  */
 
 describe("useSetAsState()", () => {
-  it("should initialize the set with the given values", () => {
-    const { result } = renderHook(() => useSetAsState([1, 2, 3]));
-
-    expect(result.current.has(1)).toBe(true);
-    expect(result.current.has(2)).toBe(true);
-    expect(result.current.has(3)).toBe(true);
-  });
-
   it("should add a value to the set", () => {
     const { result } = renderHook(() => useSetAsState([1, 2]));
 

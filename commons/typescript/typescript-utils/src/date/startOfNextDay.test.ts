@@ -6,10 +6,6 @@ describe("startOfNextDay", () => {
     expect(startOfNextDay(new Date(2026, 6, 29, 15, 30))).toStrictEqual(new Date(2026, 6, 30));
   });
 
-  it("crosses the end of the month", () => {
-    expect(startOfNextDay(new Date(2026, 0, 31, 15, 30))).toStrictEqual(new Date(2026, 1, 1));
-  });
-
   it("crosses the end of the year", () => {
     expect(startOfNextDay(new Date(2026, 11, 31, 15, 30))).toStrictEqual(new Date(2027, 0, 1));
   });

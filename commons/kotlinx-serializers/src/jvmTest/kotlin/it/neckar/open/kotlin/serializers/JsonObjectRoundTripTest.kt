@@ -36,9 +36,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
-import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -164,51 +162,4 @@ class JsonObjectRoundTripTest {
       """.trimIndent()
     }
   }
-
-  @Test
-  fun `a structure that no Kotlin class describes survives verbatim`() {
-    //Nothing in the code knows these keys - they only exist in the incoming JSON
-    //language=JSON
-    val incoming = """
-      {
-        "sensorId": "temp-01",
-        "celsius": 21.5,
-        "extra": {
-          "": "empty key",
-          "ünïcode": ["ä", "ö", "ü"],
-          "deep": {"a": {"b": {"c": {"d": {"e": [[[1]]]}}}}},
-          "types": {"asString": "7", "asNumber": 7, "asBool": true, "asNull": null}
-        }
-      }
-    """.trimIndent()
-
-    val deserialized: SensorReading = Json.decodeFromString<SensorReading>(incoming)
-
-    //Re-encoding produces the same document - no key is dropped, no type is coerced
-    assertThat(Json.parseToJsonElement(Json.encodeToString(deserialized)))
-      .isEqualTo(Json.parseToJsonElement(incoming))
-
-    //The distinction between "7" and 7 is kept
-    assertThat(deserialized.extra.getAt(JsonPath("types", "asString")).jsonPrimitive.isString).isTrue()
-    assertThat(deserialized.extra.getAt(JsonPath("types", "asNumber")).jsonPrimitive.isString).isFalse()
-  }
-
-  @Test
-  fun `arrays at the top level of a nested value are kept`() {
-    val extra = JsonObject(mapOf("samples" to buildJsonArray { add(1); add(2); add(3) }))
-
-    roundTrip(SensorReading(sensorId = "temp-01", celsius = 21.5, extra = extra), encoder = JsonFormat.WithDefaultsPretty) {
-      //language=JSON
-      """
-        {
-          "sensorId" : "temp-01",
-          "celsius" : 21.5,
-          "extra" : {
-            "samples" : [1, 2, 3]
-          }
-        }
-      """.trimIndent()
-    }
-  }
-
 }

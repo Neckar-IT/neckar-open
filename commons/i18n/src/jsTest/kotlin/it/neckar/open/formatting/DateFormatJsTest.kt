@@ -58,18 +58,6 @@ class DateFormatJsTest {
   )
 
   @Test
-  fun basics() {
-    assertThat(time.formatUtc()).isEqualTo("2019-01-07T10:11:59.123Z")
-  }
-
-  @Test
-  fun testIsoFormat() {
-    assertThat(dateTimeFormatIso8601.format(time, germanTokyo)).isEqualTo("2019-01-07T10:11:59.123Z") //no timezone
-    assertThat(dateTimeFormatIso8601.format(time, englishTokyo)).isEqualTo("2019-01-07T10:11:59.123Z")
-    assertThat(dateTimeFormatIso8601.format(time, englishNewYork)).isEqualTo("2019-01-07T10:11:59.123Z")
-  }
-
-  @Test
   fun testYear() {
     assertThat(yearFormat.format(time, germanTokyo)).isEqualTo("2019")
     assertThat(yearFormat.format(time, englishTokyo)).isEqualTo("2019")
@@ -116,15 +104,4 @@ class DateFormatJsTest {
     //assertThat(dateFormat.format(time, englishNewYork)).isEqualTo("Jan 7, 2019")
   }
 
-  @Test
-  fun testDateTime() {
-    //TODO fix me!
-    //assertThat(dateTimeFormat.format(time, germanTokyo)).isEqualTo("7.1.2019, 19:11:59")
-    //assertThat(dateTimeFormat.format(time, englishTokyo)).isEqualTo("Jan 7, 2019 7:11:59 PM")
-    //assertThat(dateTimeFormat.format(time, englishNewYork)).isEqualTo("Jan 7, 2019 5:11:59 AM")
-    //
-    //assertThat(dateTimeFormatWithMillis.format(time, germanTokyo)).isEqualTo("07.01.2019 19:11:59.123")
-    //assertThat(dateTimeFormatWithMillis.format(time, englishTokyo)).isEqualTo("Jan 7, 2019 7:11:59.123 PM")
-    //assertThat(dateTimeFormatWithMillis.format(time, englishNewYork)).isEqualTo("Jan 7, 2019 5:11:59.123 AM")
-  }
 }

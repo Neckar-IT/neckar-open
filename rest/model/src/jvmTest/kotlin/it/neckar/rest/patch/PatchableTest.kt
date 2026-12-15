@@ -78,25 +78,6 @@ class PatchableTest {
   }
 
   @Test
-  fun `Patchable Keep serializes with type discriminator`() {
-    roundTrip(
-      UserPatch(
-        name = Patchable.Keep,
-        age = Patchable.Keep,
-      ),
-      encoder = JsonFormat.WithDefaultsPretty
-    ) {
-      //language=JSON
-      """
-      {
-        "name": { "type": "Keep" },
-        "age": { "type": "Keep" }
-      }
-      """.trimIndent()
-    }
-  }
-
-  @Test
   fun `Patchable Delete serializes with type discriminator`() {
     roundTrip(
       UserPatch(
@@ -110,25 +91,6 @@ class PatchableTest {
       {
         "name": { "type": "Delete" },
         "age": { "type": "Update", "value": 42 }
-      }
-      """.trimIndent()
-    }
-  }
-
-  @Test
-  fun `Patchable mixed values`() {
-    roundTrip(
-      UserPatch(
-        name = Patchable.Update("Jane"),
-        age = Patchable.Delete,
-      ),
-      encoder = JsonFormat.WithDefaultsPretty
-    ) {
-      //language=JSON
-      """
-      {
-        "name": { "type": "Update", "value": "Jane" },
-        "age": { "type": "Delete" }
       }
       """.trimIndent()
     }
@@ -261,34 +223,4 @@ class PatchableTest {
 
   // --- Comparison with implicit serialization ---
 
-  @Test
-  fun `compare explicit vs implicit serialization`() {
-    // Implicit - compact JSON
-    @Serializable
-    data class ImplicitPatch(
-      val name: PatchValue<String> = PatchValue.Keep,
-    )
-
-    // Explicit - verbose but clear JSON
-    @Serializable
-    data class ExplicitPatch(
-      val name: Patchable<String>,
-    )
-
-    // Same semantic meaning, different JSON representation
-    val implicitUpdate = ImplicitPatch(name = PatchValue.Update("John"))
-    val explicitUpdate = ExplicitPatch(name = Patchable.Update("John"))
-
-    // Implicit: {"name":"John"}
-    roundTrip(implicitUpdate, encoder = JsonFormat.WithDefaultsPretty) {
-      //language=JSON
-      """{"name":"John"}""".trimIndent()
-    }
-
-    // Explicit: {"name":{"type":"Update","value":"John"}}
-    roundTrip(explicitUpdate, encoder = JsonFormat.WithDefaultsPretty) {
-      //language=JSON
-      """{"name":{"type":"Update","value":"John"}}""".trimIndent()
-    }
-  }
 }

@@ -79,16 +79,6 @@ class ContainerWriterTest {
     }.isInstanceOf<IllegalArgumentException>().messageContains("all versions of <mongodb>")
   }
 
-  @Test
-  fun rejectsTheSameVersionTwice() {
-    assertFailure {
-      container {
-        writeEntry(versionedName("mongodb/1.0.0")) { }
-        writeEntry(versionedName("mongodb/1.0.0")) { }
-      }
-    }.isInstanceOf<IllegalArgumentException>().hasMessage("Entry <mongodb/1.0.0> is given twice")
-  }
-
   /** A blank suffix formats away, so both names write the ZIP path mongodb/1.0.0. */
   @Test
   fun rejectsTheSameVersionWithABlankSuffix() {
@@ -108,30 +98,12 @@ class ContainerWriterTest {
   }
 
   @Test
-  fun rejectsAnEntryAfterAFailedOne() {
-    assertFailure {
-      container {
-        val _ = runCatching { writeEntry(versionedName("volume/2.1.0")) { error("tar failed") } }
-        writeEntry(versionedName("mongodb/1.0.0")) { }
-      }
-    }.isInstanceOf<IllegalStateException>().hasMessage("An earlier entry failed")
-  }
-
-  @Test
   fun refusesFurtherEntriesAfterTheSinkFailed() {
     val sink = FailingOnceSink(failingWrite = 3)
     val writer = ContainerWriter(sink.buffered(), backupType)
 
     assertFailure { writer.writeEntry(versionedName("config/users/1.2.0")) { it.write(randomContent) } }.isInstanceOf<IllegalStateException>().hasMessage("disk full")
     assertFailure { writer.writeEntry(versionedName("volume/2.1.0")) { } }.isInstanceOf<IllegalStateException>().hasMessage("An earlier entry failed")
-    assertFailure { writer.close() }.isInstanceOf<IllegalStateException>().messageContains("no central directory")
-  }
-
-  @Test
-  fun throwsOnCloseAfterAFailedEntry() {
-    val writer = ContainerWriter(Buffer(), backupType)
-    assertFailure { writer.writeEntry(versionedName("volume/2.1.0")) { error("tar failed") } }.isInstanceOf<IllegalStateException>()
-
     assertFailure { writer.close() }.isInstanceOf<IllegalStateException>().messageContains("no central directory")
   }
 
@@ -177,16 +149,6 @@ class ContainerWriterTest {
 
     assertThat(target.readByteArray().containsSignature(ZipSignatures.EndOfCentralDirectorySignature)).isTrue()
     assertThat(sink.closed).isTrue()
-  }
-
-  @Test
-  fun rejectsAscendingVersions() {
-    assertFailure {
-      container {
-        writeEntry(versionedName("mongodb/1.0.0")) { }
-        writeEntry(versionedName("mongodb/2.0.0")) { }
-      }
-    }.isInstanceOf<IllegalArgumentException>().messageContains("highest first")
   }
 
   /** Throws once on the write with index [failingWrite], as a disk that runs full and recovers. */

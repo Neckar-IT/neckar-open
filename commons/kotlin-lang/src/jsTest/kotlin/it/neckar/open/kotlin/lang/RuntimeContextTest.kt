@@ -40,11 +40,6 @@ import kotlin.test.Test
 
 class RuntimeContextTest {
   @Test
-  fun testDeploymentStage() {
-    assertThat(RuntimeContext.deploymentStage).isEqualTo(DeploymentStage.Development)
-  }
-
-  @Test
   fun testInitialValue() {
     val initial = RuntimeContext.current
     assertThat(initial.executionEnvironment).isEqualTo(ExecutionEnvironment.LocalDev)

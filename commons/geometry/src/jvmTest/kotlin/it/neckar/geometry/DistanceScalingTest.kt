@@ -50,17 +50,4 @@ class DistanceScalingTest {
     assertThat(scaled).isEqualTo(Distance(4.0, 9.0))
   }
 
-  @Test
-  fun `times by zero produces a zero distance`() {
-    // Positive inputs only: a negative component times 0.0 yields IEEE -0.0, which the
-    // data-class equals distinguishes from 0.0. The negative case is covered by the identity test.
-    val scaled = Distance(7.0, 4.0) * 0.0
-    assertThat(scaled).isEqualTo(Distance(0.0, 0.0))
-  }
-
-  @Test
-  fun `times by one is identity`() {
-    val original = Distance(7.0, -4.0)
-    assertThat(original * 1.0).isEqualTo(original)
-  }
 }

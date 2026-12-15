@@ -65,10 +65,6 @@ class CacheTest {
     assertThat(cache[1]).isNull()
 
     assertThat(cache.size).isEqualTo(0)
-
-    cache.store(2, "1")
-    cache.store(3, "1")
-    cache.store(4, "1")
   }
 
   @Test

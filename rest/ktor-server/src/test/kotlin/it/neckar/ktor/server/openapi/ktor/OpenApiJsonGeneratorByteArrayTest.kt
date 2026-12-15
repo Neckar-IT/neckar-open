@@ -28,7 +28,6 @@
 package it.neckar.ktor.server.openapi.ktor
 
 import assertk.*
-import assertk.assertions.*
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.response.*
@@ -76,8 +75,6 @@ class OpenApiJsonGeneratorByteArrayTest {
     startApplication()
 
 
-    assertThat(application).isNotNull()
-    assertThat(application.attributes).isNotNull()
 
     val routes: List<Route> = application.collectRoutes()
 

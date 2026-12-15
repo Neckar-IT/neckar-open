@@ -127,8 +127,6 @@ class OpenApiJsonGeneratorDateTimeTest {
     startApplication()
 
 
-    assertThat(application).isNotNull()
-    assertThat(application.attributes).isNotNull()
 
     val routes: List<Route> = application.collectAllRoutes()
     assertThat(routes).hasSize(3)

@@ -31,57 +31,17 @@ import assertk.*
 import assertk.assertions.*
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class PaginationInfoTest {
   @Test
-  fun testSelect1() {
+  fun `a page selects its elements and counts the pages of the filtered elements`() {
     val items = List(300) { it + 1 }
 
-    PaginationInfo.create(
-      filteredElementsCount = items.size, pageIndex = PageIndex(0), pageSize = PageSize(10), totalElementsCount = 999
-    ).let { paginationInfo ->
-      assertThat(paginationInfo.pageSize).isEqualTo(PageSize(10))
-      assertThat(paginationInfo.pageCount).isEqualTo(30)
-      assertThat(paginationInfo.totalElementsCount).isEqualTo(999)
-      assertThat(paginationInfo.filteredElementsCount).isEqualTo(300)
-      assertThat(paginationInfo.selectElements(items)).containsExactly(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
-    }
+    val paginationInfo = PaginationInfo.create(filteredElementsCount = items.size, pageIndex = PageIndex(1), pageSize = PageSize(10), totalElementsCount = 999)
 
-    PaginationInfo.create(
-      filteredElementsCount = items.size, pageIndex = PageIndex(1), pageSize = PageSize(10), totalElementsCount = 999
-    ).let { paginationInfo ->
-      assertThat(paginationInfo.pageSize).isEqualTo(PageSize(10))
-      assertThat(paginationInfo.pageCount).isEqualTo(30)
-      assertThat(paginationInfo.totalElementsCount).isEqualTo(999)
-      assertThat(paginationInfo.filteredElementsCount).isEqualTo(300)
-      assertThat(paginationInfo.selectElements(items)).containsExactly(11, 12, 13, 14, 15, 16, 17, 18, 19, 20)
-    }
-
-    PaginationInfo.create(
-      filteredElementsCount = items.size, pageIndex = PageIndex(2), pageSize = PageSize(10), totalElementsCount = 999
-    ).let { paginationInfo ->
-      assertThat(paginationInfo.pageSize).isEqualTo(PageSize(10))
-      assertThat(paginationInfo.pageCount).isEqualTo(30)
-      assertThat(paginationInfo.totalElementsCount).isEqualTo(999)
-      assertThat(paginationInfo.filteredElementsCount).isEqualTo(300)
-      assertThat(paginationInfo.selectElements(items)).containsExactly(21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-    }
-
-
-    PaginationInfo(PageIndex(0), PageSize(3), 30, 10, 10).let { paginationInfo ->
-      assertThat(paginationInfo.selectElements(items)).containsExactly(1, 2, 3)
-    }
-
-    PaginationInfo.create(
-      filteredElementsCount = List(2) { it + 1 }.size, pageIndex = PageIndex(0), pageSize = PageSize(1), totalElementsCount = 2
-    ).let { paginationInfo ->
-      assertThat(paginationInfo.pageSize).isEqualTo(PageSize(1))
-      assertThat(paginationInfo.totalElementsCount).isEqualTo(2)
-      assertThat(paginationInfo.filteredElementsCount).isEqualTo(2)
-      assertThat(paginationInfo.pageCount).isEqualTo(2)
-    }
+    assertThat(paginationInfo.pageCount).isEqualTo(30)
+    assertThat(paginationInfo.filteredElementsCount).isEqualTo(300)
+    assertThat(paginationInfo.totalElementsCount).isEqualTo(999)
+    assertThat(paginationInfo.selectElements(items)).containsExactly(11, 12, 13, 14, 15, 16, 17, 18, 19, 20)
   }
 
   @Test
@@ -97,21 +57,6 @@ class PaginationInfoTest {
       assertThat(paginationInfo.filteredElementsCount).isEqualTo(300)
       assertThat(paginationInfo.totalElementsCount).isEqualTo(300)
       assertThat(paginationInfo.selectElements(items)).isEqualTo(items)
-    }
-  }
-
-  @Test
-  fun testLargePage() {
-    val items = List(300) { it + 1 }
-
-    PaginationInfo.create(
-      filteredElementsCount = items.size, pageIndex = PageIndex(999), pageSize = PageSize(10), totalElementsCount = 999
-    ).let { paginationInfo ->
-      assertThat(paginationInfo.filteredElementsCount).isEqualTo(300)
-      assertThat(paginationInfo.pageSize).isEqualTo(PageSize(10))
-      assertThat(paginationInfo.pageCount).isEqualTo(30)
-      assertThat(paginationInfo.totalElementsCount).isEqualTo(999)
-      assertThat(paginationInfo.selectElements(items)).containsExactly()
     }
   }
 

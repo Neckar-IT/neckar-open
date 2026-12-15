@@ -29,55 +29,17 @@ package it.neckar.open.kotlin.serializers.meta
 
 import assertk.*
 import assertk.assertions.*
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.serializer
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 class StructuredSerializerModelTest {
   @Test
   fun testBoolean() {
-    val model: SerializerModel<Boolean> = SerializerModel.create(Boolean.serializer())
-
-    assertThat(model).isNotNull()
-    assertThat(model).isInstanceOf(PrimitiveSerializerModel::class)
-
-    val primitiveSerializerModel: PrimitiveSerializerModel<Boolean> = model as PrimitiveSerializerModel
-    assertThat(primitiveSerializerModel.serialName).isEqualTo("kotlin.Boolean")
-    assertThat(primitiveSerializerModel.type).isEqualTo(Boolean::class)
+    assertThat(SerializerModel.create(Boolean.serializer())).isEqualTo(PrimitiveSerializerModel("kotlin.Boolean", Boolean::class))
   }
 
   @Test
   fun testDouble() {
-    val model: SerializerModel<Double> = SerializerModel.create(Double.serializer())
-
-    assertThat(model).isNotNull()
-    assertThat(model).isInstanceOf(PrimitiveSerializerModel::class)
-
-    val primitiveSerializerModel: PrimitiveSerializerModel<Double> = model as PrimitiveSerializerModel
-    assertThat(primitiveSerializerModel.serialName).isEqualTo("kotlin.Double")
-    assertThat(primitiveSerializerModel.type).isEqualTo(Double::class)
+    assertThat(SerializerModel.create(Double.serializer())).isEqualTo(PrimitiveSerializerModel("kotlin.Double", Double::class))
   }
-
-  @Disabled
-  @Test
-  fun testIt() {
-    val serializer = FooBar.serializer()
-
-    val model: SerializerModel<FooBar> = SerializerModel.create(serializer, FooBar::class)
-    assertThat(model).isNotNull()
-    assertThat(model).isInstanceOf(StructuredSerializerModel::class)
-
-    assertThat(model.serialName).isEqualTo("it.neckar.open.kotlin.serializers.meta.StructuredSerializerModelTest.FooBar")
-    assertThat(model.type).isEqualTo(FooBar::class)
-
-    val cast = model as StructuredSerializerModel<FooBar>
-    assertThat(cast.elements).hasSize(12)
-  }
-
-  @Serializable
-  class FooBar(
-    val foo: String,
-    val bar: Int,
-  )
 }

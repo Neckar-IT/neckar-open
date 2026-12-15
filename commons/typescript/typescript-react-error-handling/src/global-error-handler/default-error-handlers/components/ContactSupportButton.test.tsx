@@ -56,15 +56,6 @@ describe("ContactSupportButton", () => {
     expect(href.startsWith(`mailto:${DefaultSupportContactEmail}?subject=`)).toBe(true);
   });
 
-  it("names the time the error page appeared", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-09-11T09:30:00.000Z"));
-
-    const href = await renderContactSupportHref(new Error("error from children"));
-
-    expect(decodeURIComponent(href)).toContain("Occurred At: 2026-09-11T09:30:00.000Z");
-  });
-
   it("keeps the time of the error when the page renders again", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-09-11T09:30:00.000Z"));

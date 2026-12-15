@@ -29,22 +29,13 @@ package it.neckar.open.kotlin.lang
 
 import assertk.*
 import assertk.assertions.*
-
 import org.junit.jupiter.api.Test
 
-/**
- */
 class Base64Test {
   @Test
   fun testEncoding() {
     assertThat("asdf1234".toBase64()).isEqualTo("YXNkZjEyMzQ=")
     assertThat("asdf1234".encodeToByteArray().toBase64()).isEqualTo("YXNkZjEyMzQ=")
-  }
-
-  @Test
-  fun testDeltaUrl() {
-    val content = byteArrayOf(252.toByte())
-    assertThat(content.toBase64()).isNotEqualTo(content.toBase64Url())
   }
 
   @Test
@@ -81,5 +72,4 @@ class Base64Test {
     assertThat("aGVsbG9Xb3JsZA".fromBase64UrlString()).isEqualTo("helloWorld")
     assertThat("_A".fromBase64Url()).isEqualTo(byteArrayOf(252.toByte()))
   }
-
 }

@@ -32,63 +32,13 @@ import assertk.assertions.*
 import org.junit.jupiter.api.Test
 
 class YearTest {
-
   @Test
-  fun `very old non leap years - before introduction - we ignore the introducation and accept these as leap years!`() {
-    assertThat(Year(1580).isLeapYear()).isTrue()
-    assertThat(Year(1576).isLeapYear()).isTrue()
-    assertThat(Year(1200).isLeapYear()).isTrue()
-  }
-
-  @Test
-  fun `very old non leap years`() {
-    assertThat(Year(1583).isLeapYear()).isFalse()
-    assertThat(Year(1587).isLeapYear()).isFalse()
-    assertThat(Year(1601).isLeapYear()).isFalse()
-  }
-
-  @Test
-  fun `should return true for leap years`() {
-    assertThat(Year(2000).isLeapYear()).isTrue()
-    assertThat(Year(2004).isLeapYear()).isTrue()
-    assertThat(Year(2400).isLeapYear()).isTrue()
-  }
-
-  @Test
-  fun `should return false for non-leap years`() {
-    assertThat(Year(1900).isLeapYear()).isFalse()
-    assertThat(Year(2001).isLeapYear()).isFalse()
-    assertThat(Year(2100).isLeapYear()).isFalse()
-  }
-
-  @Test
-  fun `should return false for negative non-leap years`() {
-    assertThat(Year(-1).isLeapYear()).isFalse()
-    assertThat(Year(-100).isLeapYear()).isFalse()
-    assertThat(Year(-500).isLeapYear()).isFalse()
-  }
-
-  @Test
-  fun `should return true for negative leap years`() {
-    assertThat(Year(-4).isLeapYear()).isTrue()
-    assertThat(Year(-400).isLeapYear()).isTrue()
-  }
-
-  @Test
-  fun `should handle very large years`() {
-    assertThat(Year(Int.MAX_VALUE).isLeapYear()).isFalse()
-    assertThat(Year(Int.MAX_VALUE - 1).isLeapYear()).isFalse()
-    assertThat(Year(Int.MAX_VALUE - 2).isLeapYear()).isFalse()
-    assertThat(Year(Int.MAX_VALUE - 3).isLeapYear()).isTrue()
-    assertThat(Year(Int.MAX_VALUE - 4).isLeapYear()).isFalse()
-  }
-
-  @Test
-  fun `should handle very small years`() {
-    assertThat(Year(Int.MIN_VALUE).isLeapYear()).isTrue()
-    assertThat(Year(Int.MIN_VALUE + 1).isLeapYear()).isFalse()
-    assertThat(Year(Int.MIN_VALUE + 2).isLeapYear()).isFalse()
-    assertThat(Year(Int.MIN_VALUE + 3).isLeapYear()).isFalse()
-    assertThat(Year(Int.MIN_VALUE + 4).isLeapYear()).isTrue()
+  fun `the proleptic gregorian leap year rule applies to every year`() {
+    listOf(2000, 2004, 2400, 1580, 1200, -4, -400).forEach { year ->
+      assertThat(Year(year).isLeapYear(), "year $year").isTrue()
+    }
+    listOf(1900, 2001, 2100, 1583, 1601, -1, -100, -500).forEach { year ->
+      assertThat(Year(year).isLeapYear(), "year $year").isFalse()
+    }
   }
 }

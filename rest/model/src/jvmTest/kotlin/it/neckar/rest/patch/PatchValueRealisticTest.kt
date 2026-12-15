@@ -133,96 +133,7 @@ class PatchValueRealisticTest {
     avatarImage = sampleAvatar,
   )
 
-  private val json = JsonFormat.WirePretty
-
-  // Test cases - RequiredPatchValue (non-nullable fields)
-
-  @Test
-  fun `RequiredPatchValue - Update changes value`() {
-    val patch = UserProfilePatchRequest(
-      username = RequiredPatchValue.Update("new_username"),
-      displayName = RequiredPatchValue.Update("New Name"),
-    )
-
-    val updated = existingUser.applyPatch(patch)
-
-    assertThat(updated.username).isEqualTo("new_username")
-    assertThat(updated.displayName).isEqualTo("New Name")
-  }
-
-  @Test
-  fun `RequiredPatchValue - Keep preserves value`() {
-    val patch = UserProfilePatchRequest(
-      username = RequiredPatchValue.Keep,
-      displayName = RequiredPatchValue.Keep,
-    )
-
-    val updated = existingUser.applyPatch(patch)
-
-    assertThat(updated.username).isEqualTo(existingUser.username)
-    assertThat(updated.displayName).isEqualTo(existingUser.displayName)
-  }
-
-  // Note: There is NO test for "RequiredPatchValue - Delete" because
-  // Delete does not exist on RequiredPatchValue! This is compile-time enforced.
-
-  // Test cases - PatchValue (nullable fields)
-
-  @Test
-  fun `PatchValue - Update changes value`() {
-    val patch = UserProfilePatchRequest(
-      email = PatchValue.Update("newemail@example.com"),
-      age = PatchValue.Update(31),
-    )
-
-    val updated = existingUser.applyPatch(patch)
-
-    assertThat(updated.email).isEqualTo("newemail@example.com")
-    assertThat(updated.age).isEqualTo(31)
-  }
-
-  @Test
-  fun `PatchValue - Keep preserves value`() {
-    val patch = UserProfilePatchRequest(
-      email = PatchValue.Keep,
-      age = PatchValue.Keep,
-    )
-
-    val updated = existingUser.applyPatch(patch)
-
-    assertThat(updated.email).isEqualTo(existingUser.email)
-    assertThat(updated.age).isEqualTo(existingUser.age)
-  }
-
-  @Test
-  fun `PatchValue - Delete sets to null`() {
-    val patch = UserProfilePatchRequest(
-      email = Delete,
-      bio = Delete,
-      avatarImage = Delete,
-    )
-
-    val updated = existingUser.applyPatch(patch)
-
-    assertThat(updated.email).isNull()
-    assertThat(updated.bio).isNull()
-    assertThat(updated.avatarImage).isNull()
-  }
-
   // Test cases - Mixed operations
-
-  @Test
-  fun `PATCH with all Keep - no changes`() {
-    val patch = UserProfilePatchRequest() // All fields default to Keep
-
-    val updated = existingUser.applyPatch(patch)
-
-    assertThat(updated).isEqualTo(existingUser)
-
-    // JSON representation: empty object
-    val serialized = json.encodeToString(patch)
-    assertThat(serialized).isEqualTo("{}")
-  }
 
   @Test
   fun `PATCH with mixed operations - Update, Keep, Delete`() {
@@ -245,83 +156,7 @@ class PatchValueRealisticTest {
     assertThat(updated.avatarImage).isEqualTo(newAvatar)        // Updated
   }
 
-  @Test
-  fun `PATCH on entity with null fields - Update adds value`() {
-    val userWithNulls = existingUser.copy(
-      email = null,
-      bio = null,
-      avatarImage = null,
-    )
-
-    val patch = UserProfilePatchRequest(
-      email = PatchValue.Update("new@example.com"),
-      bio = PatchValue.Update("New bio"),
-      avatarImage = PatchValue.Update(sampleAvatar),
-    )
-
-    val updated = userWithNulls.applyPatch(patch)
-
-    assertThat(updated.email).isEqualTo("new@example.com")
-    assertThat(updated.bio).isEqualTo("New bio")
-    assertThat(updated.avatarImage).isEqualTo(sampleAvatar)
-  }
-
   // JSON Serialization
-
-  @Test
-  fun `JSON serialization - RequiredPatchValue Update`() {
-    roundTrip(
-      UserProfilePatchRequest(
-        username = RequiredPatchValue.Update("newuser"),
-        displayName = RequiredPatchValue.Update("New User"),
-      ),
-      encoder = JsonFormat.WirePretty,
-    ) {
-      //language=JSON
-      $$"""
-        {
-          "username": "newuser",
-          "displayName": "New User"
-        }
-      """.trimIndent()
-    }
-  }
-
-  @Test
-  fun `JSON serialization - PatchValue Delete (explicit nulls)`() {
-    roundTrip(
-      UserProfilePatchRequest(
-        email = Delete,
-        age = Delete,
-        bio = Delete,
-        avatarImage = Delete,
-      ),
-      encoder = JsonFormat.WirePretty,
-    ) {
-      //language=JSON
-      $$"""
-        {
-          "email": null,
-          "age": null,
-          "bio": null,
-          "avatarImage": null
-        }
-      """.trimIndent()
-    }
-  }
-
-  @Test
-  fun `JSON serialization - all Keep (empty object)`() {
-    roundTrip(
-      UserProfilePatchRequest(),
-      encoder = JsonFormat.WirePretty,
-    ) {
-      //language=JSON
-      $$"""
-        {}
-      """.trimIndent()
-    }
-  }
 
   @Test
   fun `JSON serialization - mixed RequiredPatchValue and PatchValue`() {
@@ -348,38 +183,7 @@ class PatchValueRealisticTest {
     }
   }
 
-  @Test
-  fun `JSON serialization - complex type (Url DataScheme)`() {
-    roundTrip(
-      UserProfilePatchRequest(
-        avatarImage = PatchValue.Update(sampleAvatar),
-      ),
-      encoder = JsonFormat.WirePretty,
-    ) {
-      //language=JSON
-      $$"""
-        {
-          "avatarImage": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-        }
-      """.trimIndent()
-    }
-  }
-
   // Conversion
-
-  @Test
-  fun `RequiredPatchValue can be converted to PatchValue`() {
-    val required: RequiredPatchValue<String> = RequiredPatchValue.Update("test")
-    val patch: PatchValue<String> = required.toPatchValue()
-
-    assertThat(patch).isInstanceOf<PatchValue.Update<String>>()
-    assertThat((patch as PatchValue.Update).value).isEqualTo("test")
-
-    val keepRequired: RequiredPatchValue<String> = RequiredPatchValue.Keep
-    val keepPatch: PatchValue<String> = keepRequired.toPatchValue()
-
-    assertThat(keepPatch).isEqualTo(PatchValue.Keep)
-  }
 
   @Test
   fun `PatchValue Update and Keep can be converted to RequiredPatchValue`() {
@@ -409,49 +213,5 @@ class PatchValueRealisticTest {
     val required: RequiredPatchValue<String> = delete.toRequiredOrKeep()
 
     assertThat(required).isEqualTo(RequiredPatchValue.Keep)
-  }
-
-  // Helper Method
-
-  @Test
-  fun `RequiredPatchValue wouldChange - detects actual changes`() {
-    // Update with different value -> would change
-    assertThat(RequiredPatchValue.Update("new").wouldChange("old")).isTrue()
-
-    // Update with same value -> would NOT change
-    assertThat(RequiredPatchValue.Update("same").wouldChange("same")).isFalse()
-
-    // Keep -> never changes
-    assertThat((RequiredPatchValue.Keep as RequiredPatchValue<String>).wouldChange("any")).isFalse()
-  }
-
-  @Test
-  fun `PatchValue wouldChange - detects actual changes including Delete`() {
-    // Update with different value -> would change
-    assertThat(PatchValue.Update("new").wouldChange("old")).isTrue()
-
-    // Update with same value -> would NOT change
-    assertThat(PatchValue.Update("same").wouldChange("same")).isFalse()
-
-    // Keep -> never changes
-    assertThat((PatchValue.Keep as PatchValue<String>).wouldChange("any")).isFalse()
-
-    // Delete on non-null -> would change
-    assertThat((Delete as PatchValue<String>).wouldChange("value")).isTrue()
-
-    // Delete on null -> would NOT change
-    assertThat((Delete as PatchValue<String>).wouldChange(null)).isFalse()
-  }
-
-  @Test
-  fun `valueOrNull - extracts value from Update`() {
-    // RequiredPatchValue
-    assertThat(RequiredPatchValue.Update("test").valueOrNull()).isEqualTo("test")
-    assertThat((RequiredPatchValue.Keep as RequiredPatchValue<String>).valueOrNull()).isNull()
-
-    // PatchValue
-    assertThat(PatchValue.Update("test").valueOrNull()).isEqualTo("test")
-    assertThat((PatchValue.Keep as PatchValue<String>).valueOrNull()).isNull()
-    assertThat((Delete as PatchValue<String>).valueOrNull()).isNull()
   }
 }

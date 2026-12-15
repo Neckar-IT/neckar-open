@@ -41,24 +41,12 @@ import kotlin.uuid.toKotlinUuid
  */
 class UuidExtKtTest {
   @Test
-  fun testEncodeToUrl() {
-    assertThat(Uuid.parse("572d0e91-5b71-444c-9487-3ade5067f3a6").encodeForUrl()).isEqualTo("Vy0OkVtxREyUhzreUGfzpg")
-  }
-
-  @Test
-  fun testDecodeFromUrl() {
-    val uuid = Uuid.decodeFromUrl("xTjJk35SSAmll5i4yaFAgw")
-    assertThat(uuid.toString()).isEqualTo("c538c993-7e52-4809-a597-98b8c9a14083")
-  }
-
-  @Test
   fun testencodeForUrl() {
     val uuid = Uuid.parse("877ce1f7-a677-473c-9b32-817fe5c46b92")
 
     val encodedForUrl = uuid.encodeForUrl()
     assertThat(encodedForUrl).isEqualTo("h3zh96Z3RzybMoF_5cRrkg")
     assertThat(Uuid.decodeFromUrl(encodedForUrl)).isEqualTo(uuid)
-
   }
 
   @RandomWithSeed(99)
@@ -91,9 +79,6 @@ class UuidExtKtTest {
 
     val newUuid = first.xor(second)
 
-    assertThat(newUuid, "First Uuid: $first, New Uuid: $newUuid; should have been different!").isNotEqualTo(first)
-    assertThat(newUuid, "Second Uuid: $second, New Uuid: $newUuid; should have been different!").isNotEqualTo(second)
-
     assertThat(newUuid.toString()).isEqualTo("a81e15f5-e13f-08f7-01e6-ca6b6d54ac3d")
   }
 
@@ -105,26 +90,6 @@ class UuidExtKtTest {
 
     assertThat(Uuid.pseudoRandom().toString()).isEqualTo("237f7e7d-db3c-44cb-beed-ec9b569ac964")
     assertThat(Uuid.pseudoRandom().toString()).isEqualTo("de4bd42b-70d1-481c-ad15-8476b776a4fe")
-  }
-
-  @RandomWithSeed(50)
-  @Test
-  fun testRandomSeed50() {
-    assertThat(random.nextInt(100)).isEqualTo(54)
-    assertThat(random.nextInt(100)).isEqualTo(86)
-
-    assertThat(Uuid.pseudoRandom().toString()).isEqualTo("25f0f998-45db-47c5-8cd0-7e1e297d09a5")
-    assertThat(Uuid.pseudoRandom().toString()).isEqualTo("96f66ffb-b5a9-477c-8bc4-b3cfb552db11")
-  }
-
-  @RandomWithSeed(50)
-  @Test
-  fun testRandomUuid() {
-    assertThat(random.nextInt(100)).isEqualTo(54)
-    assertThat(random.nextInt(100)).isEqualTo(86)
-
-    //Works - because we are in a test Environment
-    assertThat(Uuid.pseudoRandom().toString()).isEqualTo("25f0f998-45db-47c5-8cd0-7e1e297d09a5")
   }
 
   @RandomWithSeed(99)

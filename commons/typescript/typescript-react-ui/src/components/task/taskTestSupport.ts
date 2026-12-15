@@ -7,6 +7,7 @@ export {
   annaPlaner,
   checkStaticsTask,
   completedCheckStaticsTask,
+  newCheckStaticsTemplate,
   openTask,
   paulProjektleiter,
   startedCheckStaticsTask,
@@ -15,7 +16,8 @@ export {
   toTaskTableEntry,
 } from "./taskFixtures";
 
-export type TaskActionName = keyof TaskActionsEnabled;
+/** An action `TaskDetails` offers as button; "Bearbeiten" is a link. */
+export type TaskActionName = Exclude<keyof TaskActionsEnabled, "edit">;
 
 /** The button of an action of `TaskDetails`, found by its German label; "Zuweisen" is the assignee in the meta row. */
 export function taskActionButton(action: TaskActionName): HTMLElement {

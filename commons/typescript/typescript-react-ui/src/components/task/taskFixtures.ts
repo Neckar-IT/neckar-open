@@ -1,4 +1,4 @@
-import type { TaskUserView, TaskTableEntry, TaskView } from "@neckar-hub/typescript-utils/openapi-types";
+import type { NewTaskTemplate, TaskUserView, TaskTableEntry, TaskView } from "@neckar-hub/typescript-utils/openapi-types";
 
 export const annaPlaner: TaskUserView = { userId: "1d7f3b9e-6a2c-4e8b-b4d0-3c5e7a9f1b62", displayName: "Anna Planer" };
 
@@ -24,7 +24,17 @@ export const checkStaticsTask: TaskView = {
   started: null,
   completed: null,
   reopened: null,
+  edited: null,
   currentVersion: 2,
+};
+
+/** The empty form of a new task on the statics step of the PV project of "Statik prüfen". */
+export const newCheckStaticsTemplate: NewTaskTemplate = {
+  id: "6a2e8c4f-1b9d-4f3a-8c7e-2d5b9a0f4e16",
+  title: null,
+  description: null,
+  dueDate: null,
+  references: checkStaticsTask.references,
 };
 
 /** "Statik prüfen" of a second PV project, started. */
@@ -70,6 +80,7 @@ export const openTask: TaskView = {
   started: null,
   completed: null,
   reopened: null,
+  edited: null,
   currentVersion: 1,
 };
 

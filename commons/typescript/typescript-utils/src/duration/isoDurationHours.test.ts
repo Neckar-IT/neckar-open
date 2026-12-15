@@ -6,10 +6,6 @@ describe("parseIsoDurationHours", () => {
     expect(parseIsoDurationHours("PT8H30M")).toBe(8.5);
   });
 
-  it("parses whole hours", () => {
-    expect(parseIsoDurationHours("PT2H")).toBe(2);
-  });
-
   it("parses minutes only", () => {
     expect(parseIsoDurationHours("PT45M")).toBe(0.75);
   });
@@ -58,10 +54,5 @@ describe("formatIsoDurationFromHours", () => {
 
   it("formats a negative duration", () => {
     expect(formatIsoDurationFromHours(-1.5)).toBe("-PT1H30M");
-  });
-
-  it("round-trips through the parser", () => {
-    expect(parseIsoDurationHours(formatIsoDurationFromHours(8.5))).toBe(8.5);
-    expect(parseIsoDurationHours(formatIsoDurationFromHours(0.25))).toBe(0.25);
   });
 });

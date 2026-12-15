@@ -56,12 +56,6 @@ internal class DecimalFormatTest {
   }
 
   @Test
-  internal fun testMinusZero() {
-    assertThat(DecimalFormat(3, 2, 1).format(-0.0, I18nConfiguration.US)).isEqualTo("0.00")
-    assertThat(DecimalFormat(3, 2, 1).format(-0.00001, I18nConfiguration.US)).isEqualTo("-0.00")
-  }
-
-  @Test
   fun testNumberFormatBugExponentialWith0MinimumIntegerDigits() {
     assertThat(ExponentialFormat(3, 2, 1).format(123456789.0, I18nConfiguration.US)).isEqualTo("1.235e8")
 

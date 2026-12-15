@@ -72,7 +72,6 @@ class SpecHarvestProcessorTest {
 
     val classSpecs = processorProvider.context.result
     val result = SpecHarvestResult.create(classSpecs)
-    assertThat(classSpecs).isNotNull()
     val customerPayloadClassSpec = result.getClassSpec(CustomerPayload::class.qualifiedName!!)
 
     assertThat(customerPayloadClassSpec.packageName).isEqualTo("it.neckar.ksp.spec.harvest.sample")
@@ -105,14 +104,6 @@ class SpecHarvestProcessorTest {
       "it.neckar.ksp.spec.harvest.sample.Symbol",
     )
 
-    wattAnnotation.metaAnnotations.first { it.name == "it.neckar.ksp.spec.harvest.sample.Name" }.let { nameAnnotation ->
-      assertThat(nameAnnotation.arguments["value"]).isEqualTo("watt")
-    }
-
-    assertThat(wattAnnotation.metaAnnotations.map { it.name }).containsAtLeast(
-      "it.neckar.ksp.spec.harvest.sample.Name",
-      "it.neckar.ksp.spec.harvest.sample.Symbol",
-    )
     val nameAnnotation = wattAnnotation.metaAnnotations.first { it.name == "it.neckar.ksp.spec.harvest.sample.Name" }
     assertThat(nameAnnotation.arguments["value"]).isEqualTo("watt")
     val symbolAnnotation = wattAnnotation.metaAnnotations.first { it.name == "it.neckar.ksp.spec.harvest.sample.Symbol" }
@@ -131,7 +122,6 @@ class SpecHarvestProcessorTest {
     val payloadProperty = wrapper.properties.first()
     assertThat(payloadProperty.type).isEqualTo("it.neckar.ksp.spec.harvest.sample.CustomerPayload")
     assertThat(payloadProperty.typeAnnotations).isEmpty()
-
 
     val encodedSpecsJson = json.encodeToString<MutableList<HarvestedClassSpec>>(classSpecs)
 

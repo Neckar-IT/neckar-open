@@ -34,8 +34,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledOnOs
 import org.junit.jupiter.api.condition.OS
 import java.io.File
-import java.net.URI
-import java.net.URL
 
 @EnabledOnOs(OS.LINUX)
 class FileExtTest {
@@ -51,25 +49,6 @@ class FileExtTest {
   fun testToFixedURI() {
     val file = File("/home/paul/test/äüö $%&§@€ ßµ.txt")
     assertThat(file.toUrl().value).isEqualTo("file:///home/paul/test/%C3%A4%C3%BC%C3%B6%20\$%25&%C2%A7@%E2%82%AC%20%C3%9F%C2%B5.txt")
-  }
-
-  @Test
-  fun testUrlConversions() {
-    val file = File("/fubar/test/fileTest.txt")
-    assertThat(file.absolutePath).isEqualTo("/fubar/test/fileTest.txt")
-
-    assertThat(file.absoluteFile.toURI().toString()).isEqualTo("file:/fubar/test/fileTest.txt")
-    assertThat(file.absoluteFile.toURI().toURL().toString()).isEqualTo("file:/fubar/test/fileTest.txt")
-
-    assertThat(URI("file:/fubar/test/fileTest.txt").toString()).isEqualTo("file:/fubar/test/fileTest.txt")
-    assertThat(URI("file:///fubar/test/fileTest.txt").toString()).isEqualTo("file:///fubar/test/fileTest.txt")
-    assertThat(URI.create("file:///fubar/test/fileTest.txt").toString()).isEqualTo("file:///fubar/test/fileTest.txt")
-
-    assertThat(URL("file:/fubar/test/fileTest.txt").toString()).isEqualTo("file:/fubar/test/fileTest.txt")
-    assertThat(URL("file:///fubar/test/fileTest.txt").toString()).isEqualTo("file:/fubar/test/fileTest.txt")
-    assertThat(URL("file:///fubar/test/fileTest.txt").toString()).isEqualTo("file:/fubar/test/fileTest.txt")
-
-    assertThat(file.toUrl().toString()).isEqualTo("file:///fubar/test/fileTest.txt")
   }
 }
 

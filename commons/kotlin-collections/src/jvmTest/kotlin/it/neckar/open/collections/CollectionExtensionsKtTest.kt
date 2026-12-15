@@ -42,14 +42,11 @@ class CollectionExtensionsKtTest {
   }
 
   @Test
-  fun testConsumeUntil2() {
+  fun `consumeUntil returns the cancel value once the consumer produces it, else null`() {
     val list = listOf(1, 2, 3, 4, 5)
 
-    val consumeUntil = list.consumeUntil("3") {
-      it.toString()
-    } ?: "null"
-
-
+    assertThat(list.consumeUntil("3") { it.toString() }).isEqualTo("3")
+    assertThat(list.consumeUntil("6") { it.toString() }).isNull()
   }
 
   @Test

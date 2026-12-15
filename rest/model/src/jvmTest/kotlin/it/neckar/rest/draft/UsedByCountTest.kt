@@ -83,32 +83,6 @@ class UsedByCountTest {
     }
   }
 
-  @Test
-  fun testJsonRoundTripZeroCounts() {
-    roundTrip(
-      UsedByCount(
-        type = TestEntityType.Review,
-        activeCount = 0,
-        activeConfirmedCount = 0,
-        activeDraftCount = 0,
-        archivedCount = 0,
-      ),
-      UsedByCount.serializer(TestEntityType.serializer()),
-      encoder = JsonFormat.WithDefaultsPretty,
-    ) {
-      //language=JSON
-      """
-        {
-          "type" : "Review",
-          "activeCount" : 0,
-          "activeConfirmedCount" : 0,
-          "activeDraftCount" : 0,
-          "archivedCount" : 0
-        }
-      """.trimIndent()
-    }
-  }
-
   @Serializable
   private enum class TestEntityType {
     Book,

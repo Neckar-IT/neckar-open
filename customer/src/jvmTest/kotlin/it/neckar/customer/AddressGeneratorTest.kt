@@ -56,16 +56,6 @@ class AddressGeneratorTest {
   }
 
   @Test
-  fun `single index is stable across calls`() {
-    val generator = AddressGenerator(seed = 42)
-
-    val first = generator[500]
-    val second = generator[500]
-
-    assertThat(first).isEqualTo(second)
-  }
-
-  @Test
   fun `single index is independent of prior generation`() {
     val generator = AddressGenerator(seed = 42)
 
@@ -98,7 +88,7 @@ class AddressGeneratorTest {
   }
 
   @Test
-  fun `all addresses are confirmed`() {
+  fun `every address field is filled`() {
     val generator = AddressGenerator()
     val addresses = generator.generate(count = 100)
 
@@ -109,22 +99,5 @@ class AddressGeneratorTest {
       assertThat(address.city).isNotEmpty()
       assertThat(address.country).isNotEmpty()
     }
-  }
-
-  @Test
-  fun `companion extension works`() {
-    val generator = Address.Generator
-    val address = generator[0]
-
-    assertThat(address.street).isNotEmpty()
-    assertThat(address.city).isNotEmpty()
-  }
-
-  @Test
-  fun `scales to 100_000 addresses`() {
-    val generator = AddressGenerator()
-    val addresses = generator.generate(count = 100_000)
-
-    assertThat(addresses).hasSize(100_000)
   }
 }

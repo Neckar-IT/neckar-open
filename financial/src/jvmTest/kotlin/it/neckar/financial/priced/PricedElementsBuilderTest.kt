@@ -138,7 +138,7 @@ class PricedElementsBuilderTest {
   }
 
   @Test
-  fun testPricedElementsBuilderMethod1() {
+  fun `the public dump shows an optional item and leaves it out of the mandatory sums`() {
     assertThat(
       pricedElementsToTest.dump(
         visibilityQuery = VisibilityQuery.onlyPublic,
@@ -166,7 +166,7 @@ class PricedElementsBuilderTest {
   }
 
   @Test
-  fun testPricedElementsBuilderMethod2() {
+  fun `the mandatory dump hides an optional item`() {
     assertThat(
       pricedElementsToTest.dump(
         visibilityQuery = VisibilityQuery.allVisibleOnlyMandatory,
@@ -193,35 +193,7 @@ class PricedElementsBuilderTest {
   }
 
   @Test
-  fun testPricedElementsBuilderMethod3() {
-    //This does not make any sense - we do not see all elements that are relevant for the sum
-    assertThat(
-      pricedElementsToTest.dump(
-        visibilityQuery = VisibilityQuery.allVisibleOnlyMandatory,
-        sumQuery = CalculationRelevanceQuery.allIncludingOptional,
-      ).trim()
-    ).isEqualComparingLinesTrim(
-      """
-        1       S Main section                                                                                                             212.50 € / 229.50 €
-        1.1     I Item 1                                                                        10.00 € / 10.00 €              2             20.00 € / 20.00 €
-        1.2     S SubSection 1                                                                                                               22.50 € / 22.50 €
-        1.2.1   I Item A                                                                        11.00 € / 11.00 €            1.5             16.50 € / 16.50 €
-        1.2.2   I Item B                                                                          2.00 € / 2.00 €              3               6.00 € / 6.00 €
-        1.3     S with hidden items                                                                                                          70.00 € / 77.00 €
-        ------------------------------------------------------------------------------------------------------------------------------------------------------
-                                                               Rechnungssumme                                                              212.50 € / 229.50 €
-                                                               Rabatt (0 %)                                                                             0.00 €
-                                                               Nettosumme                                                                             229.50 €
-                                                               MwSt. 19 %                                                                              43.61 €
-        ------------------------------------------------------------------------------------------------------------------------------------------------------
-                                                               Gesamtsumme                                                                            273.11 €
-        ------------------------------------------------------------------------------------------------------------------------------------------------------
-       """.trimIndent()
-    )
-  }
-
-  @Test
-  fun testPricedElementsBuilderMethod4() {
+  fun `the sums including optional items count an optional item`() {
     assertThat(
       pricedElementsToTest.dump(
         visibilityQuery = VisibilityQuery.onlyPublic,

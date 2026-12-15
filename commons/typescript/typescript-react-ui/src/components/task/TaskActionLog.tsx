@@ -1,5 +1,5 @@
 import type { TaskActionView, TaskView } from "@neckar-hub/typescript-utils/openapi-types";
-import { CheckIcon, CirclePlusIcon, PlayIcon, RotateCcwIcon, UserRoundIcon } from "lucide-react";
+import { CheckIcon, CirclePlusIcon, PencilIcon, PlayIcon, RotateCcwIcon, UserRoundIcon } from "lucide-react";
 import { useEmbeddedTranslation } from "../../localization/useEmbeddedTranslation";
 import { TaskActionTime } from "./TaskActionTime";
 import { TaskUserDisplayName } from "./TaskUserDisplayName";
@@ -12,8 +12,8 @@ interface TaskActionLogEntry {
 }
 
 /**
- * The actions on a task as a vertical timeline, oldest first: creation, the current assignment, start, completion and the latest
- * reopening, each with icon, acting user and time.
+ * The actions on a task as a vertical timeline, oldest first: creation, the current assignment, start, completion, the latest
+ * reopening and the latest edit, each with icon, acting user and time.
  */
 export function TaskActionLog({ task }: { task: TaskView }): React.ReactElement {
   const { t } = useEmbeddedTranslation();
@@ -39,7 +39,10 @@ export function TaskActionLog({ task }: { task: TaskView }): React.ReactElement 
   if (task.reopened !== null) {
     entries.push({ key: "reopened", icon: <RotateCcwIcon />, label: t("task.log.reopened"), action: task.reopened });
   }
-  // A reassignment after the start or a completion after a reopening comes later than its fixed position above.
+  if (task.edited !== null) {
+    entries.push({ key: "edited", icon: <PencilIcon />, label: t("task.log.edited"), action: task.edited });
+  }
+  // The push order is not the time order: an edit can precede a start, a reassignment can follow it, a second completion follows the reopening.
   const ordered = entries.toSorted((first, second) => Date.parse(first.action.at) - Date.parse(second.action.at));
 
   return (

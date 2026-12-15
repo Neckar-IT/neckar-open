@@ -5,7 +5,7 @@ This package contains utilities for typescript:
 - **address** — `Address` value class, `emptyDraftAddress` and `toConfirmedAddress` for the Draft/Confirmed lifecycle.
 - **array** — Array helpers (e.g. duplicate index detection).
 - **collections** — `Sequence` abstraction with lazy operations and step processing.
-- **converters** — String and file converters: Base64 ↔ `File`, `slugify`, `capitalizeFirstCharacter`.
+- **converters** — String and file converters: Base64 ↔ `File`, `slugify`, `capitalizeFirstCharacter`, `truncateMiddle`.
 - **date** — Parsing and conversion between `DateTime` and `LocalDate`, plus the local-midnight period boundaries `startOfDay`, `startOfNextDay`, `startOfNextWeek` (ISO week) and `startOfNextMonth`.
 - **feature-flags** — Runtime feature-flag store with URL and `localStorage` persistence, plus remote API fetch.
 - **filter-utilities** — Search-term filtering across arbitrary object arrays.

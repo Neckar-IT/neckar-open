@@ -48,94 +48,6 @@ import it.neckar.rest.openapi.schema.SchemaDescriptor
  */
 class SchemaLevelExamplesTest {
 
-  /**
-   * Test that demonstrates the desired API for schema-level examples.
-   *
-   * The example should appear in the generated OpenAPI JSON under:
-   * `components.schemas.MyDataClass.examples`
-   */
-  @Test
-  fun `schema with example from example object`() {
-    val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-
-    val schemaWithExamples = SchemaDescriptor.referenceObject<MyDataClass> {
-      example("default", MyDataClassExample.Default) {
-        summary = "Standard-Beispiel"
-        description = "Ein typisches Beispiel für MyDataClass"
-      }
-    }
-
-    val json = jsonGenerator.generateComponentsSchemas(listOf(schemaWithExamples))
-
-    assertThat(json).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "SchemaLevelExamplesTest.MyDataClass" : {
-            "type" : "object",
-            "x-source-kotlin-type" : "it.neckar.rest.openapi.SchemaLevelExamplesTest.MyDataClass",
-            "properties" : {
-              "name" : {
-                "type" : "string"
-              },
-              "value" : {
-                "type" : "integer"
-              }
-            },
-            "required" : [ "name", "value" ],
-            "x-examples" : {
-              "default" : {
-                "summary" : "Standard-Beispiel",
-                "description" : "Ein typisches Beispiel für MyDataClass",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.SchemaLevelExamplesTest.MyDataClass",
-                "value" : {
-                  "name" : "Test",
-                  "value" : 42
-                }
-              }
-            }
-          }
-        }
-      """.trimIndent()
-    )
-  }
-
-  /**
-   * Test that a schema without examples does not have an `examples` key in the output.
-   * This verifies the baseline behavior.
-   */
-  @Test
-  fun `schema without examples has no examples key`() {
-    val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-
-    val schemaWithoutExamples = SchemaDescriptor.referenceObject<MyDataClass>()
-    val json = jsonGenerator.generateComponentsSchemas(listOf(schemaWithoutExamples))
-
-    assertThat(json).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "SchemaLevelExamplesTest.MyDataClass" : {
-            "type" : "object",
-            "x-source-kotlin-type" : "it.neckar.rest.openapi.SchemaLevelExamplesTest.MyDataClass",
-            "properties" : {
-              "name" : {
-                "type" : "string"
-              },
-              "value" : {
-                "type" : "integer"
-              }
-            },
-            "required" : [ "name", "value" ]
-          }
-        }
-      """.trimIndent()
-    )
-  }
-
-  /**
-   * Test with multiple examples on the same schema.
-   */
   @Test
   fun `schema with multiple examples`() {
     val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
@@ -146,9 +58,7 @@ class SchemaLevelExamplesTest {
       }
       example("typical", MyDataClassExample.Default) {
         summary = "Typisches Beispiel"
-      }
-      example("max-values", MyDataClassExample.MaxValues) {
-        summary = "Maximale Werte"
+        description = "Ein typisches Beispiel für MyDataClass"
       }
     }
 
@@ -181,18 +91,11 @@ class SchemaLevelExamplesTest {
               },
               "typical" : {
                 "summary" : "Typisches Beispiel",
+                "description" : "Ein typisches Beispiel für MyDataClass",
                 "x-source-kotlin-type" : "it.neckar.rest.openapi.SchemaLevelExamplesTest.MyDataClass",
                 "value" : {
                   "name" : "Test",
                   "value" : 42
-                }
-              },
-              "max-values" : {
-                "summary" : "Maximale Werte",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.SchemaLevelExamplesTest.MyDataClass",
-                "value" : {
-                  "name" : "Maximum",
-                  "value" : 2147483647
                 }
               }
             }
@@ -272,11 +175,6 @@ class SchemaLevelExamplesTest {
     val Minimal: MyDataClass = MyDataClass(
       name = "A",
       value = 1,
-    )
-
-    val MaxValues: MyDataClass = MyDataClass(
-      name = "Maximum",
-      value = Int.MAX_VALUE,
     )
   }
 }

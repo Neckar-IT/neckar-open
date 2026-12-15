@@ -29,9 +29,7 @@ package it.neckar.open.kotlin.lang
 
 import assertk.*
 import assertk.assertions.*
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
-import kotlin.system.measureTimeMillis
 
 class CollectionExtKtTest {
   @Test
@@ -80,82 +78,5 @@ class CollectionExtKtTest {
     assertFailure {
       emptyList<Double>().toRelativeValues()
     }.messageContains("sum 0.0")
-  }
-
-  @Test
-  fun testCovariance() {
-    val listOf = listOf("a", "b", "c")
-
-    val predicateCharSequence: (CharSequence) -> Boolean = {
-      it.length > 3
-    }
-    val predicateString: (String) -> Boolean = {
-      it.length > 3
-    }
-
-    assertThat(listOf.filter(predicateCharSequence)).isEmpty()
-    assertThat(listOf.filter(predicateString)).isEmpty()
-  }
-
-  @Test
-  fun testLinkedHashSet() {
-    val set = LinkedHashSet<Int>()
-    assertThat(set).isEmpty()
-
-    set.add(7)
-    set.add(8)
-    set.add(9)
-    assertThat(set).containsExactlyInAnyOrder(7, 8, 9)
-    set.add(8)
-    assertThat(set).containsExactlyInAnyOrder(7, 8, 9)
-
-    assertThat(set).hasSize(3)
-    assertThat(set.first()).isEqualTo(7)
-    assertThat(set).containsExactlyInAnyOrder(7, 8, 9)
-
-    set.removeFirst()
-
-    assertThat(set).hasSize(2)
-    assertThat(set).containsExactlyInAnyOrder(8, 9)
-    assertThat(set.first()).isEqualTo(8)
-
-    set.add(7)
-    assertThat(set).containsExactlyInAnyOrder(8, 9, 7)
-  }
-
-  @Disabled
-  @Test
-  fun testPerformanceSet() {
-    val count = 1_000_000
-
-    val set = mutableSetOf<Int>()
-
-    measureTimeMillis {
-      count.fastFor {
-        set.add(it)
-      }
-    }.also {
-      println("Took $it ms") //67
-    }
-
-    assertThat(set).hasSize(count)
-  }
-
-  @Disabled
-  @Test
-  fun testPerformanceLinkedSet() {
-    val count = 1_000_000
-
-    val set = LinkedHashSet<Int>()
-
-    measureTimeMillis {
-      count.fastFor {
-        set.add(it)
-      }
-    }.also {
-      println("Took $it ms") //59
-    }
-
-    assertThat(set).hasSize(count)
   }
 }

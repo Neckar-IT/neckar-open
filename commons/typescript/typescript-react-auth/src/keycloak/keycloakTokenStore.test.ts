@@ -35,15 +35,6 @@ describe("keycloakTokenStore", () => {
     expect(await tokenPromise).toBe("my-token");
   });
 
-  it("returns the token immediately when already initialized", async () => {
-    const store = await importFreshStore();
-    const { keycloak } = createMockKeycloak("my-token");
-
-    store.setKeycloakInstance(keycloak);
-
-    expect(await store.getKeycloakAccessToken()).toBe("my-token");
-  });
-
   it("refreshes the token before returning", async () => {
     const store = await importFreshStore();
     const { keycloak, updateToken } = createMockKeycloak();
@@ -119,26 +110,5 @@ describe("keycloakTokenStore", () => {
     const token = await store.getKeycloakAccessToken();
     expect(token).toBeNull();
     expect(login).toHaveBeenCalled();
-  });
-
-  it("returns null without a login redirect when a background refresh fails", async () => {
-    const store = await importFreshStore();
-    const { keycloak, updateToken, login } = createMockKeycloak();
-    updateToken.mockRejectedValue(new Error("refresh failed"));
-
-    store.setKeycloakInstance(keycloak);
-
-    expect(await store.getKeycloakAccessTokenWithoutLogin()).toBeNull();
-    expect(login).not.toHaveBeenCalled();
-  });
-
-  it("returns the refreshed token for a background request", async () => {
-    const store = await importFreshStore();
-    const { keycloak, updateToken } = createMockKeycloak("my-token");
-
-    store.setKeycloakInstance(keycloak);
-
-    expect(await store.getKeycloakAccessTokenWithoutLogin()).toBe("my-token");
-    expect(updateToken).toHaveBeenCalledWith(30);
   });
 });

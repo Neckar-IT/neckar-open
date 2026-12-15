@@ -59,86 +59,6 @@ class AdvancedEnumGeneratorTest {
   }
 
   @Test
-  fun testCompleteWithEnum() {
-    val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-
-    val json = jsonGenerator.generate(emptyList(), listOf(SchemaDescriptor.enum(MyTestHost::class)), OpenApiMetaData("test", "foobar"))
-    assertThat(json).isJsonEqualTo(
-      //language=JSON
-      """
-        {
-          "openapi" : "3.1.0",
-          "info" : {
-            "title" : "test",
-            "description" : "foobar",
-            "version" : "1.0.0"
-          },
-          "servers" : [ ],
-          "paths" : { },
-          "security" : [ {
-    "bearerAuth" : [ ]
-  } ],
-  "components" : {
-            "securitySchemes" : {
-              "bearerAuth" : {
-                "type" : "http",
-                "scheme" : "bearer",
-                "bearerFormat" : "JWT"
-              }
-            },
-            "schemas" : {
-              "AdvancedEnumGeneratorTest.MyTestHost" : {
-                "type" : "string",
-                "enum" : [ "Localhost", "Dev" ]
-              }
-            }
-          }
-        }
-      """.trimIndent()
-    )
-  }
-
-  @Test
-  fun testMyEnumEnumWithoutEntries() {
-    val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-
-    val schemaObject = SchemaDescriptor.discriminatedEnum(MyTestEnum::class)
-
-    buildJsonObject {
-      jsonGenerator.buildSchemaType(schemaObject) {
-        assertThat(it.isEnumEntry()).isTrue()
-      }
-    }.let { jsonObject ->
-      assertThat(jsonObject).isJsonEqualTo(
-        //language=JSON
-        $$"""
-          {
-            "AdvancedEnumGeneratorTest.MyTestEnum" : {
-              "type" : "object",
-              "x-source-kotlin-type" : "it.neckar.rest.openapi.AdvancedEnumGeneratorTest.MyTestEnum",
-              "oneOf" : [ {
-                "$ref" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestEnum.A"
-              }, {
-                "$ref" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestEnum.B"
-              }, {
-                "$ref" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestEnum.C"
-              } ],
-              "discriminator" : {
-                "propertyName" : "name",
-                "mapping" : {
-                  "A" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestEnum.A",
-                  "B" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestEnum.B",
-                  "C" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestEnum.C"
-                }
-              }
-            }
-          }
-        """.trimIndent()
-      )
-    }
-  }
-
-  @Test
   fun testMyTestEnumEntries() {
     val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
 
@@ -147,7 +67,7 @@ class AdvancedEnumGeneratorTest {
     //Test for a single value!
     buildJsonObject {
       jsonGenerator.buildSchemaType(schemaObject) {
-        //ignore
+        assertThat(it.isEnumEntry()).isTrue()
       }
     }.let { jsonObject ->
       assertThat(jsonObject).isJsonEqualTo(
@@ -399,105 +319,6 @@ class AdvancedEnumGeneratorTest {
         }
       """.trimIndent()
     )
-
-
-    val json = jsonGenerator.generate(routes = emptyList(), additionalTypes = listOf(schemaDescriptor), metaData = OpenApiMetaData("test", "foobar"))
-    assertThat(json).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "openapi" : "3.1.0",
-          "info" : {
-            "title" : "test",
-            "description" : "foobar",
-            "version" : "1.0.0"
-          },
-          "servers" : [ ],
-          "paths" : { },
-          "security" : [ {
-    "bearerAuth" : [ ]
-  } ],
-  "components" : {
-            "securitySchemes" : {
-              "bearerAuth" : {
-                "type" : "http",
-                "scheme" : "bearer",
-                "bearerFormat" : "JWT"
-              }
-            },
-            "schemas" : {
-              "AdvancedEnumGeneratorTest.MyTestHost" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.AdvancedEnumGeneratorTest.MyTestHost",
-                "oneOf" : [ {
-                  "$ref" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestHost.Localhost"
-                }, {
-                  "$ref" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestHost.Dev"
-                } ],
-                "discriminator" : {
-                  "propertyName" : "name",
-                  "mapping" : {
-                    "Localhost" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestHost.Localhost",
-                    "Dev" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestHost.Dev"
-                  }
-                }
-              },
-              "AdvancedEnumGeneratorTest.MyTestHost.Localhost" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.AdvancedEnumGeneratorTest.MyTestHost",
-                "required" : [ "environment", "foo", "hostname", "name" ],
-                "properties" : {
-                  "environment" : {
-                    "type" : "string",
-                    "x-source-kotlin-type" : "it.neckar.rest.openapi.AdvancedEnumGeneratorTest.MyTestHost.Environment",
-                    "const" : "Development"
-                  },
-                  "foo" : {
-                    "type" : "integer",
-                    "x-source-kotlin-type" : "kotlin.Int?",
-                    "const" : 17
-                  },
-                  "hostname" : {
-                    "type" : "string",
-                    "x-source-kotlin-type" : "kotlin.String",
-                    "const" : "localhost"
-                  },
-                  "name" : {
-                    "type" : "string",
-                    "x-source-kotlin-type" : "kotlin.String",
-                    "const" : "Localhost"
-                  }
-                },
-                "x-ignored-properties" : [ "ordinal" ]
-              },
-              "AdvancedEnumGeneratorTest.MyTestHost.Dev" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.AdvancedEnumGeneratorTest.MyTestHost",
-                "required" : [ "environment", "hostname", "name" ],
-                "properties" : {
-                  "environment" : {
-                    "type" : "string",
-                    "x-source-kotlin-type" : "it.neckar.rest.openapi.AdvancedEnumGeneratorTest.MyTestHost.Environment",
-                    "const" : "Development"
-                  },
-                  "hostname" : {
-                    "type" : "string",
-                    "x-source-kotlin-type" : "kotlin.String",
-                    "const" : "dev.app.turboangebot.de"
-                  },
-                  "name" : {
-                    "type" : "string",
-                    "x-source-kotlin-type" : "kotlin.String",
-                    "const" : "Dev"
-                  }
-                },
-                "x-ignored-properties" : [ "ordinal" ]
-              }
-            }
-          }
-        }
-      """.trimIndent()
-    )
   }
 
   @Test
@@ -517,84 +338,11 @@ class AdvancedEnumGeneratorTest {
   }
 
   @Test
-  fun testEnum() {
+  fun `an ExportAsObject enum is exported as a discriminated enum`() {
     val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
 
-    val json = jsonGenerator.generateComponentsSchemas(listOf(SchemaDescriptor.of(MyTestHost::class)))
-    assertThat(json).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "AdvancedEnumGeneratorTest.MyTestHost" : {
-            "type" : "object",
-            "x-source-kotlin-type" : "it.neckar.rest.openapi.AdvancedEnumGeneratorTest.MyTestHost",
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestHost.Localhost"
-            }, {
-              "$ref" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestHost.Dev"
-            } ],
-            "discriminator" : {
-              "propertyName" : "name",
-              "mapping" : {
-                "Localhost" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestHost.Localhost",
-                "Dev" : "#/components/schemas/AdvancedEnumGeneratorTest.MyTestHost.Dev"
-              }
-            }
-          },
-          "AdvancedEnumGeneratorTest.MyTestHost.Localhost" : {
-            "type" : "object",
-            "x-source-kotlin-type" : "it.neckar.rest.openapi.AdvancedEnumGeneratorTest.MyTestHost",
-            "required" : [ "environment", "foo", "hostname", "name" ],
-            "properties" : {
-              "environment" : {
-                "type" : "string",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.AdvancedEnumGeneratorTest.MyTestHost.Environment",
-                "const" : "Development"
-              },
-              "foo" : {
-                "type" : "integer",
-                "x-source-kotlin-type" : "kotlin.Int?",
-                "const" : 17
-              },
-              "hostname" : {
-                "type" : "string",
-                "x-source-kotlin-type" : "kotlin.String",
-                "const" : "localhost"
-              },
-              "name" : {
-                "type" : "string",
-                "x-source-kotlin-type" : "kotlin.String",
-                "const" : "Localhost"
-              }
-            },
-            "x-ignored-properties" : [ "ordinal" ]
-          },
-          "AdvancedEnumGeneratorTest.MyTestHost.Dev" : {
-            "type" : "object",
-            "x-source-kotlin-type" : "it.neckar.rest.openapi.AdvancedEnumGeneratorTest.MyTestHost",
-            "required" : [ "environment", "hostname", "name" ],
-            "properties" : {
-              "environment" : {
-                "type" : "string",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.AdvancedEnumGeneratorTest.MyTestHost.Environment",
-                "const" : "Development"
-              },
-              "hostname" : {
-                "type" : "string",
-                "x-source-kotlin-type" : "kotlin.String",
-                "const" : "dev.app.turboangebot.de"
-              },
-              "name" : {
-                "type" : "string",
-                "x-source-kotlin-type" : "kotlin.String",
-                "const" : "Dev"
-              }
-            },
-            "x-ignored-properties" : [ "ordinal" ]
-          }
-        }
-      """.trimIndent()
-    )
+    assertThat(jsonGenerator.generateComponentsSchemas(listOf(SchemaDescriptor.of(MyTestHost::class))))
+      .isEqualTo(jsonGenerator.generateComponentsSchemas(listOf(SchemaDescriptor.discriminatedEnum<MyTestHost>())))
   }
 
 

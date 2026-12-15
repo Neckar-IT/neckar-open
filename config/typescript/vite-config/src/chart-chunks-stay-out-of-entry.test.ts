@@ -37,20 +37,4 @@ describe("chartChunksStayOutOfEntry", () => {
   it("passes when the entry loads the chart chunk through import()", async () => {
     await expect(buildWith(`import("./chart.js").then((module) => console.log(module.chart));\n`)).resolves.toBeUndefined();
   });
-
-  it("passes when no chunk is a chart chunk", async () => {
-    const root = mkdtempSync(join(tmpdir(), "chart-chunks-"));
-    mkdirSync(join(root, "src"));
-    writeFileSync(join(root, "src", "main.js"), "console.log('plain');\n");
-
-    await expect(
-      build({
-        root,
-        configFile: false,
-        logLevel: "silent",
-        build: { write: false, rollupOptions: { input: join(root, "src", "main.js") } },
-        plugins: [chartChunksStayOutOfEntry(() => false)],
-      }),
-    ).resolves.toBeDefined();
-  });
 });

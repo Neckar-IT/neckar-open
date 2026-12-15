@@ -86,6 +86,7 @@ dependencies {
 
   testImplementation(project(Projects.open.rest.ktorClient))
   testImplementation(project(Projects.open.rest.ktorClientTestUtils))
+  testImplementation(project(Projects.open.rest.ktorServerTestUtils))
 
   testImplementation(libs.ktor.client.content.negotiation)
   testImplementation(libs.ktor.server.netty)

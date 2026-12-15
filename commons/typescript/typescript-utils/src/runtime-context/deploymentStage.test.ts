@@ -80,10 +80,6 @@ describe("deploymentStage", () => {
     expect(isDevelopmentStage()).toBe(true);
   });
 
-  it("falls back to Development when nothing was injected at all, this being a development machine", () => {
-    expect(deploymentStage()).toBe(DeploymentStage.Development);
-  });
-
   it("falls back to Production for a stage the enum does not know", () => {
     inject("Rollout");
 

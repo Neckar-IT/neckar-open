@@ -18,15 +18,9 @@ describe("slugify", () => {
     expect(slugify("Accented characters: é, è, ü")).toBe("accented-characters-e-e-u");
   });
 
-  it("should handle empty strings", () => {
+  it("returns an empty string for a text without letters or digits", () => {
     expect(slugify("")).toBe("");
-  });
-
-  it("should handle strings with only spaces", () => {
     expect(slugify("     ")).toBe("");
-  });
-
-  it("should handle strings with only special characters", () => {
     expect(slugify("!@#$%^&*()")).toBe("");
   });
 

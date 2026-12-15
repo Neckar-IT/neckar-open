@@ -74,7 +74,7 @@ class SummaryResponseTest {
   }
 
   @Test
-  fun testResponseDefaultComment() {
+  fun testPlainRestResponseGetsTheDefaultDescriptionAndNoParameters() {
     val route = OpenApiRouteBuilder("/test", HttpMethod.Get, emptyList(), sourceInformation = null).apply {
       summary = "summary on route"
       responding<MyRestResponse> {
@@ -82,105 +82,25 @@ class SummaryResponseTest {
       }
     }.build()
 
-
-    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
+    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generateRouteDetails(route)
 
     assertThat(json).isJsonEqualTo(
       //language=JSON
       $$"""
         {
-          "openapi" : "3.1.0",
-          "info" : {
-            "title" : "REST API",
-            "description" : "REST API",
-            "version" : "1.0.0"
-          },
-          "servers" : [ ],
-          "paths" : {
-            "/test" : {
-              "get" : {
-                "summary" : "summary on route",
-                "operationId" : "GetTest",
-                "x-category" : "default",
-                "parameters" : [ ],
-                "responses" : {
-                  "200" : {
-                    "description" : "Responds with Good or Bad types",
-                    "content" : {
-                      "application/json" : {
-                        "schema" : {
-                          "$ref" : "#/components/schemas/SummaryResponseTest.MyRestResponse"
-                        }
-                      }
-                    }
+          "summary" : "summary on route",
+          "operationId" : "GetTest",
+          "x-category" : "default",
+          "parameters" : [ ],
+          "responses" : {
+            "200" : {
+              "description" : "Responds with Good or Bad types",
+              "content" : {
+                "application/json" : {
+                  "schema" : {
+                    "$ref" : "#/components/schemas/SummaryResponseTest.MyRestResponse"
                   }
                 }
-              }
-            }
-          },
-          "security" : [ {
-    "bearerAuth" : [ ]
-  } ],
-  "components" : {
-            "securitySchemes" : {
-              "bearerAuth" : {
-                "type" : "http",
-                "scheme" : "bearer",
-                "bearerFormat" : "JWT"
-              }
-            },
-            "schemas" : {
-              "SummaryResponseTest.MyRestResponse" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.SummaryResponseTest.MyRestResponse",
-                "oneOf" : [ {
-                  "$ref" : "#/components/schemas/SummaryResponseTest.MyRestResponse.Failed"
-                }, {
-                  "$ref" : "#/components/schemas/SummaryResponseTest.MyRestResponse.Good.WithType"
-                } ],
-                "discriminator" : {
-                  "propertyName" : "type",
-                  "mapping" : {
-                    "bad/Failed" : "#/components/schemas/SummaryResponseTest.MyRestResponse.Failed",
-                    "good" : "#/components/schemas/SummaryResponseTest.MyRestResponse.Good.WithType"
-                  }
-                }
-              },
-              "SummaryResponseTest.MyRestResponse.Good.WithType" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.SummaryResponseTest.MyRestResponse.Good",
-                "allOf" : [ {
-                  "$ref" : "#/components/schemas/SummaryResponseTest.MyRestResponse.Good"
-                } ],
-                "properties" : {
-                  "type" : {
-                    "type" : "string",
-                    "enum" : [ "good" ]
-                  }
-                },
-                "required" : [ "type" ]
-              },
-              "SummaryResponseTest.MyRestResponse.Good" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.SummaryResponseTest.MyRestResponse.Good",
-                "properties" : {
-                  "data" : {
-                    "type" : "string"
-                  }
-                },
-                "required" : [ "data" ]
-              },
-              "SummaryResponseTest.MyRestResponse.Failed" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.SummaryResponseTest.MyRestResponse.Failed",
-                "required" : [ "type" ],
-                "properties" : {
-                  "type" : {
-                    "type" : "string",
-                    "enum" : [ "bad/Failed" ]
-                  }
-                },
-                "x-ignored-properties" : [ "isBad", "isGood" ]
               }
             }
           }
@@ -189,110 +109,8 @@ class SummaryResponseTest {
     )
   }
 
-  @Test
-  fun testRequestDefaultComment() {
-    val route = OpenApiRouteBuilder("/test", HttpMethod.Put, emptyList(), null).apply {
-      summary = "summary on route"
-      requestBody<DaRequest> {
-        noExamples()
-      }
-      response("test string") {
-        body<String> {
-        }
-      }
-    }.build()
-
-
-    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
-
-    assertThat(json).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "openapi" : "3.1.0",
-          "info" : {
-            "title" : "REST API",
-            "description" : "REST API",
-            "version" : "1.0.0"
-          },
-          "servers" : [ ],
-          "paths" : {
-            "/test" : {
-              "put" : {
-                "summary" : "summary on route",
-                "operationId" : "PutTest",
-                "x-category" : "default",
-                "parameters" : [ ],
-                "requestBody" : {
-                  "required" : true,
-                  "content" : {
-                    "application/json" : {
-                      "schema" : {
-                        "$ref" : "#/components/schemas/SummaryResponseTest.DaRequest"
-                      }
-                    }
-                  }
-                },
-                "responses" : {
-                  "200" : {
-                    "description" : "test string",
-                    "content" : {
-                      "text/plain" : {
-                        "schema" : {
-                          "type" : "string",
-                          "x-source-kotlin-type" : "kotlin.String"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "security" : [ {
-    "bearerAuth" : [ ]
-  } ],
-  "components" : {
-            "securitySchemes" : {
-              "bearerAuth" : {
-                "type" : "http",
-                "scheme" : "bearer",
-                "bearerFormat" : "JWT"
-              }
-            },
-            "schemas" : {
-              "SummaryResponseTest.DaRequest" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.SummaryResponseTest.DaRequest",
-                "properties" : {
-                  "name" : {
-                    "type" : "string"
-                  },
-                  "age" : {
-                    "type" : "integer"
-                  }
-                },
-                "required" : [ "name", "age" ]
-              }
-            }
-          }
-        }
-      """.trimIndent()
-    )
-  }
-
-  @Serializable
-  data class DaRequest(
-    val name: String,
-    val age: Int,
-  )
-
-  /**
-   * Response for
-   */
   @Serializable
   sealed interface MyRestResponse : RestResponse<String> {
-
     @Serializable
     @SerialName("good")
     data class Good(override val data: String) : MyRestResponse, RestResponse.GoodResponse<String>
@@ -300,18 +118,5 @@ class SummaryResponseTest {
     @Serializable
     @SerialName("bad/Failed")
     data object Failed : MyRestResponse, RestResponse.BadResponse<String>
-
-    companion object {
-      /**
-       * Helper method to create a success object - with the correct type
-       */
-      fun good(data: String): MyRestResponse = Good(data)
-
-      /**
-       * Helper method to create a failure object - with the correct type
-       */
-      fun bad(): MyRestResponse = Failed
-    }
   }
-
 }

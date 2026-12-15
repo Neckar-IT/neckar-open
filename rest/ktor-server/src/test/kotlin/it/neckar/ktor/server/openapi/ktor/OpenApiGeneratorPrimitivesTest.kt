@@ -28,7 +28,6 @@
 package it.neckar.ktor.server.openapi.ktor
 
 import assertk.*
-import assertk.assertions.*
 import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import io.ktor.server.testing.*
@@ -36,7 +35,6 @@ import it.neckar.ktor.collectRoutes
 import it.neckar.open.http.Url
 import it.neckar.open.serialization.isJsonEqualTo
 import it.neckar.open.serialization.isOpenApiEqualTo
-import it.neckar.rest.RestResponse
 import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.OpenApiJsonGenerator
 import it.neckar.rest.openapi.OpenApiMetaData
@@ -44,7 +42,6 @@ import it.neckar.rest.openapi.schema.SchemaDescriptor
 import it.neckar.uuid.NativeUuid
 import it.neckar.uuid.ValueClassUuid
 import it.neckar.uuid.randomUuid4
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -141,7 +138,7 @@ class OpenApiGeneratorPrimitivesTest {
   }
 
   @Test
-  fun testNullableCollection() = testApplication {
+  fun `String Uuid and Url response bodies document their string formats`() = testApplication {
     routing {
       get("a-string") {
         TODO()
@@ -189,8 +186,6 @@ class OpenApiGeneratorPrimitivesTest {
     startApplication()
 
 
-    assertThat(application).isNotNull()
-    assertThat(application.attributes).isNotNull()
 
     val routes: List<Route> = application.collectRoutes()
     val docs = routes.openApiRoutes()
@@ -308,22 +303,4 @@ class OpenApiGeneratorPrimitivesTest {
       """.trimIndent()
     )
   }
-
-  /**
-   * Response for
-   */
-  @Serializable
-  private sealed interface MyTestResponse : RestResponse<List<MyDataClass?>> {
-
-    @Serializable
-    @SerialName("good")
-    data class Good(override val data: List<MyDataClass?>) : MyTestResponse, RestResponse.GoodResponse<List<MyDataClass?>>
-
-    @Serializable
-    @SerialName("bad/Failed")
-    data object Failed : MyTestResponse, RestResponse.BadResponse<List<MyDataClass?>>
-  }
-
-  @Serializable
-  private data class MyDataClass(val value: String)
 }

@@ -84,20 +84,6 @@ class PropsValidationKtTest {
   }
 
   @Test
-  fun testWrongFieldName() {
-    val jsObject = js("""{ 'invalidName': 'I Am Invalid'}""")
-
-    val testPerson = jsObject.unsafeCast<MyPerson>()
-
-    val propertyName = testPerson::name
-    assertThat(propertyName.get()).isNull()
-
-    assertFailure {
-      propertyName.safeGet()
-    }.messageContains("is not set")
-  }
-
-  @Test
   fun testExternalClass() {
     val jsObject = js("""{ 'name': 'Max Mustermann'}""")
     val testPerson = jsObject.unsafeCast<MyPersonClass>()

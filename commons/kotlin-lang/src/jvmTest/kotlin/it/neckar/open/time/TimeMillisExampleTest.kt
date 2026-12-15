@@ -31,8 +31,6 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.collections.fastForEach
 import org.junit.jupiter.api.Test
-import java.time.OffsetDateTime
-import java.time.ZoneOffset
 
 /**
  *
@@ -40,16 +38,8 @@ import java.time.ZoneOffset
 class TimeMillisExampleTest {
   @Test
   fun testIt() {
-    assertThat(TimeMillisExample.Timestamp20200521150041500.formatUtcForDebug()).isEqualTo("2020-05-21T15:00:41.500Z")
-
     TimeMillisExample.entries.fastForEach {
       assertThat(it.formatUtcForDebug()).isNotEmpty()
     }
-  }
-
-  @Test
-  fun testInstant2Minis() {
-    val instant = OffsetDateTime.of(2026, 9, 30, 17, 38, 12, 123, ZoneOffset.UTC)
-    assertThat(instant.toInstant().toEpochMilli().toDouble()).isEqualTo(1.790789892E12)
   }
 }

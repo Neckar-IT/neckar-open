@@ -39,42 +39,6 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class JVMTimerCoroutineSupportTest {
   @Test
-  fun `test delay function`() = runTest {
-    val context = StandardTestDispatcher(testScheduler)
-
-    var callbackCounter = 0
-    val callback: () -> Unit = {
-      callbackCounter++
-    }
-
-    val timer = JVMTimerCoroutineImplementation(CoroutineScope(context), CoroutineScope(context))
-
-    val _ = timer.delay(500.milliseconds, callback)
-    advanceTimeBy(5000)
-
-    assertThat(callbackCounter).isEqualTo(1)
-  }
-
-  @Test
-  @Timeout(1000, unit = TimeUnit.MILLISECONDS)
-  fun `test repeat function`() = runTest(timeout = 999.milliseconds) {
-    val context = StandardTestDispatcher(testScheduler)
-
-    var callbackCounter = 0
-    val callback: () -> Unit = {
-      callbackCounter++
-    }
-
-    val timer = JVMTimerCoroutineImplementation(CoroutineScope(context), CoroutineScope(context))
-    val disposable = timer.repeat(50.milliseconds, callback)
-
-    advanceTimeBy(1001)
-    disposable.dispose()
-
-    assertThat(callbackCounter).isEqualTo(20)
-  }
-
-  @Test
   @Timeout(1000, unit = TimeUnit.MILLISECONDS)
   fun `repeat must not fire before the first delay has elapsed`() = runTest(timeout = 999.milliseconds) {
     val context = StandardTestDispatcher(testScheduler)
@@ -102,29 +66,7 @@ class JVMTimerCoroutineSupportTest {
   }
 
   @Test
-  fun testMultipleDelay() = runTest {
-    val context = StandardTestDispatcher(testScheduler)
-
-    var callbackCounter = 0
-    val callback: () -> Unit = {
-      callbackCounter++
-    }
-
-    val timer = JVMTimerCoroutineImplementation(CoroutineScope(context), CoroutineScope(context))
-
-    val _ = timer.delay(500.milliseconds, callback)
-    val _ = timer.delay(600.milliseconds, callback)
-    val _ = timer.delay(700.milliseconds, callback)
-    val _ = timer.delay(800.milliseconds, callback)
-    advanceTimeBy(501)
-    assertThat(callbackCounter).isEqualTo(1)
-
-    advanceTimeBy(501) //total 10002
-    assertThat(callbackCounter).isEqualTo(4)
-  }
-
-  @Test
-  fun testMultipleDelayWithCancel() = runTest {
+  fun `each delay fires at its time unless disposed`() = runTest {
     val context = StandardTestDispatcher(testScheduler)
 
     var callbackCounter = 0

@@ -957,3 +957,36 @@ export const MultilineText: StoryObj = {
     </HighlightSource>
   ),
 };
+
+const FakeContactNameEmail = entityPropertyRenderer("contact")<{ name: string; email: string }>({
+  displayName: "FakeContactNameEmail",
+  baseClassName: "grid",
+  render: ({ entity }) => (
+    <>
+      <span className="font-semibold">
+        <HighlightText text={entity.name} />
+      </span>
+      <span className="text-xs">
+        <HighlightText text={entity.email} />
+      </span>
+    </>
+  ),
+});
+
+const contact = { name: "Robert Schelling", email: "robert.schelling@neckar.it" };
+
+/**
+ * A renderer that sets its own display keeps it in a truncation zone: name and email stand on two lines.
+ */
+export const OwnDisplay: StoryObj = {
+  render: () => (
+    <div className="flex w-48 flex-col gap-4">
+      <div data-testid="own-display">
+        <FakeContactNameEmail contact={contact} />
+      </div>
+      <div data-testid="default-display">
+        <FakeAuthorName name={contact.name} />
+      </div>
+    </div>
+  ),
+};

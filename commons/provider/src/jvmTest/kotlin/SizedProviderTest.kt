@@ -59,8 +59,10 @@ class SizedProviderTest {
 
     assertThat(provider.valueAt(12, 12.0)).isEqualTo("12 - 12.0")
 
-    provider.fastForEachIndexed(12.0) { index, value ->
-      assertThat(value).isEqualTo("$index - 12.0")
+    val visited = buildList {
+      provider.fastForEachIndexed(12.0) { _, value -> add(value) }
     }
+    assertThat(visited).hasSize(17)
+    assertThat(visited.last()).isEqualTo("16 - 12.0")
   }
 }

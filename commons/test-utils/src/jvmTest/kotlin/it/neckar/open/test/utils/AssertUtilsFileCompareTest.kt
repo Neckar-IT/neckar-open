@@ -31,7 +31,6 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.crypt.Hash.Companion.fromHex
 import it.neckar.open.crypt.HashAlgorithm
-import it.neckar.open.test.utils.AssertFileUtils.assertFileByHash
 import it.neckar.open.test.utils.AssertFileUtils.assertFileByHashes
 import it.neckar.open.test.utils.AssertFileUtils.createCopyFile
 import it.neckar.open.test.utils.AssertUtils.FailedFilesDir
@@ -48,15 +47,12 @@ import kotlin.test.assertFailsWith
  *
  */
 class AssertUtilsFileCompareTest {
-  private var fileA: File? = null
-  private var fileB: File? = null
+  private lateinit var fileA: File
 
   @BeforeEach
   fun setUp(@TempDir directory: File) {
     fileA = directory.resolve("a")
     FileUtils.writeStringToFile(fileA, "daContent", StandardCharsets.UTF_8)
-    fileB = directory.resolve("b")
-    FileUtils.writeStringToFile(fileB, "daContentB", StandardCharsets.UTF_8)
   }
 
   @Test
@@ -67,35 +63,23 @@ class AssertUtilsFileCompareTest {
   }
 
   @Test
-  fun testBasic() {
-    assertFileByHash(fromHex(HashAlgorithm.MD5, "913aa4a45cea16f9714f109e7324159f"), fileA!!)
-  }
-
-  @Test
   fun testInvalid() {
     assertFailsWith<IllegalArgumentException> {
-      assertFileByHashes(fileA!!)
+      assertFileByHashes(fileA)
     }
-  }
-
-  @Test
-  fun testOneOf() {
-    assertFileByHashes(
-      fileA!!, fromHex(HashAlgorithm.MD5, "913aa4a45cea16f9714f109e7324159f"), fromHex(HashAlgorithm.MD5, "AA"), fromHex(HashAlgorithm.MD5, "BB")
-    )
   }
 
   @Test
   fun testOneOf2() {
     assertFileByHashes(
-      fileA!!, fromHex(HashAlgorithm.MD5, "AA"), fromHex(HashAlgorithm.MD5, "913aa4a45cea16f9714f109e7324159f"), fromHex(HashAlgorithm.MD5, "BB")
+      fileA, fromHex(HashAlgorithm.MD5, "AA"), fromHex(HashAlgorithm.MD5, "913aa4a45cea16f9714f109e7324159f"), fromHex(HashAlgorithm.MD5, "BB")
     )
   }
 
   @Test
   fun testOneOf4() {
     assertFileByHashes(
-      fileA!!, HashAlgorithm.MD5, "AA", "913aa4a45cea16f9714f109e7324159f", "BB"
+      fileA, HashAlgorithm.MD5, "AA", "913aa4a45cea16f9714f109e7324159f", "BB"
     )
   }
 
@@ -103,18 +87,8 @@ class AssertUtilsFileCompareTest {
   fun testOneOfFail() {
     try {
       assertFileByHashes(
-        fileA!!, fromHex(HashAlgorithm.MD5, "AA"), fromHex(HashAlgorithm.MD5, "CC"), fromHex(HashAlgorithm.MD5, "BB")
+        fileA, fromHex(HashAlgorithm.MD5, "AA"), fromHex(HashAlgorithm.MD5, "CC"), fromHex(HashAlgorithm.MD5, "BB")
       )
-      throw RuntimeException("expected assertion")
-    } catch (e: AssertionError) {
-      assertThat(e.message!!).contains("Stored questionable file under test")
-    }
-  }
-
-  @Test
-  fun testFail() {
-    try {
-      assertFileByHash(fromHex(HashAlgorithm.MD5, "AA"), fileA!!)
       throw RuntimeException("expected assertion")
     } catch (e: AssertionError) {
       assertThat(e.message!!).contains("Stored questionable file under test")

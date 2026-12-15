@@ -29,8 +29,6 @@ package it.neckar.geometry
 
 import assertk.*
 import assertk.assertions.*
-import it.neckar.open.time.nowMillis
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 class RotatingCalipersTest {
@@ -57,96 +55,4 @@ class RotatingCalipersTest {
     //assertThat(testRotatingCalipers.perimeter).isEqualTo(4.0)
   }
 
-  @Test
-  @Disabled
-  fun benchmark1KRotatingCalipers() {
-    val imageSize = 32
-    val testCoordinates = buildList {
-      repeat(imageSize) { y ->
-        repeat(imageSize) { x ->
-          add(Coordinates(x, y))
-        }
-      }
-    }
-
-    val startTime = nowMillis()
-
-    val testConvexHull = convexHull(testCoordinates)
-    val convexHullTime = nowMillis() - startTime
-
-    val testRotatingCalipers = rotatingCalipers(testConvexHull)
-    val rotatingCalipersTime = nowMillis() - convexHullTime - startTime
-
-    val totalTime = nowMillis() - startTime
-
-    println("convexHullTime 1K: $convexHullTime")
-    println("rotatingCalipersTime 1K: $rotatingCalipersTime")
-    println("totalTime 1K: $totalTime")
-
-    assertThat(convexHullTime).isCloseTo(10.0, 1.0)
-    assertThat(rotatingCalipersTime).isCloseTo(0.5, 0.5)
-    assertThat(totalTime).isCloseTo(11.0, 1.0)
-  }
-
-  @Test
-  @Disabled
-  fun benchmark10KRotatingCalipers() {
-    val imageSize = 100
-    val testCoordinates = buildList {
-      repeat(imageSize) { y ->
-        repeat(imageSize) { x ->
-          add(Coordinates(x, y))
-        }
-      }
-    }
-
-    val startTime = nowMillis()
-
-    val testConvexHull = convexHull(testCoordinates)
-    val convexHullTime = nowMillis() - startTime
-
-    val testRotatingCalipers = rotatingCalipers(testConvexHull)
-    val rotatingCalipersTime = nowMillis() - convexHullTime - startTime
-
-    val totalTime = nowMillis() - startTime
-
-    println("convexHullTime 10K: $convexHullTime")
-    println("rotatingCalipersTime 10K: $rotatingCalipersTime")
-    println("totalTime 10K: $totalTime")
-
-    assertThat(convexHullTime).isCloseTo(18.0, 1.0)
-    assertThat(rotatingCalipersTime).isCloseTo(0.5, 0.5)
-    assertThat(totalTime).isCloseTo(19.0, 1.0)
-  }
-
-  @Test
-  @Disabled
-  fun benchmark1MRotatingCalipers() {
-    val imageSize = 1_000
-    val testCoordinates = buildList {
-      repeat(imageSize) { y ->
-        repeat(imageSize) { x ->
-          add(Coordinates(x, y))
-        }
-      }
-    }
-
-    val startTime = nowMillis()
-
-    val testConvexHull = convexHull(testCoordinates)
-    val convexHullTime = nowMillis() - startTime
-
-    val testRotatingCalipers = rotatingCalipers(testConvexHull)
-    val rotatingCalipersTime = nowMillis() - convexHullTime - startTime
-
-    val totalTime = nowMillis() - startTime
-
-    println("convexHullTime 1M: $convexHullTime")
-    println("rotatingCalipersTime 1M: $rotatingCalipersTime")
-    println("totalTime 1M: $totalTime")
-
-    assertThat(convexHullTime).isCloseTo(160.0, 15.0)
-    assertThat(rotatingCalipersTime).isCloseTo(0.5, 0.5)
-    assertThat(totalTime).isCloseTo(161.0, 15.0)
-  }
 }

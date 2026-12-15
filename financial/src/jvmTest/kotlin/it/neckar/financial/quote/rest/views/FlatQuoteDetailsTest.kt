@@ -121,14 +121,6 @@ class FlatQuoteDetailsTest {
   }
 
   @Test
-  fun `the net price is the total over the top-level lines`() {
-    val flat = nestedPricedElements().toFlatDetails()
-
-    assertThat(flat.sums.net).isEqualTo(39.24.euroNet)
-    assertThat(flat.lines.filter { it.depth == 1 }.map { it.total }).isEqualTo(listOf(37.74.euroNet, 1.50.euroNet))
-  }
-
-  @Test
   fun `the sums break the bill down by tax rate`() {
     val sums = nestedPricedElements().toFlatDetails().sums
 

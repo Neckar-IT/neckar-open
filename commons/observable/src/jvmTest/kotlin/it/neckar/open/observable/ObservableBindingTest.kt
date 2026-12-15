@@ -106,17 +106,6 @@ class ObservableBindingTest {
     assertThat(observableLength.get()).isEqualTo(3)
   }
 
-  /**
-   * Bind to a nested value
-   */
-  @Test
-  internal fun testProps() {
-    val observable0 = ObservableObject(MyClass("Martha"))
-    assertThat(observable0.value.name).isEqualTo("Martha")
-    observable0.value.name = "Hans"
-    assertThat(observable0.value.name).isEqualTo("Hans")
-  }
-
   @Test
   internal fun testSelect() {
     val outer0 = MyClass("Martha")
@@ -177,22 +166,6 @@ class ObservableBindingTest {
     //Changing the old outer value --> no changes
     outer0.nameNullable = "######"
     assertThat(selected.value).isEqualTo("Fasel") //did not change!
-  }
-
-  @Test
-  internal fun testBindingConversion() {
-    val observable0 = ObservableObject("1")
-
-    val observableInt = ObservableInt(0)
-    assertThat(observableInt.value).isEqualTo(0)
-
-    observableInt.bind(observable0.map {
-      Integer.parseInt(it)
-    })
-
-    assertThat(observableInt.value).isEqualTo(1)
-    observable0.value = "2"
-    assertThat(observableInt.value).isEqualTo(2)
   }
 
   private class MyClass(name: String) {

@@ -163,16 +163,9 @@ describe("httpClient", () => {
     const server = setupServer(authMeHandler, authRefreshHandler);
     server.listen({ onUnhandledFrame: "error" });
 
-    let errorWasThrown = false;
-    try {
-      await getApiAuthMe();
-    } catch (_ignore) {
-      errorWasThrown = true;
-    }
-
+    await expect(getApiAuthMe()).rejects.toThrow();
     server.close();
 
-    expect(errorWasThrown).toBe(true);
     expect(mocks.clearTokenPair).toHaveBeenCalled();
   });
 
@@ -192,16 +185,9 @@ describe("httpClient", () => {
     const server = setupServer(authMeHandler);
     server.listen({ onUnhandledFrame: "error" });
 
-    let errorWasThrown = false;
-    try {
-      await networkErrorAxiosInstance({ url: authMeUrl, method: "GET" });
-    } catch (_ignore) {
-      errorWasThrown = true;
-    }
-
+    await expect(networkErrorAxiosInstance({ url: authMeUrl, method: "GET" })).rejects.toThrow();
     server.close();
 
-    expect(errorWasThrown).toBe(true);
     // A transient failure must NOT end the session — the next 401 retries the refresh
     expect(mocks.clearTokenPair).not.toHaveBeenCalled();
   });
@@ -228,16 +214,9 @@ describe("httpClient", () => {
     const server = setupServer(authMeHandler);
     server.listen({ onUnhandledFrame: "error" });
 
-    let errorWasThrown = false;
-    try {
-      await serverErrorAxiosInstance({ url: authMeUrl, method: "GET" });
-    } catch (_ignore) {
-      errorWasThrown = true;
-    }
-
+    await expect(serverErrorAxiosInstance({ url: authMeUrl, method: "GET" })).rejects.toThrow();
     server.close();
 
-    expect(errorWasThrown).toBe(true);
     // A transient failure must NOT end the session — the next 401 retries the refresh
     expect(mocks.clearTokenPair).not.toHaveBeenCalled();
   });
@@ -249,11 +228,8 @@ describe("httpClient", () => {
     const data = await httpClient<{ clientId: string; requestId: string }>({ url: "/test/ids", method: "GET" });
     server.close();
 
-    expect(data.clientId).not.toBeNull();
     expect(data.clientId).toBe("some-client-id");
-
-    expect(data.requestId).not.toBeNull();
-    expect(data.requestId.length).toBe(10);
+    expect(data.requestId).toHaveLength(10);
   });
 
   it("should add the feature flags to the header", async () => {

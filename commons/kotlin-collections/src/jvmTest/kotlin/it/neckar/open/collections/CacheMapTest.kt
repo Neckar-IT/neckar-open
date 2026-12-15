@@ -66,12 +66,7 @@ class CacheMapTest {
 
   @Test
   fun testRemoveIf() {
-    val freeLog = arrayListOf<String>()
-    val cache = Cache<String, Int>(maxSize = 4) { k, v ->
-      "$k:$v"
-    }
-
-    assertThat(freeLog).isEmpty()
+    val cache = Cache<String, Int>(maxSize = 4)
 
     cache["a"] = 1
     cache["b"] = 2

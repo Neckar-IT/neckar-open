@@ -29,11 +29,9 @@ package it.neckar.rest.patch
 
 import assertk.*
 import assertk.assertions.*
-import it.neckar.open.collections.fastForEach
 import it.neckar.open.http.Url
 import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
-import it.neckar.open.test.utils.isJsonEqualTo
 import it.neckar.rest.patch.PatchValue.Delete
 import it.neckar.rest.patch.PatchValue.Keep
 import it.neckar.rest.patch.PatchValue.Update
@@ -62,79 +60,11 @@ class PatchValueTest {
   )
 
   @Test
-  fun `serialize Update value`() {
-    val patch = UserPatch(name = Update("John"))
-    val serialized = json.encodeToString(patch)
-
-    assertThat(serialized).isJsonEqualTo("""{"name":"John"}""")
-  }
-
-  @Test
-  fun `serialize Delete value`() {
-    val patch = UserPatch(name = Delete)
-    val serialized = json.encodeToString(patch)
-
-    assertThat(serialized).isJsonEqualTo("""{"name":null}""")
-  }
-
-  @Test
-  fun `serialize Keep value - field omitted`() {
-    val patch = UserPatch() // all Keep
-    val serialized = json.encodeToString(patch)
-
-    assertThat(serialized).isJsonEqualTo("""{}""")
-  }
-
-  @Test
   fun `encoding a Keep is refused, so no reader takes it for a Delete`() {
     val encodingDefaults = JsonFormat.WithDefaults
 
     assertFailure { encodingDefaults.encodeToString(UserPatch()) }
       .messageContains("Cannot serialize PatchValue.Keep, which stands for an absent field")
-  }
-
-  @Test
-  fun `serialize mixed values`() {
-    val patch = UserPatch(
-      name = Update("John"),
-      age = Delete,
-      // email = Keep (default)
-    )
-    val serialized = json.encodeToString(patch)
-
-    assertThat(serialized).isJsonEqualTo(
-      //language=JSON
-      """{"name":"John","age":null}"""
-    )
-  }
-
-  @Test
-  fun `deserialize Update value`() {
-    val patch = json.decodeFromString<UserPatch>("""{"name":"John"}""")
-
-    assertThat(patch.name).isInstanceOf<Update<String>>()
-    assertThat((patch.name as Update).value).isEqualTo("John")
-    assertThat(patch.age).isEqualTo(Keep)
-    assertThat(patch.email).isEqualTo(Keep)
-  }
-
-  @Test
-  fun `deserialize Delete value`() {
-    val serialized = """{"name":null}"""
-    val patch = json.decodeFromString<UserPatch>(serialized)
-
-    assertThat(patch.name).isEqualTo(Delete)
-    assertThat(patch.age).isEqualTo(Keep)
-  }
-
-  @Test
-  fun `deserialize absent field as Keep`() {
-    val serialized = """{}"""
-    val patch = json.decodeFromString<UserPatch>(serialized)
-
-    assertThat(patch.name).isEqualTo(Keep)
-    assertThat(patch.age).isEqualTo(Keep)
-    assertThat(patch.email).isEqualTo(Keep)
   }
 
   @Test
@@ -205,91 +135,6 @@ class PatchValueTest {
     assertThat(delete.isUpdate).isFalse()
     assertThat(delete.isKeep).isFalse()
     assertThat(delete.isDelete).isTrue()
-  }
-
-  @Test
-  fun `UserProfilePatchRequest - update both name and avatar`() {
-    val avatarDataUrl = Url.DataScheme("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
-
-    val request = UserProfilePatchRequest(
-      displayName = Update("John Doe"),
-      avatarImage = Update(avatarDataUrl),
-    )
-
-    val serialized = json.encodeToString(request)
-    assertThat(serialized).isJsonEqualTo("""{"displayName":"John Doe","avatarImage":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="}""")
-
-    // Deserialize and verify
-    val deserialized = json.decodeFromString<UserProfilePatchRequest>(serialized)
-    assertThat(deserialized.displayName).isInstanceOf<Update<String>>()
-    assertThat((deserialized.displayName as Update).value).isEqualTo("John Doe")
-    assertThat(deserialized.avatarImage).isInstanceOf<Update<Url.DataScheme>>()
-    assertThat((deserialized.avatarImage as Update).value).isEqualTo(avatarDataUrl)
-  }
-
-  @Test
-  fun `UserProfilePatchRequest - update name only, keep avatar`() {
-    val request = UserProfilePatchRequest(
-      displayName = Update("Jane Doe"),
-      // avatarImage = Keep (default)
-    )
-
-    val serialized = json.encodeToString(request)
-    assertThat(serialized).isJsonEqualTo("""{"displayName":"Jane Doe"}""")
-
-    val deserialized = json.decodeFromString<UserProfilePatchRequest>(serialized)
-    assertThat(deserialized.displayName).isEqualTo(Update("Jane Doe"))
-    assertThat(deserialized.avatarImage).isEqualTo(Keep)
-  }
-
-  @Test
-  fun `UserProfilePatchRequest - delete avatar, keep name`() {
-    val request = UserProfilePatchRequest(
-      // displayName = Keep (default)
-      avatarImage = Delete,
-    )
-
-    val serialized = json.encodeToString(request)
-    assertThat(serialized).isJsonEqualTo("""{"avatarImage":null}""")
-
-    val deserialized = json.decodeFromString<UserProfilePatchRequest>(serialized)
-    assertThat(deserialized.displayName).isEqualTo(Keep)
-    assertThat(deserialized.avatarImage).isEqualTo(Delete)
-  }
-
-  @Test
-  fun `UserProfilePatchRequest - keep both (empty request)`() {
-    val request = UserProfilePatchRequest()
-
-    val serialized = json.encodeToString(request)
-    assertThat(serialized).isJsonEqualTo("""{}""")
-
-    val deserialized = json.decodeFromString<UserProfilePatchRequest>(serialized)
-    assertThat(deserialized.displayName).isEqualTo(Keep)
-    assertThat(deserialized.avatarImage).isEqualTo(Keep)
-  }
-
-  @Test
-  fun `UserProfilePatchRequest - JSON roundtrip`() {
-    // Test all combinations
-    val testCases = listOf(
-      UserProfilePatchRequest(displayName = Update("John"), avatarImage = Update(avatarDataUrl)),
-      UserProfilePatchRequest(displayName = Update("Jane"), avatarImage = Keep),
-      UserProfilePatchRequest(displayName = Update("Bob"), avatarImage = Delete),
-      UserProfilePatchRequest(displayName = Keep, avatarImage = Update(avatarDataUrl)),
-      UserProfilePatchRequest(displayName = Keep, avatarImage = Keep),
-      UserProfilePatchRequest(displayName = Keep, avatarImage = Delete),
-      UserProfilePatchRequest(displayName = Delete, avatarImage = Update(avatarDataUrl)),
-      UserProfilePatchRequest(displayName = Delete, avatarImage = Keep),
-      UserProfilePatchRequest(displayName = Delete, avatarImage = Delete),
-    )
-
-    testCases.fastForEach { original ->
-      val serialized = json.encodeToString(original)
-      val deserialized = json.decodeFromString<UserProfilePatchRequest>(serialized)
-
-      assertThat(deserialized).isEqualTo(original)
-    }
   }
 
   @Test

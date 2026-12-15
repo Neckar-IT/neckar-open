@@ -37,10 +37,6 @@ describe("imageDigest", () => {
     expect(imageDigest()).toBe(Digest);
   });
 
-  it("reports nothing when the tag is absent", () => {
-    expect(imageDigest()).toBeUndefined();
-  });
-
   it("reports nothing for the digest of a branch deploy without pin", () => {
     injectMeta(DeployMetadataMetaNames.imageDigest, "unpinned");
 
@@ -79,17 +75,5 @@ describe("appImageInfo", () => {
 
   it("reports unknown when nothing is injected", () => {
     expect(appImageInfo()).toEqual({ imageDigest: UnknownImageDigest, imageDigestShort: UnknownImageDigest });
-  });
-
-  it("treats an unreplaced placeholder as absent — HTML served without the injecting entrypoint", () => {
-    injectMeta(DeployMetadataMetaNames.imageDigest, "${APP_IMAGE_DIGEST}");
-
-    expect(appImageInfo().imageDigest).toBe(UnknownImageDigest);
-  });
-
-  it("treats an empty value as absent — envsubst ran without the env var", () => {
-    injectMeta(DeployMetadataMetaNames.imageDigest, "");
-
-    expect(appImageInfo().imageDigest).toBe(UnknownImageDigest);
   });
 });

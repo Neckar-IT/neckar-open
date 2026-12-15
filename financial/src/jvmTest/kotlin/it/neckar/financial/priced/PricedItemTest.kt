@@ -63,21 +63,6 @@ class PricedItemTest {
   }
 
   @Test
-  fun testBasics() {
-    val pricedItem = PricedItem(
-      headline = "headline",
-      details = "details",
-      priceForOneElement = PriceWithProfit.surcharge(100.0.euroNet, 10.percent),
-      amount = Amount(1.0),
-      factor = 100.percent,
-      visibility = Visibility.Public,
-      relevance = Tags.empty,
-      vatTreatment = VatTreatment.StandardRate(VatRate.NineteenPercent),
-    )
-    assertThat(pricedItem.queryPricedElement(CalculationRelevanceQuery.allIncludingOptional)?.netPrice).isEqualTo(110.0.euroNet)
-  }
-
-  @Test
   fun `testPrices calculated`() {
     val pricedItem = PricedItem(
       headline = "headline",

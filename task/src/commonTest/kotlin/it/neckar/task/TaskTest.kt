@@ -34,6 +34,7 @@ import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import it.neckar.datetime.minimal.LocalDate
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -67,6 +68,52 @@ class TaskTest {
     assertFailure { task.start(beforeCreation()) }.isInstanceOf<IllegalArgumentException>()
     assertFailure { task.complete(beforeCreation()) }.isInstanceOf<IllegalArgumentException>()
     assertFailure { task.copy(reopened = beforeCreation()) }.isInstanceOf<IllegalArgumentException>()
+    assertFailure { task.edit(task.title, task.description, task.dueDate, beforeCreation()) }.isInstanceOf<IllegalArgumentException>()
+  }
+
+  @Test
+  fun `edit replaces title, description and due date and records the edit`() {
+    val edited: TaskAction = TaskAction(Instant.parse("2026-12-09T10:00:00Z"), TaskExample.ProjectLead)
+
+    val changed: Task = task.start(started).edit(TaskTitle("Statik des Dachs prüfen"), null, LocalDate(2026, 12, 18), edited)
+
+    assertThat(changed.title).isEqualTo(TaskTitle("Statik des Dachs prüfen"))
+    assertThat(changed.description).isNull()
+    assertThat(changed.dueDate).isEqualTo(LocalDate(2026, 12, 18))
+    assertThat(changed.edited).isEqualTo(edited)
+    assertThat(changed.status).isEqualTo(TaskStatus.InProgress)
+  }
+
+  @Test
+  fun `refuses an edit before the latest edit and before the reopening`() {
+    val edited: TaskAction = TaskAction(Instant.parse("2026-12-09T10:00:00Z"), TaskExample.ProjectLead)
+
+    assertFailure { task.edit(TaskTitle("Statik des Dachs prüfen"), task.description, task.dueDate, edited).edit(task.title, task.description, task.dueDate, started) }
+      .isInstanceOf<IllegalArgumentException>()
+    assertFailure { task.complete(completed).reopen(reopened).edit(task.title, task.description, task.dueDate, edited) }.isInstanceOf<IllegalArgumentException>()
+  }
+
+  @Test
+  fun `refuses a completion before the latest edit`() {
+    val edited: TaskAction = TaskAction(Instant.parse("2026-12-10T10:00:00Z"), TaskExample.ProjectLead)
+
+    assertFailure { task.edit(TaskTitle("Statik des Dachs prüfen"), task.description, task.dueDate, edited).complete(started) }.isInstanceOf<IllegalArgumentException>()
+  }
+
+  @Test
+  fun `completion and reopening keep the latest edit`() {
+    val edited: TaskAction = TaskAction(Instant.parse("2026-12-09T10:00:00Z"), TaskExample.ProjectLead)
+    val changed: Task = task.edit(TaskTitle("Statik des Dachs prüfen"), task.description, task.dueDate, edited)
+
+    assertThat(changed.complete(completed).edited).isEqualTo(edited)
+    assertThat(changed.complete(completed).reopen(reopened).edited).isEqualTo(edited)
+  }
+
+  @Test
+  fun `an edit that changes nothing records no edit`() {
+    val edited: TaskAction = TaskAction(Instant.parse("2026-12-09T10:00:00Z"), TaskExample.ProjectLead)
+
+    assertThat(task.edit(task.title, task.description, task.dueDate, edited)).isEqualTo(task)
   }
 
   @Test

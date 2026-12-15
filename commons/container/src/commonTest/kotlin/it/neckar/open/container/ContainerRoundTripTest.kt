@@ -31,7 +31,6 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
-import it.neckar.open.container.zip.ZipStreamReader
 import it.neckar.open.version.Version
 import kotlinx.io.readByteArray
 import kotlinx.io.writeString
@@ -165,13 +164,5 @@ class ContainerRoundTripTest {
     ContainerReader(bytes.toSource(), backupExpectation).use { reader ->
       assertThat(reader.containerType).isEqualTo(backupType)
     }
-  }
-
-  @Test
-  fun writesTheMetaEntriesFirst() {
-    val bytes = container { }
-
-    val names = ZipStreamReader.from(bytes.toSource()).use { zip -> generateSequence { zip.nextEntry() }.map { it.name }.toList() }
-    assertThat(names).containsExactly("meta/version", "meta/type/1.0.0")
   }
 }

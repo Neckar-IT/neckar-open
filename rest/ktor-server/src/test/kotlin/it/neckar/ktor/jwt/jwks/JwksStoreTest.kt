@@ -37,9 +37,9 @@ import it.neckar.open.time.now
 import org.junit.jupiter.api.Test
 
 class JwksStoreTest {
-  private val seedKey = JwksTestKey.generate("seed-key")
-  private val fetchedKey = JwksTestKey.generate("fetched-key")
-  private val persistedKey = JwksTestKey.generate("persisted-key")
+  private val seedKey = JwksTestKey.named("seed-key")
+  private val fetchedKey = JwksTestKey.named("fetched-key")
+  private val persistedKey = JwksTestKey.named("persisted-key")
 
   @Test
   fun `holds nothing until something is adopted`() {

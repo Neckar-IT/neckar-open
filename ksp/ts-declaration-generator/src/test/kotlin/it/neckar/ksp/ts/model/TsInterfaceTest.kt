@@ -36,49 +36,6 @@ import org.junit.jupiter.api.Test
  */
 class TsInterfaceTest {
   @Test
-  fun testInterfaceSimple() {
-    val toCreate = TsInterface(
-      name = "MyInterface",
-      doc = "This is my interface",
-      kotlinSource = "it.neckar.MyInterface",
-      superTypes = listOf(),
-      functions = listOf(
-        TsFunctionSignature(
-          name = "myFunction",
-          doc = "This is my function",
-          parameters = listOf(
-            TsFunctionParameter("param1", TsType.String),
-            TsFunctionParameter("param2", TsType.Number),
-          ),
-          returnType = TsType.Void,
-          typeParameters = emptyList(),
-        ),
-      ),
-      properties = emptyList(),
-      typeParameters = listOf(),
-      companionObject = null,
-    )
-
-    val generatedCode = toCreate.toTypescriptString()
-
-    assertThat(generatedCode.trim()).isEqualIgnoringWhitespacesEmptyLines(
-      //language=TypeScript
-      """
-        /**
-         * This is my interface
-         */
-        export declare interface MyInterface {
-          /**
-           * This is my function
-           */
-          myFunction(param1: string, param2: number): void;
-
-        }
-      """.trimIndent()
-    )
-  }
-
-  @Test
   fun testInterfaceWithComparable() {
     val toCreate = TsInterface(
       name = "MyInterface",

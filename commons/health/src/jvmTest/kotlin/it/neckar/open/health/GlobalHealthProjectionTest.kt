@@ -110,17 +110,6 @@ class GlobalHealthProjectionTest {
     assertThat(unhealthy.message).isEqualTo("service state: schema-incompatible")
     assertThat(unhealthy.errorType).isEqualTo("it.neckar.open.mongodb.migration.MigrationBlockedException")
     assertThat(unhealthy.traceId).isEqualTo(TraceId("0af7651916cd43dd8448eb211c80319c"))
-  }
-
-  /**
-   * The whole point of the projection: nothing a caller reads may come out of the exception message.
-   */
-  @Test
-  fun `no part of the fatal message reaches the response`() {
-    val holder = ServiceStateHolder()
-    holder.transitionTo(ServiceState.Fatal(FatalReason.MigrationFailed, "connection to mongodb://user@db-01 failed: SECRET-MARKER"))
-
-    val unhealthy = GlobalHealth.from(holder) as GlobalHealth.Unhealthy
     assertThat(JsonFormat.Wire.encodeToString(GlobalHealth.serializer(), unhealthy)).doesNotContain("SECRET-MARKER")
   }
 

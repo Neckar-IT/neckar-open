@@ -43,11 +43,6 @@ class JsDateApiTest {
     assertThat(timestamp.formatUtc()).isEqualTo("2360-02-29T15:05:12.323Z")
     assertThat(date.toUTCString()).isEqualTo("Mon, 29 Feb 2360 15:05:12 GMT")
 
-    //TODO!!! Attention does not work in other TimeZones
-    if (false) {
-      assertThat(date.getTimezoneOffset()).isEqualTo(-60)
-    }
-
     assertThat(date.toLocaleDateString(Locale.US.locale, localeOptions(TimeZone.NewYork))).isEqualTo("2/29/2360")
     assertThat(date.toLocaleTimeString(Locale.US.locale, localeOptions(TimeZone.NewYork))).isEqualTo("10:05:12 AM")
 

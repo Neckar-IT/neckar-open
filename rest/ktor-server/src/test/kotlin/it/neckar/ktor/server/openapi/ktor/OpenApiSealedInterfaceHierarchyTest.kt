@@ -41,7 +41,6 @@ import it.neckar.rest.openapi.OpenApiJsonGenerator
 import it.neckar.rest.openapi.OpenApiMetaData
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import it.neckar.open.test.utils.DisableLogging
 
@@ -50,13 +49,6 @@ import it.neckar.open.test.utils.DisableLogging
  */
 @DisableLogging
 class OpenApiSealedInterfaceHierarchyTest {
-  private lateinit var generator: OpenApiJsonGenerator
-
-  @BeforeEach
-  fun setUp() {
-    generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-  }
-
   @Test
   fun testIt() = testApplication {
     routing {

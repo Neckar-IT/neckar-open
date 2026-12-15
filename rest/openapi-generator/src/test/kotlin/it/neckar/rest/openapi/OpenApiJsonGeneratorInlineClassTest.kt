@@ -28,13 +28,11 @@
 package it.neckar.rest.openapi
 
 import assertk.*
-import assertk.assertions.*
 import it.neckar.open.http.Url
 import it.neckar.open.serialization.isOpenApiEqualTo
 import it.neckar.user.UserLoginName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.reflect.typeOf
 import it.neckar.rest.openapi.documentation.DocumentationProvider
@@ -43,13 +41,6 @@ import it.neckar.rest.openapi.documentation.DocumentationProvider
  *
  */
 class OpenApiJsonGeneratorInlineClassTest {
-  private lateinit var generator: OpenApiJsonGenerator
-
-  @BeforeEach
-  fun setUp() {
-    generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-  }
-
   @Serializable
   private data class FooUser(
     val loginName: UserLoginName,
@@ -61,28 +52,6 @@ class OpenApiJsonGeneratorInlineClassTest {
      */
     val avatarUrl: Url? = null,
   )
-
-  @Test
-  fun testInlineSerializer() {
-    val serializer = MyInlineClass.serializer()
-    val descriptor = serializer.descriptor
-    assertThat(descriptor::class.qualifiedName).isEqualTo("kotlinx.serialization.internal.InlineClassDescriptor")
-    assertThat(descriptor.serialName).isEqualTo("it.neckar.rest.openapi.OpenApiJsonGeneratorInlineClassTest.MyInlineClass")
-    assertThat(descriptor.isInline).isTrue()
-    assertThat(descriptor.elementsCount).isEqualTo(1)
-    assertThat(descriptor.getElementName(0)).isEqualTo("value")
-    assertThat(descriptor.getElementAnnotations(0)).isEmpty()
-
-    descriptor.getElementDescriptor(0).let {
-      assertThat(it.isNullable).isFalse()
-      assertThat(it.isInline).isFalse()
-      assertThat(it.serialName).isEqualTo("kotlin.String")
-    }
-  }
-
-  @Serializable
-  @JvmInline
-  value class MyInlineClass(val value: String)
 
   @Test
   fun testBuildRefFooUser() {

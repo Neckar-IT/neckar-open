@@ -35,7 +35,6 @@ import kotlinx.coroutines.test.*
 import org.awaitility.Awaitility
 import org.hamcrest.CoreMatchers
 import org.junit.jupiter.api.Test
-import org.slf4j.LoggerFactory
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -201,14 +200,5 @@ class CoAsyncTest {
     } finally {
       async.dispose()
     }
-  }
-
-
-  private fun println(message: String) {
-    logger.info(message)
-  }
-
-  companion object {
-    val logger: org.slf4j.Logger = LoggerFactory.getLogger(CoAsyncTest::class.java)
   }
 }

@@ -34,19 +34,6 @@ import org.junit.jupiter.api.util.DefaultLocale
 import java.util.Locale
 
 class DefaultLocaleProviderKtTest {
-  @DefaultLocale("de-DE")
-  @Test
-  fun testLocaleStuff() {
-    assertThat(Locale.getDefault().language).isEqualTo("de")
-    assertThat(Locale.getDefault().country).isEqualTo("DE")
-    assertThat(Locale.getDefault().displayName).isEqualTo("Deutsch (Deutschland)")
-    assertThat(Locale.getDefault().displayScript).isEqualTo("")
-    assertThat(Locale.getDefault().displayVariant).isEqualTo("")
-    assertThat(Locale.getDefault().toLanguageTag()).isEqualTo("de-DE")
-    assertThat(Locale.getDefault().country).isEqualTo("DE")
-    assertThat(Locale.getDefault().language).isEqualTo("de")
-    assertThat(Locale.getDefault().toString()).isEqualTo("de_DE")
-  }
 
   @Test
   internal fun testOnlyLanguage() {

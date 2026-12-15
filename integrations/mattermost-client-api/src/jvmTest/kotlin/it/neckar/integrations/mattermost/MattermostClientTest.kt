@@ -70,17 +70,6 @@ import kotlin.time.Duration.Companion.minutes
 class MattermostClientTest {
 
   @Test
-  suspend fun `a repeated display name lookup is served from the cache`() {
-    val requests = mutableListOf<HttpRequestData>()
-    val client = clientRespondingWithUser(requests)
-
-    assertThat(client.getUserDisplayName(UserId("user-alice"))).isEqualTo("Nickname of user-alice")
-    assertThat(client.getUserDisplayName(UserId("user-alice"))).isEqualTo("Nickname of user-alice")
-
-    assertThat(requests.size).isEqualTo(1)
-  }
-
-  @Test
   suspend fun `each user is looked up once`() {
     val requests = mutableListOf<HttpRequestData>()
     val client = clientRespondingWithUser(requests)
@@ -166,30 +155,11 @@ class MattermostClientTest {
   }
 
   @Test
-  suspend fun `a created post answers with its post id`() {
-    val client = clientRespondingWith { respondJson("""{"id":"post-1","channel_id":"channel-1","message":""}""") }
-
-    val postId = client.postChannelMessageWithAttachment(ChannelId("channel-1"), MattermostAttachment(title = "Standup"))
-
-    assertThat(postId).isEqualTo(PostId("post-1"))
-  }
-
-  @Test
-  suspend fun `an updated post is addressed by its id`() {
+  suspend fun `a post with an attachment sends only the set fields and answers with its post id`() {
     val requests = mutableListOf<HttpRequestData>()
     val client = clientRespondingWith(requests) { respondJson("""{"id":"post-1","channel_id":"channel-1","message":""}""") }
 
-    client.updatePost(PostId("post-1"), MattermostAttachment(title = "Meeting Ended"))
-
-    assertThat(requests.single().url.encodedPath).isEqualTo("/api/v4/posts/post-1")
-  }
-
-  @Test
-  suspend fun `a post with an attachment sends only the set fields`() {
-    val requests = mutableListOf<HttpRequestData>()
-    val client = clientRespondingWith(requests) { respondJson("""{"id":"post-1","channel_id":"channel-1","message":""}""") }
-
-    val _ = client.postChannelMessageWithAttachment(
+    val postId = client.postChannelMessageWithAttachment(
       ChannelId("channel-1"),
       MattermostAttachment(color = "#2389d7", title = "Huddle 09:30", text = "Einladung", footer = "huddle.neckar.it"),
     )
@@ -197,15 +167,17 @@ class MattermostClientTest {
     assertThat((requests.single().body as TextContent).text).isEqualTo(
       """{"channel_id":"channel-1","message":"","props":{"attachments":[{"color":"#2389d7","title":"Huddle 09:30","text":"Einladung","footer":"huddle.neckar.it"}]}}"""
     )
+    assertThat(postId).isEqualTo(PostId("post-1"))
   }
 
   @Test
-  suspend fun `an updated post sends its id, an empty message and the attachment`() {
+  suspend fun `an updated post is addressed by its id and sends its id, an empty message and the attachment`() {
     val requests = mutableListOf<HttpRequestData>()
     val client = clientRespondingWith(requests) { respondJson("""{"id":"post-1","channel_id":"channel-1","message":""}""") }
 
     client.updatePost(PostId("post-1"), MattermostAttachment(title = "Meeting Ended"))
 
+    assertThat(requests.single().url.encodedPath).isEqualTo("/api/v4/posts/post-1")
     assertThat((requests.single().body as TextContent).text).isEqualTo(
       """{"id":"post-1","message":"","props":{"attachments":[{"title":"Meeting Ended"}]}}"""
     )

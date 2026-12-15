@@ -17,6 +17,7 @@ import de from "../../localization/de.json";
 import { ActionLockProvider } from "../actions/ActionLockProvider";
 import { decideVersionConflict } from "../optimistic-locking/optimisticLockingTestSupport";
 import { DialogRegistry } from "../overlays/entity-dialog";
+import type { TaskActionsEnabled } from "./taskActionsEnabledIn";
 import { TaskDetails } from "./TaskDetails";
 import {
   annaPlaner,
@@ -27,7 +28,7 @@ import {
   startedCheckStaticsTask,
   taskAssigneeOptions,
 } from "./taskFixtures";
-import { reloadTaskAfterVersionConflict, type TaskActionName, taskActionButton } from "./taskTestSupport";
+import { reloadTaskAfterVersionConflict, taskActionButton } from "./taskTestSupport";
 import type { TaskActionResponse } from "./useRunTaskAction";
 
 const resetQueriesMock = vi.fn();
@@ -115,13 +116,15 @@ describe("TaskDetails", () => {
     toastSuccessMock.mockReset();
   });
 
-  it.each<[TaskStatus, TaskActionName[]]>([
-    ["Open", ["assign", "start"]],
-    ["Assigned", ["assign", "start"]],
-    ["InProgress", ["assign", "complete"]],
+  it.each<[TaskStatus, (keyof TaskActionsEnabled)[]]>([
+    ["Open", ["edit", "assign", "start"]],
+    ["Assigned", ["edit", "assign", "start"]],
+    ["InProgress", ["edit", "assign", "complete"]],
     ["Completed", []],
   ])("offers in status %s exactly the actions %j", (status, offeredActions) => {
     renderDetails(taskInStatus[status]);
+
+    expect(screen.queryByRole("link", { name: de.task.actions.edit }) !== null).toBe(offeredActions.includes("edit"));
 
     for (const action of ["assign", "start", "complete"] as const) {
       if (offeredActions.includes(action)) {
@@ -154,7 +157,7 @@ describe("TaskDetails", () => {
     expect(taskActionButton("complete").querySelector("svg.lucide-check")).not.toBeNull();
   });
 
-  it("links to the form that edits the task", () => {
+  it("links an open task to the form that edits it", () => {
     renderDetails(checkStaticsTask);
 
     expect(screen.getByRole("link", { name: de.task.actions.edit })).toHaveAttribute("href", `/tasks/${checkStaticsTask.id}/edit`);
@@ -213,17 +216,19 @@ describe("TaskDetails", () => {
     ]);
   });
 
-  it("orders the log by time, so a reassignment after the start and a completion after a reopening come later", () => {
+  it("orders the log by time, so an edit before the start comes earlier and a reassignment after the start and a completion after a reopening come later", () => {
     renderDetails({
       ...completedCheckStaticsTask,
       assignment: { assignee: paulProjektleiter, assigned: { at: "2026-10-22T08:00:00Z", by: annaPlaner } },
       reopened: { at: "2026-10-24T09:00:00Z", by: paulProjektleiter },
       completed: { at: "2026-10-25T15:00:00Z", by: annaPlaner },
+      edited: { at: "2026-10-20T11:00:00Z", by: paulProjektleiter },
     });
 
     const log = within(screen.getByRole("heading", { name: de.task.log.title }).parentElement as HTMLElement).getAllByRole("listitem");
     expect(log.map((entry) => entry.textContent)).toEqual([
       expect.stringMatching(new RegExp(`^${de.task.log.created}`)),
+      expect.stringMatching(new RegExp(`^${de.task.log.edited}Paul Projektleiter · 20\\.10\\.2026`)),
       expect.stringMatching(new RegExp(`^${de.task.log.started}`)),
       expect.stringMatching(new RegExp(`^${de.task.log.assignedTo} Paul Projektleiter`)),
       expect.stringMatching(new RegExp(`^${de.task.log.reopened}`)),

@@ -33,47 +33,13 @@ import it.neckar.open.i18n.next.backend.http.I18nextHttpBackend
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import kotlin.js.json
-import kotlin.test.Ignore
 import kotlin.test.Test
 
-/**
- *
- */
-@Ignore
 class I18NextTest {
   @Test
   fun testModules() {
     assertThat(i18next).isNotNull()
     assertThat(I18nextHttpBackend).isNotNull()
-  }
-
-  @Test
-  fun testHttpBackend() = runTest {
-    i18next
-      .use(I18nextHttpBackend)
-      .init(
-        json(
-          "backend" to json(
-            "loadPath" to "/i18next/{{lng}}/{{ns}}.json"
-          ),
-          "lng" to "en",
-          "fallbackLng" to "en",
-          "defaultNS" to "translation",
-          "ns" to arrayOf("i18next-translation-test"),
-        )
-      )
-      .await()
-
-    assertThat(i18next.t("foobar")).isEqualTo("foobar") //not translated!
-    //TODO continue with translation(?)
-  }
-
-  @Test
-  fun testNext() = runTest {
-    val init = i18next.init()
-    assertThat(init).isNotNull()
-    init.await()
-    assertThat(i18next.t("foobar")).isEqualTo("foobar")
   }
 
   @Test

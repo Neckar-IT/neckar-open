@@ -30,7 +30,6 @@ package it.neckar.uuid
 import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.serialization.roundTripBson
-import it.neckar.open.test.utils.RandomWithSeed
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
@@ -39,7 +38,6 @@ import kotlin.uuid.Uuid
  *
  */
 class UuidSerializerTest {
-  @RandomWithSeed
   @Test
   fun testSerialization() {
     roundTrip(Uuid.parse("39efcc1a-67bf-2040-e7ab-3fc9f94731dc"), UuidSerializer, encoder = JsonFormat.WithDefaultsPretty) {
@@ -50,7 +48,6 @@ class UuidSerializerTest {
     }
   }
 
-  @RandomWithSeed
   @Test
   fun testBson() {
     roundTripBson(Foo(Uuid.parse("39efcc1a-67bf-2040-e7ab-3fc9f94731dc"))) {

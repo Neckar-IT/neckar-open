@@ -28,7 +28,6 @@
 package it.neckar.rest.openapi
 
 import assertk.*
-import assertk.assertions.*
 import it.neckar.open.annotations.OpenApiBaseSchema
 import it.neckar.open.serialization.isJsonEqualTo
 import it.neckar.open.serialization.path
@@ -106,22 +105,25 @@ class OpenApiBaseSchemaTest {
       metaData = OpenApiMetaData.default,
     )
 
-    // ItemSummary has the same properties as ItemLike — should stay flat (no allOf)
-    assertThat(generated.jsonObject).path("components", "schemas", "OpenApiBaseSchemaTest.ItemSummary")
-      .transform("keys") { it.keys }.all {
-        doesNotContain("allOf")
-        contains("type")
-        contains("properties")
-      }
-  }
-
-  @Test
-  fun testSchemaDescriptorOfBaseInterface() {
-    val descriptor = SchemaDescriptor.of(ItemLike::class)
-    assertThat(descriptor).isInstanceOf(SchemaDescriptor.InterfaceBaseSchema::class)
-
-    val interfaceSchema = descriptor as SchemaDescriptor.InterfaceBaseSchema
-    assertThat(interfaceSchema.propertyNames).containsExactlyInAnyOrder("id", "name")
+    // ItemSummary declares no property beyond ItemLike, so its schema stays flat (no allOf)
+    assertThat(generated.jsonObject).path("components", "schemas", "OpenApiBaseSchemaTest.ItemSummary").isJsonEqualTo(
+      //language=JSON
+      """
+        {
+          "type" : "object",
+          "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiBaseSchemaTest.ItemSummary",
+          "properties" : {
+            "id" : {
+              "type" : "string"
+            },
+            "name" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id", "name" ]
+        }
+      """.trimIndent()
+    )
   }
 
   @OpenApiBaseSchema

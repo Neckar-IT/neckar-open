@@ -52,14 +52,6 @@ class HashTest {
   @Throws(Exception::class)
   fun testString() {
     assertThat(HashAlgorithm.SHA256.calculate("asdf").valueAsHex).isEqualTo("f0e4c2f76c58916ec258f246851bea091d14d4247a2fc3e18694461b1816e13b")
-    assertThat(HashAlgorithm.SHA256.calculate("asdf").valueAsHex).isEqualTo("f0e4c2f76c58916ec258f246851bea091d14d4247a2fc3e18694461b1816e13b")
-  }
-
-  @Test
-  fun testMessageDigests() {
-    HashAlgorithm.values().forEach {
-      assertThat(it.createMessageDigest()).isNotNull()
-    }
   }
 
   @Test

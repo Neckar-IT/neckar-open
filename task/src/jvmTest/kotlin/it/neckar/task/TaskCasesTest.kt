@@ -41,7 +41,7 @@ import org.junit.jupiter.api.TestFactory
 import kotlin.time.Instant
 
 /**
- * Holds [TrimmedTaskTitleSerializer], [TaskReference.toString], [Task.start] and [Task.complete] to the conformance corpora `TaskTitle.cases.json`,
+ * Holds [TrimmedTaskTitleSerializer], [TaskReference.toString], [Task.start], [Task.complete] and [Task.edit] to the conformance corpora `TaskTitle.cases.json`,
  * `TaskReference.cases.json` and `TaskActions.cases.json`, which the Vitest of `@neckar-hub/typescript-react-ui/task` reads as well.
  */
 class TaskCasesTest {
@@ -71,10 +71,10 @@ class TaskCasesTest {
   }
 
   @TestFactory
-  fun `Task starts and completes in exactly the statuses of the conformance cases`(): List<DynamicTest> {
+  fun `Task starts, completes and edits in exactly the statuses of the conformance cases`(): List<DynamicTest> {
     val corpus: ActionsCorpus = JsonFormat.Wire.decodeFromString(javaClass.getResourceSafe("/TaskActions.cases.json").readText())
     return corpus.cases.map { case ->
-      DynamicTest.dynamicTest("${case.status} start=${case.start} complete=${case.complete}") {
+      DynamicTest.dynamicTest("${case.status} start=${case.start} complete=${case.complete} edit=${case.edit}") {
         val task = taskIn(case.status)
         assertThat(task.status).isEqualTo(case.status)
         if (case.start) {
@@ -86,6 +86,12 @@ class TaskCasesTest {
           assertThat(task.complete(later).status).isEqualTo(TaskStatus.Completed)
         } else {
           assertFailure { task.complete(later) }.isInstanceOf(IllegalArgumentException::class)
+        }
+        if (case.edit) {
+          assertThat(task.edit(TaskTitle("Statik des Dachs prüfen"), task.description, task.dueDate, later).edited).isEqualTo(later)
+        } else {
+          // At its completion, so only the open-task check refuses the edit, not the timing check of the completion.
+          assertFailure { task.edit(task.title, task.description, task.dueDate, task.completed ?: later) }.isInstanceOf(IllegalArgumentException::class)
         }
       }
     }
@@ -108,7 +114,7 @@ class TaskCasesTest {
   private data class ActionsCorpus(val purpose: String, val cases: List<ActionsCase>)
 
   @Serializable
-  private data class ActionsCase(val status: TaskStatus, val start: Boolean, val complete: Boolean)
+  private data class ActionsCase(val status: TaskStatus, val start: Boolean, val complete: Boolean, val edit: Boolean)
 
   @Serializable
   private data class TitleCorpus(val purpose: String, val cases: List<TitleCase>)

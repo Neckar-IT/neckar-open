@@ -95,7 +95,7 @@ class UntypedValueSafeCastTest {
       import com.charleskorn.kaml.YamlMap
       import com.charleskorn.kaml.YamlScalar
       fun description(frontmatter: String): String? {
-        return (Yaml.default.parseToYamlNode(frontmatter) as? YamlMap)?.get<YamlScalar>("description")?.content
+        return (Yaml.parseToYamlNode(frontmatter) as? YamlMap)?.get<YamlScalar>("description")?.content
       }
       """.trimIndent(),
     )

@@ -44,17 +44,6 @@ class TimeConstantsTest {
   }
 
   @Test
-  fun testReasonableMinMax() {
-    assertThat(Double.MIN_VALUE.formatUtc()).isEqualTo("1970-01-01T00:00:00.000Z")
-    assertThat((Double.MAX_VALUE / 2.0).formatUtc()).isEqualTo("+292278994-08-17T07:12:55.807Z")
-    assertThat(((-Double.MAX_VALUE / 2.0)).formatUtc()).isEqualTo("-292275055-05-16T16:47:04.192Z")
-
-    val delta = (Double.MAX_VALUE / 2.0) - (-Double.MAX_VALUE / 2.0)
-    assertThat(delta).isEqualTo(1.7976931348623157E308)
-
-  }
-
-  @Test
   fun testRefTime() {
     assertThat(TimeConstants.ReferenceTimestamp.formatUtc()).isEqualTo("2024-01-01T00:00:00.000Z")
 

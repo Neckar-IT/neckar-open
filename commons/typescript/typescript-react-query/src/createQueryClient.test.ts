@@ -64,62 +64,28 @@ async function runFailingQuery(client: QueryClient, queryFn: () => Promise<unkno
  */
 
 describe("createQueryClient onSettled cache reset", () => {
-  it("resets queries when a mutation resolves with void", async () => {
+  it.each([
+    ["void", undefined],
+    ["a good RestResponse", { type: "good", data: { id: 1 } }],
+    ["a primitive value", 42],
+    ["an object without a type discriminator", { id: 7, name: "something" }],
+  ])("resets queries when a mutation resolves with %s", async (_name, data) => {
     const client = createQueryClient();
     const resetSpy = vi.spyOn(client, "resetQueries");
 
-    await runMutation(client, { mutationFn: async () => undefined });
+    await runMutation(client, { mutationFn: async () => data });
 
     expect(resetSpy).toHaveBeenCalledOnce();
   });
 
-  it("resets queries when a mutation resolves with a good RestResponse", async () => {
+  it.each([
+    ["bad/ValidationFailure", { type: "bad/ValidationFailure", errors: [] }],
+    ["bad/NotFound", { type: "bad/NotFound" }],
+  ])("does NOT reset queries when a mutation resolves with a %s RestResponse", async (_name, data) => {
     const client = createQueryClient();
     const resetSpy = vi.spyOn(client, "resetQueries");
 
-    await runMutation(client, {
-      mutationFn: async () => ({ type: "good", data: { id: 1 } }),
-    });
-
-    expect(resetSpy).toHaveBeenCalledOnce();
-  });
-
-  it("resets queries when a mutation resolves with a primitive value", async () => {
-    const client = createQueryClient();
-    const resetSpy = vi.spyOn(client, "resetQueries");
-
-    await runMutation(client, { mutationFn: async () => 42 });
-
-    expect(resetSpy).toHaveBeenCalledOnce();
-  });
-
-  it("resets queries when a mutation resolves with an object that has no type discriminator", async () => {
-    const client = createQueryClient();
-    const resetSpy = vi.spyOn(client, "resetQueries");
-
-    await runMutation(client, { mutationFn: async () => ({ id: 7, name: "something" }) });
-
-    expect(resetSpy).toHaveBeenCalledOnce();
-  });
-
-  it("does NOT reset queries when a mutation resolves with a bad/ValidationFailure RestResponse", async () => {
-    const client = createQueryClient();
-    const resetSpy = vi.spyOn(client, "resetQueries");
-
-    await runMutation(client, {
-      mutationFn: async () => ({ type: "bad/ValidationFailure", errors: [] }),
-    });
-
-    expect(resetSpy).not.toHaveBeenCalled();
-  });
-
-  it("does NOT reset queries when a mutation resolves with a bad/NotFound RestResponse", async () => {
-    const client = createQueryClient();
-    const resetSpy = vi.spyOn(client, "resetQueries");
-
-    await runMutation(client, {
-      mutationFn: async () => ({ type: "bad/NotFound" }),
-    });
+    await runMutation(client, { mutationFn: async () => data });
 
     expect(resetSpy).not.toHaveBeenCalled();
   });

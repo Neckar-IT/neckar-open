@@ -31,8 +31,6 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.javafx.test.JavaFxTest
 import it.neckar.open.observable.ObservableBoolean
-import javafx.beans.property.SimpleStringProperty
-import javafx.beans.property.StringProperty
 import org.junit.jupiter.api.Test
 
 
@@ -112,27 +110,5 @@ class ObservableObjectBiBindingTest {
 
     assertThat(selectedProperty.value).isFalse()
     assertThat(selectedObservable.value).isFalse()
-  }
-
-  @Test
-  fun testJavaFxBiBindingOrder() {
-    val a: StringProperty = SimpleStringProperty("Hello")
-    val b: StringProperty = SimpleStringProperty("World")
-
-    a.bindBidirectional(b)
-
-    assertThat(a.value).isEqualTo("World")
-    assertThat(b.value).isEqualTo("World")
-  }
-
-  @Test
-  fun testJavaFxBiBindingOrder2() {
-    val a: StringProperty = SimpleStringProperty("Hello")
-    val b: StringProperty = SimpleStringProperty("World")
-
-    b.bindBidirectional(a)
-
-    assertThat(a.value).isEqualTo("Hello")
-    assertThat(b.value).isEqualTo("Hello")
   }
 }

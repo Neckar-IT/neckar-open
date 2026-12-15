@@ -34,7 +34,6 @@ import org.junit.jupiter.api.Test
 import java.net.ServerSocket
 import java.net.URI
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 @DisableLogging
 class EventLoopWatchdogTest {
@@ -107,7 +106,7 @@ class EventLoopWatchdogTest {
         }
       }.apply { isDaemon = true; start() }
 
-      HttpServerProbe(500.milliseconds).use { probe ->
+      HttpServerProbe(200.milliseconds).use { probe ->
         assertThat(probe.answers(URI("http://127.0.0.1:${stallingServer.localPort}/"))).isFalse()
       }
       acceptor.join(1_000)
@@ -119,7 +118,7 @@ class EventLoopWatchdogTest {
   fun `the http probe counts a silent server as no answer`() {
     ServerSocket(0).use { silentServer ->
       //Accepts into the backlog and never answers
-      HttpServerProbe(1.seconds).use { probe ->
+      HttpServerProbe(200.milliseconds).use { probe ->
         assertThat(probe.answers(URI("http://127.0.0.1:${silentServer.localPort}/"))).isFalse()
       }
     }

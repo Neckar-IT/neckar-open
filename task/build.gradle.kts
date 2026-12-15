@@ -27,6 +27,7 @@ kotlin {
         api(project(Projects.open.commons.kotlinxSerializers))
         api(project(Projects.open.commons.uuid))
         api(project(Projects.open.commons.userId))
+        api(project(Projects.open.rest.model))
         api(project(Projects.open.rest.modelPaging))
         api(project(Projects.open.units.unit))
 

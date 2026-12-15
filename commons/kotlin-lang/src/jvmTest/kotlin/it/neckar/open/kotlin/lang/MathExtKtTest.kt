@@ -30,7 +30,6 @@ package it.neckar.open.kotlin.lang
 import assertk.*
 import assertk.assertions.*
 import org.junit.jupiter.api.Test
-import kotlin.math.roundToInt
 
 class MathExtKtTest {
   @Test
@@ -56,9 +55,6 @@ class MathExtKtTest {
     assertThat(2271.49.roundHalfUp()).isEqualTo(2271.0)
     assertThat(2271.5.roundHalfUp()).isEqualTo(2272.0)
     assertThat(2272.5.roundHalfUp()).isEqualTo(2273.0)
-
-    assertThat(2270.5.roundHalfUp()).isEqualTo(2271.0)
-    assertThat(2271.5.roundHalfUp()).isEqualTo(2272.0)
   }
 
   @Test
@@ -66,19 +62,11 @@ class MathExtKtTest {
     assertThat(119.50.roundDecimalPlaces(2)).isEqualTo(119.50)
     assertThat(119.5000000000002.roundDecimalPlaces(2)).isEqualTo(119.50)
 
-    assertThat((2270.5).round()).isEqualTo(2270.0) //round to nearest even integer
-    assertThat((2270.5).roundHalfUp()).isEqualTo(2271.0)
-
     assertThat((22.705).roundDecimalPlaces(2)).isEqualTo(22.70)
     assertThat((22.705000000000002).roundDecimalPlaces(2)).isEqualTo(22.70)
 
     assertThat((22.705).roundDecimalPlacesHalfUp(2)).isEqualTo(22.71)
     assertThat((22.705000000000002).roundDecimalPlacesHalfUp(2)).isEqualTo(22.71)
-  }
-
-  @Test
-  fun testIt() {
-    assertThat((2270.5).roundToInt()).isEqualTo(2271)
   }
 
   @Test
@@ -97,13 +85,16 @@ class MathExtKtTest {
   }
 
   @Test
-  fun `should handle negative values correctly`() {
-    assertThat((-12.3).roundDownToBase(5.0)).isEqualTo(-15.0)
+  fun `should return zero when value is zero`() {
+    assertThat(0.0.roundDownToBase(5.0)).isEqualTo(0.0)
   }
 
   @Test
-  fun `should return zero when value is zero`() {
-    assertThat(0.0.roundDownToBase(5.0)).isEqualTo(0.0)
+  fun `Int roundDownToBase steps a negative value away from zero`() {
+    assertThat(1.roundDownToBase(10)).isEqualTo(0)
+    assertThat(10.roundDownToBase(10)).isEqualTo(10)
+    assertThat(11.roundDownToBase(10)).isEqualTo(10)
+    assertThat((-273_863).roundDownToBase(100_000)).isEqualTo(-300_000)
   }
 
   @Test

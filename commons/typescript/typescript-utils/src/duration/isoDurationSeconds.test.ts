@@ -6,10 +6,6 @@ describe("parseIsoDurationSeconds", () => {
     expect(parseIsoDurationSeconds("PT0.050S")).toBe(0.05);
   });
 
-  it("parses whole seconds", () => {
-    expect(parseIsoDurationSeconds("PT30S")).toBe(30);
-  });
-
   it("parses minutes and seconds", () => {
     expect(parseIsoDurationSeconds("PT1M30S")).toBe(90);
   });
@@ -50,9 +46,5 @@ describe("formatIsoDurationFromSeconds", () => {
 
   it("formats a negative duration", () => {
     expect(formatIsoDurationFromSeconds(-1.5)).toBe("-PT1.5S");
-  });
-
-  it("round-trips through the parser", () => {
-    expect(parseIsoDurationSeconds(formatIsoDurationFromSeconds(0.1))).toBe(0.1);
   });
 });

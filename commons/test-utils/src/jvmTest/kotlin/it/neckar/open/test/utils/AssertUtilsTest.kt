@@ -63,30 +63,6 @@ class AssertUtilsTest {
         "  \"unformated\" : true" + separator +
         "}"
     )
-
-    assertThat(
-      formatJson("{\"id\":\"asdfasdf\", \"unformated\":true}")
-    ).isEqualTo(
-      "{" + separator +
-        "  \"id\" : \"asdfasdf\"," + separator +
-        "  \"unformated\" : true" + separator +
-        "}"
-    )
-  }
-
-  @Test
-  @Throws(Exception::class)
-  fun testJsonEquals() {
-    assertJsonEquals("{\"id\":\"asdfasdf\",   \"unformated\":true}", "{\"id\":\"asdfasdf\",   \"unformated\":true}")
-    assertJsonEquals("{\"id\":\"asdfasdf\",   \"unformated\":true}", "{\"id\":\"asdfasdf\",\"unformated\":true}")
-  }
-
-  @Test
-  @Throws(Exception::class)
-  fun testJsonNotEquals() {
-    assertFailsWith<AssertionFailedError> {
-      assertJsonEquals("{\"id\":\"asdfasdf\",   \"unformated\":true}", "{\"id\":\"asdfasdf\",   \"unformated\":false}")
-    }
   }
 
   @Test
@@ -112,11 +88,6 @@ class AssertUtilsTest {
    third line!
    """.trimIndent()
     ).isEqualTo(javaClass.getResourceSafe("equals.txt").readText(StandardCharsets.UTF_8))
-
-
-    assertFailsWith<AssertionError> {
-      assertThat("other!").isEqualTo(javaClass.getResourceSafe("equals.txt"))
-    }
   }
 
   @Test
@@ -152,14 +123,7 @@ class AssertUtilsTest {
   @Test
   @Throws(Exception::class)
   fun testGuessPath() {
-    assertThat(guess()).isEqualTo(AssertUtilsTest::class.java.name + File.separator + "testGuessPath")
     assertThat(guess()).isEqualTo("it.neckar.open.test.utils.AssertUtilsTest" + File.separator + "testGuessPath")
-  }
-
-  @Test
-  @Throws(Exception::class)
-  fun testGuessPath2() {
-    assertThat(guess()).isEqualTo(AssertUtilsTest::class.java.name + File.separator + "testGuessPath2")
   }
 
   //this method is necessary to simulate the call to AssertUtils.assertFileByHash

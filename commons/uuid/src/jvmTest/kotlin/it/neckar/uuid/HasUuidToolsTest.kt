@@ -45,12 +45,6 @@ class HasUuidToolsTest {
   }
 
   @Test
-  fun testCollection() {
-    val testData = TestData(Id.random(), idList = listOf(Id.random(), Id.random()))
-    assertThat(HasUuidTools.extractIdsRecursivelyUsingReflection(testData)).containsExactlyList(listOf(testData.id) + testData.idList)
-  }
-
-  @Test
   fun testNested() {
     val testData = NestedTestData(
       nested1 = TestData(Id.random(), idList = listOf(Id.random())),

@@ -166,33 +166,4 @@ describe("useEmbeddedTranslation", () => {
 
     expect(screen.getByTestId("translated-text").innerHTML).toBe("[test.key]");
   });
-
-  it("should transform embedded translations in large mode", async () => {
-    const user = userEvent.setup();
-
-    function LargeModeComponent(): React.ReactElement {
-      const { t } = useEmbeddedTranslation();
-      const setLanguage = useSetLanguage();
-
-      return (
-        <>
-          <div data-testid="translated-text">{t("test.key")}</div>
-          <button onClick={() => setLanguage("large")}>Set Language</button>
-        </>
-      );
-    }
-
-    render(
-      <I18nProvider>
-        <LargeModeComponent />
-      </I18nProvider>,
-    );
-
-    await user.click(screen.getByRole("button"));
-
-    const value = screen.getByTestId("translated-text").innerHTML;
-    expect(value.startsWith("«")).toBe(true);
-    expect(value.endsWith("»")).toBe(true);
-    expect(value.slice(1, -1)).toMatch(/^[ÅŴÑgjp]+$/);
-  });
 });

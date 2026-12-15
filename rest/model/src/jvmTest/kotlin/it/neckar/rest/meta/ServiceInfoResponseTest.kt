@@ -54,36 +54,6 @@ class ServiceInfoResponseTest {
   )
 
   @Test
-  fun testSerializationAndDeserialization() {
-    val serviceInfo = ServiceInfo(
-      serviceName = "Test Service",
-      version = "1.0.0",
-      versionInfo = versionInfo,
-      runtimeContext = RuntimeContextDetails(
-        deploymentStage = DeploymentStage.Development,
-        executionEnvironment = ExecutionEnvironment.LocalDev,
-        hostname = Hostname("localhost"),
-        debugMode = false,
-        inUnitTest = true,
-      ),
-      health = GlobalHealth.Healthy,
-    )
-
-    val response = ServiceInfoResponse.good(serviceInfo)
-    assertThat(response).isNotNull()
-
-    val data = response.asGood().data
-    assertThat(data.serviceName).isEqualTo("Test Service")
-    assertThat(data.version).isEqualTo("1.0.0")
-    assertThat(data.versionInfo).isEqualTo(versionInfo)
-    assertThat(data.runtimeContext.deploymentStage).isEqualTo(DeploymentStage.Development)
-    assertThat(data.runtimeContext.executionEnvironment).isEqualTo(ExecutionEnvironment.LocalDev)
-    assertThat(data.runtimeContext.hostname).isEqualTo(Hostname("localhost"))
-    assertThat(data.runtimeContext.inUnitTest).isTrue()
-    assertThat(data.health).isEqualTo(GlobalHealth.Healthy)
-  }
-
-  @Test
   fun testJsonSerialization() {
     val serviceInfo = ServiceInfo(
       serviceName = "Test Service",
@@ -114,7 +84,7 @@ class ServiceInfoResponseTest {
   }
 
   @Test
-  fun testWithErrorHealth() {
+  fun `an unhealthy service info survives the wire`() {
     val serviceInfo = ServiceInfo(
       serviceName = "Test Service",
       version = "1.0.0",
@@ -135,11 +105,8 @@ class ServiceInfoResponseTest {
       ),
     )
 
-    val response = ServiceInfoResponse.good(serviceInfo)
+    val json = JsonFormat.Wire.encodeToString(ServiceInfoResponse.good(serviceInfo))
 
-    val data = response.asGood().data
-    assertThat(data.health).isInstanceOf(GlobalHealth.Unhealthy::class)
-    val errorHealth = data.health as GlobalHealth.Unhealthy
-    assertThat(errorHealth.message).isEqualTo("Database connection failed")
+    assertThat(JsonFormat.Wire.decodeFromString<ServiceInfoResponse>(json).asGood().data).isEqualTo(serviceInfo)
   }
 }

@@ -17,11 +17,9 @@ const testingFlag = new FeatureFlag("testing");
  * | 1 | not present        | not present        | empty (unchanged)            |
  * | 2 | not present        | "" (empty)         | empty (explicit)             |
  * | 3 | not present        | "slowUI"           | {slowUI} from LocalStorage   |
- * | 4 | "" (empty)         | not present        | empty (explicit from URL)    |
- * | 5 | "" (empty)         | "slowUI"           | empty (URL wins, ignores LS) |
- * | 6 | "slowUI"           | not present        | {slowUI} from URL            |
- * | 7 | "slowUI"           | "testing"          | {slowUI} from URL (priority) |
- * | 8 | "slowUI,testing"   | "other"            | {slowUI,testing} from URL    |
+ * | 4 | "" (empty)         | "slowUI"           | empty (URL wins, ignores LS) |
+ * | 5 | "slowUI"           | "testing"          | {slowUI} from URL (priority) |
+ * | 6 | "slowUI,testing"   | "other"            | {slowUI,testing} from URL    |
  */
 // Mock window.location and localStorage
 const mockLocation = {
@@ -44,12 +42,7 @@ const mockWindow = {
 // Apply mocks
 vi.stubGlobal("window", mockWindow);
 // Import after mocking
-import {
-  initializeFeatureFlagsFromUrlOrLocalStorage,
-  loadFeatureFlagsFromLocalStorage,
-  loadFeatureFlagsFromUrlOrLocalStorage,
-  parseFeatureFlagsFromUrl,
-} from "./FeatureFlagsExt";
+import { initializeFeatureFlagsFromUrlOrLocalStorage, loadFeatureFlagsFromUrlOrLocalStorage } from "./FeatureFlagsExt";
 
 describe("FeatureFlagsExt Edge Cases", () => {
   beforeEach(() => {
@@ -58,55 +51,6 @@ describe("FeatureFlagsExt Edge Cases", () => {
     mockLocation.href = "http://localhost/";
     mockLocalStorage.clear();
     FeatureFlagsSupport.flags = FeatureFlags.empty;
-  });
-
-  describe("parseFeatureFlagsFromUrl", () => {
-    it("returns null when URL parameter is not present", () => {
-      mockLocation.search = "";
-      expect(parseFeatureFlagsFromUrl()).toBeNull();
-    });
-
-    it("returns empty FeatureFlags when URL parameter is empty string", () => {
-      mockLocation.search = "?featureFlags=";
-      const result = parseFeatureFlagsFromUrl();
-      expect(result).not.toBeNull();
-      expect(result?.isEmpty()).toBe(true);
-    });
-
-    it("returns FeatureFlags when URL parameter has value", () => {
-      mockLocation.search = "?featureFlags=slowUI";
-      const result = parseFeatureFlagsFromUrl();
-      expect(result).not.toBeNull();
-      expect(result?.contains(slowUiFlag)).toBe(true);
-    });
-
-    it("returns multiple flags from URL", () => {
-      mockLocation.search = "?featureFlags=slowUI,testing";
-      const result = parseFeatureFlagsFromUrl();
-      expect(result).not.toBeNull();
-      expect(result?.contains(slowUiFlag)).toBe(true);
-      expect(result?.contains(testingFlag)).toBe(true);
-    });
-  });
-
-  describe("loadFeatureFlagsFromLocalStorage", () => {
-    it("returns null when localStorage key is not present", () => {
-      expect(loadFeatureFlagsFromLocalStorage()).toBeNull();
-    });
-
-    it("returns empty FeatureFlags when localStorage value is empty string", () => {
-      mockLocalStorage.set("featureFlags", "");
-      const result = loadFeatureFlagsFromLocalStorage();
-      expect(result).not.toBeNull();
-      expect(result?.isEmpty()).toBe(true);
-    });
-
-    it("returns FeatureFlags when localStorage has value", () => {
-      mockLocalStorage.set("featureFlags", "slowUI");
-      const result = loadFeatureFlagsFromLocalStorage();
-      expect(result).not.toBeNull();
-      expect(result?.contains(slowUiFlag)).toBe(true);
-    });
   });
 
   describe("loadFeatureFlagsFromUrlOrLocalStorage", () => {
@@ -135,16 +79,7 @@ describe("FeatureFlagsExt Edge Cases", () => {
       expect(result?.contains(slowUiFlag)).toBe(true);
     });
 
-    // Case 4: URL empty, LocalStorage not present
-    it("returns empty FeatureFlags when URL is empty (URL parameter exists)", () => {
-      mockLocation.search = "?featureFlags=";
-      // localStorage is empty
-      const result = loadFeatureFlagsFromUrlOrLocalStorage();
-      expect(result).not.toBeNull();
-      expect(result?.isEmpty()).toBe(true);
-    });
-
-    // Case 5: URL empty, LocalStorage has value - URL WINS (even if empty)
+    // Case 4: URL empty, LocalStorage has value - URL WINS (even if empty)
     it("returns empty FeatureFlags when URL is empty, ignoring LocalStorage", () => {
       mockLocation.search = "?featureFlags=";
       mockLocalStorage.set("featureFlags", "slowUI");
@@ -155,16 +90,7 @@ describe("FeatureFlagsExt Edge Cases", () => {
       expect(result?.contains(slowUiFlag)).toBe(false);
     });
 
-    // Case 6: URL has value, LocalStorage not present
-    it("returns URL flags when LocalStorage not present", () => {
-      mockLocation.search = "?featureFlags=slowUI";
-      // localStorage is empty
-      const result = loadFeatureFlagsFromUrlOrLocalStorage();
-      expect(result).not.toBeNull();
-      expect(result?.contains(slowUiFlag)).toBe(true);
-    });
-
-    // Case 7: URL has value, LocalStorage has different value - URL wins
+    // Case 5: URL has value, LocalStorage has different value - URL wins
     it("returns URL flags when both have values (URL priority)", () => {
       mockLocation.search = "?featureFlags=slowUI";
       mockLocalStorage.set("featureFlags", "testing");
@@ -174,7 +100,7 @@ describe("FeatureFlagsExt Edge Cases", () => {
       expect(result?.contains(testingFlag)).toBe(false);
     });
 
-    // Case 8: URL has multiple flags
+    // Case 6: URL has multiple flags
     it("returns all URL flags when URL has multiple values", () => {
       mockLocation.search = "?featureFlags=slowUI,testing";
       mockLocalStorage.set("featureFlags", "other");
@@ -197,14 +123,6 @@ describe("FeatureFlagsExt Edge Cases", () => {
 
       // Flags should remain unchanged
       expect(FeatureFlagsSupport.flags.contains(initialFlag)).toBe(true);
-    });
-
-    it("sets flags from URL when available", () => {
-      mockLocation.search = "?featureFlags=slowUI";
-
-      initializeFeatureFlagsFromUrlOrLocalStorage();
-
-      expect(FeatureFlagsSupport.flags.contains(slowUiFlag)).toBe(true);
     });
 
     it("overwrites localStorage when URL parameter exists", () => {

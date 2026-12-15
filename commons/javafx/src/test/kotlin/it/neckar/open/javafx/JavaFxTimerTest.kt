@@ -37,13 +37,7 @@ import it.neckar.open.test.utils.WithVirtualTime
 import it.neckar.open.test.utils.isFalse
 import it.neckar.open.test.utils.isTrue
 import it.neckar.open.time.VirtualNowProvider
-import javafx.animation.Animation
-import javafx.animation.KeyFrame
-import javafx.animation.Timeline
 import javafx.application.Platform
-import javafx.event.ActionEvent
-import javafx.event.EventHandler
-import jfxtras.util.PlatformUtil
 import org.awaitility.core.ConditionTimeoutException
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -64,41 +58,6 @@ class JavaFxTimerTest {
   @AfterEach
   fun tearDown() {
     threadDeadlockDetector.stop()
-  }
-
-  @WithVirtualTime(5000.0)
-  @Test
-  fun testSimple(nowProvider: VirtualNowProvider) {
-    assertThat(nowProvider).isInstanceOf(VirtualNowProvider::class)
-
-    assertThat(Platform.isFxApplicationThread()).isFalse()
-
-    var called = false
-    JavaFxTimer.delay(10.milliseconds) {
-      assertThat(called).isFalse()
-      called = true
-    }
-
-    nowProvider.advanceBy(20.0)
-    assertThat(nowProvider.nowMillis()).isEqualTo(5020.0)
-
-    try {
-      JavaFxTimer.waitForPaintPulse()
-      FxUtils.waitFor {
-        called
-      }
-      assertThat(called).isTrue()
-    } catch (e: ConditionTimeoutException) {
-      println("ConditionTimeoutException caught: ${e.message}")
-      Thread.getAllStackTraces().forEach { thread, stackTrace ->
-        println("--------- ${thread.id} - ${thread.name}-------------------")
-        stackTrace.forEach {
-          println(it.toString())
-        }
-      }
-
-      throw e
-    }
   }
 
   @WithVirtualTime(5000.0)
@@ -159,34 +118,5 @@ class JavaFxTimerTest {
     FxUtils.waitFor {
       called
     }
-  }
-
-  /**
-   * Shows that a timeline with only one key frame at ZERO does *not* run at all
-   */
-  @Test
-  fun testEmptyTimeline() {
-    val eventHandler: EventHandler<ActionEvent> = EventHandler { throw IllegalStateException("Should not be called") }
-    val keyFrame = KeyFrame(javafx.util.Duration.ZERO, eventHandler)
-    val timeline = Timeline(keyFrame)
-
-    assertThat(timeline.status).isEqualTo(Animation.Status.STOPPED)
-    timeline.play()
-    assertThat(timeline.status).isEqualTo(Animation.Status.STOPPED)
-
-    PlatformUtil.runAndWait {
-      //wait to ensure the event has been processed
-    }
-
-    assertThat(timeline.status).isEqualTo(Animation.Status.STOPPED)
-  }
-
-  @Test
-  fun testEmptyTimeLine() {
-    val timeline = Timeline()
-
-    assertThat(timeline.status).isEqualTo(Animation.Status.STOPPED)
-    timeline.play()
-    assertThat(timeline.status).isEqualTo(Animation.Status.STOPPED)
   }
 }

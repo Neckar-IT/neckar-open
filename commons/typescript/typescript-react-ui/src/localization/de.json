@@ -442,7 +442,8 @@
       "assignedTo": "Zugewiesen an",
       "started": "Gestartet",
       "completed": "Erledigt",
-      "reopened": "Wieder geöffnet"
+      "reopened": "Wieder geöffnet",
+      "edited": "Bearbeitet"
     },
     "actions": {
       "edit": "Bearbeiten",
@@ -452,10 +453,19 @@
       "assigned": "Aufgabe zugewiesen.",
       "started": "Aufgabe gestartet.",
       "completed": "Aufgabe erledigt.",
-      "notFound": "Die Aufgabe existiert nicht mehr."
+      "notFound": "Die Aufgabe existiert nicht mehr.",
+      "saved": "Aufgabe gespeichert.",
+      "alreadyCreated": "Diese Aufgabe ist bereits angelegt.",
+      "editCompleted": "Die Aufgabe ist inzwischen erledigt."
     },
     "assignDialog": {
       "title": "Aufgabe zuweisen"
+    },
+    "editForm": {
+      "title": "Aufgabe bearbeiten"
+    },
+    "newForm": {
+      "title": "Neue Aufgabe"
     },
     "versionConflict": {
       "title": "Aufgabe inzwischen geändert",

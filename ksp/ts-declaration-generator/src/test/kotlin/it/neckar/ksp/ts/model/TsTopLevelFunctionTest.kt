@@ -63,33 +63,6 @@ class TsTopLevelFunctionTest {
   }
 
   @Test
-  fun `test generate top level functions`() {
-    val toCreate = TsTopLevelFunction(
-      TsFunctionSignature(
-        name = "myFunction",
-        doc = "This is my function",
-        parameters = listOf(
-          TsFunctionParameter("param1", TsType.String),
-          TsFunctionParameter("param2", TsType.Number),
-        ),
-        returnType = TsType.Void,
-        typeParameters = listOf(TsTypeParameter("T", emptyList())),
-      )
-    )
-    val generatedCode = toCreate.toTypescriptString()
-
-    assertThat(generatedCode.trim()).isEqualTo(
-      //language=TypeScript
-      """
-        /**
-         * This is my function
-         */
-        export declare function myFunction<T>(param1: string, param2: number): void;
-      """.trimIndent()
-    )
-  }
-
-  @Test
   fun `test generate typescript code`() {
     val function = TsTopLevelFunction(
       TsFunctionSignature(

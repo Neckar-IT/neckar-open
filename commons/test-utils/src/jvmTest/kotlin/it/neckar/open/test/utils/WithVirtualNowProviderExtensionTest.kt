@@ -49,10 +49,8 @@ class WithVirtualNowProviderExtensionTest {
   }
 
   @Test
-  fun testIt(nowProvider: VirtualNowProvider) {
-    assertThat(nowProvider)
-      .isNotNull()
-      .isSameAs(nowProvider)
+  fun testIt(virtualNowProvider: VirtualNowProvider) {
+    assertThat(virtualNowProvider).isSameAs(nowProvider)
 
     assertThat(nowMillis()).isEqualTo(5000.0)
   }

@@ -37,7 +37,6 @@ import org.hamcrest.core.IsNull
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import java.util.concurrent.ExecutorService
@@ -63,7 +62,6 @@ class AsyncTest {
     executor!!.awaitTermination(100, TimeUnit.MILLISECONDS)
   }
 
-  @Disabled
   @Test
   fun testException() {
     val defaultUncaughtExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()

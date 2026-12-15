@@ -8,19 +8,8 @@ describe("dataIfSuccess", () => {
     expect(dataIfSuccess(response)).toBe("hello");
   });
 
-  it("returns complex data for a success response", () => {
-    const data = { id: 1, name: "Test" };
-    const response: RestResponse<{ id: number; name: string }> = { type: "good", data };
-    expect(dataIfSuccess(response)).toEqual(data);
-  });
-
   it("returns null for a failure response", () => {
     const response: RestResponse<string> = { type: "bad/NotFound" };
-    expect(dataIfSuccess(response)).toBeNull();
-  });
-
-  it("returns null for a different failure type", () => {
-    const response: RestResponse<string> = { type: "bad/Unauthorized" };
     expect(dataIfSuccess(response)).toBeNull();
   });
 

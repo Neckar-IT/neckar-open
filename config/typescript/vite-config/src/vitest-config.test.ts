@@ -16,7 +16,7 @@ async function reportersWithCi(ci: string | undefined): Promise<string[]> {
   return (await optionsWithCi(ci)).reporters;
 }
 
-describe("sharedVitestTestOptions.reporters", () => {
+describe("sharedVitestTestOptions", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
@@ -32,24 +32,11 @@ describe("sharedVitestTestOptions.reporters", () => {
   it("does not alias Vitest's own defaults array", async () => {
     expect(await reportersWithCi(undefined)).not.toBe(configDefaults.reporters);
   });
-});
 
-describe("sharedVitestTestOptions.detectAsyncLeaks", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
+  it("turns off async leak detection and isolation for every package", async () => {
+    const options = await optionsWithCi(undefined);
 
-  it("is off for every package", async () => {
-    expect((await optionsWithCi(undefined)).detectAsyncLeaks).toBe(false);
-  });
-});
-
-describe("sharedVitestTestOptions.isolate", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
-  it("is off for every package", async () => {
-    expect((await optionsWithCi(undefined)).isolate).toBe(false);
+    expect(options.detectAsyncLeaks).toBe(false);
+    expect(options.isolate).toBe(false);
   });
 });

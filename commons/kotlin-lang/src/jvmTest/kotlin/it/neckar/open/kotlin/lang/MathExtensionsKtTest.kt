@@ -84,7 +84,6 @@ class MathExtensionsKtTest {
   fun testRoundLargeValues() {
     assertThat(Integer.MAX_VALUE.toDouble().round()).isEqualTo(Integer.MAX_VALUE.toDouble())
     assertThat(Integer.MAX_VALUE.toDouble().roundHalfUp()).isEqualTo(Integer.MAX_VALUE.toDouble())
-    assertThat(Integer.MAX_VALUE.toDouble()).isEqualTo(2_147_483_647.0)
 
     assertThat((Integer.MAX_VALUE.toDouble() + 0.5).roundHalfUp()).isEqualTo(2_147_483_648.0)
 
@@ -96,7 +95,6 @@ class MathExtensionsKtTest {
   fun testRoundLargeNegativeValues() {
     assertThat(Integer.MIN_VALUE.toDouble().round()).isEqualTo(Integer.MIN_VALUE.toDouble())
     assertThat(Integer.MIN_VALUE.toDouble().roundHalfUp()).isEqualTo(Integer.MIN_VALUE.toDouble())
-    assertThat(Integer.MIN_VALUE.toDouble()).isEqualTo(-2_147_483_648.0)
 
     assertThat((Integer.MIN_VALUE.toDouble() - 0.5).roundHalfUp()).isEqualTo(-2_147_483_648.0)
 

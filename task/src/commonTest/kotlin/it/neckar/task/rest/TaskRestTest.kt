@@ -40,10 +40,14 @@ import it.neckar.task.rest.messages.AssignTaskRequest
 import it.neckar.task.rest.messages.AssignTaskRequestExample
 import it.neckar.task.rest.messages.CompleteTaskRequest
 import it.neckar.task.rest.messages.CompleteTaskRequestExample
-import it.neckar.task.rest.messages.CreateTaskRequest
-import it.neckar.task.rest.messages.CreateTaskRequestExample
+import it.neckar.task.rest.messages.NewTaskRequest
+import it.neckar.task.rest.messages.NewTaskRequestExample
 import it.neckar.task.rest.messages.StartTaskRequest
 import it.neckar.task.rest.messages.StartTaskRequestExample
+import it.neckar.task.rest.messages.UpsertTaskRequest
+import it.neckar.task.rest.messages.UpsertTaskRequestExample
+import it.neckar.task.rest.views.NewTaskTemplate
+import it.neckar.task.rest.views.NewTaskTemplateExample
 import it.neckar.task.rest.views.TaskActionView
 import it.neckar.task.rest.views.TaskAssignmentView
 import it.neckar.task.rest.views.TaskAssignmentViewExample
@@ -66,7 +70,11 @@ class TaskRestTest {
     assertRoundTrip(TaskView.serializer(), TaskViewExample.CheckStatics)
     assertRoundTrip(TaskUserView.serializer(), TaskUserViewExample.Planner)
     assertRoundTrip(TaskAssignmentView.serializer(), TaskAssignmentViewExample.CheckStatics)
-    assertRoundTrip(CreateTaskRequest.serializer(), CreateTaskRequestExample.CheckStatics)
+    assertRoundTrip(NewTaskRequest.serializer(), NewTaskRequestExample.Empty)
+    assertRoundTrip(NewTaskRequest.serializer(), NewTaskRequestExample.CheckStatics)
+    assertRoundTrip(NewTaskTemplate.serializer(), NewTaskTemplateExample.CheckStatics)
+    assertRoundTrip(UpsertTaskRequest.serializer(), UpsertTaskRequestExample.CreateCheckStatics)
+    assertRoundTrip(UpsertTaskRequest.serializer(), UpsertTaskRequestExample.EditCheckStatics)
     assertRoundTrip(AssignTaskRequest.serializer(), AssignTaskRequestExample.ToProjectLead)
     assertRoundTrip(StartTaskRequest.serializer(), StartTaskRequestExample.CheckStatics)
     assertRoundTrip(CompleteTaskRequest.serializer(), CompleteTaskRequestExample.CheckStatics)
@@ -79,17 +87,14 @@ class TaskRestTest {
   }
 
   @Test
-  fun `the title of a new task arrives trimmed`() {
-    val json: String = JsonFormat.Wire.encodeToString(CreateTaskRequest.serializer(), CreateTaskRequestExample.CheckStatics.copy(title = TaskTitle("  Statik prüfen  ")))
+  fun `the title and a blank description of an upsert arrive trimmed`() {
+    val untrimmed: UpsertTaskRequest = UpsertTaskRequestExample.CreateCheckStatics.copy(title = TaskTitle("  Statik prüfen  "), description = "   ")
+    val json: String = JsonFormat.Wire.encodeToString(UpsertTaskRequest.serializer(), untrimmed)
 
-    assertThat(JsonFormat.Wire.decodeFromString(CreateTaskRequest.serializer(), json).title).isEqualTo(TaskTitle("Statik prüfen"))
-  }
+    val decoded: UpsertTaskRequest = JsonFormat.Wire.decodeFromString(UpsertTaskRequest.serializer(), json)
 
-  @Test
-  fun `a blank description of a new task arrives as null`() {
-    val json: String = JsonFormat.Wire.encodeToString(CreateTaskRequest.serializer(), CreateTaskRequestExample.CheckStatics.copy(description = "   "))
-
-    assertThat(JsonFormat.Wire.decodeFromString(CreateTaskRequest.serializer(), json).description).isNull()
+    assertThat(decoded.title).isEqualTo(TaskTitle("Statik prüfen"))
+    assertThat(decoded.description).isNull()
   }
 
   @Test
@@ -117,6 +122,17 @@ class TaskRestTest {
     assertThat(view.started).isEqualTo(TaskActionView(started.at, TaskUserViewExample.Planner))
     assertThat(view.completed).isEqualTo(TaskActionView(completedAgain.at, TaskUserViewExample.Planner))
     assertThat(view.reopened).isEqualTo(TaskActionView(reopened.at, TaskUserViewExample.ProjectLead))
+    assertThat(view.edited).isNull()
+    assertRoundTrip(TaskView.serializer(), view)
+  }
+
+  @Test
+  fun `the view of an edited task names time and user of the edit`() {
+    val edited: TaskAction = TaskAction(Instant.parse("2026-12-09T10:00:00Z"), TaskExample.ProjectLead)
+
+    val view: TaskView = TaskExample.CheckStatics.edit(TaskTitle("Statik des Dachs prüfen"), null, null, edited).toView(TaskUserViewExample::displayNameOf)
+
+    assertThat(view.edited).isEqualTo(TaskActionView(edited.at, TaskUserViewExample.ProjectLead))
     assertRoundTrip(TaskView.serializer(), view)
   }
 

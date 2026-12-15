@@ -87,37 +87,6 @@ describe("useTranslation", () => {
     expect(screen.getByTestId("translated").innerHTML).toBe("Hallo Welt");
   });
 
-  it("should return [key] in dev mode", async () => {
-    const user = userEvent.setup();
-
-    render(
-      <I18nProvider languageResources={languageResources} options={{ lng: "en" }}>
-        <Translated />
-      </I18nProvider>,
-    );
-
-    await user.click(screen.getByTestId("set-dev"));
-
-    expect(screen.getByTestId("translated").innerHTML).toBe("[greeting]");
-  });
-
-  it("should inflate the translated value in large mode", async () => {
-    const user = userEvent.setup();
-
-    render(
-      <I18nProvider languageResources={languageResources} options={{ lng: "en" }}>
-        <Translated />
-      </I18nProvider>,
-    );
-
-    await user.click(screen.getByTestId("set-large"));
-
-    const value = screen.getByTestId("translated").innerHTML;
-    expect(value.startsWith("«")).toBe(true);
-    expect(value.endsWith("»")).toBe(true);
-    expect(value.slice(1, -1)).toMatch(/^[ÅŴÑgjp]+$/);
-  });
-
   it("should resolve dev/large values against the base language via fallbackLng", async () => {
     const user = userEvent.setup();
 

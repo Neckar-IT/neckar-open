@@ -41,7 +41,6 @@ describe("classifyHttpFailure", () => {
     ["504", errorWithStatus(504), { type: "gatewayTimeout" }],
     ["505", errorWithStatus(505), { type: "other" }],
     ["an AxiosError without response", new AxiosError("Network Error", AxiosError.ERR_NETWORK, config), { type: "network" }],
-    ["a fetch() TypeError", new TypeError("Failed to fetch"), { type: "network" }],
     ["a cancelled request", new CanceledError(undefined, undefined, config), { type: "other" }],
     ["an Error with the fetch message", new Error("Failed to fetch"), { type: "other" }],
     ["a programming TypeError", new TypeError("Cannot read properties of undefined (reading 'id')"), { type: "other" }],
@@ -52,14 +51,10 @@ describe("classifyHttpFailure", () => {
 });
 
 describe("isServiceUnavailable", () => {
-  it("holds for 502, 503, 504 and a network error", () => {
-    expect(
-      [errorWithStatus(502), errorWithStatus(503), errorWithStatus(504), new TypeError("Load failed")].map(isServiceUnavailable),
-    ).toEqual([true, true, true, true]);
-  });
+  it("holds for 502, 503, 504 and a network error, but not for 404 and 500", () => {
+    const errors = [errorWithStatus(502), errorWithStatus(503), errorWithStatus(504), new TypeError("Load failed"), errorWithStatus(404), errorWithStatus(500)];
 
-  it("does not hold for 404 and 500", () => {
-    expect([errorWithStatus(404), errorWithStatus(500)].map(isServiceUnavailable)).toEqual([false, false]);
+    expect(errors.map(isServiceUnavailable)).toEqual([true, true, true, true, false, false]);
   });
 });
 

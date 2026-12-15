@@ -32,14 +32,13 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isGreaterThan
 import assertk.assertions.isNotNull
 import assertk.assertions.isNotSameInstanceAs
+import it.neckar.open.resources.getResourceSafe
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import java.security.KeyStore
 import javax.net.ssl.SSLContext
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
-import kotlin.io.path.readText
 
 /**
  * Tests for [CustomCaTrustConfiguration]
@@ -48,11 +47,10 @@ import kotlin.io.path.readText
 class CustomCaTrustConfigurationTest {
 
   @Test
-  fun `addToJvmDefaultTrustStore from path sets JVM default`(@TempDir tempDir: Path) {
-    val certPath: Path = createTestCertificate(tempDir)
+  fun `addToJvmDefaultTrustStore from path sets JVM default`() {
     val originalDefault: SSLContext = SSLContext.getDefault()
 
-    CustomCaTrustConfiguration.addToJvmDefaultTrustStore(certPath)
+    CustomCaTrustConfiguration.addToJvmDefaultTrustStore(resourcePath("/test.crt"))
 
     val newDefault: SSLContext = SSLContext.getDefault()
     assertThat(newDefault).isNotSameInstanceAs(originalDefault)
@@ -60,10 +58,8 @@ class CustomCaTrustConfigurationTest {
   }
 
   @Test
-  fun `addToJvmDefaultTrustStore from Base64 sets JVM default`(@TempDir tempDir: Path) {
-    val certPath: Path = createTestCertificate(tempDir)
-    val pemContent: String = certPath.readText()
-    val base64EncodedPem: String = Base64.encode(pemContent.toByteArray())
+  fun `addToJvmDefaultTrustStore from Base64 sets JVM default`() {
+    val base64EncodedPem: String = Base64.encode(javaClass.getResourceSafe("/test.crt").readBytes())
 
     CustomCaTrustConfiguration.addToJvmDefaultTrustStore(Base64CertificatePem(base64EncodedPem))
 
@@ -72,9 +68,8 @@ class CustomCaTrustConfigurationTest {
   }
 
   @Test
-  fun `addToJvmDefaultTrustStore from X509Certificate sets JVM default`(@TempDir tempDir: Path) {
-    val certPath: Path = createTestCertificate(tempDir)
-    val certificate = X509Support.readCertificate(certPath)
+  fun `addToJvmDefaultTrustStore from X509Certificate sets JVM default`() {
+    val certificate = X509Support.readCertificate(resourcePath("/test.crt"))
     val originalDefault: SSLContext = SSLContext.getDefault()
 
     CustomCaTrustConfiguration.addToJvmDefaultTrustStore(certificate)
@@ -85,20 +80,13 @@ class CustomCaTrustConfigurationTest {
   }
 
   @Test
-  fun `createSslContextWithCustomCa includes system CAs and custom CA`(@TempDir tempDir: Path) {
-    val certPath: Path = createTestCertificate(tempDir)
-    val certificate = X509Support.readCertificate(certPath)
-
-    val systemCaCount: Int = CustomCaTrustConfiguration.loadSystemTrustStore().size()
+  fun `createSslContextWithCustomCa creates a TLS context`() {
+    val certificate = X509Support.readCertificate(resourcePath("/test.crt"))
 
     val sslContext: SSLContext = CustomCaTrustConfiguration.createSslContextWithCustomCa(certificate)
 
     assertThat(sslContext.protocol).isEqualTo("TLS")
     assertThat(sslContext.socketFactory).isNotNull()
-
-    // createTrustStoreWithCustomCa should contain system CAs + 1 custom CA
-    val combinedStore: KeyStore = CustomCaTrustConfiguration.createTrustStoreWithCustomCa(certificate)
-    assertThat(combinedStore.size()).isEqualTo(systemCaCount + 1)
   }
 
   @Test
@@ -109,9 +97,8 @@ class CustomCaTrustConfigurationTest {
   }
 
   @Test
-  fun `createTrustStoreWithCustomCa adds custom CA to system CAs`(@TempDir tempDir: Path) {
-    val certPath: Path = createTestCertificate(tempDir)
-    val certificate = X509Support.readCertificate(certPath)
+  fun `createTrustStoreWithCustomCa adds custom CA to system CAs`() {
+    val certificate = X509Support.readCertificate(resourcePath("/test.crt"))
 
     val systemCaCount: Int = CustomCaTrustConfiguration.loadSystemTrustStore().size()
     val trustStore: KeyStore = CustomCaTrustConfiguration.createTrustStoreWithCustomCa(certificate)
@@ -121,61 +108,17 @@ class CustomCaTrustConfigurationTest {
   }
 
   @Test
-  fun `sequential addToJvmDefaultTrustStore calls do not accumulate previous custom CAs`(@TempDir tempDir: Path) {
+  fun `sequential addToJvmDefaultTrustStore calls do not accumulate previous custom CAs`() {
     val systemCaCount: Int = CustomCaTrustConfiguration.loadSystemTrustStore().size()
 
-    val cert1Path: Path = createTestCertificate(tempDir, "cert1")
-    val cert2Path: Path = createTestCertificate(tempDir, "cert2")
+    CustomCaTrustConfiguration.addToJvmDefaultTrustStore(resourcePath("/test.crt"))
 
-    CustomCaTrustConfiguration.addToJvmDefaultTrustStore(cert1Path)
+    // After second call, the trust store should contain system CAs + the second certificate only, not system CAs + both certificates
+    CustomCaTrustConfiguration.addToJvmDefaultTrustStore(resourcePath("/test_expired.crt"))
 
-    // After second call, the trust store should contain system CAs + cert2 only, not system CAs + cert1 + cert2
-    CustomCaTrustConfiguration.addToJvmDefaultTrustStore(cert2Path)
-
-    val trustStoreAfterSecondCall: KeyStore = CustomCaTrustConfiguration.createTrustStoreWithCustomCa(X509Support.readCertificate(cert2Path))
+    val trustStoreAfterSecondCall: KeyStore = CustomCaTrustConfiguration.createTrustStoreWithCustomCa(X509Support.readCertificate(resourcePath("/test_expired.crt")))
     assertThat(trustStoreAfterSecondCall.size()).isEqualTo(systemCaCount + 1)
   }
 
-  /**
-   * Creates a self-signed test certificate using keytool. Returns the path to the PEM file.
-   *
-   * [name] is used to distinguish multiple certificates in the same test.
-   */
-  private fun createTestCertificate(tempDir: Path, name: String = "testca"): Path {
-    val keystorePath: Path = tempDir.resolve("$name-keystore.p12")
-    val certPath: Path = tempDir.resolve("$name.pem")
-
-    val generateProcess: Process = ProcessBuilder(
-      "keytool",
-      "-genkeypair",
-      "-keyalg", "RSA",
-      "-keysize", "2048",
-      "-validity", "1",
-      "-dname", "CN=$name, O=Test, L=Test, ST=Test, C=DE",
-      "-keystore", keystorePath.toString(),
-      "-storetype", "PKCS12",
-      "-storepass", "testpass",
-      "-keypass", "testpass",
-      "-alias", name,
-    ).start()
-
-    val generateExitCode: Int = generateProcess.waitFor()
-    require(generateExitCode == 0) { "Failed to generate test certificate" }
-
-    val exportProcess: Process = ProcessBuilder(
-      "keytool",
-      "-exportcert",
-      "-alias", name,
-      "-keystore", keystorePath.toString(),
-      "-storetype", "PKCS12",
-      "-storepass", "testpass",
-      "-rfc",
-      "-file", certPath.toString(),
-    ).start()
-
-    val exportExitCode: Int = exportProcess.waitFor()
-    require(exportExitCode == 0) { "Failed to export test certificate" }
-
-    return certPath
-  }
+  private fun resourcePath(name: String): Path = Path.of(javaClass.getResourceSafe(name).toURI())
 }

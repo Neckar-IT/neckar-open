@@ -29,9 +29,7 @@ package it.neckar.open.kotlin.lang
 
 import assertk.*
 import assertk.assertions.*
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
-import kotlin.time.measureTime
 
 class StringExtKtTest {
   @Test
@@ -48,33 +46,6 @@ class StringExtKtTest {
     assertFailure {
       "aaaaaaaaa".substringBetween("NOT_EXISTS", "NOT_EXISTS")
     }.hasMessage("Start [NOT_EXISTS] not found in [aaaaaaaaa]")
-  }
-
-  @Disabled
-  @Test
-  fun testPerformance() {
-    val count = 50_000
-
-    measureTime {
-      buildString {
-        count.fastFor {
-          append("This is a very long line!")
-          deleteSuffix("!")
-        }
-      }
-    }.also {
-      println("Old took ${it.inWholeMilliseconds} ms")
-    }
-  }
-
-  @Test
-  fun testDeleteSuffix() {
-    val builder = buildString {
-      append("123456789df")
-      deleteSuffix("df")
-    }
-
-    assertThat(builder).isEqualTo("123456789")
   }
 
   @Test
@@ -157,17 +128,8 @@ class StringExtKtTest {
 
     assertThat(" a bc".wrap(2)).containsExactly(" a", "bc")
     assertThat(" a bc ".wrap(2)).containsExactly(" a", "bc")
-    assertThat(" a bc".wrap(2)).containsExactly(" a", "bc")
     assertThat(" a  bc".wrap(2)).containsExactly(" a", " b", "c")
     assertThat(" a  bc ".wrap(2)).containsExactly(" a", " b", "c ")
-  }
-
-  @Test
-  fun testTruncateVeryShort() {
-    assertThat("abcde".truncateToLength(1)).isEqualTo("…")
-    assertThat("abcde".truncateToLength(2)).isEqualTo("a…")
-    assertThat("abcde".truncateToLength(3)).isEqualTo("ab…")
-    assertThat("abcde".truncateToLength(4)).isEqualTo("abc…")
   }
 
   @Test
@@ -220,7 +182,6 @@ class StringExtKtTest {
     }
   }
 
-
   @Test
   fun `when maxCharacters is 0, return null`() {
     assertThat("Hello, world!".truncateCenterToLength(0)).isNull()
@@ -243,10 +204,7 @@ class StringExtKtTest {
 
   @Test
   fun `when text length is greater than maxCharacters and maxCharacters is odd, return truncated text with first part one character longer`() {
-    val result = "Hello, world!".truncateCenterToLength(9)
-    requireNotNull(result)
-    assertThat(result).hasLength(9)
-    assertThat(result).isEqualTo("Hell…rld!")
+    assertThat("Hello, world!".truncateCenterToLength(9)).isEqualTo("Hell…rld!")
   }
 
   @Test

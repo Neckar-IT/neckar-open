@@ -105,10 +105,6 @@ class ArticleConditionsTimelineTest {
     assertThat(ArticleConditionsTimeline.empty<FullArticleConditions>().newestConditionsOrNull()).isNull()
   }
 
-  @Test
-  fun `keeps the entries sorted newest first`() {
-    assertThat(timeline.entries.map { it.value }).containsExactly(newerConditions, olderConditions)
-  }
 
   @Test
   fun `carries all values forward as one entry`() {
@@ -127,11 +123,6 @@ class ArticleConditionsTimelineTest {
     assertThat(current.accessory).isEqualTo(newerConditions.accessory)
   }
 
-  @Test
-  fun `leaves the optional parts of an article that has none absent`() {
-    assertThat(olderConditions.accessory).isNull()
-    assertThat(olderConditions.installationTime).isNull()
-  }
 
   @Test
   fun `fails fast on a negative part purchase price`() {

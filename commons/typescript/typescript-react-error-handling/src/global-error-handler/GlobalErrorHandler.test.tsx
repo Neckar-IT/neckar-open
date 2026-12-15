@@ -7,15 +7,18 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ErrorHandler } from "./GlobalErrorFallback";
 import { GlobalErrorHandler } from "./GlobalErrorHandler";
+import type { VersionInfoData } from "./VersionInfoContext";
+
+const versionInfo: VersionInfoData = {
+  imageDigest: "sha256:ae4608c7c59006b1cd2f4a9e83b5d07f1a6c2e94ae4608c7c59006b1cd2f4a9e",
+  imageDigestShort: "ae4608c7c590",
+};
 
 describe("GlobalErrorHandler", () => {
   it("should render the children if there is no error in the application", () => {
     render(
       <GlobalErrorHandler
-        versionInfo={{
-          imageDigest: "sha256:ae4608c7c59006b1cd2f4a9e83b5d07f1a6c2e94ae4608c7c59006b1cd2f4a9e",
-          imageDigestShort: "ae4608c7c590",
-        }}
+        versionInfo={versionInfo}
       >
         <div>children</div>
       </GlobalErrorHandler>,
@@ -31,10 +34,7 @@ describe("GlobalErrorHandler", () => {
     };
     render(
       <GlobalErrorHandler
-        versionInfo={{
-          imageDigest: "sha256:ae4608c7c59006b1cd2f4a9e83b5d07f1a6c2e94ae4608c7c59006b1cd2f4a9e",
-          imageDigestShort: "ae4608c7c590",
-        }}
+        versionInfo={versionInfo}
       >
         <Children />
       </GlobalErrorHandler>,
@@ -47,10 +47,7 @@ describe("GlobalErrorHandler", () => {
     const user = userEvent.setup();
     render(
       <GlobalErrorHandler
-        versionInfo={{
-          imageDigest: "sha256:ae4608c7c59006b1cd2f4a9e83b5d07f1a6c2e94ae4608c7c59006b1cd2f4a9e",
-          imageDigestShort: "ae4608c7c590",
-        }}
+        versionInfo={versionInfo}
       >
         <button
           onClick={() => {
@@ -72,10 +69,7 @@ describe("GlobalErrorHandler", () => {
       error instanceof Error && error.message === "error from onclick" ? <div>custom error page</div> : null;
     render(
       <GlobalErrorHandler
-        versionInfo={{
-          imageDigest: "sha256:ae4608c7c59006b1cd2f4a9e83b5d07f1a6c2e94ae4608c7c59006b1cd2f4a9e",
-          imageDigestShort: "ae4608c7c590",
-        }}
+        versionInfo={versionInfo}
         errorHandlers={[customErrorHandler]}
       >
         <button

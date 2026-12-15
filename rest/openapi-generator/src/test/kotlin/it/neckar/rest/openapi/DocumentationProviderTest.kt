@@ -35,6 +35,7 @@ import it.neckar.ksp.spec.harvest.model.HarvestedPropertySpec
 import it.neckar.ksp.spec.harvest.model.SpecHarvestResult
 import org.junit.jupiter.api.Test
 import it.neckar.rest.openapi.documentation.DocumentationProvider
+import it.neckar.rest.openapi.documentation.ValueClassMetadata
 
 class DocumentationProviderTest {
   @Test
@@ -98,11 +99,8 @@ class DocumentationProviderTest {
       listOf(SpecHarvestResult.create(listOf(classSpec)))
     )
 
-    val metadata = documentationProvider.getValueClassMetadata(ValueClassWithUnit::class)
-    assertThat(metadata).isNotNull()
-    assertThat(metadata!!.unitSymbol).isEqualTo("Wp")
-    assertThat(metadata.unitName).isEqualTo("watt-peak")
-    assertThat(metadata.germanTerm).isEqualTo("PV-Modulleistung")
+    assertThat(documentationProvider.getValueClassMetadata(ValueClassWithUnit::class))
+      .isEqualTo(ValueClassMetadata(unitSymbol = "Wp", unitName = "watt-peak", germanTerm = "PV-Modulleistung"))
   }
 
   @Test

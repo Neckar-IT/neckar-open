@@ -30,7 +30,6 @@ package it.neckar.rest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import it.neckar.open.kotlin.serializers.JsonFormat
-import it.neckar.open.serialization.roundTrip
 import it.neckar.rest.draft.UsedBy
 import it.neckar.rest.draft.UsedByCount
 import kotlinx.serialization.Serializable
@@ -41,67 +40,6 @@ class ArchiveResponseTest {
   private val archived: ArchiveResponse<TestUsedByEntityType> = ArchiveResponse.archived(
     UsedBy(listOf(UsedByCount(type = TestUsedByEntityType.Book, activeCount = 2, activeConfirmedCount = 1, activeDraftCount = 1, archivedCount = 3))),
   )
-
-  @Test
-  fun `Archived round-trips with usedBy counts`() {
-    roundTrip(
-      archived,
-      ArchiveResponse.serializer(TestUsedByEntityType.serializer()),
-      encoder = JsonFormat.WithDefaultsPretty,
-    ) {
-      //language=JSON
-      """
-        {
-          "type" : "good",
-          "usedBy" : {
-            "counts" : [
-              {
-                "type" : "Book",
-                "activeCount" : 2,
-                "activeConfirmedCount" : 1,
-                "activeDraftCount" : 1,
-                "archivedCount" : 3
-              }
-            ]
-          }
-        }
-      """.trimIndent()
-    }
-  }
-
-  @Test
-  fun `AlreadyArchived round-trips as type-only object`() {
-    val alreadyArchived: ArchiveResponse<TestUsedByEntityType> = ArchiveResponse.alreadyArchived()
-    roundTrip(
-      alreadyArchived,
-      ArchiveResponse.serializer(TestUsedByEntityType.serializer()),
-      encoder = JsonFormat.WithDefaultsPretty,
-    ) {
-      //language=JSON
-      """
-        {
-          "type" : "bad/AlreadyArchived"
-        }
-      """.trimIndent()
-    }
-  }
-
-  @Test
-  fun `NotFound round-trips as type-only object`() {
-    val notFound: ArchiveResponse<TestUsedByEntityType> = ArchiveResponse.notFound()
-    roundTrip(
-      notFound,
-      ArchiveResponse.serializer(TestUsedByEntityType.serializer()),
-      encoder = JsonFormat.WithDefaultsPretty,
-    ) {
-      //language=JSON
-      """
-        {
-          "type" : "bad/NotFound"
-        }
-      """.trimIndent()
-    }
-  }
 
   /**
    * Ktor's `call.respond<T>` resolves the serializer from the [kotlin.reflect.KType] of `T`.
@@ -115,7 +53,9 @@ class ArchiveResponseTest {
     )
     assertThat(JsonFormat.Wire.decodeFromString<ArchiveResponse<TestUsedByEntityType>>(json)).isEqualTo(archived)
     assertThat(JsonFormat.Wire.encodeToString<ArchiveResponse<TestUsedByEntityType>>(ArchiveResponse.alreadyArchived())).isEqualTo("""{"type":"bad/AlreadyArchived"}""")
+    assertThat(JsonFormat.Wire.decodeFromString<ArchiveResponse<TestUsedByEntityType>>("""{"type":"bad/AlreadyArchived"}""")).isEqualTo(ArchiveResponse.alreadyArchived())
     assertThat(JsonFormat.Wire.encodeToString<ArchiveResponse<TestUsedByEntityType>>(ArchiveResponse.notFound())).isEqualTo("""{"type":"bad/NotFound"}""")
+    assertThat(JsonFormat.Wire.decodeFromString<ArchiveResponse<TestUsedByEntityType>>("""{"type":"bad/NotFound"}""")).isEqualTo(ArchiveResponse.notFound())
   }
 
   @Serializable

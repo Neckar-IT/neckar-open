@@ -442,7 +442,8 @@
       "assignedTo": "Assigned to",
       "started": "Started",
       "completed": "Completed",
-      "reopened": "Reopened"
+      "reopened": "Reopened",
+      "edited": "Edited"
     },
     "actions": {
       "edit": "Edit",
@@ -452,10 +453,19 @@
       "assigned": "Task assigned.",
       "started": "Task started.",
       "completed": "Task completed.",
-      "notFound": "The task no longer exists."
+      "notFound": "The task no longer exists.",
+      "saved": "Task saved.",
+      "alreadyCreated": "This task is already created.",
+      "editCompleted": "The task has been completed meanwhile."
     },
     "assignDialog": {
       "title": "Assign task"
+    },
+    "editForm": {
+      "title": "Edit task"
+    },
+    "newForm": {
+      "title": "New task"
     },
     "versionConflict": {
       "title": "Task changed meanwhile",

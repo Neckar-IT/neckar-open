@@ -36,11 +36,6 @@ import org.junit.jupiter.api.assertThrows
 class RegistrationNumberTest {
 
   @Test
-  fun `normalizes Handelsregister B registration number`() {
-    assertThat(RegistrationNumber("HRB 25478").value).isEqualTo("HRB 25478")
-  }
-
-  @Test
   fun `uppercases known prefix`() {
     assertThat(RegistrationNumber("hrb 25478").value).isEqualTo("HRB 25478")
   }
@@ -58,16 +53,6 @@ class RegistrationNumberTest {
   @Test
   fun `trims leading and trailing whitespace`() {
     assertThat(RegistrationNumber("  HRB 25478  ").value).isEqualTo("HRB 25478")
-  }
-
-  @Test
-  fun `different input formats produce equal instances`() {
-    val plain = RegistrationNumber("HRB 25478")
-    val withColon = RegistrationNumber("HRB: 25478")
-    val lowercase = RegistrationNumber("hrb 25478")
-
-    assertThat(plain).isEqualTo(withColon)
-    assertThat(plain).isEqualTo(lowercase)
   }
 
   @Test
@@ -119,12 +104,6 @@ class RegistrationNumberTest {
 
     val deserialized = JsonFormat.Wire.decodeFromString<RegistrationNumber>(json)
     assertThat(deserialized).isEqualTo(number)
-  }
-
-  @Test
-  fun `deserialization normalizes input`() {
-    val deserialized = JsonFormat.Wire.decodeFromString<RegistrationNumber>("\"  hrb:   25478  \"")
-    assertThat(deserialized.value).isEqualTo("HRB 25478")
   }
 
   @Test

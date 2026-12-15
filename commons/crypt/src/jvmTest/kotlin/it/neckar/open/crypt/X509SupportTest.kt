@@ -30,12 +30,9 @@ package it.neckar.open.crypt
 import assertk.assertThat
 import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
-import assertk.assertions.isInstanceOf
-import assertk.assertions.isNotNull
 import it.neckar.open.resources.getResourceSafe
 import org.junit.jupiter.api.Test
 import java.nio.file.Path
-import java.security.cert.X509Certificate
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -53,8 +50,6 @@ class X509SupportTest {
 
     val certificate = X509Support.readCertificate(base64Cert)
 
-    assertThat(certificate).isNotNull()
-    assertThat(certificate).isInstanceOf(X509Certificate::class)
     assertThat(certificate.subjectX500Principal.name).isEqualTo("CN=invoices-cedarsoft,L=Gomaringen,ST=BW,C=DE")
   }
 
@@ -63,8 +58,6 @@ class X509SupportTest {
     val certUrl = javaClass.getResourceSafe("/test.crt")
     val certificate = X509Support.readCertificate(certUrl)
 
-    assertThat(certificate).isNotNull()
-    assertThat(certificate).isInstanceOf(X509Certificate::class)
     assertThat(certificate.subjectX500Principal.name).isEqualTo("CN=invoices-cedarsoft,L=Gomaringen,ST=BW,C=DE")
   }
 
@@ -76,15 +69,6 @@ class X509SupportTest {
     assertThat(certificates).hasSize(2)
     assertThat(certificates[0].subjectX500Principal.name).isEqualTo("CN=invoices-cedarsoft,L=Gomaringen,ST=BW,C=DE")
     assertThat(certificates[1].subjectX500Principal.name).isEqualTo("CN=invoices-cedarsoft,L=Gomaringen,ST=BW,C=DE")
-  }
-
-  @Test
-  fun `readCertificates should work with single certificate PEM`() {
-    val certPath = Path.of(javaClass.getResourceSafe("/test.crt").toURI())
-    val certificates = X509Support.readCertificates(certPath)
-
-    assertThat(certificates).hasSize(1)
-    assertThat(certificates[0].subjectX500Principal.name).isEqualTo("CN=invoices-cedarsoft,L=Gomaringen,ST=BW,C=DE")
   }
 
   @Test

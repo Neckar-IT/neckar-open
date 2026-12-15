@@ -28,229 +28,171 @@
 package it.neckar.rest.openapi
 
 import assertk.assertThat
-import assertk.assertions.containsAll
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNotEmpty
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import it.neckar.open.http.UrlParameterName
-import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.kotlin.serializers.JsonPath
-import it.neckar.open.kotlin.serializers.toStringPretty
 import it.neckar.open.serialization.atPath
+import it.neckar.open.serialization.isOpenApiEqualTo
+import it.neckar.rest.openapi.documentation.DocumentationProvider
+import it.neckar.rest.openapi.dsl.openApiRoute
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Test
-import it.neckar.rest.openapi.documentation.DocumentationProvider
-import it.neckar.rest.openapi.dsl.openApiRoute
-
-/**
- * Tests for InlineEnumSchema and DiscriminatedClassSchemaWrapper to improve branch coverage.
- *
- * Covers the following branches in generateSchemaTypeOrReference() in OpenApiJsonGenerator.kt:
- * - InlineEnumSchema branch
- * - DiscriminatedClassSchemaWrapper branch
- */
 
 // Sealed interfaces for discriminated class tests - must be top-level
 @Serializable
-internal sealed interface Animal {
-  val name: String
-
-  @Serializable
-  @SerialName("cat")
-  data class Cat(
-    override val name: String,
-    val meowVolume: Int,
-  ) : Animal
-
-  @Serializable
-  @SerialName("dog")
-  data class Dog(
-    override val name: String,
-    val barkVolume: Int,
-  ) : Animal
-}
-
-@Serializable
-internal data class AnimalResponse(
-  val animal: Animal,
-)
-
-@Serializable
 internal sealed interface Vehicle {
-  val brand: String
-
   @Serializable
   @SerialName("car")
   data class Car(
-    override val brand: String,
     val doors: Int,
   ) : Vehicle
 
   @Serializable
   @SerialName("bike")
   data class Bike(
-    override val brand: String,
     val gears: Int,
   ) : Vehicle
 }
 
 @Serializable
 internal data class Garage(
-  val name: String,
   val vehicles: List<Vehicle>,
 )
 
 class OpenApiSchemaTypesTest {
-  /**
-   * Test InlineEnumSchema branch in generateSchemaTypeOrReference.
-   */
   @Test
   fun testInlineEnumSchemaGeneration() {
-    @Serializable
-    data class SimpleResponse(
-      val message: String,
-    )
-
     val route = openApiRoute("/api/status", HttpMethod.Get, emptyList()) {
       request {
-        // Use parameterStringWithEnum to create an InlineEnumSchema parameter
         parameterStringWithEnum(UrlParameterName("status"), listOf("active", "inactive", "pending")) {
           description = "Status filter"
         }
       }
-
-      response("Get status") {
-        statusCode = HttpStatusCode.OK
-        body<SimpleResponse> {
-          example("Success", SimpleResponse("OK"))
-        }
-      }
+      noResponseBody()
     }
 
-    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(
-      listOf(route),
-      additionalTypes = emptyList(),
-      metaData = OpenApiMetaData.default
+    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
+
+    val parameter = json.jsonObject.atPath(JsonPath("paths", "/api/status", "get"))["parameters"]!!.jsonArray.single()
+    assertThat(parameter).isOpenApiEqualTo(
+      //language=JSON
+      """
+        {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "description" : "Status filter",
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "active", "inactive", "pending" ],
+            "x-source-kotlin-type" : "kotlin.String"
+          }
+        }
+      """.trimIndent()
     )
-    val jsonString = json.toStringPretty()
-
-    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
-    val paths = jsonObject["paths"]!!.jsonObject
-    val statusPath = paths["/api/status"]!!.jsonObject
-    val getOperation = statusPath["get"]!!.jsonObject
-    val parameters = getOperation["parameters"]!!.jsonArray
-
-    val statusParameter = parameters.map { it.jsonObject }.first { it["name"]!!.jsonPrimitive.content == "status" }
-    val schema = statusParameter["schema"]!!.jsonObject
-
-    // Verify inline enum has type and enum values
-    assertThat(schema["type"]!!.jsonPrimitive.content).isEqualTo("string")
-    assertThat(schema.containsKey("enum")).isEqualTo(true)
-
-    val enumValues = schema["enum"]!!.jsonArray
-    assertThat(enumValues.size).isEqualTo(3)
-    assertThat(enumValues.map { it.jsonPrimitive.content }).containsAll("active", "inactive", "pending")
   }
 
   /**
-   * Test DiscriminatedClassSchemaWrapper branch in generateSchemaTypeOrReference.
+   * A list of a sealed interface in a request body registers the interface and each subclass as a component.
    */
   @Test
-  fun testDiscriminatedClassSchemaGeneration() {
-    val route = openApiRoute("/api/animal", HttpMethod.Get, emptyList()) {
-      response("Get animal") {
-        statusCode = HttpStatusCode.OK
-        body<AnimalResponse> {
-          example("Cat", AnimalResponse(Animal.Cat("Whiskers", 5)))
-          example("Dog", AnimalResponse(Animal.Dog("Rex", 8)))
-        }
-      }
-    }
-
-    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(
-      listOf(route),
-      additionalTypes = emptyList(),
-      metaData = OpenApiMetaData.default
-    )
-    val jsonString = json.toStringPretty()
-
-    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
-    val components = jsonObject.atPath(JsonPath("components", "schemas"))
-
-    // Verify that discriminated schemas are generated for the Animal sealed interface
-    // This proves the DiscriminatedClassSchemaWrapper branch was exercised
-    val animalRelatedSchemas = components.keys.filter { it.contains("Animal") }
-    assertThat(animalRelatedSchemas).isNotEmpty() // At least some Animal-related schemas exist
-
-    // Verify Cat and Dog schemas exist (they are part of the discriminated union)
-    val catSchemaExists = components.keys.any { it.contains("Cat") }
-    val dogSchemaExists = components.keys.any { it.contains("Dog") }
-    assertThat(catSchemaExists).isEqualTo(true)
-    assertThat(dogSchemaExists).isEqualTo(true)
-
-    // A "discriminator" in the output proves the discriminator branch was exercised.
-    assertThat(jsonString.contains("Animal")).isEqualTo(true)
-  }
-
-  /**
-   * Test nested discriminated classes to ensure proper schema reference handling.
-   */
-  @Test
-  fun testNestedDiscriminatedClasses() {
+  fun testSealedInterfaceInList() {
     val route = openApiRoute("/api/garage", HttpMethod.Post, emptyList()) {
       requestBody<Garage> {
-        description = "Create garage with vehicles"
-        example(
-          "Mixed",
-          Garage(
-            "My Garage",
-            listOf(
-              Vehicle.Car("Toyota", 4),
-              Vehicle.Bike("Trek", 21)
-            )
-          )
-        )
+        example("Mixed", Garage(listOf(Vehicle.Car(4), Vehicle.Bike(21))))
       }
-
-      response("Garage created") {
-        statusCode = HttpStatusCode.Created
-        body<Garage> {
-          example("Created", Garage("My Garage", emptyList()))
-        }
-      }
+      noResponseBody()
     }
 
-    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(
-      listOf(route),
-      additionalTypes = emptyList(),
-      metaData = OpenApiMetaData.default
+    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
+
+    assertThat(json.jsonObject.atPath(JsonPath("components", "schemas"))).isOpenApiEqualTo(
+      //language=JSON
+      $$"""
+        {
+          "Garage" : {
+            "type" : "object",
+            "x-source-kotlin-type" : "it.neckar.rest.openapi.Garage",
+            "properties" : {
+              "vehicles" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/Vehicle"
+                }
+              }
+            },
+            "required" : [ "vehicles" ]
+          },
+          "Vehicle" : {
+            "type" : "object",
+            "x-source-kotlin-type" : "it.neckar.rest.openapi.Vehicle",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Vehicle.Bike.WithType"
+            }, {
+              "$ref" : "#/components/schemas/Vehicle.Car.WithType"
+            } ],
+            "discriminator" : {
+              "propertyName" : "type",
+              "mapping" : {
+                "bike" : "#/components/schemas/Vehicle.Bike.WithType",
+                "car" : "#/components/schemas/Vehicle.Car.WithType"
+              }
+            }
+          },
+          "Vehicle.Car.WithType" : {
+            "type" : "object",
+            "x-source-kotlin-type" : "it.neckar.rest.openapi.Vehicle.Car",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Vehicle.Car"
+            } ],
+            "properties" : {
+              "type" : {
+                "type" : "string",
+                "enum" : [ "car" ]
+              }
+            },
+            "required" : [ "type" ]
+          },
+          "Vehicle.Car" : {
+            "type" : "object",
+            "x-source-kotlin-type" : "it.neckar.rest.openapi.Vehicle.Car",
+            "properties" : {
+              "doors" : {
+                "type" : "integer"
+              }
+            },
+            "required" : [ "doors" ]
+          },
+          "Vehicle.Bike.WithType" : {
+            "type" : "object",
+            "x-source-kotlin-type" : "it.neckar.rest.openapi.Vehicle.Bike",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Vehicle.Bike"
+            } ],
+            "properties" : {
+              "type" : {
+                "type" : "string",
+                "enum" : [ "bike" ]
+              }
+            },
+            "required" : [ "type" ]
+          },
+          "Vehicle.Bike" : {
+            "type" : "object",
+            "x-source-kotlin-type" : "it.neckar.rest.openapi.Vehicle.Bike",
+            "properties" : {
+              "gears" : {
+                "type" : "integer"
+              }
+            },
+            "required" : [ "gears" ]
+          }
+        }
+      """.trimIndent()
     )
-    val jsonString = json.toStringPretty()
-
-    // Verify discriminated Vehicle schema is generated
-    assertThat(jsonString.contains("Vehicle")).isEqualTo(true)
-
-    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
-    val components = jsonObject.atPath(JsonPath("components", "schemas"))
-
-    // Verify that discriminated schemas are generated for the Vehicle sealed interface
-    // This proves the DiscriminatedClassSchemaWrapper branch was exercised
-    val vehicleRelatedSchemas = components.keys.filter { it.contains("Vehicle") }
-    assertThat(vehicleRelatedSchemas).isNotEmpty() // At least some Vehicle-related schemas exist
-
-    // Verify Car and Bike schemas exist (they are part of the discriminated union)
-    val carSchemaExists = components.keys.any { it.contains("Car") }
-    val bikeSchemaExists = components.keys.any { it.contains("Bike") }
-    assertThat(carSchemaExists).isEqualTo(true)
-    assertThat(bikeSchemaExists).isEqualTo(true)
-
-    // Verify the Garage schema references the Vehicle discriminated schema
-    val garageSchemaExists = components.keys.any { it.contains("Garage") }
-    assertThat(garageSchemaExists).isEqualTo(true)
   }
 }

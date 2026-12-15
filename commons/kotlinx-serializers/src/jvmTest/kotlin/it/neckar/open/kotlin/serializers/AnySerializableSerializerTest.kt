@@ -27,26 +27,14 @@
  */
 package it.neckar.open.kotlin.serializers
 
-import assertk.*
-import assertk.assertions.*
 import it.neckar.open.serialization.roundTrip
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
-import kotlin.reflect.jvm.jvmName
 
 /**
  *
  */
 class AnySerializableSerializerTest {
-  @Test
-  fun testClassName() {
-    assertThat(Foo::class.simpleName).isEqualTo("Foo")
-    assertThat(Foo::class.qualifiedName).isEqualTo("it.neckar.open.kotlin.serializers.AnySerializableSerializerTest.Foo")
-    assertThat(Foo::class.jvmName).isEqualTo("it.neckar.open.kotlin.serializers.AnySerializableSerializerTest\$Foo")
-    assertThat(Foo::class.java.name).isEqualTo("it.neckar.open.kotlin.serializers.AnySerializableSerializerTest\$Foo")
-    Class.forName(Foo::class.jvmName)
-  }
-
   @Test
   fun testIt() {
     roundTrip(Foo(17, "daValueForData"), AnySerializableSerializer, encoder = JsonFormat.WithDefaultsPretty) {

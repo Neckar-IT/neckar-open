@@ -150,11 +150,6 @@ class HealthProjectionTest {
   }
 
   @Test
-  fun `health response reports no background jobs when none are registered`() {
-    assertThat(HealthProjection.healthResponse(ServiceState.Ready, listOf(mongoUp), uncaughtExceptions = null).backgroundJobs).isEmpty()
-  }
-
-  @Test
   fun `health response reports last error and count from down dependencies`() {
     val response = HealthProjection.healthResponse(ServiceState.Ready, listOf(mongoDown, s3OptionalDown), uncaughtExceptions = null)
     assertThat(response.errorCount).isEqualTo(2)

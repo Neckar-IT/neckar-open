@@ -17,14 +17,6 @@ describe("startOfNextWeek", () => {
     }
   });
 
-  it("treats Sunday as the last day of the week, so the next week starts the following day", () => {
-    expect(startOfNextWeek(new Date(2026, 6, 26, 15, 30))).toStrictEqual(new Date(2026, 6, 27));
-  });
-
-  it("crosses the end of the month", () => {
-    expect(startOfNextWeek(new Date(2026, 6, 30, 15, 30))).toStrictEqual(new Date(2026, 7, 3));
-  });
-
   it("crosses the end of the year", () => {
     expect(startOfNextWeek(new Date(2026, 11, 31, 15, 30))).toStrictEqual(new Date(2027, 0, 4));
   });

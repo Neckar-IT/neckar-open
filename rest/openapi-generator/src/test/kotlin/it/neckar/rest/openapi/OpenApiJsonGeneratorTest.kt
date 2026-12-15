@@ -39,8 +39,6 @@ import it.neckar.open.kotlin.lang.isNothing
 import it.neckar.open.kotlin.lang.isObject
 import it.neckar.open.kotlin.lang.isSealed
 import it.neckar.open.kotlin.lang.isValueClass
-import it.neckar.open.kotlin.lang.requireNotNull
-import it.neckar.open.kotlin.reflect.fqNameToClassForName
 import it.neckar.open.kotlin.serializers.toStringPretty
 import it.neckar.open.serialization.isJsonEqualTo
 import it.neckar.open.serialization.isOpenApiEqualTo
@@ -122,14 +120,6 @@ class OpenApiJsonGeneratorTest {
 
     //Contains Coordinates + Size
     assertThat(calledFor).hasSize(2)
-  }
-
-  @Test
-  fun testClassForName() {
-    assertThat(MyFooObject::class.qualifiedName).isEqualTo("it.neckar.rest.openapi.OpenApiJsonGeneratorTest.MyFooObject")
-
-    Class.forName("it.neckar.rest.openapi.OpenApiJsonGeneratorTest\$MyFooObject")
-    Class.forName(fqNameToClassForName(MyFooObject::class.qualifiedName.requireNotNull()))
   }
 
   @Test

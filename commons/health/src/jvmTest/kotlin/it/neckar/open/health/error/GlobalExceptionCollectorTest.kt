@@ -51,7 +51,7 @@ class GlobalExceptionCollectorTest {
   }
 
   @Test
-  fun testCoroutines() = runTest {
+  fun `an exception thrown in a coroutine is recorded`() = runTest {
     assertThat(GlobalExceptionCollector.uncaughtExceptions).isNull()
 
     val job = CoroutineScope(testScheduler + GlobalExceptionCollector.coroutineContext).launch {
@@ -60,12 +60,6 @@ class GlobalExceptionCollectorTest {
 
     job.join()
 
-    assertThat(job.isActive).isFalse()
-    assertThat(job.isCompleted).isTrue()
-    assertThat(job.isCancelled).isTrue()
-
-    assertThat(job.children).isEmpty()
-
     val recorded = GlobalExceptionCollector.uncaughtExceptions
     assertThat(recorded?.count).isEqualTo(1)
     assertThat(recorded?.latest).isNotNull().isInstanceOf(RuntimeException::class)
@@ -73,7 +67,7 @@ class GlobalExceptionCollectorTest {
   }
 
   @Test
-  fun testDefaultException() {
+  fun `an exception thrown in a thread is recorded`() {
     GlobalExceptionCollector.registerGlobalExceptionHandler().use {
       assertThat(GlobalExceptionCollector.uncaughtExceptions).isNull()
 

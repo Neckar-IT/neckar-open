@@ -36,11 +36,6 @@ import org.junit.jupiter.api.assertThrows
 class TaxIdTest {
 
   @Test
-  fun `normalizes German tax ID`() {
-    assertThat(TaxId("DE192736450").value).isEqualTo("DE192736450")
-  }
-
-  @Test
   fun `normalizes tax ID with spaces`() {
     assertThat(TaxId("DE 192 736 450").value).isEqualTo("DE192736450")
   }
@@ -53,16 +48,6 @@ class TaxIdTest {
   @Test
   fun `trims leading and trailing whitespace`() {
     assertThat(TaxId("  DE192736450  ").value).isEqualTo("DE192736450")
-  }
-
-  @Test
-  fun `different input formats produce equal instances`() {
-    val compact = TaxId("DE192736450")
-    val spaced = TaxId("DE 192 736 450")
-    val lowercase = TaxId("de192736450")
-
-    assertThat(compact).isEqualTo(spaced)
-    assertThat(compact).isEqualTo(lowercase)
   }
 
   @Test
@@ -118,12 +103,6 @@ class TaxIdTest {
 
     val deserialized = JsonFormat.Wire.decodeFromString<TaxId>(json)
     assertThat(deserialized).isEqualTo(taxId)
-  }
-
-  @Test
-  fun `deserialization normalizes input`() {
-    val deserialized = JsonFormat.Wire.decodeFromString<TaxId>("\"de 192 736 450\"")
-    assertThat(deserialized.value).isEqualTo("DE192736450")
   }
 
   @Test

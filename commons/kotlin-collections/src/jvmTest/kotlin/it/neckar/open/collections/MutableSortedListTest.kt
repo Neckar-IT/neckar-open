@@ -29,7 +29,6 @@ package it.neckar.open.collections
 
 import assertk.*
 import assertk.assertions.*
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import kotlin.test.assertFailsWith
 
@@ -360,37 +359,6 @@ internal class MutableSortedListTest {
     assertThat(list.set(3, 111)).isEqualTo(51)
 
     assertListsHaveSameElementsInSameOrder(list, listOf(15, 25, 33, 111))
-  }
-
-  @Disabled //sub list is not yet implemented
-  @Test
-  fun subList() {
-    val list = mutableSortedListOf<String>()
-
-    assertFailsWith<IndexOutOfBoundsException> { list.subList(0, 3) }
-
-    list.addAll(listOf("a", "b", "c"))
-    assertThat(list.subList(0, 0)).isEmpty()
-    assertListsHaveSameElementsInSameOrder(list.subList(0, 1), listOf("a"))
-    assertListsHaveSameElementsInSameOrder(list.subList(0, 2), listOf("a", "b"))
-    assertListsHaveSameElementsInSameOrder(list.subList(0, 3), listOf("a", "b", "c"))
-    assertListsHaveSameElementsInSameOrder(list.subList(0, 4), listOf("a", "b", "c"))
-    assertListsHaveSameElementsInSameOrder(list.subList(1, 3), listOf("b", "c"))
-
-    val subList = list.subList(0, 2)
-    assertListsHaveSameElementsInSameOrder(subList, listOf("a", "b"))
-
-    subList.remove("a")
-    assertListsHaveSameElementsInSameOrder(subList, listOf("b"))
-    assertListsHaveSameElementsInSameOrder(list, listOf("b", "c"))
-
-    subList.add("d")
-    assertListsHaveSameElementsInSameOrder(subList, listOf("b", "d"))
-    assertListsHaveSameElementsInSameOrder(list, listOf("b", "c", "d"))
-
-    subList.removeAt(1)
-    assertListsHaveSameElementsInSameOrder(subList, listOf("d"))
-    assertListsHaveSameElementsInSameOrder(list, listOf("c", "d"))
   }
 
   @Test

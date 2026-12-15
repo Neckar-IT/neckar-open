@@ -2,7 +2,9 @@
  * Imports
  */
 
-import { type FocusEvent, type KeyboardEvent, type ReactElement, type ReactNode, useRef, useState } from "react";
+import { cn } from "cn";
+import { PencilIcon } from "lucide-react";
+import { type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, useRef, useState } from "react";
 import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
 import { UnstyledButton } from "../../primitives/unstyled-button";
 import { TextInput } from "../text-input";
@@ -28,13 +30,16 @@ interface InlineTextEditProps {
   /** Shown below the input while it is open, such as the count of sentences. */
   hint?: (text: string | null) => ReactNode;
   rows?: number;
-  /** Shows [display] in the place of the button without starting an edit, such as while the value loads. */
+  /** Shows [display] without starting an edit, such as while the value loads. */
   disabled?: boolean;
 }
 
+/** Elements in the display whose click keeps its own meaning and starts no edit. */
+const InteractiveElements = "a, button, input, label, select, summary, textarea";
+
 /**
- * A value that a click edits in place: Enter or leaving the input saves, Escape discards. Leaving an invalid draft discards it,
- * Enter on an invalid draft names the problem.
+ * A value that a click on it or on its pencil button edits in place: the save key of [singleLine] or leaving the input saves,
+ * Escape discards. Leaving an invalid draft discards it, the save key on an invalid draft names the problem.
  */
 export function InlineTextEdit({
   label,
@@ -73,15 +78,36 @@ export function InlineTextEdit({
     close();
   };
   if (draft === undefined) {
+    // The display may hold links and checkboxes, which a button must not contain: a click on them keeps its own meaning,
+    // and a click that ends a text selection keeps the selection.
+    const startUnlessInteractive = (event: MouseEvent<HTMLDivElement>) => {
+      const selection = window.getSelection();
+      const selecting = selection !== null && !selection.isCollapsed && event.currentTarget.contains(selection.anchorNode);
+      const interactive = event.target instanceof Element ? event.target.closest(InteractiveElements) : null;
+      if (disabled || selecting || (interactive !== null && event.currentTarget.contains(interactive))) {
+        return;
+      }
+      setDraft(text);
+    };
     return (
-      <UnstyledButton
-        aria-label={`${t("inlineTextEdit.edit")} ${label}`}
-        className="enabled:hover:bg-accent -mx-1 block w-[calc(100%+0.5rem)] cursor-text rounded px-1 text-left disabled:cursor-default disabled:opacity-100"
-        disabled={disabled}
-        onClick={() => setDraft(text)}
+      <div
+        className={cn(
+          "group/inline-text-edit -mx-1 flex w-[calc(100%+0.5rem)] items-start gap-1 rounded px-1",
+          !disabled && "hover:bg-accent",
+        )}
       >
-        {display}
-      </UnstyledButton>
+        <div className={cn("min-w-0 flex-1", !disabled && "cursor-text")} onClick={startUnlessInteractive}>
+          {display}
+        </div>
+        <UnstyledButton
+          aria-label={`${t("inlineTextEdit.edit")} ${label}`}
+          className="text-muted-foreground mt-0.5 shrink-0 opacity-0 group-hover/inline-text-edit:opacity-100 focus-visible:opacity-100 disabled:invisible"
+          disabled={disabled}
+          onClick={() => setDraft(text)}
+        >
+          <PencilIcon className="size-3.5" />
+        </UnstyledButton>
+      </div>
     );
   }
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {

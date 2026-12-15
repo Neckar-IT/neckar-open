@@ -82,6 +82,40 @@ export function enumParam<Value extends string>(
   };
 }
 
+/** The URL value of a preselected enum parameter while it filters nothing. */
+const allUrlValue = "all";
+
+/**
+ * One value of an enum parameter that filters by a preselected value while the URL names none. The URL omits the
+ * preselected value and names the state without filter `all`, so a reload keeps it.
+ *
+ * @param values - The generated const object of the enum, e.g. `DecisionStatus`
+ * @param preselected - The value the list opens with
+ */
+export function preselectedEnumParam<Value extends string>(
+  values: Readonly<Record<string, Value>>,
+  preselected: Value,
+): ParamCodec<Value | undefined> {
+  const allowed: readonly Value[] = Object.values(values);
+  if (allowed.some((value) => value === allUrlValue)) {
+    throw new Error(`The enum value "${allUrlValue}" collides with the URL value of the state without filter`);
+  }
+  return {
+    defaultValue: preselected,
+    fromUrl: (urlValue) => (urlValue === allUrlValue ? undefined : (allowed.find((value) => value === urlValue) ?? preselected)),
+    toUrl: (value) => {
+      switch (value) {
+        case undefined:
+          return allUrlValue;
+        case preselected:
+          return null;
+        default:
+          return value;
+      }
+    },
+  };
+}
+
 /** The archive state of an entity: the request always carries it, the URL omits the default `OnlyActive`. */
 export function archiveParam(): ParamCodec<ArchiveFilter | undefined> {
   return enumParam(ArchiveFilter, { defaultValue: ArchiveFilter.OnlyActive });

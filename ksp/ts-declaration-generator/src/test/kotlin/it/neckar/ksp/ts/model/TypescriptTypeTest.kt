@@ -40,12 +40,9 @@ class TypescriptTypeTest {
   fun testToTypescriptString() {
     assertThat(TsType(name = "string", isNullable = false, isArray = false, importedFrom = TsModuleReference.SameFile).toTypescriptString()).isEqualTo("string")
     assertThat(TsType(name = "string", isNullable = true, isArray = false, importedFrom = TsModuleReference.SameFile).toTypescriptString()).isEqualTo("string | null | undefined")
-    assertThat(TsType(name = "string", isNullable = false, isArray = false, importedFrom = TsModuleReference.SameFile).toTypescriptString()).isEqualTo("string")
     assertThat(TsType(name = "string", isNullable = false, isArray = true, importedFrom = TsModuleReference.SameFile).toTypescriptString()).isEqualTo("string[]")
     assertThat(TsType(name = "string", isNullable = true, isArray = true, importedFrom = TsModuleReference.SameFile).toTypescriptString()).isEqualTo("string[] | null | undefined")
-    assertThat(TsType(name = "string", isNullable = true, isArray = false, importedFrom = TsModuleReference.SameFile).toTypescriptString()).isEqualTo("string | null | undefined")
-    assertThat(TsType(name = "string", isNullable = false, isArray = true, importedFrom = TsModuleReference.SameFile).toTypescriptString()).isEqualTo("string[]")
-    assertThat(TsType(name = "string", isNullable = true, isArray = true, importedFrom = TsModuleReference.SameFile).toTypescriptString()).isEqualTo("string[] | null | undefined")
+
     assertThat(
       TsType(
         name = "string", isNullable = false, isArray = false,
@@ -55,54 +52,30 @@ class TypescriptTypeTest {
         importedFrom = TsModuleReference.SameFile
       ).toTypescriptString()
     ).isEqualTo("string<number>")
+
     assertThat(
       TsType(
         name = "string", isNullable = false, isArray = false,
         typeArguments = listOf(TsType.Number(isNullable = false, isArray = false), TsType.Boolean(isNullable = false, isArray = false)),
         importedFrom = TsModuleReference.SameFile
-
       ).toTypescriptString()
     ).isEqualTo("string<number, boolean>")
   }
 
   @Test
-  fun testStringType() {
+  fun `each primitive renders its TypeScript name and passes nullable and array on`() {
     assertThat(TsType.String.toTypescriptString()).isEqualTo("string")
-    assertThat(TsType.String(isNullable = true, isArray = false).toTypescriptString()).isEqualTo("string | null | undefined")
-    assertThat(TsType.String(isNullable = false, isArray = false).toTypescriptString()).isEqualTo("string") //? at var
-    assertThat(TsType.String(isNullable = false, isArray = true).toTypescriptString()).isEqualTo("string[]")
     assertThat(TsType.String(isNullable = true, isArray = true).toTypescriptString()).isEqualTo("string[] | null | undefined")
-  }
 
-  @Test
-  fun testNumberType() {
     assertThat(TsType.Number.toTypescriptString()).isEqualTo("number")
-    assertThat(TsType.Number(isNullable = true, isArray = false).toTypescriptString()).isEqualTo("number | null | undefined")
-    assertThat(TsType.Number(isNullable = false, isArray = false).toTypescriptString()).isEqualTo("number")
-    assertThat(TsType.Number(isNullable = false, isArray = true).toTypescriptString()).isEqualTo("number[]")
     assertThat(TsType.Number(isNullable = true, isArray = true).toTypescriptString()).isEqualTo("number[] | null | undefined")
-  }
 
-  @Test
-  fun testBooleanType() {
     assertThat(TsType.Boolean.toTypescriptString()).isEqualTo("boolean")
-    assertThat(TsType.Boolean(isNullable = true, isArray = false).toTypescriptString()).isEqualTo("boolean | null | undefined")
-    assertThat(TsType.Boolean(isNullable = false, isArray = false).toTypescriptString()).isEqualTo("boolean")
-    assertThat(TsType.Boolean(isNullable = false, isArray = true).toTypescriptString()).isEqualTo("boolean[]")
     assertThat(TsType.Boolean(isNullable = true, isArray = true).toTypescriptString()).isEqualTo("boolean[] | null | undefined")
-  }
 
-  @Test
-  fun testAnyType() {
     assertThat(TsType.Any.toTypescriptString()).isEqualTo("any")
-    assertThat(TsType.Any(isNullable = true, isArray = false).toTypescriptString()).isEqualTo("any | null | undefined")
-    assertThat(TsType.Any(isNullable = false, isArray = false).toTypescriptString()).isEqualTo("any")
-    assertThat(TsType.Any(isNullable = false, isArray = true).toTypescriptString()).isEqualTo("any[]")
     assertThat(TsType.Any(isNullable = true, isArray = true).toTypescriptString()).isEqualTo("any[] | null | undefined")
-  }
 
-  @Test
-  fun testVoidType() {
     assertThat(TsType.Void.toTypescriptString()).isEqualTo("void")
   }
 }

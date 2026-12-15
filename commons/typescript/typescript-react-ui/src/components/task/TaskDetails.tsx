@@ -30,7 +30,7 @@ import { type TaskActionResponse, useRunTaskAction } from "./useRunTaskAction";
 
 interface TaskDetailsProps {
   task: TaskView;
-  /** The route of the form that edits the task. */
+  /** The route of the form "Aufgabe bearbeiten". */
   editLink: string;
   assigneeOptions: TaskUserView[];
   onAssign: (request: AssignTaskRequest) => Promise<TaskActionResponse>;
@@ -39,7 +39,7 @@ interface TaskDetailsProps {
 }
 
 /**
- * A task with title, "Bearbeiten", the next step, status, assignee as "Zuweisen", due date, description, references and log.
+ * A task with title, "Bearbeiten" while it is open, the next step, status, assignee as "Zuweisen", due date, description, references and log.
  * Each callback resolves once the page shows the changed task; a version conflict asks through the app's `<DialogRegistry />`.
  */
 export function TaskDetails({ task, editLink, assigneeOptions, onAssign, onStart, onComplete }: TaskDetailsProps): React.ReactElement {
@@ -95,12 +95,14 @@ export function TaskDetails({ task, editLink, assigneeOptions, onAssign, onStart
             <TaskTitle task={task} />
           </PageSectionHeading>
           <ButtonBar alignment="left" className="flex-wrap">
-            <Button variant="outline" asChild>
-              <Link to={editLink}>
-                <PencilIcon />
-                {t("task.actions.edit")}
-              </Link>
-            </Button>
+            {enabled.edit ? (
+              <Button variant="outline" asChild>
+                <Link to={editLink}>
+                  <PencilIcon />
+                  {t("task.actions.edit")}
+                </Link>
+              </Button>
+            ) : null}
             {nextStep === undefined ? null : (
               // The step that follows replaces this button under the pointer, so the second click of a double click is no new step.
               <span

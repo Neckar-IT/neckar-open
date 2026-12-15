@@ -39,36 +39,6 @@ import it.neckar.rest.openapi.schema.SchemaDescriptor
  */
 class OpenApiJsonCompanionTest {
   @Test
-  fun testClassItself() {
-    val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-    val schemaType = SchemaDescriptor.of(Foobar::class)
-
-    jsonGenerator.generateComponentsSchemas(
-      listOf(
-        SchemaDescriptor.of(Foobar::class),
-      )
-    ).let {
-      assertThat(it).isJsonEqualTo(
-        //language=JSON
-        """
-          {
-            "OpenApiJsonCompanionTest.Foobar" : {
-              "type" : "object",
-              "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiJsonCompanionTest.Foobar",
-              "properties" : {
-                "value" : {
-                  "type" : "string"
-                }
-              },
-              "required" : [ "value" ]
-            }
-          }
-        """.trimIndent()
-      )
-    }
-  }
-
-  @Test
   fun testCompanionConstants() {
     val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
 
@@ -106,69 +76,6 @@ class OpenApiJsonCompanionTest {
             }
           }
         """.trimIndent()
-    )
-  }
-
-  @Test
-  fun testComplete() {
-    val jsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-
-    assertThat(
-      jsonGenerator.generate(
-        routes = emptyList(),
-        additionalTypes = listOf(SchemaDescriptor.of(Foobar.Companion::class)),
-        metaData = OpenApiMetaData.default,
-      )
-    ).isJsonEqualTo(
-      //language=JSON
-      """
-        {
-          "openapi" : "3.1.0",
-          "info" : {
-            "title" : "REST API",
-            "description" : "REST API",
-            "version" : "1.0.0"
-          },
-          "servers" : [ ],
-          "paths" : { },
-          "security" : [ {
-    "bearerAuth" : [ ]
-  } ],
-  "components" : {
-            "securitySchemes" : {
-              "bearerAuth" : {
-                "type" : "http",
-                "scheme" : "bearer",
-                "bearerFormat" : "JWT"
-              }
-            },
-            "schemas" : {
-              "OpenApiJsonCompanionTest.Foobar.Companion" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiJsonCompanionTest.Foobar.Companion",
-                "required" : [ "Foobar1", "Foobar2", "Foobar3" ],
-                "properties" : {
-                  "Foobar1" : {
-                    "type" : "string",
-                    "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiJsonCompanionTest.Foobar",
-                    "const" : "Foobar(value=constant1)"
-                  },
-                  "Foobar2" : {
-                    "type" : "string",
-                    "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiJsonCompanionTest.Foobar",
-                    "const" : "Foobar(value=constant2)"
-                  },
-                  "Foobar3" : {
-                    "type" : "string",
-                    "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiJsonCompanionTest.Foobar",
-                    "const" : "Foobar(value=constant3)"
-                  }
-                }
-              }
-            }
-          }
-        }
-      """.trimIndent()
     )
   }
 

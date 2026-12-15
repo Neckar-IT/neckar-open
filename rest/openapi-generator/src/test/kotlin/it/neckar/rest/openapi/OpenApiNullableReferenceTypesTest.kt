@@ -28,221 +28,97 @@
 package it.neckar.rest.openapi
 
 import assertk.assertThat
-import assertk.assertions.contains
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNotEmpty
-import assertk.assertions.isNotNull
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
-import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.kotlin.serializers.JsonPath
-import it.neckar.open.kotlin.serializers.toStringPretty
 import it.neckar.open.serialization.atPath
-import it.neckar.open.serialization.refs
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import org.junit.jupiter.api.Test
+import it.neckar.open.serialization.isOpenApiEqualTo
 import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.dsl.openApiRoute
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.jsonObject
+import org.junit.jupiter.api.Test
 
 /**
- * Tests for nullable reference types to improve branch coverage.
- *
- * Covers the oneOf branch in putRef() in OpenApiJsonGenerator.kt.
- * This branch is used when schemaConstraints.showNullInType is true.
+ * A nullable class property is a `oneOf` of the class reference and `null`.
  */
 class OpenApiNullableReferenceTypesTest {
   @Serializable
   private data class Address(
     val street: String,
-    val city: String,
   )
 
   @Serializable
   private data class Person(
-    val name: String,
     val address: Address?,
   )
 
   @Serializable
   private data class Company(
-    val name: String,
     val headquarters: Address?,
-    val employees: List<Person>?,
+    val ceo: Person,
   )
 
   @Test
-  fun testNullableReferenceTypeInResponse() {
-    val route = openApiRoute("/api/person", HttpMethod.Get, emptyList()) {
-      response("Get person with nullable address") {
-        statusCode = HttpStatusCode.OK
-        body<Person> {
-          example("WithAddress", Person("John", Address("Main St", "NYC")))
-          example("WithoutAddress", Person("Jane", null))
-        }
-      }
-    }
-
-    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
-    val jsonString = json.toStringPretty()
-
-    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
-    val components = jsonObject.atPath(JsonPath("components", "schemas"))
-
-    // Verify Person schema has nullable address property
-    val personSchema = components.filterKeys { it.contains("Person") }.values.first().jsonObject
-    val properties = personSchema["properties"]!!.jsonObject
-    val addressProperty = properties["address"]!!.jsonObject
-
-    // When a property is nullable (Address?), it should use oneOf with type null
-    assertThat(addressProperty.containsKey("oneOf") || addressProperty.containsKey("\$ref")).isEqualTo(true)
-
-    // If oneOf is present, verify it contains null type
-    if (addressProperty.containsKey("oneOf")) {
-      val oneOf = addressProperty["oneOf"]!!.jsonArray
-      val types = oneOf.map { it.jsonObject }
-      val hasNullType = types.any { it.containsKey("type") && it["type"]!!.jsonPrimitive.content == "null" }
-
-      assertThat(hasNullType).isEqualTo(true)
-      assertThat(oneOf).refs().isNotEmpty()
-    }
-  }
-
-  @Test
-  fun testMultipleNullableReferencesInResponse() {
+  fun testNullableReferences() {
     val route = openApiRoute("/api/company", HttpMethod.Get, emptyList()) {
-      response("Get company with nullable references") {
+      response("Get company") {
         statusCode = HttpStatusCode.OK
         body<Company> {
-          example("Full", Company("Acme Inc", Address("Tech Ave", "SF"), listOf(Person("Alice", null))))
-          example("Minimal", Company("Small Co", null, null))
+          example("Minimal", Company(null, Person(null)))
         }
       }
     }
 
     val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
-    val jsonString = json.toStringPretty()
 
-    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
-    val components = jsonObject.atPath(JsonPath("components", "schemas"))
-
-    // Verify Company schema
-    val companySchema = components.filterKeys { it.contains("Company") }.values.first().jsonObject
-    val properties = companySchema["properties"]!!.jsonObject
-
-    // Headquarters should be nullable (Address?)
-    val headquartersProperty = properties["headquarters"]!!.jsonObject
-
-    // For nullable reference types, expect oneOf with ref and null type
-    if (headquartersProperty.containsKey("oneOf")) {
-      val oneOf = headquartersProperty["oneOf"]!!.jsonArray
-      val types = oneOf.map { it.jsonObject }
-      val hasNullType = types.any { it.containsKey("type") && it["type"]!!.jsonPrimitive.content == "null" }
-
-      assertThat(hasNullType).isEqualTo(true)
-      assertThat(oneOf).refs().isNotEmpty()
-    } else {
-      // If not oneOf, at minimum should have a $ref
-      assertThat(headquartersProperty.containsKey("\$ref")).isEqualTo(true)
-    }
-
-    // Employees is List<Person>? - a nullable collection (may have different structure)
-    val employeesProperty = properties["employees"]!!.jsonObject
-    assertThat(employeesProperty).isNotNull()
-  }
-
-  @Test
-  fun testNullableReferenceInRequestBody() {
-    @Serializable
-    data class CreatePersonRequest(
-      val name: String,
-      val address: Address?,
-    )
-
-    val route = openApiRoute("/api/person", HttpMethod.Post, emptyList()) {
-      requestBody<CreatePersonRequest> {
-        description = "Create person request"
-        example("WithAddress", CreatePersonRequest("John", Address("Main St", "NYC")))
-        example("WithoutAddress", CreatePersonRequest("Jane", null))
-      }
-
-      response("Person created") {
-        statusCode = HttpStatusCode.Created
-        body<Person> {
-          example("Created", Person("John", Address("Main St", "NYC")))
+    assertThat(json.jsonObject.atPath(JsonPath("components", "schemas"))).isOpenApiEqualTo(
+      //language=JSON
+      $$"""
+        {
+          "OpenApiNullableReferenceTypesTest.Company" : {
+            "type" : "object",
+            "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiNullableReferenceTypesTest.Company",
+            "properties" : {
+              "headquarters" : {
+                "oneOf" : [ {
+                  "$ref" : "#/components/schemas/OpenApiNullableReferenceTypesTest.Address"
+                }, {
+                  "type" : "null"
+                } ]
+              },
+              "ceo" : {
+                "$ref" : "#/components/schemas/OpenApiNullableReferenceTypesTest.Person"
+              }
+            },
+            "required" : [ "headquarters", "ceo" ]
+          },
+          "OpenApiNullableReferenceTypesTest.Person" : {
+            "type" : "object",
+            "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiNullableReferenceTypesTest.Person",
+            "properties" : {
+              "address" : {
+                "oneOf" : [ {
+                  "$ref" : "#/components/schemas/OpenApiNullableReferenceTypesTest.Address"
+                }, {
+                  "type" : "null"
+                } ]
+              }
+            },
+            "required" : [ "address" ]
+          },
+          "OpenApiNullableReferenceTypesTest.Address" : {
+            "type" : "object",
+            "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiNullableReferenceTypesTest.Address",
+            "properties" : {
+              "street" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "street" ]
+          }
         }
-      }
-    }
-
-    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
-    val jsonString = json.toStringPretty()
-
-    // Verify request body schema has nullable address
-    assertThat(jsonString).contains("CreatePersonRequest")
-
-    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
-    val components = jsonObject.atPath(JsonPath("components", "schemas"))
-
-    val requestSchema = components.filterKeys { it.contains("CreatePersonRequest") }.values.first().jsonObject
-    val properties = requestSchema["properties"]!!.jsonObject
-    val addressProperty = properties["address"]!!.jsonObject
-
-    // Verify nullable reference structure
-    assertThat(addressProperty.containsKey("oneOf") || addressProperty.containsKey("\$ref")).isEqualTo(true)
-  }
-
-  @Test
-  fun testNestedNullableReferences() {
-    @Serializable
-    data class Department(
-      val name: String,
-      val manager: Person?,
+      """.trimIndent()
     )
-
-    @Serializable
-    data class Organization(
-      val name: String,
-      val mainDepartment: Department?,
-    )
-
-    val route = openApiRoute("/api/org", HttpMethod.Get, emptyList()) {
-      response("Get organization with nested nullable references") {
-        statusCode = HttpStatusCode.OK
-        body<Organization> {
-          example(
-            "Full",
-            Organization(
-              "TechCorp",
-              Department("Engineering", Person("Bob", Address("Tech St", "Austin")))
-            )
-          )
-          example("NoManager", Organization("StartupCo", Department("All", null)))
-          example("NoDepartment", Organization("SoloCo", null))
-        }
-      }
-    }
-
-    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generate(listOf(route), additionalTypes = emptyList(), metaData = OpenApiMetaData.default)
-    val jsonString = json.toStringPretty()
-
-    // Verify nested nullable references are properly handled
-    val jsonObject = JsonFormat.Wire.parseToJsonElement(jsonString).jsonObject
-    val components = jsonObject.atPath(JsonPath("components", "schemas"))
-
-    // Organization has nullable Department reference
-    val orgSchema = components.filterKeys { it.contains("Organization") }.values.first().jsonObject
-    val orgProperties = orgSchema["properties"]!!.jsonObject
-    val mainDeptProperty = orgProperties["mainDepartment"]!!.jsonObject
-
-    assertThat(mainDeptProperty.containsKey("oneOf") || mainDeptProperty.containsKey("\$ref")).isEqualTo(true)
-
-    // Department has nullable Person reference
-    val deptSchema = components.filterKeys { it.contains("Department") }.values.first().jsonObject
-    val deptProperties = deptSchema["properties"]!!.jsonObject
-    val managerProperty = deptProperties["manager"]!!.jsonObject
-
-    assertThat(managerProperty.containsKey("oneOf") || managerProperty.containsKey("\$ref")).isEqualTo(true)
   }
 }

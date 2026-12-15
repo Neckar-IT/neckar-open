@@ -35,7 +35,6 @@ import io.kotest.property.arbitrary.arbitrary
 import io.kotest.property.arbitrary.double
 import io.kotest.property.arbitrary.enum
 import io.kotest.property.arbitrary.filter
-import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.string
 import io.kotest.property.arbitrary.uuid
@@ -80,7 +79,7 @@ class PropertyTestingEvaluationTest {
     val color: Color,
   )
 
-  private val arbName: Arb<Name> = Arb.string(1..200).map { Name(it) }
+  private val arbName: Arb<Name> = Arb.string(0..200).map { Name(it) }
 
   private val arbProductId: Arb<ProductId> = Arb.uuid().map { ProductId(it.toKotlinUuid()) }
 
@@ -126,29 +125,6 @@ class PropertyTestingEvaluationTest {
       val serialized = json.encodeToString(Product.serializer(), original)
       val deserialized = json.decodeFromString(Product.serializer(), serialized)
       assertThat(deserialized).isEqualTo(original)
-    }
-  }
-
-  @Test
-  suspend fun `serialization preserves string content`() {
-    checkAll(Arb.string(0..500)) { input ->
-      val name = Name(input)
-      val serialized = json.encodeToString(Name.serializer(), name)
-      val deserialized = json.decodeFromString(Name.serializer(), serialized)
-      assertThat(deserialized.value).isEqualTo(input)
-    }
-  }
-
-  @Test
-  suspend fun `format-parse round-trip for composite key`() {
-    val arbPrefix = Arb.string(1..20).filter { it.contains('-').not() }
-    val arbId = Arb.int(0..999_999)
-
-    checkAll(arbPrefix, arbId) { prefix, id ->
-      val formatted = "$prefix-$id"
-      val parts = formatted.split('-')
-      assertThat(parts[0]).isEqualTo(prefix)
-      assertThat(parts[1].toInt()).isEqualTo(id)
     }
   }
 }

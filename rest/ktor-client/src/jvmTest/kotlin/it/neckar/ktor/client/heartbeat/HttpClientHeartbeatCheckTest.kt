@@ -52,27 +52,6 @@ import kotlin.time.Duration.Companion.seconds
  */
 class HttpClientHeartbeatCheckTest {
   @Test
-  suspend fun testHeartbeat400() {
-    val heartbeatUrl = Url.absolute("http://localhost:8080/heartbeat")
-
-    val httpClient = createHttpClient(MockEngine { _: HttpRequestData ->
-      respond(
-        content = JsonFormat.Wire.encodeToString(ApplicationError.serializer(), IllegalStateException("Uups").toUnexpectedProblem()),
-        status = HttpStatusCode.BadRequest
-      )
-
-    }, "test-client", requestTimeout = 5.seconds) { }
-
-
-    val responseVerification: ResponseVerification = { response, responseTime ->
-      HeartbeatState.Dead.ErrorResponse(response.status.value, "an error")
-    }
-
-    val heartbeatCheck = HttpClientHeartbeatCheck(heartbeatUrl, httpClient, responseVerification)
-    assertThat(heartbeatCheck.check()).isErrorResponse(statusCode = 400, message = "Uups")
-  }
-
-  @Test
   suspend fun `a service unavailable answer is dead, not an exception`() {
     val heartbeatUrl = Url.absolute("http://localhost:8080/heartbeat")
 

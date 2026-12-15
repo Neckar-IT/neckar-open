@@ -32,7 +32,6 @@ package it.neckar.open.observable
 import assertk.*
 import assertk.assertions.*
 import io.mockk.mockk
-import it.neckar.open.collections.fastForEach
 import it.neckar.open.dispose.Disposable
 import it.neckar.open.test.utils.clearMock
 import it.neckar.open.test.utils.mockWasCalled
@@ -43,18 +42,6 @@ import org.junit.jupiter.api.Test
  *
  */
 class ObservableListTest {
-  @Test
-  fun testApiNonList() {
-    val observableList: ObservableObject<String> = ObservableObject("a")
-    val mappedToLength = observableList.map {
-      it.length
-    }
-
-    assertThat(mappedToLength.value).isEqualTo(1)
-    observableList.value = "123545"
-    assertThat(mappedToLength.value).isEqualTo(6)
-  }
-
   @Test
   fun testApiNonListMapVsSelect() {
     val observableList: ObservableObject<ObservableObject<String>> = ObservableObject(ObservableObject("asdf"))
@@ -132,36 +119,6 @@ class ObservableListTest {
     assertThat(selected.value).containsExactly("a1", "b777", "c333", "d4444")
     assertThat(action).mockWasCalled { action(listOf("a1", "b777", "c333", "d4444")) }
     action.clearMock()
-  }
-
-  @Test
-  fun testRegisterInner() {
-    val sourceList: ObservableList<ObservableObject<String>> = ObservableList(
-      listOf(
-        ObservableObject("a1"),
-        ObservableObject("b22"),
-        ObservableObject("c333")
-      )
-    )
-
-
-    fun extractValues(): List<String> {
-      val values = sourceList.value.map { it.value }
-      return values
-    }
-
-    val selected = ObservableList<String>(extractValues())
-
-    //Always update the results if one value changes
-    sourceList.value.fastForEach {
-      it.consume {
-        selected.value = extractValues()
-      }
-    }
-
-    assertThat(selected.value).containsExactly("a1", "b22", "c333")
-    sourceList.value[1].value = "b222"
-    assertThat(selected.value).containsExactly("a1", "b222", "c333")
   }
 
   @Test

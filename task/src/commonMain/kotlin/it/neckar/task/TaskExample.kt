@@ -54,5 +54,6 @@ object TaskExample {
     started = null,
     completed = null,
     reopened = null,
+    edited = null,
   )
 }

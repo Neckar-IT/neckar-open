@@ -12,8 +12,8 @@ describe("localDevServerHost", () => {
     expect(localDevServerHost()).toBe(viteHost);
   });
 
-  it("returns the loopback address without VITE_HOST", () => {
-    vi.stubEnv("VITE_HOST", undefined);
+  it.each([undefined, ""])("returns the loopback address for VITE_HOST=%s", (viteHost) => {
+    vi.stubEnv("VITE_HOST", viteHost);
 
     expect(localDevServerHost()).toBe("127.0.0.1");
   });
@@ -22,12 +22,6 @@ describe("localDevServerHost", () => {
     vi.stubEnv("VITE_HOST", viteHost);
 
     expect(() => localDevServerHost()).toThrow("listens on every interface");
-  });
-
-  it("returns the loopback address for an empty VITE_HOST", () => {
-    vi.stubEnv("VITE_HOST", "");
-
-    expect(localDevServerHost()).toBe("127.0.0.1");
   });
 });
 

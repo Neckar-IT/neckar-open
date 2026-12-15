@@ -75,6 +75,15 @@ properties:
       Zeitpunkt und Benutzer des letzten Wiederöffnens. Leer bei einer Aufgabe, die nie wieder geöffnet wurde.
       Eine spätere Erledigung behält den Wert.
 
+  - name: edited
+    displayLabel: { de: "Bearbeitet" }
+    type: TaskAction
+    required: false
+    description: >
+      Zeitpunkt und Benutzer der letzten Bearbeitung von Titel, Beschreibung oder Fälligkeit.
+      Leer bei einer Aufgabe, die nie bearbeitet wurde. Erledigung und Wiederöffnen behalten den Wert,
+      ein Speichern ohne Änderung setzt ihn nicht.
+
 rules:
   - id: title-length
     rule: "Der Titel besteht nicht nur aus Leerraum und ist höchstens 200 Zeichen lang."
@@ -84,16 +93,26 @@ rules:
     rule: "Eine Aufgabe wird frühestens zum Zeitpunkt ihrer Erstellung erledigt."
   - id: started-after-creation
     rule: "Eine Aufgabe wird frühestens zum Zeitpunkt ihrer Erstellung begonnen."
+  - id: edited-after-creation
+    rule: "Eine Aufgabe wird frühestens zum Zeitpunkt ihrer Erstellung bearbeitet."
   - id: completed-after-start
     rule: "Eine begonnene Aufgabe wird frühestens zum Zeitpunkt ihres Beginns erledigt."
   - id: reopened-after-completion
     rule: "Eine erledigte Aufgabe wird frühestens zum Zeitpunkt ihrer Erledigung wieder geöffnet."
   - id: completed-after-reopening
     rule: "Eine wieder geöffnete Aufgabe wird frühestens zum Zeitpunkt ihres Wiederöffnens erneut erledigt."
+  - id: completed-after-edit
+    rule: "Eine bearbeitete Aufgabe wird frühestens zum Zeitpunkt ihrer letzten Bearbeitung erledigt."
+  - id: edited-after-edit-and-reopening
+    rule: "Eine Aufgabe wird frühestens zum Zeitpunkt ihrer letzten Bearbeitung und ihres letzten Wiederöffnens bearbeitet."
   - id: started-once
     rule: "Nur eine offene Aufgabe, die noch nicht begonnen ist, wird begonnen."
   - id: completed-once
     rule: "Eine erledigte Aufgabe wird nicht erneut erledigt, und nur eine erledigte Aufgabe wird wieder geöffnet."
+  - id: edited-only-open
+    rule: "Eine erledigte Aufgabe wird nicht bearbeitet."
+  - id: references-fixed
+    rule: "Die Bezüge einer Aufgabe stehen mit ihrer Erstellung fest; eine Bearbeitung ändert sie nicht."
   - id: status
     rule: >
       Der Status folgt aus Erledigung, Beginn und Zuweisung, in dieser Reihenfolge: Eine erledigte Aufgabe ist „Erledigt“,

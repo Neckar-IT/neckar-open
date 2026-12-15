@@ -8,25 +8,27 @@ import { examplePlaceholders, writeExampleHtmlFiles } from "./example-placeholde
 const contexts = { first: { data: { type: "first" } }, second: { data: { type: "second" } } };
 const options = { contexts, defaultContext: "first", placeholder: "injectedContext", outputDirectory: "build/generated/pdf-examples" } as const;
 
-function plugins(): Plugin[] {
-  return examplePlaceholders(options);
+type Options = Parameters<typeof examplePlaceholders>[0];
+
+function plugins(pluginOptions: Options = options): Plugin[] {
+  return examplePlaceholders(pluginOptions);
 }
 
 type TransformIndexHtmlHook = { handler: (html: string, ctx: { originalUrl: string }) => string };
 
-function serve(originalUrl: string): string {
-  const placeholders = plugins()[0] as Plugin;
+function serve(originalUrl: string, pluginOptions?: Options): string {
+  const placeholders = plugins(pluginOptions)[0] as Plugin;
   return (placeholders.transformIndexHtml as TransformIndexHtmlHook).handler("${injectedContext}", { originalUrl });
 }
 
-function barTags(originalUrl: string): HtmlTagDescriptor[] {
-  const bar = plugins()[1] as Plugin;
+function barTags(originalUrl: string, pluginOptions?: Options): HtmlTagDescriptor[] {
+  const bar = plugins(pluginOptions)[1] as Plugin;
   const hook = bar.transformIndexHtml as (html: string, ctx: { originalUrl: string }) => HtmlTagDescriptor[];
   return hook("", { originalUrl });
 }
 
-function barHtml(originalUrl: string): string {
-  return barTags(originalUrl)
+function barHtml(originalUrl: string, pluginOptions?: Options): string {
+  return barTags(originalUrl, pluginOptions)
     .map((tag) => (typeof tag.children === "string" ? tag.children : ""))
     .join("");
 }
@@ -61,16 +63,11 @@ describe("variants", () => {
   const withGroups = { ...options, contexts: groups };
 
   function serveGroups(originalUrl: string): string {
-    const placeholders = examplePlaceholders(withGroups)[0] as Plugin;
-    return (placeholders.transformIndexHtml as TransformIndexHtmlHook).handler("${injectedContext}", { originalUrl });
+    return serve(originalUrl, withGroups);
   }
 
   function groupsBarHtml(originalUrl: string): string {
-    const bar = examplePlaceholders(withGroups)[1] as Plugin;
-    const hook = bar.transformIndexHtml as (html: string, ctx: { originalUrl: string }) => HtmlTagDescriptor[];
-    return hook("", { originalUrl })
-      .map((tag) => (typeof tag.children === "string" ? tag.children : ""))
-      .join("");
+    return barHtml(originalUrl, withGroups);
   }
 
   it("serves the default of a group without the parameters", () => {
@@ -120,10 +117,6 @@ describe("variants", () => {
 
   it("marks default among the variants without the parameter", () => {
     expect(groupsBarHtml("/?example=first")).toContain('<a href="/?example=first" aria-current="page">default</a>');
-  });
-
-  it("drops the variant when another example is selected", () => {
-    expect(groupsBarHtml("/?example=first&variant=wide")).toContain('<a href="/?example=second">second</a>');
   });
 
   it("shows no variants for a context", () => {

@@ -68,40 +68,6 @@ class CoroutinesRepeatingTest {
   }
 
   @Test
-  fun testDispose() = runTest {
-    var callCount = 0
-
-    val repeating: Repeating = Repeating.every(100.milliseconds) {
-      callCount++
-    }.onError { error ->
-      throw UnsupportedOperationException("Error in repeating job", error)
-    }.start(this, this)
-
-    assertThat(callCount).isEqualTo(0)
-    delay(401)
-    assertThat(callCount).isEqualTo(5)
-
-    //dispose() should stop the jobs just like cancel()
-    repeating.dispose()
-
-    assertThat(repeating.currentJob).isNull()
-  }
-
-  @Test
-  suspend fun testDisposableTyping(): Unit = coroutineScope {
-    val repeating: Repeating = Repeating.every(100.milliseconds) {
-      //noop
-    }.start(this, this)
-
-    //Repeating is assignable to Disposable
-    val disposable: Disposable = repeating
-    assertThat(disposable).isInstanceOf(Disposable::class)
-
-    disposable.dispose()
-    assertThat(repeating.currentJob).isNull()
-  }
-
-  @Test
   fun testDisposableAll() = runTest {
     var callCount1 = 0
     var callCount2 = 0

@@ -53,6 +53,7 @@ class Status4xxIsAProtocolErrorTest {
     )
 
     assertThat(findings).hasSize(1)
+    assertThat(findings[0].entity.ktElement.text).isEqualTo("HttpStatusCode.BadRequest")
     assertThat(findings[0].message).contains("HttpStatusCode.BadRequest")
     assertThat(findings[0].message).contains("carries `@Suppress(\"Status4xxIsAProtocolError\")`")
   }
@@ -71,6 +72,8 @@ class Status4xxIsAProtocolErrorTest {
     )
 
     assertThat(findings).hasSize(2)
+    assertThat(findings[0].message).contains("HttpStatusCode.fromValue(400)")
+    assertThat(findings[1].message).contains("HttpStatusCode(499")
   }
 
   @Test
@@ -154,38 +157,6 @@ class Status4xxIsAProtocolErrorTest {
     )
 
     assertThat(findings).hasSize(1)
-  }
-
-  @Test
-  fun `flags fromValue with a client-error code`() {
-    val findings = rule.lint(
-      """
-      import io.ktor.server.routing.get
-
-      suspend fun route(call: Any) {
-        call.respond(HttpStatusCode.fromValue(409))
-      }
-      """.trimIndent(),
-    )
-
-    assertThat(findings).hasSize(1)
-    assertThat(findings[0].message).contains("HttpStatusCode.fromValue(409)")
-  }
-
-  @Test
-  fun `flags the constructor with a client-error code`() {
-    val findings = rule.lint(
-      """
-      import io.ktor.server.routing.get
-
-      suspend fun route(call: Any) {
-        call.respond(HttpStatusCode(428, "Precondition Required"))
-      }
-      """.trimIndent(),
-    )
-
-    assertThat(findings).hasSize(1)
-    assertThat(findings[0].message).contains("HttpStatusCode(428")
   }
 
   @Test
@@ -369,23 +340,6 @@ class Status4xxIsAProtocolErrorTest {
     assertThat(findings).hasSize(2)
   }
 
-
-  @Test
-  fun `flags every status of a file once`() {
-    val findings = rule.lint(
-      """
-      import io.ktor.server.routing.get
-
-      suspend fun route(call: Any) {
-        call.respond(HttpStatusCode.BadRequest)
-        call.respond(HttpStatusCode.Conflict)
-      }
-      """.trimIndent(),
-    )
-
-    assertThat(findings).hasSize(2)
-  }
-
   @Test
   fun `flags a status in a file reaching the Ktor server through a wildcard import`() {
     val findings = rule.lint(
@@ -418,22 +372,6 @@ class Status4xxIsAProtocolErrorTest {
   }
 
   @Test
-  fun `reports the status itself, not the call around it`() {
-    val findings = rule.lint(
-      """
-      import io.ktor.server.routing.get
-
-      suspend fun route(call: Any) {
-        call.respond(HttpStatusCode.Conflict)
-      }
-      """.trimIndent(),
-    )
-
-    assertThat(findings).hasSize(1)
-    assertThat(findings[0].entity.ktElement.text).isEqualTo("HttpStatusCode.Conflict")
-  }
-
-  @Test
   fun `ignores a status a variable carries into the call`() {
     val findings = rule.lint(
       """
@@ -449,46 +387,19 @@ class Status4xxIsAProtocolErrorTest {
     assertThat(findings).isEmpty()
   }
 
-
   @Test
-  fun `ignores a success status`() {
+  fun `ignores a status outside the client-error range`() {
     val findings = rule.lint(
       """
       import io.ktor.server.routing.get
 
       suspend fun route(call: Any) {
         call.respond(HttpStatusCode.OK)
-      }
-      """.trimIndent(),
-    )
-
-    assertThat(findings).isEmpty()
-  }
-
-  @Test
-  fun `ignores a server-error status`() {
-    val findings = rule.lint(
-      """
-      import io.ktor.server.routing.get
-
-      suspend fun route(call: Any) {
         call.respond(HttpStatusCode.InternalServerError)
-      }
-      """.trimIndent(),
-    )
-
-    assertThat(findings).isEmpty()
-  }
-
-  @Test
-  fun `ignores fromValue and the constructor outside the client-error range`() {
-    val findings = rule.lint(
-      """
-      import io.ktor.server.routing.get
-
-      suspend fun route(call: Any) {
         call.respond(HttpStatusCode.fromValue(503))
         call.respond(HttpStatusCode(302, "Found"))
+        call.respond(HttpStatusCode.fromValue(399))
+        call.respond(HttpStatusCode(500, "Internal Server Error"))
       }
       """.trimIndent(),
     )

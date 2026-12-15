@@ -32,7 +32,6 @@ import assertk.assertions.*
 import it.neckar.adjustable.AdjustableValue
 import it.neckar.open.serialization.isJsonEqualTo
 import it.neckar.rest.openapi.schema.SchemaDescriptor.ComponentSchema.ReferenceType
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
 import it.neckar.rest.openapi.documentation.DocumentationProvider
@@ -55,17 +54,7 @@ class OpenApiAdjustableTest {
   }
 
   @Test
-  fun testInner() {
-    assertThat(SchemaDescriptor.of<SealedInterface.OptionA>().asDiscriminatedClassSchema().baseSchema.reference(ReferenceType.Discriminated).valueEscaped()).isEqualTo("OpenApiAdjustableTest.SealedInterface.OptionA")
-    assertThat(SchemaDescriptor.of<SealedInterface.OptionA>().asDiscriminatedClassSchema().schemaWithDiscriminator.reference(ReferenceType.Discriminated).unescapedValue).isEqualTo("OpenApiAdjustableTest.SealedInterface.OptionA.WithType")
-    assertThat(SchemaDescriptor.of<SealedInterface.OptionA>().asDiscriminatedClassSchema().baseSchema.reference(ReferenceType.Discriminated).completeReference()).isEqualTo("#/components/schemas/OpenApiAdjustableTest.SealedInterface.OptionA")
-  }
-
-  @Test
   fun testIt() {
-    assertThat(SchemaDescriptor.of<AdjustableWrapperWithString>().toString()).isEqualTo("ClassSchemaObject(referenceName=OpenApiAdjustableTest.AdjustableWrapperWithString)")
-    assertThat(SchemaDescriptor.of<AdjustableWrapperWithInt>().toString()).isEqualTo("ClassSchemaObject(referenceName=OpenApiAdjustableTest.AdjustableWrapperWithInt)")
-
     val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generateComponentsSchemas(
       listOf(
         SchemaDescriptor.of<AdjustableWrapperWithString>(),
@@ -299,11 +288,4 @@ class OpenApiAdjustableTest {
   private data class AdjustableWrapperWithInt(
     val value: AdjustableValue<Int>
   )
-
-  @Serializable
-  private sealed interface SealedInterface {
-    @Serializable
-    @SerialName("OptionA")
-    data class OptionA(val a: String) : SealedInterface
-  }
 }

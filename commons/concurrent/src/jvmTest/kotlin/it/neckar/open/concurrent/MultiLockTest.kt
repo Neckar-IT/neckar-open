@@ -30,10 +30,8 @@ package it.neckar.open.concurrent
 import assertk.*
 import assertk.assertions.*
 import it.neckar.open.threads.invokeInOtherThread
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import java.util.concurrent.ExecutionException
 import java.util.concurrent.locks.Lock
 import java.util.concurrent.locks.ReentrantLock
 
@@ -52,13 +50,7 @@ class MultiLockTest {
     multiLock = MultiLock(lock0, lock1)
   }
 
-  @AfterEach
-  @Throws(Exception::class)
-  fun tearDown() {
-  }
-
   @Test
-  @Throws(ExecutionException::class, InterruptedException::class)
   fun testBasic() {
     multiLock.lock()
 

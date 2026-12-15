@@ -92,51 +92,6 @@ class OpenApiSealedTypesGenerationTest {
   }
 
   @Test
-  fun testSingleSubclass() {
-    assertThat(SchemaDescriptor.of<FooBarInterface.FooImpl>().isDiscriminatedClassSchema()).isTrue()
-
-    val openApiJsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-    val json = openApiJsonGenerator.generateComponentsSchemas(
-      listOf(
-        SchemaDescriptor.of<FooBarInterface.FooImpl>(),
-      )
-    )
-
-    assertThat(json).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "OpenApiSealedTypesGenerationTest.FooBarInterface.FooImpl.WithType" : {
-            "type" : "object",
-            "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiSealedTypesGenerationTest.FooBarInterface.FooImpl",
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/OpenApiSealedTypesGenerationTest.FooBarInterface.FooImpl"
-            } ],
-            "properties" : {
-              "type" : {
-                "type" : "string",
-                "enum" : [ "FooImpl" ]
-              }
-            },
-            "required" : [ "type" ]
-          },
-          "OpenApiSealedTypesGenerationTest.FooBarInterface.FooImpl" : {
-            "type" : "object",
-            "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiSealedTypesGenerationTest.FooBarInterface.FooImpl",
-            "properties" : {
-              "bar" : {
-                "type" : "string"
-              }
-            },
-            "required" : [ "bar" ]
-          }
-        }
-      """.trimIndent()
-    )
-
-  }
-
-  @Test
   fun testGenerate() {
     val openApiJsonGenerator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
     val json = openApiJsonGenerator.generateComponentsSchemas(

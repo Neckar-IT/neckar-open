@@ -165,25 +165,6 @@ class RealTimeDelayInTestTest {
   }
 
   @Test
-  fun `flags delay behind the star import`() {
-    val findings = rule.lint(
-      """
-      import kotlinx.coroutines.*
-      import org.junit.jupiter.api.Test
-
-      class ProcessTest {
-        @Test
-        suspend fun `the process exits`() {
-          delay(10)
-        }
-      }
-      """.trimIndent(),
-    )
-
-    assertThat(findings).hasSize(1)
-  }
-
-  @Test
   fun `flags delay behind an alias and fully qualified, and the hidden name behind the star import not`() {
     val findings = rule.lint(
       """

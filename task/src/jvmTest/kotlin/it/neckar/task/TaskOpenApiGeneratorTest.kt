@@ -35,8 +35,10 @@ import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.schema.SchemaDescriptor
 import it.neckar.task.rest.messages.AssignTaskRequest
 import it.neckar.task.rest.messages.CompleteTaskRequest
-import it.neckar.task.rest.messages.CreateTaskRequest
+import it.neckar.task.rest.messages.NewTaskRequest
 import it.neckar.task.rest.messages.StartTaskRequest
+import it.neckar.task.rest.messages.UpsertTaskRequest
+import it.neckar.task.rest.views.NewTaskTemplate
 import it.neckar.task.rest.views.TaskActionView
 import it.neckar.task.rest.views.TaskAssignmentView
 import it.neckar.task.rest.views.TaskTableEntry
@@ -64,7 +66,9 @@ class TaskOpenApiGeneratorTest {
         SchemaDescriptor.of<TaskActionView>(),
         SchemaDescriptor.of<TaskAssignmentView>(),
         SchemaDescriptor.of<TaskUserView>(),
-        SchemaDescriptor.of<CreateTaskRequest>(),
+        SchemaDescriptor.of<NewTaskTemplate>(),
+        SchemaDescriptor.of<NewTaskRequest>(),
+        SchemaDescriptor.of<UpsertTaskRequest>(),
         SchemaDescriptor.of<AssignTaskRequest>(),
         SchemaDescriptor.of<StartTaskRequest>(),
         SchemaDescriptor.of<CompleteTaskRequest>(),

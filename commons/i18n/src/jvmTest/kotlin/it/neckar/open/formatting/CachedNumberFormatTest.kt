@@ -34,24 +34,6 @@ import it.neckar.open.kotlin.lang.WhitespaceConfig
 import org.junit.jupiter.api.Test
 
 class CachedNumberFormatTest {
-  @Test
-  fun testSimpleNonCached() {
-    var callCounter = 0
-
-    val format = object : NumberFormat {
-      override fun format(value: Double, i18nConfiguration: I18nConfiguration, whitespaceConfig: WhitespaceConfig): String {
-        callCounter++
-        return decimalFormat.format(value, i18nConfiguration, whitespaceConfig)
-      }
-    }
-
-    assertThat(callCounter).isEqualTo(0)
-    assertThat(format.format(123.0, I18nConfiguration.US, WhitespaceConfig.Spaces)).isEqualTo("123")
-    assertThat(callCounter).isEqualTo(1)
-
-    assertThat(format.format(123.0, I18nConfiguration.US, WhitespaceConfig.Spaces)).isEqualTo("123")
-    assertThat(callCounter).isEqualTo(2) //not cached, therefore called a second time
-  }
 
   @Test
   fun testSimpleCached() {

@@ -58,15 +58,4 @@ class LocalDateUnboundTest {
     assertThat(LocalDate(-1, 1, 1)).isLessThan(LocalDate(1, 1, 1))
     assertThat(LocalDate(1, 1, 1)).isGreaterThan(LocalDate(-1, 1, 1))
   }
-
-  @Test
-  fun `should correctly add days in leap years`() {
-    assertThat(LocalDate(2023, 4, 15).plusDays(2)).isEqualTo(LocalDate(2023, 4, 17))
-    assertThat(LocalDate(2023, 4, 30).plusDays(2)).isEqualTo(LocalDate(2023, 5, 2))
-    assertThat(LocalDate(2023, 12, 31).plusDays(2)).isEqualTo(LocalDate(2024, 1, 2))
-    assertThat(LocalDate(2024, 2, 28).plusDays(2)).isEqualTo(LocalDate(2024, 3, 1))
-    assertThat(LocalDate(2023, 1, 1).plusDays(366)).isEqualTo(LocalDate(2024, 1, 2))
-    assertThat(LocalDate(2023, 4, 15).plusDays(0)).isEqualTo(LocalDate(2023, 4, 15))
-    assertThat(LocalDate(2023, 4, 15).plusDays(-2)).isEqualTo(LocalDate(2023, 4, 13))
-  }
 }

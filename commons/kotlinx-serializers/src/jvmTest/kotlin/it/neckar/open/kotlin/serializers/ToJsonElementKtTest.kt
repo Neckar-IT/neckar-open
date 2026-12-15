@@ -29,65 +29,30 @@ package it.neckar.open.kotlin.serializers
 
 import assertk.*
 import assertk.assertions.*
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import org.junit.jupiter.api.Test
 
 class ToJsonElementKtTest {
   @Test
-  fun testIt() {
-    mapOf("a" to 7).toJsonElement().let {
-      assertThat(it).isNotNull()
-      assertThat(it).isInstanceOf(JsonObject::class)
-      require(it is JsonObject)
-
-      assertThat(it.size).isEqualTo(1)
-
-      it["a"].let {
-        requireNotNull(it)
-        assertThat(it).isInstanceOf(JsonPrimitive::class)
-      }
-    }
-
-  }
-
-  @Test
-  fun testMapOfMap() {
-    mapOf(
+  fun `a nested map becomes a nested JsonObject`() {
+    val element = mapOf(
       "a" to 7,
       "b" to mapOf(
         "c" to 8,
         "d" to "foobar",
       ),
-    ).toJsonElement().let {
-      assertThat(it).isNotNull()
-      assertThat(it).isInstanceOf(JsonObject::class)
-      require(it is JsonObject)
+    ).toJsonElement()
 
-      assertThat(it.size).isEqualTo(2)
-
-      it["a"].let {
-        requireNotNull(it)
-        assertThat(it).isInstanceOf(JsonPrimitive::class)
-      }
-      it["b"].let {
-        requireNotNull(it)
-        assertThat(it).isInstanceOf(JsonObject::class)
-        require(it is JsonObject)
-
-        it["c"].let {
-          requireNotNull(it)
-          assertThat(it).isInstanceOf(JsonPrimitive::class)
-        }
-        it["d"].let {
-          requireNotNull(it)
-          require(it is JsonPrimitive)
-          assertThat(it.isString).isTrue()
-          assertThat(it.content).isEqualTo("foobar")
+    assertThat(element).isEqualTo(
+      buildJsonObject {
+        put("a", 7)
+        putJsonObject("b") {
+          put("c", 8)
+          put("d", "foobar")
         }
       }
-    }
-
+    )
   }
 }

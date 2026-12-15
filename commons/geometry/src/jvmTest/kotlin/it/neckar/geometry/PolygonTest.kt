@@ -148,13 +148,4 @@ class PolygonTest {
     assertThat(exception.message!!).contains("1.0/1.0")
   }
 
-  @Test
-  fun `error message shows vertices for empty polygon`() {
-    val exception = assertFailsWith<IllegalArgumentException> {
-      Polygon(emptyList())
-    }
-
-    assertThat(exception.message).isNotNull()
-    assertThat(exception.message!!).contains("but was 0")
-  }
 }

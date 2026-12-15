@@ -62,11 +62,6 @@ class BackgroundJobStateTest {
     resetMonotonicTimeSource()
   }
 
-  @Test
-  fun `a job that never completed a cycle is measured from its registration`() {
-    assertThat(state.sinceLastCompletedCycle(registeredMark + 30.seconds)).isEqualTo(30.seconds)
-  }
-
   /**
    * The startup case that matters: a job whose very first cycle wedges never completes a cycle, so
    * without the registration fallback it would look eternally fresh.
@@ -118,13 +113,4 @@ class BackgroundJobStateTest {
     assertThat(state.isStale()).isFalse()
   }
 
-  @Test
-  fun `advancing the virtual time past the threshold turns the job stale`() {
-    nowProvider = timeSource
-    monotonicTimeSource = timeSource
-
-    timeSource.advance(6.minutes)
-
-    assertThat(state.isStale()).isTrue()
-  }
 }

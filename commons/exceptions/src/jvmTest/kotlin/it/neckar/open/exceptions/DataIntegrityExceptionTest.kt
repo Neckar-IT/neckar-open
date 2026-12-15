@@ -92,14 +92,6 @@ class DataIntegrityExceptionTest {
   }
 
   @Test
-  fun `refTo builds EntityRef`() {
-    val id = SourceId(uuidA)
-    val ref = SourceEntity::class refTo id
-
-    assertThat(ref).isEqualTo(DataIntegrityException.EntityRef(SourceEntity::class, id))
-  }
-
-  @Test
   fun `referencingFrom missing throws DataIntegrityException with bound source and tenant`() {
     val tenant = SourceId(uuidC)
     assertFailure {

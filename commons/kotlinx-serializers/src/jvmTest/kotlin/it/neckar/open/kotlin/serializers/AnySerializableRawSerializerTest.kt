@@ -30,7 +30,6 @@ package it.neckar.open.kotlin.serializers
 import assertk.*
 import it.neckar.open.serialization.isJsonEqualTo
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import it.neckar.open.test.utils.isJsonEqualTo
@@ -39,74 +38,8 @@ import it.neckar.open.test.utils.isJsonEqualTo
  *
  */
 class AnySerializableRawSerializerTest {
-  @Suppress("JSON_FORMAT_REDUNDANT")
   @Test
-  fun testDefaults() {
-    assertThat(Json {
-    }.encodeToString<FooBarWithOptional>(FooBarWithOptional("foo", null))).isJsonEqualTo(
-      //language=JSON
-      """
-        {
-          "foo" : "foo",
-          "bar" : null
-        }
-      """.trimIndent()
-    )
-
-    assertThat(Json {
-      encodeDefaults = false
-      explicitNulls = false
-    }.encodeToString<FooBarWithOptional>(FooBarWithOptional("foo", null))).isJsonEqualTo(
-      //language=JSON
-      """
-        {
-          "foo" : "foo"
-        }
-      """.trimIndent()
-    )
-
-    assertThat(Json {
-      encodeDefaults = true
-      explicitNulls = true
-    }.encodeToString<FooBarWithOptional>(FooBarWithOptional("foo", null))).isJsonEqualTo(
-      //language=JSON
-      """
-        {
-          "foo" : "foo",
-          "bar" : null,
-          "barOptional" : 7,
-          "barOptionalNullable" : null
-        }
-      """.trimIndent()
-    )
-
-    assertThat(Json {
-      encodeDefaults = false
-      explicitNulls = true
-    }.encodeToString<FooBarWithOptional>(FooBarWithOptional("foo", null))).isJsonEqualTo(
-      //language=JSON
-      """
-        {
-          "foo" : "foo",
-          "bar" : null
-        }
-      """.trimIndent()
-    )
-
-    assertThat(Json {
-      encodeDefaults = true
-      explicitNulls = false
-    }.encodeToString<FooBarWithOptional>(FooBarWithOptional("foo", null))).isJsonEqualTo(
-      //language=JSON
-      """
-        {
-          "foo" : "foo",
-          "barOptional" : 7
-        }
-      """.trimIndent()
-    )
-
-
+  fun `encodeToJsonElement writes the optionals only when asked`() {
     AnySerializableRawSerializer.encodeToJsonElement(FooBarWithOptional("foo", 42), includeOptionals = false).let { jsonElement ->
       assertThat(jsonElement).isJsonEqualTo(
         //language=JSON
@@ -145,41 +78,6 @@ class AnySerializableRawSerializerTest {
           "foo" : "foo",
           "bar" : 42
         }
-      """.trimIndent()
-    )
-  }
-
-  @Test
-  fun testEncodeObjectToJsonElement() {
-    val json = Json.encodeToJsonElement(AnySerializableRawSerializer, FooBar("foo", 42))
-
-    assertThat(json).isJsonEqualTo(
-      //language=JSON
-      """
-        {
-          "foo" : "foo",
-          "bar" : 42
-        }
-      """.trimIndent()
-    )
-  }
-
-  @Test
-  fun testPrimitives() {
-    assertThat(Json.encodeToJsonElement(String.serializer(), "bar")).isJsonEqualTo(
-      //language=JSON
-      """
-        "bar"
-      """.trimIndent()
-    )
-  }
-
-  @Test
-  fun testPrimitivesAnySerializableRawSerializer() {
-    assertThat(Json.encodeToJsonElement(AnySerializableRawSerializer, "bar")).isJsonEqualTo(
-      //language=JSON
-      """
-        "bar"
       """.trimIndent()
     )
   }

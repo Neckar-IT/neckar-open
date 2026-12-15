@@ -29,22 +29,14 @@ package it.neckar.open.formatting
 
 import assertk.*
 import assertk.assertions.*
-import com.sun.org.apache.xalan.internal.lib.ExsltDatetime.dateTime
 import it.neckar.datetime.minimal.TimeZone
-import it.neckar.datetime.minimal.toZoneId
 import it.neckar.open.i18n.I18nConfiguration
 import it.neckar.open.i18n.Locale
-import it.neckar.open.i18n.convert
 import it.neckar.open.time.toDoubleMillis
 import it.neckar.open.unit.si.ms
-import jdk.jfr.internal.event.EventConfiguration.timestamp
 import org.junit.jupiter.api.Test
-import java.time.Instant
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /**
  */
@@ -68,18 +60,6 @@ class DateFormatTest {
     Locale.US,
     TimeZone.NewYork
   )
-
-  @Test
-  fun testSetup() {
-    assertThat(time).isEqualTo(1.546855919123123E12)
-  }
-
-  @Test
-  fun testIsoFormat() {
-    assertThat(dateTimeFormatIso8601.format(time, germanTokyo)).isEqualTo("2019-01-07T10:11:59.123Z")
-    assertThat(dateTimeFormatIso8601.format(time, englishTokyo)).isEqualTo("2019-01-07T10:11:59.123Z")
-    assertThat(dateTimeFormatIso8601.format(time, englishNewYork)).isEqualTo("2019-01-07T10:11:59.123Z")
-  }
 
   @Test
   fun testYear() {
@@ -107,13 +87,6 @@ class DateFormatTest {
     assertThat(timeFormatIso8601.format(time, germanTokyo)).isEqualTo("19:11:59.123")
     assertThat(timeFormatIso8601.format(time, englishTokyo)).isEqualTo("19:11:59.123")
     assertThat(timeFormatIso8601.format(time, englishNewYork)).isEqualTo("05:11:59.123")
-  }
-
-  @Test
-  fun testShowJvmUsesNbsp() {
-    val dateTime = ZonedDateTime.ofInstant(Instant.ofEpochMilli(time.toLong()), ZoneOffset.UTC)
-    val formatted = DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM).withLocale(java.util.Locale.US).format(dateTime)
-    assertThat(formatted).isEqualTo("10:11:59 AM")
   }
 
   @Test

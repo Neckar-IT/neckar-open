@@ -64,26 +64,6 @@ describe("useSortingSearchParams", () => {
     expect(result.current.pagination).toEqual({ pageIndex: 3, pageSize: 25 });
   });
 
-  // See the same case in useSetterWithPaginationReset.test.tsx for why 20 and 10 are the values.
-  it("keeps a pageSize that equals the helper's default and differs from the table's", async () => {
-    const { result } = renderHook(
-      () => {
-        const [sorting, setSorting] = useSortingSearchParams(BookSortCriteria);
-        const [pagination] = usePaginationSearchParams(20);
-        return { sorting, setSorting, pagination };
-      },
-      { wrapper: makeWrapper("?sortBy=Title&sortOrder=Asc&pageIndex=3&pageSize=10") },
-    );
-
-    expect(result.current.pagination).toEqual({ pageIndex: 3, pageSize: 10 });
-
-    await act(async () => {
-      result.current.setSorting({ sortBy: BookSortCriteria.Year, sortOrder: SortOrder.Desc });
-    });
-
-    expect(result.current.pagination).toEqual({ pageIndex: 0, pageSize: 10 });
-  });
-
   it("resets the prefixed pageIndex and leaves a foreign pageIndex untouched", async () => {
     const { result } = renderHook(
       () => {

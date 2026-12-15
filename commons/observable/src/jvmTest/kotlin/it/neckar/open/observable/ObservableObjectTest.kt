@@ -117,16 +117,6 @@ internal class ObservableObjectTest {
   }
 
   @Test
-  internal fun testDelegates() {
-    val observableObject = ObservableObject("asdf")
-    assertThat(observableObject.value).isEqualTo("asdf")
-
-    observableObject.value = "2222"
-
-    assertThat(observableObject.value).isEqualTo("2222")
-  }
-
-  @Test
   internal fun testDelegate() {
     val myObject = object : Any() {
       val nameProperty = ObservableObject("asdf")
@@ -256,36 +246,6 @@ internal class ObservableObjectTest {
     val o3 = ObservableBoolean(false)
 
     val merged = reduceObservables(o1, o2, o3) {
-      it.reduce { b1, b2 ->
-        b1 || b2
-      }
-    }
-
-    assertThat(merged.value).isFalse()
-
-    o1.value = false
-    o2.value = true
-    o3.value = false
-    assertThat(merged.value).isTrue()
-
-    o1.value = false
-    o2.value = false
-    o3.value = false
-    assertThat(merged.value).isFalse()
-
-    o1.value = false
-    o2.value = false
-    o3.value = true
-    assertThat(merged.value).isTrue()
-  }
-
-  @Test
-  internal fun testReduce2() {
-    val o1 = ObservableBoolean(false)
-    val o2 = ObservableBoolean(false)
-    val o3 = ObservableBoolean(false)
-
-    val merged = o1.reduce(o2, o3) {
       it.reduce { b1, b2 ->
         b1 || b2
       }

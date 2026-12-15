@@ -31,8 +31,6 @@ import assertk.*
 import assertk.assertions.*
 import io.ktor.client.engine.mock.*
 import it.neckar.ktor.client.createHttpClient
-import it.neckar.logging.Logger
-import it.neckar.logging.LoggerFactory
 import it.neckar.open.http.Url
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
@@ -73,9 +71,5 @@ class AdvancedClientTest {
 
   @Serializable
   private data class FooBar(val foo: String, val bar: Int)
-
-  companion object {
-    private val logger: Logger = LoggerFactory.getLogger("it.neckar.ktor.client.advanced.AdvancedClientTest")
-  }
 }
 

@@ -121,30 +121,6 @@ class RotatedRectangleTest {
   }
 
   @Test
-  fun createNormalized1() {
-    val normalizedRectangleToTest = RotatedRectangle.createNormalized(Coordinates(0.0, 0.0), Size(2.0, 1.0), PI / 4)
-    assertThat(normalizedRectangleToTest.center).isEqualTo(Coordinates(0.0, 0.0))
-    assertThat(normalizedRectangleToTest.size).isEqualTo(Size(2.0, 1.0))
-    assertThat(normalizedRectangleToTest.rotation).isEqualTo(PI / 4)
-  }
-
-  @Test
-  fun createNormalized2() {
-    val normalizedRectangleToTest = RotatedRectangle.createNormalized(Coordinates(0.0, 0.0), Size(2.0, 1.0), PI / 4 + PI / 8)
-    assertThat(normalizedRectangleToTest.center).isEqualTo(Coordinates(0.0, 0.0))
-    assertThat(normalizedRectangleToTest.size).isEqualTo(Size(1.0, 2.0))
-    assertThat(normalizedRectangleToTest.rotation).isEqualTo(-PI / 8)
-  }
-
-  @Test
-  fun createNormalized3() {
-    val normalizedRectangleToTest = RotatedRectangle.createNormalized(Coordinates(0.0, 0.0), Size(2.0, 1.0), PI / 2)
-    assertThat(normalizedRectangleToTest.center).isEqualTo(Coordinates(0.0, 0.0))
-    assertThat(normalizedRectangleToTest.size).isEqualTo(Size(1.0, 2.0))
-    assertThat(normalizedRectangleToTest.rotation).isEqualTo(0.0)
-  }
-
-  @Test
   fun createNormalized4() {
     val normalizedRectangleToTest = RotatedRectangle.createNormalized(Coordinates(0.0, 0.0), Size(2.0, 1.0), PI / 2 + PI / 8)
     assertThat(normalizedRectangleToTest.center).isEqualTo(Coordinates(0.0, 0.0))

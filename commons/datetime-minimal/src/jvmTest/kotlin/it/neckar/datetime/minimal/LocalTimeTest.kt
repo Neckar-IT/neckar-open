@@ -55,4 +55,11 @@ class LocalTimeTest {
     assertThat(LocalTime(16, 45, 19, 50).format()).isEqualTo("16:45:19.050")
     assertThat(LocalTime(16, 45, 19, 0).format()).isEqualTo("16:45:19.000")
   }
+
+  @Test
+  fun `plusHours plusMinutes and plusSeconds with a negative value wrap around midnight`() {
+    assertThat(LocalTime(2, 0, 0).plusHours(-5)).isEqualTo(LocalTime(21, 0, 0))
+    assertThat(LocalTime(0, 30, 0).plusMinutes(-60)).isEqualTo(LocalTime(23, 30, 0))
+    assertThat(LocalTime(0, 0, 30).plusSeconds(-3600)).isEqualTo(LocalTime(23, 0, 30))
+  }
 }

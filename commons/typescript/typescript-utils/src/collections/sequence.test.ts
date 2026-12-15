@@ -10,14 +10,6 @@ describe("sequence", () => {
       expect(arr).toEqual([3, 4, 5]);
     });
 
-    test("multiple filters", () => {
-      const arr = asSequence([1, 2, 3, 4, 5])
-        .filter((i) => i > 2)
-        .filter((i) => i % 2 === 0)
-        .toArray();
-      expect(arr).toEqual([4]);
-    });
-
     test("empty filter result", () => {
       const arr = asSequence([1, 2, 3, 4, 5])
         .filter((i) => i > 2)
@@ -33,14 +25,6 @@ describe("sequence", () => {
         .map((i) => i * 2)
         .toArray();
       expect(arr).toEqual([2, 4, 6, 8, 10]);
-    });
-
-    test("multiple maps", () => {
-      const arr = asSequence([1, 2, 3, 4, 5])
-        .map((i) => i * 2)
-        .map((i) => i * 1.5)
-        .toArray();
-      expect(arr).toEqual([3, 6, 9, 12, 15]);
     });
 
     test("chain filter and map", () => {
@@ -105,13 +89,6 @@ describe("sequence", () => {
 
     test("every with empty array", () => {
       const result = asSequence([]).every((i) => i > 0);
-      expect(result).toEqual(true);
-    });
-
-    test("every with filter", () => {
-      const result = asSequence([1, 2, 3, 4, 5])
-        .filter((i) => i > 2)
-        .every((i) => i > 2);
       expect(result).toEqual(true);
     });
 

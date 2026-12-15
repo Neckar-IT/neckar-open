@@ -35,24 +35,26 @@ import it.neckar.task.Task
 import it.neckar.task.TaskReference
 import it.neckar.task.TaskStatus
 import it.neckar.task.TaskTitle
+import it.neckar.task.TaskUpsertSource
 import kotlinx.serialization.Serializable
 
 @DataView("Detail page of a task")
 @Serializable
 data class TaskView(
-  val id: Task.Id,
-  val title: TaskTitle,
-  val description: String?,
-  val references: List<TaskReference>,
+  override val id: Task.Id,
+  override val title: TaskTitle,
+  override val description: String?,
+  override val references: List<TaskReference>,
   val status: TaskStatus,
   val created: TaskActionView,
-  val dueDate: LocalDate?,
+  override val dueDate: LocalDate?,
   val assignment: TaskAssignmentView?,
   val started: TaskActionView?,
   val completed: TaskActionView?,
   val reopened: TaskActionView?,
+  val edited: TaskActionView?,
   val currentVersion: DocumentVersion,
-)
+) : TaskUpsertSource
 
 fun Task.toView(displayNameOf: (UserId) -> String): TaskView {
   return TaskView(
@@ -67,6 +69,7 @@ fun Task.toView(displayNameOf: (UserId) -> String): TaskView {
     started = started?.toView(displayNameOf),
     completed = completed?.toView(displayNameOf),
     reopened = reopened?.toView(displayNameOf),
+    edited = edited?.toView(displayNameOf),
     currentVersion = currentVersion,
   )
 }

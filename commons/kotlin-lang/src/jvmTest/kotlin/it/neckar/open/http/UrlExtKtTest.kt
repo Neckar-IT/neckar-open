@@ -27,22 +27,18 @@
  */
 package it.neckar.open.http
 
-import assertk.*
-import assertk.assertions.*
-import it.neckar.open.lang.Os
+import assertk.assertThat
+import assertk.assertions.isEqualTo
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.condition.EnabledOnOs
+import org.junit.jupiter.api.condition.OS
 import java.io.File
 
+@EnabledOnOs(OS.WINDOWS)
 class UrlExtKtTest {
   @Test
-  fun testIt() {
-    if (Os.isLinux) {
-      assertThat(File("/tmp/afoobar").toUrl().value).isEqualTo("file:///tmp/afoobar")
-    }
-
-    if (Os.isWindows) {
-      assertThat(File("C:\\users\\markus mustermann\\asdf").toUrl().value).isEqualTo("file:///C:/users/markus%20mustermann/asdf")
-      assertThat(File("C:/users/markus mustermann/asdf").toUrl().value).isEqualTo("file:///C:/users/markus%20mustermann/asdf")
-    }
+  fun `toUrl writes a Windows path with forward slashes and an encoded space`() {
+    assertThat(File("C:\\users\\markus mustermann\\asdf").toUrl().value).isEqualTo("file:///C:/users/markus%20mustermann/asdf")
+    assertThat(File("C:/users/markus mustermann/asdf").toUrl().value).isEqualTo("file:///C:/users/markus%20mustermann/asdf")
   }
 }

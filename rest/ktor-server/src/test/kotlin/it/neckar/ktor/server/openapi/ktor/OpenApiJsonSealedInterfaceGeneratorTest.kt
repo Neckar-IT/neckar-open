@@ -40,7 +40,6 @@ import it.neckar.rest.openapi.OpenApiMetaData
 import it.neckar.rest.openapi.schema.SchemaDescriptor
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.open.test.utils.isOpenApiEqualTo
@@ -50,17 +49,10 @@ import it.neckar.open.test.utils.isOpenApiEqualTo
  */
 @DisableLogging
 class OpenApiJsonSealedInterfaceGeneratorTest {
-  private lateinit var generator: OpenApiJsonGenerator
-
-  @BeforeEach
-  fun setUp() {
-    generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-  }
-
   @Test
   fun testGenerateSchemaType() {
     val schemaType = SchemaDescriptor.of(MySealedInterface::class)
-    val json = generator.generateSchemaTypeRef(schemaType, emptyList())
+    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generateSchemaTypeRef(schemaType, emptyList())
 
     assertThat(json).isOpenApiEqualTo(
       //language=JSON
@@ -98,8 +90,6 @@ class OpenApiJsonSealedInterfaceGeneratorTest {
     startApplication()
 
 
-    assertThat(application).isNotNull()
-    assertThat(application.attributes).isNotNull()
 
     val routes: List<Route> = application.collectAllRoutes()
     assertThat(routes).hasSize(3)
@@ -284,8 +274,6 @@ class OpenApiJsonSealedInterfaceGeneratorTest {
     startApplication()
 
 
-    assertThat(application).isNotNull()
-    assertThat(application.attributes).isNotNull()
 
     val routes: List<Route> = application.collectAllRoutes()
     assertThat(routes).hasSize(3)

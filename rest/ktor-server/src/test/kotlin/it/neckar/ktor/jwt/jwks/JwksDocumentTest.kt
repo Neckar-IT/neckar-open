@@ -38,8 +38,8 @@ import assertk.assertions.messageContains
 import org.junit.jupiter.api.Test
 
 class JwksDocumentTest {
-  private val signing = JwksTestKey.generate("signing-key")
-  private val encryption = JwksTestKey.generate("encryption-key")
+  private val signing = JwksTestKey.named("signing-key")
+  private val encryption = JwksTestKey.named("encryption-key")
 
   @Test
   fun `parses every key of the document by its kid`() {

@@ -157,17 +157,10 @@ describe("buildSupportMailtoUrl", () => {
     }
   });
 
-  it("holds the limit for an error message of umlauts on a single line", () => {
-    const url = mailtoUrl("support@example.com", errorInfo({ errorMessage: "Ä".repeat(3000) }));
+  it("replaces a lone high or low surrogate instead of failing to encode it", () => {
+    const url = mailtoUrl("support@example.com", `cut emoji \uD83D, a${String.fromCharCode(0xde00)}b`);
 
-    expect(url.length).toBeLessThanOrEqual(MaxMailtoUrlLength);
-    expect(decodedBody(url).endsWith(TRUNCATION_HINT)).toBe(true);
-  });
-
-  it("replaces a lone surrogate instead of failing to encode it", () => {
-    const url = mailtoUrl("support@example.com", "cut emoji \uD83D");
-
-    expect(decodedBody(url)).toContain("cut emoji \uFFFD");
+    expect(decodedBody(url)).toContain(`cut emoji \uFFFD, a\uFFFDb`);
   });
 
   it("keeps time, version and trace ID behind a first line of CJK text", () => {
@@ -177,12 +170,6 @@ describe("buildSupportMailtoUrl", () => {
     expect(decodedBody(url)).toContain(`Occurred At: ${OCCURRED_AT}`);
     expect(decodedBody(url)).toContain("Image Digest: sha256:ae4608c7c59006b1cd2f4a9e83b5d07f1a6c2e94ae4608c7c59006b1cd2f4a9e");
     expect(decodedBody(url)).toContain(`Trace ID: ${TRACE_ID}`);
-  });
-
-  it("replaces a lone low surrogate as well", () => {
-    const url = mailtoUrl("support@example.com", `a${String.fromCharCode(0xde00)}b`);
-
-    expect(decodedBody(url)).toContain(`a${String.fromCharCode(0xfffd)}b`);
   });
 
   it("refuses a frame that leaves no room for the error information", () => {

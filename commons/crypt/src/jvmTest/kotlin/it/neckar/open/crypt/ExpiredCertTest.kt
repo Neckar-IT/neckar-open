@@ -30,26 +30,17 @@ package it.neckar.open.crypt
 import assertk.*
 import assertk.assertions.*
 import it.neckar.open.resources.getResourceSafe
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.nio.charset.StandardCharsets
 
-/**
- */
 class ExpiredCertTest {
-  private var x509Support: X509Support? = null
-
-  @BeforeEach
-  @Throws(Exception::class)
-  fun setUp() {
-    x509Support = X509Support(javaClass.getResourceSafe("/test_expired.crt"), javaClass.getResourceSafe("/test_expired.der"))
-  }
-
   @Test
-  @Throws(Exception::class)
-  fun testDate() {
+  fun `sign then verify succeeds with an expired certificate`() {
+    val support = X509Support(javaClass.getResourceSafe("/test_expired.crt"), javaClass.getResourceSafe("/test_expired.der"))
     val plainText = "Hello World".toByteArray(StandardCharsets.UTF_8)
-    val signature = x509Support!!.sign(plainText)
-    assertThat(x509Support!!.verifySignature(plainText, signature)).isTrue()
+
+    val signature = support.sign(plainText)
+
+    assertThat(support.verifySignature(plainText, signature)).isTrue()
   }
 }

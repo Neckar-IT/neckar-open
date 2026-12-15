@@ -31,9 +31,7 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
-import it.neckar.open.test.utils.isJsonEqualTo
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
 import org.junit.jupiter.api.Test
 
 /**
@@ -56,14 +54,6 @@ class RequiredPatchValueTest {
   // Serialization
 
   @Test
-  fun `serialize Update value`() {
-    val patch = ConfigPatchRequest(name = RequiredPatchValue.Update("NewConfig"))
-    val serialized = json.encodeToString(patch)
-
-    assertThat(serialized).isJsonEqualTo("""{"name":"NewConfig"}""")
-  }
-
-  @Test
   fun `encoding a Keep is refused, so no document is written that cannot be read back`() {
     val encodingDefaults = JsonFormat.WithDefaults
 
@@ -71,48 +61,7 @@ class RequiredPatchValueTest {
       .messageContains("Cannot serialize RequiredPatchValue.Keep, which stands for an absent field")
   }
 
-  @Test
-  fun `serialize Keep value - field omitted`() {
-    val patch = ConfigPatchRequest() // all Keep
-    val serialized = json.encodeToString(patch)
-
-    assertThat(serialized).isJsonEqualTo("""{}""")
-  }
-
-  @Test
-  fun `serialize mixed values`() {
-    val patch = ConfigPatchRequest(
-      name = RequiredPatchValue.Update("UpdatedName"),
-      maxRetries = RequiredPatchValue.Keep,
-      enabled = RequiredPatchValue.Update(false),
-    )
-    val serialized = json.encodeToString(patch)
-
-    assertThat(serialized).isJsonEqualTo("""{"name":"UpdatedName","enabled":false}""")
-  }
-
   // Deserialization
-
-  @Test
-  fun `deserialize Update value`() {
-    val serialized = """{"name":"TestName"}"""
-    val patch = json.decodeFromString<ConfigPatchRequest>(serialized)
-
-    assertThat(patch.name).isInstanceOf<RequiredPatchValue.Update<String>>()
-    assertThat((patch.name as RequiredPatchValue.Update).value).isEqualTo("TestName")
-    assertThat(patch.maxRetries).isEqualTo(RequiredPatchValue.Keep)
-    assertThat(patch.enabled).isEqualTo(RequiredPatchValue.Keep)
-  }
-
-  @Test
-  fun `deserialize absent field as Keep`() {
-    val serialized = """{}"""
-    val patch = json.decodeFromString<ConfigPatchRequest>(serialized)
-
-    assertThat(patch.name).isEqualTo(RequiredPatchValue.Keep)
-    assertThat(patch.maxRetries).isEqualTo(RequiredPatchValue.Keep)
-    assertThat(patch.enabled).isEqualTo(RequiredPatchValue.Keep)
-  }
 
   @Test
   fun `deserialize null throws exception`() {
@@ -120,7 +69,7 @@ class RequiredPatchValueTest {
 
     assertFailure {
       json.decodeFromString<ConfigPatchRequest>(serialized)
-    }.isInstanceOf<SerializationException>().cause().isNotNull().isInstanceOf<IllegalArgumentException>().hasMessage("Cannot deserialize null for RequiredPatchValue. Use PatchValue for nullable fields.")
+    }.isInstanceOf<IllegalArgumentException>().hasMessage("Cannot deserialize null for RequiredPatchValue. Use PatchValue for nullable fields.")
   }
 
   // JSON Roundtrip
@@ -197,19 +146,6 @@ class RequiredPatchValueTest {
     val patch: RequiredPatchValue<String> = RequiredPatchValue.Keep
 
     assertThat(patch.getValueOr("existing")).isEqualTo("existing")
-  }
-
-  @Test
-  fun `applyTo always returns non-null`() {
-    val update: RequiredPatchValue<String> = RequiredPatchValue.Update("value")
-    val keep: RequiredPatchValue<String> = RequiredPatchValue.Keep
-
-    // Both return non-null String (not String?)
-    val result1: String = update.getValueOr("current")
-    val result2: String = keep.getValueOr("current")
-
-    assertThat(result1).isEqualTo("value")
-    assertThat(result2).isEqualTo("current")
   }
 
   // wouldChange

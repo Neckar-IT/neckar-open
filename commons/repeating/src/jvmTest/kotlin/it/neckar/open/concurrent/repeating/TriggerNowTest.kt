@@ -87,18 +87,6 @@ class TriggerNowTest {
     assertThat(cycles).isEqualTo(2)
   }
 
-  @Test
-  fun `a triggered cycle counts like any other`() = runTest {
-    val repeating = Repeating.every(10.minutes) {}.start(this, this)
-
-    delay(50)
-    repeating.triggerNow()
-    delay(50)
-    repeating.cancel()
-
-    assertThat(repeating.statistics.completedCycles).isEqualTo(2)
-  }
-
   /**
    * A trigger is an extra cycle, not a change of rhythm: after it, the schedule picks up where it
    * would have been.

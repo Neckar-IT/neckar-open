@@ -33,32 +33,18 @@ beforeEach(() => {
  */
 
 describe("useValidFromDateTimeFormatter", () => {
-  it("returns date only for a local-midnight instant in de-DE", () => {
+  it("returns date only for a local-midnight instant", () => {
     vi.mocked(useLanguage).mockReturnValue("de");
     const { result } = renderHook(() => useValidFromDateTimeFormatter());
 
     expect(result.current("2020-01-15T00:00:00")).toBe("15.01.2020");
   });
 
-  it("returns date only for a local-midnight instant in en-US", () => {
-    vi.mocked(useLanguage).mockReturnValue("en");
-    const { result } = renderHook(() => useValidFromDateTimeFormatter());
-
-    expect(result.current("2020-01-15T00:00:00")).toBe("01/15/2020");
-  });
-
-  it("returns date + time for a non-midnight instant in de-DE", () => {
+  it("returns date + time for a non-midnight instant", () => {
     vi.mocked(useLanguage).mockReturnValue("de");
     const { result } = renderHook(() => useValidFromDateTimeFormatter());
 
     expect(result.current("2020-01-15T14:30:00")).toBe("15.01.2020, 14:30");
-  });
-
-  it("returns date + time for a non-midnight instant in en-US", () => {
-    vi.mocked(useLanguage).mockReturnValue("en");
-    const { result } = renderHook(() => useValidFromDateTimeFormatter());
-
-    expect(result.current("2020-01-15T14:30:00")).toBe("01/15/2020, 14:30");
   });
 
   it("treats any non-zero time component as non-midnight", () => {

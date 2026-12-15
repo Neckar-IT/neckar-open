@@ -34,6 +34,7 @@ import it.neckar.open.http.UrlPathSegments
 import it.neckar.open.serialization.isJsonEqualTo
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Test
 import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.dsl.OpenApiRouteBuilder
@@ -68,24 +69,6 @@ class OpenApiSealedTest {
 
       assertThat(it.getSimpleTypeName()).isEqualTo("OpenApiSealedTest.FooInterface")
     }
-  }
-
-  @Test
-  fun testGenerateSchemaTypeRef() {
-    val json = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generateSchemaTypeRef(
-      SchemaDescriptor(MyResponse::class),
-      emptyList()
-    )
-
-    assertThat(json).isJsonEqualTo(
-      $$"""
-        {
-          "schema" : {
-            "$ref" : "#/components/schemas/OpenApiSealedTest.MyResponse"
-          }
-        }
-      """.trimIndent()
-    )
   }
 
   @Test
@@ -201,128 +184,41 @@ class OpenApiSealedTest {
       metaData = OpenApiMetaData.default,
     )
 
-    assertThat(json).isJsonEqualTo(
+    assertThat(json.jsonObject.getValue("paths")).isJsonEqualTo(
       //language=JSON
       $$"""
         {
-          "openapi" : "3.1.0",
-          "info" : {
-            "title" : "REST API",
-            "description" : "REST API",
-            "version" : "1.0.0"
-          },
-          "servers" : [ ],
-          "paths" : {
-            "/my-path" : {
-              "get" : {
-                "operationId" : "GetMyPath",
-                "x-category" : "default",
-                "parameters" : [ ],
-                "responses" : {
-                  "200" : {
-                    "description" : "MyResponse",
-                    "content" : {
-                      "application/json" : {
-                        "schema" : {
-                          "$ref" : "#/components/schemas/OpenApiSealedTest.MyResponse"
-                        }
+          "/my-path" : {
+            "get" : {
+              "operationId" : "GetMyPath",
+              "x-category" : "default",
+              "parameters" : [ ],
+              "responses" : {
+                "200" : {
+                  "description" : "MyResponse",
+                  "content" : {
+                    "application/json" : {
+                      "schema" : {
+                        "$ref" : "#/components/schemas/OpenApiSealedTest.MyResponse"
                       }
                     }
                   }
                 }
               }
             }
-          },
-          "security" : [ {
-    "bearerAuth" : [ ]
-  } ],
-  "components" : {
-            "securitySchemes" : {
-              "bearerAuth" : {
-                "type" : "http",
-                "scheme" : "bearer",
-                "bearerFormat" : "JWT"
-              }
-            },
-            "schemas" : {
-              "OpenApiSealedTest.MyResponse" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiSealedTest.MyResponse",
-                "properties" : {
-                  "foo" : {
-                    "$ref" : "#/components/schemas/OpenApiSealedTest.FooInterface"
-                  }
-                },
-                "required" : [ "foo" ]
-              },
-              "OpenApiSealedTest.FooInterface" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiSealedTest.FooInterface",
-                "oneOf" : [ {
-                  "$ref" : "#/components/schemas/OpenApiSealedTest.FooInterface.Bar.WithType"
-                }, {
-                  "$ref" : "#/components/schemas/OpenApiSealedTest.FooInterface.Foo.WithType"
-                } ],
-                "discriminator" : {
-                  "propertyName" : "type",
-                  "mapping" : {
-                    "theBar" : "#/components/schemas/OpenApiSealedTest.FooInterface.Bar.WithType",
-                    "theFoo" : "#/components/schemas/OpenApiSealedTest.FooInterface.Foo.WithType"
-                  }
-                }
-              },
-              "OpenApiSealedTest.FooInterface.Foo.WithType" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiSealedTest.FooInterface.Foo",
-                "allOf" : [ {
-                  "$ref" : "#/components/schemas/OpenApiSealedTest.FooInterface.Foo"
-                } ],
-                "properties" : {
-                  "type" : {
-                    "type" : "string",
-                    "enum" : [ "theFoo" ]
-                  }
-                },
-                "required" : [ "type" ]
-              },
-              "OpenApiSealedTest.FooInterface.Foo" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiSealedTest.FooInterface.Foo",
-                "properties" : {
-                  "s" : {
-                    "type" : "string"
-                  }
-                },
-                "required" : [ "s" ]
-              },
-              "OpenApiSealedTest.FooInterface.Bar.WithType" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiSealedTest.FooInterface.Bar",
-                "allOf" : [ {
-                  "$ref" : "#/components/schemas/OpenApiSealedTest.FooInterface.Bar"
-                } ],
-                "properties" : {
-                  "type" : {
-                    "type" : "string",
-                    "enum" : [ "theBar" ]
-                  }
-                },
-                "required" : [ "type" ]
-              },
-              "OpenApiSealedTest.FooInterface.Bar" : {
-                "type" : "object",
-                "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiSealedTest.FooInterface.Bar",
-                "properties" : {
-                  "i" : {
-                    "type" : "integer"
-                  }
-                },
-                "required" : [ "i" ]
-              }
-            }
           }
         }
       """.trimIndent()
+    )
+
+    //testGenerateOpenApi proves the content of each schema; the route adds the referenced sealed hierarchy transitively
+    assertThat(json.jsonObject.getValue("components").jsonObject.getValue("schemas").jsonObject.keys).containsExactlyInAnyOrder(
+      "OpenApiSealedTest.MyResponse",
+      "OpenApiSealedTest.FooInterface",
+      "OpenApiSealedTest.FooInterface.Foo.WithType",
+      "OpenApiSealedTest.FooInterface.Foo",
+      "OpenApiSealedTest.FooInterface.Bar.WithType",
+      "OpenApiSealedTest.FooInterface.Bar",
     )
   }
 

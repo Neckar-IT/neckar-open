@@ -35,6 +35,8 @@ import io.ktor.server.testing.*
 import it.neckar.common.featureflags.FeatureFlags
 import it.neckar.rest.test.*
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.contains
@@ -49,8 +51,24 @@ import it.neckar.open.test.utils.DisableLogging
 @DisableLogging
 class DeploymentCorsExtensionsTest {
 
-  @Test
-  fun `CORS allows production domain`() = testApplication {
+  /**
+   * Each origin a product's frontend is served from: production, dev, demo, local, the Vite dev server,
+   * the service port, the mea portal and the IntelliJ built-in server.
+   */
+  @ParameterizedTest
+  @ValueSource(
+    strings = [
+      "https://test-product.neckar.it",
+      "https://dev.test-product.neckar.it",
+      "https://demo.test-product.neckar.it",
+      "http://test-product.local.neckar.dev",
+      "http://localhost:5173",
+      "http://localhost:8080",
+      "https://mea.neckar.it",
+      "http://localhost:63342",
+    ]
+  )
+  fun `CORS allows the origin`(origin: String) = testApplication {
     application {
       installProductCors(TestProductService, TestProductDomain)
 
@@ -62,151 +80,11 @@ class DeploymentCorsExtensionsTest {
     }
 
     val response = client.get("/test") {
-      header(HttpHeaders.Origin, "https://test-product.neckar.it")
+      header(HttpHeaders.Origin, origin)
     }
 
     assertThat(response).isOk()
-    assertThat(response.headers[HttpHeaders.AccessControlAllowOrigin]).isEqualTo("https://test-product.neckar.it")
-  }
-
-  @Test
-  fun `CORS allows dev domain`() = testApplication {
-    application {
-      installProductCors(TestProductService, TestProductDomain)
-
-      routing {
-        get("/test") {
-          call.respondText("OK")
-        }
-      }
-    }
-
-    val response = client.get("/test") {
-      header(HttpHeaders.Origin, "https://dev.test-product.neckar.it")
-    }
-
-    assertThat(response).isOk()
-    assertThat(response.headers[HttpHeaders.AccessControlAllowOrigin]).isEqualTo("https://dev.test-product.neckar.it")
-  }
-
-  @Test
-  fun `CORS allows demo domain`() = testApplication {
-    application {
-      installProductCors(TestProductService, TestProductDomain)
-
-      routing {
-        get("/test") {
-          call.respondText("OK")
-        }
-      }
-    }
-
-    val response = client.get("/test") {
-      header(HttpHeaders.Origin, "https://demo.test-product.neckar.it")
-    }
-
-    assertThat(response).isOk()
-    assertThat(response.headers[HttpHeaders.AccessControlAllowOrigin]).isEqualTo("https://demo.test-product.neckar.it")
-  }
-
-  @Test
-  fun `CORS allows localhost domain`() = testApplication {
-    application {
-      installProductCors(TestProductService, TestProductDomain)
-
-      routing {
-        get("/test") {
-          call.respondText("OK")
-        }
-      }
-    }
-
-    val response = client.get("/test") {
-      header(HttpHeaders.Origin, "http://test-product.local.neckar.dev")
-    }
-
-    assertThat(response).isOk()
-    assertThat(response.headers[HttpHeaders.AccessControlAllowOrigin]).isEqualTo("http://test-product.local.neckar.dev")
-  }
-
-  @Test
-  fun `CORS allows Vite dev server port`() = testApplication {
-    application {
-      installProductCors(TestProductService, TestProductDomain)
-
-      routing {
-        get("/test") {
-          call.respondText("OK")
-        }
-      }
-    }
-
-    val response = client.get("/test") {
-      header(HttpHeaders.Origin, "http://localhost:5173")
-    }
-
-    assertThat(response).isOk()
-    assertThat(response.headers[HttpHeaders.AccessControlAllowOrigin]).isEqualTo("http://localhost:5173")
-  }
-
-  @Test
-  fun `CORS allows service port`() = testApplication {
-    application {
-      installProductCors(TestProductService, TestProductDomain)
-
-      routing {
-        get("/test") {
-          call.respondText("OK")
-        }
-      }
-    }
-
-    val response = client.get("/test") {
-      header(HttpHeaders.Origin, "http://localhost:8080")
-    }
-
-    assertThat(response).isOk()
-    assertThat(response.headers[HttpHeaders.AccessControlAllowOrigin]).isEqualTo("http://localhost:8080")
-  }
-
-  @Test
-  fun `CORS allows mea portal`() = testApplication {
-    application {
-      installProductCors(TestProductService, TestProductDomain)
-
-      routing {
-        get("/test") {
-          call.respondText("OK")
-        }
-      }
-    }
-
-    val response = client.get("/test") {
-      header(HttpHeaders.Origin, "https://mea.neckar.it")
-    }
-
-    assertThat(response).isOk()
-    assertThat(response.headers[HttpHeaders.AccessControlAllowOrigin]).isEqualTo("https://mea.neckar.it")
-  }
-
-  @Test
-  fun `CORS allows IntelliJ built-in server`() = testApplication {
-    application {
-      installProductCors(TestProductService, TestProductDomain)
-
-      routing {
-        get("/test") {
-          call.respondText("OK")
-        }
-      }
-    }
-
-    val response = client.get("/test") {
-      header(HttpHeaders.Origin, "http://localhost:63342")
-    }
-
-    assertThat(response).isOk()
-    assertThat(response.headers[HttpHeaders.AccessControlAllowOrigin]).isEqualTo("http://localhost:63342")
+    assertThat(response.headers[HttpHeaders.AccessControlAllowOrigin]).isEqualTo(origin)
   }
 
   @Test

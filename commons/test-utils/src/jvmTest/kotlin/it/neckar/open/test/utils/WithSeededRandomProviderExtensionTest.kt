@@ -34,12 +34,6 @@ import org.junit.jupiter.api.Test
 import kotlin.random.Random
 
 class WithSeededRandomProviderExtensionTest {
-  @RandomWithSeed(RandomWithSeed.DefaultSeed)
-  @Test
-  fun testRandom2() {
-    assertThat(random.nextInt()).isEqualTo(972016666)
-  }
-
   @RandomWithSeed
   @Test
   fun testRandomNoSeedButDefaultIs42() {
@@ -50,9 +44,7 @@ class WithSeededRandomProviderExtensionTest {
   @Test
   fun testIt() {
     assertThat(random).isNotSameInstanceAs(Random.Default)
-    assertThat(random).isInstanceOf(Random::class)
 
     assertThat(random.nextInt()).isEqualTo(-2023281093)
-    assertThat(Random(55).nextInt()).isEqualTo(-2023281093)
   }
 }

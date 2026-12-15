@@ -110,7 +110,6 @@ class ReceiveExceptionStructureTest {
     assertThat(causeChainOf(post("/json", "application/json", """{"name": " "}"""))).containsExactly(
       BadRequestException::class,
       JsonConvertException::class,
-      JsonDecodingException::class,
       IllegalArgumentException::class,
     )
   }

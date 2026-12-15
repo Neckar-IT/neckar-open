@@ -232,7 +232,7 @@ class BackgroundJobStallTest {
   @Test
   fun `a staleness threshold needs the idle margin beyond the longest pause`() {
     assertFailure { BackgroundJobRegistry.recordJobStarted(name, cycleTimeout = 1.minutes, maxGap = 4.minutes + 30.seconds) }
-      .isInstanceOf(IllegalArgumentException::class)
+      .isInstanceOf(IllegalArgumentException::class).messageContains("must exceed the longest pause")
     BackgroundJobRegistry.recordJobStarted(name, cycleTimeout = 1.minutes, maxGap = 3.minutes + 59.seconds)
   }
 
@@ -250,9 +250,4 @@ class BackgroundJobStallTest {
       .isInstanceOf(IllegalArgumentException::class).messageContains("needs a cycleTimeout")
   }
 
-  @Test
-  fun `a staleness threshold not above the longest pause is rejected`() {
-    assertFailure { BackgroundJobRegistry.recordJobStarted(name, cycleTimeout = 1.minutes, maxGap = 5.minutes) }
-      .isInstanceOf(IllegalArgumentException::class).messageContains("must exceed the longest pause")
-  }
 }

@@ -44,10 +44,9 @@ class UnknownKeysOnlyFromForeignSenderTest {
     val findings = rule.lint(
       """
       import com.charleskorn.kaml.Yaml
-      import com.charleskorn.kaml.YamlConfiguration
 
       object CatalogParser {
-        private val yaml = Yaml(configuration = YamlConfiguration(strictMode = false))
+        private val yaml = Yaml { strictMode = false }
       }
       """.trimIndent(),
     )
@@ -77,11 +76,10 @@ class UnknownKeysOnlyFromForeignSenderTest {
     val findings = rule.lint(
       """
       import com.charleskorn.kaml.Yaml
-      import com.charleskorn.kaml.YamlConfiguration
       import it.neckar.open.annotations.ForeignFormat
 
       @ForeignFormat(sender = "pnpm, which owns pnpm-workspace.yaml")
-      private val yaml = Yaml(configuration = YamlConfiguration(strictMode = false))
+      private val yaml = Yaml { strictMode = false }
       """.trimIndent(),
     )
 
@@ -221,11 +219,10 @@ class UnknownKeysOnlyFromForeignSenderTest {
       package it.neckar.softwarefactory.spec.parser
 
       import com.charleskorn.kaml.Yaml
-      import com.charleskorn.kaml.YamlConfiguration
 
       enum class SpecStrictness(val yaml: Yaml) {
-        Strict(Yaml(configuration = YamlConfiguration(strictMode = true))),
-        Tolerant(Yaml(configuration = YamlConfiguration(strictMode = false))),
+        Strict(Yaml { strictMode = true }),
+        Tolerant(Yaml { strictMode = false }),
       }
       """.trimIndent(),
     )
@@ -238,10 +235,9 @@ class UnknownKeysOnlyFromForeignSenderTest {
     val findings = rule.lint(
       """
       import com.charleskorn.kaml.Yaml
-      import com.charleskorn.kaml.YamlConfiguration
       import kotlinx.serialization.json.Json
 
-      private val yaml = Yaml(configuration = YamlConfiguration(strictMode = true))
+      private val yaml = Yaml { strictMode = true }
       private val json = Json { ignoreUnknownKeys = false }
       """.trimIndent(),
     )
@@ -303,11 +299,10 @@ class UnknownKeysOnlyFromForeignSenderTest {
       package it.neckar.softwarefactory.spec.parser
 
       import com.charleskorn.kaml.Yaml
-      import com.charleskorn.kaml.YamlConfiguration
 
       enum class SpecStrictness(val yaml: Yaml) {
-        Tolerant(Yaml(configuration = YamlConfiguration(strictMode = false))),
-        Lenient(Yaml(configuration = YamlConfiguration(strictMode = false))),
+        Tolerant(Yaml { strictMode = false }),
+        Lenient(Yaml { strictMode = false }),
       }
       """.trimIndent(),
     )

@@ -28,7 +28,7 @@ Import: `@neckar-hub/typescript-react-ui/inputs`
 | `DateTimePicker` | Combined calendar + time-of-day picker — a single popover trigger that opens onto a `Calendar` for the date and a `TimeInput` for the time portion of an `Instant` value. |
 | `DurationInput` | MM:SS duration input with increment/decrement buttons, storing the value in milliseconds. |
 | `FileInput` | Select a file from the user's device and pass it to the parent component via the onChange callback. |
-| `InlineTextEdit` | A value that a click edits in place: Enter or leaving the input saves, Escape discards. |
+| `InlineTextEdit` | A value that a click on it or on its pencil button edits in place: the save key of [singleLine] or leaving the input saves, Escape discards. |
 | `InputWrapper` | Component that wraps any input and renders a border as well as a clear button |
 | `NumberInput` | Locale-aware numeric input with optional increment/decrement buttons, unit display, and clear action. |
 | `PasswordInput` | Password input with show/hide toggle and clear button. |
@@ -317,6 +317,8 @@ Import: `@neckar-hub/typescript-react-ui/text`
 | `EMail` | Renders an email address as a mailto link, returns null if the value is not defined |
 | `HighlightText` | Component to highlight search strings in a larger amount of text. |
 | `IdentifierText` | A technical identifier (id, subject id, capability key) in small muted monospace, set apart from the readable values around it. |
+| `MarkdownText` | Markdown as elements: CommonMark with GitHub Flavored Markdown and the HTML elements GitHub allows, such as a list in a table cell. |
+| `MiddleTruncate` | One line of an identifier cut in the middle to the width of the line, `neckar-…agent.3` for `neckar-hub.agent.3`; a cut line shows the full text in a tooltip. |
 | `NoValue` | Shows a label that represents an undefined value. |
 | `PhoneNumber` | Component to display a formatted phone number |
 | `SingleLineList` | A list on one line: its first entry, truncated in a truncation zone, and a "+N" badge counting the entries the line leaves out. |
@@ -455,12 +457,9 @@ Barrel modules of one business domain that export several related symbols under 
 | `formatTaskReference` | The line form of `TaskReference.toString()` in Kotlin, such as `PvProject/4f1c…/workflowSteps[Statics]#status=Accepted`. |
 | `TaskActionTime` | The time of an action on a task, such as `19.10.2026, 10:30`. |
 | `TaskAssignee` | The assignee of a task, such as `Anna Planer`, or "Nicht zugewiesen" for a task nobody took yet. |
-| `taskCreateDefaultValues` | The empty form "Neue Aufgabe"; its blank title keeps an untouched form from being sent. |
 | `TaskCreatedOn` | The day a task was created, in the time zone of the browser, such as `19.10.2026`. |
-| `TaskCreateFormFields` | The fields of the form "Neue Aufgabe": title, description, due date and optionally the assignee. |
-| `taskCreateRequestSchema` | The validation of the form "Neue Aufgabe"; the page that opens the form sets the references. |
 | `TaskDescription` | The description of a task with its line breaks; a task without description renders as `NoValue`. |
-| `TaskDetails` | A task with title, "Bearbeiten", the next step, status, assignee as "Zuweisen", due date, description, references and log. |
+| `TaskDetails` | A task with title, "Bearbeiten" while it is open, the next step, status, assignee as "Zuweisen", due date, description, references and log. |
 | `TaskDisplay` | The status of a task as icon with its text as tooltip, followed by the title. |
 | `TaskDueDate` | The due date of a task, such as `27.10.2026`; a task without due date renders as `NoValue`. |
 | `TaskReferenceLine` | A reference of a task in its line form, such as `PvProject/4f1c…/workflowSteps[Statics]`. |
@@ -468,6 +467,9 @@ Barrel modules of one business domain that export several related symbols under 
 | `TaskTable` | The tasks of a product with status icon and title, creator, creation date, assignee and due date. |
 | `taskTableColumns` | The columns of `TaskTable`, for a product that renders its own table of tasks. |
 | `TaskTitle` | The title of a task, such as `Statik prüfen`. |
+| `TaskUpsertFormFields` | The fields of the form of a new and of a stored task: title, description and due date. |
+| `taskUpsertRequestSchema` | The validation of the form of a new and of a stored task; the assignee changes through "Zuweisen", the references stay those of the creation. |
 | `TaskUserDisplayName` | The name of a user acting on a task or assigned to it, such as `Anna Planer`; `null` renders as `NoValue`. |
-| `toTaskCreateRequest` | The request of the form "Neue Aufgabe" with the references the page that opened it sets. |
-| `useTaskCreateFormResolver` | The resolver of the form "Neue Aufgabe" over `taskCreateRequestSchema`. |
+| `toTaskUpsertDefaults` | The form filled from a `NewTaskTemplate` or a `TaskView`; the empty title of a template keeps an untouched form from being sent. |
+| `toTaskUpsertRequest` | The `toRequest` of `useUpsertAction`: `baseVersion` is `null` for a new task and the loaded `currentVersion` for a stored one. |
+| `useTaskUpsertFormResolver` | The resolver of the form of a task over `taskUpsertRequestSchema`. |

@@ -38,22 +38,19 @@ import com.tschuchort.compiletesting.kspSourcesDir
 import it.neckar.gradle.ksp.generating.types.list.model.TypesListForProject
 import it.neckar.gradle.ksp.generating.types.list.model.TypesListForProjectCollection
 import it.neckar.ksp.ts.TypeScriptDefinitionGenerationProcessorProvider
+import it.neckar.ksp.ts.model.CollectingContext
 import it.neckar.ksp.ts.model.TsConstObject
-import it.neckar.open.file.file
 import it.neckar.open.kotlin.serializers.JsonFormat
-import it.neckar.open.resources.getResourceSafe
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
-import java.io.FileFilter
 
 /**
  * Tests collecting of the model to create
  */
 @OptIn(ExperimentalCompilerApi::class)
-@Deprecated("extract to own methods")
 class InlineCollectingTest {
 
   @BeforeEach
@@ -83,10 +80,7 @@ class InlineCollectingTest {
 
   @Test
   fun `test collect enum`() {
-    val processorProvider = TypeScriptDefinitionGenerationProcessorProvider()
-
-    val kotlinSource = SourceFile.kotlin(
-      "KClass.kt",
+    val collectingContext = collect(
       //language=kotlin
       """
         @it.neckar.open.annotations.TsExport
@@ -105,24 +99,6 @@ class InlineCollectingTest {
         }
     """
     )
-
-    val kotlinCompilation = KotlinCompilation().apply {
-      sources = listOf(kotlinSource)
-
-      configureKsp {
-        symbolProcessorProviders.add(processorProvider)
-
-        processorOptions.putAll(unitTestOptions)
-      }
-
-      inheritClassPath = true
-      messageOutputStream = System.out // see diagnostics in real time
-      kotlincArguments += "-Xskip-prerelease-check"
-    }
-
-    kotlinCompilation.compile()
-
-    val collectingContext = processorProvider.collectingContext
 
     assertThat(collectingContext.classes()).hasSize(0)
     assertThat(collectingContext.interfaces()).hasSize(0)
@@ -163,15 +139,11 @@ class InlineCollectingTest {
       assertThat(functionSignature.name).isEqualTo("foo")
       assertThat(functionSignature.parameters).isEmpty()
     }
-
   }
 
   @Test
   fun `test collect object`() {
-    val processorProvider = TypeScriptDefinitionGenerationProcessorProvider()
-
-    val kotlinSource = SourceFile.kotlin(
-      "KClass.kt",
+    val collectingContext = collect(
       //language=kotlin
       """
         @it.neckar.open.annotations.TsExport
@@ -183,24 +155,6 @@ class InlineCollectingTest {
         }
     """
     )
-
-    val kotlinCompilation = KotlinCompilation().apply {
-      sources = listOf(kotlinSource)
-
-      configureKsp {
-        symbolProcessorProviders.add(processorProvider)
-
-        processorOptions.putAll(unitTestOptions)
-      }
-
-      inheritClassPath = true
-      messageOutputStream = System.out // see diagnostics in real time
-      kotlincArguments += "-Xskip-prerelease-check"
-    }
-
-    kotlinCompilation.compile()
-
-    val collectingContext = processorProvider.collectingContext
 
     val constObjects = collectingContext.constObjects()
 
@@ -226,85 +180,46 @@ class InlineCollectingTest {
 
   @Test
   fun `test collect top level function`() {
-    val processorProvider = TypeScriptDefinitionGenerationProcessorProvider()
-
-    val kotlinSource = SourceFile.kotlin(
-      "KClass.kt",
+    val collectingContext = collect(
       //language=kotlin
       """
-        @file:it.neckar.open.annotations.TsExport
-
+        @it.neckar.open.annotations.TsExport
         fun foo(bar: Int): Int {
           return bar + 1
         }
 
+        @it.neckar.open.annotations.TsExport
         @Deprecated("Use foo instead")
         fun fooDeprecated(bar: Int): Int {
           return bar + 1
         }
 
+        @it.neckar.open.annotations.TsExport
         internal fun foo2(bar: Int): Int {
           return bar + 1
         }
 
+        @it.neckar.open.annotations.TsExport
         private fun foo3(bar: Int): Int {
           return bar + 1
         }
     """
     )
 
-    val kotlinCompilation = KotlinCompilation().apply {
-      sources = listOf(kotlinSource)
-
-      configureKsp {
-        symbolProcessorProviders.add(processorProvider)
-
-        processorOptions.putAll(unitTestOptions)
-      }
-
-      inheritClassPath = true
-      messageOutputStream = System.out // see diagnostics in real time
-      kotlincArguments += "-Xskip-prerelease-check"
-    }
-
-    kotlinCompilation.compile()
-
-    val collectingContext = processorProvider.collectingContext
-
     assertThat(collectingContext.classes()).isEmpty()
     assertThat(collectingContext.interfaces()).isEmpty()
-    assertThat(collectingContext.topLevelFunctions()).hasSize(1)
+    assertThat(collectingContext.topLevelFunctions().map { it.functionSignature.name }).containsExactly("foo")
   }
 
   @Test
   fun `test simple data class`() {
-    val processorProvider = TypeScriptDefinitionGenerationProcessorProvider()
-
-    val kotlinSource = SourceFile.kotlin(
-      "KClass.kt",
+    val collectingContext = collect(
       //language=kotlin
       """
         @it.neckar.open.annotations.TsExport
         data class KClass(val bar: Int)
     """
     )
-
-    val kotlinCompilation = KotlinCompilation().apply {
-      sources = listOf(kotlinSource)
-
-      configureKsp {
-        symbolProcessorProviders.add(processorProvider)
-
-        processorOptions.putAll(unitTestOptions)
-      }
-
-      inheritClassPath = true
-      messageOutputStream = System.out // see diagnostics in real time
-      kotlincArguments += "-Xskip-prerelease-check"
-    }
-
-    kotlinCompilation.compile()
-    val collectingContext = processorProvider.collectingContext
 
     assertThat(collectingContext.classes()).hasSize(1)
     assertThat(collectingContext.interfaces()).hasSize(0)
@@ -323,10 +238,7 @@ class InlineCollectingTest {
 
   @Test
   fun `nullable list property keeps the outer nullability`() {
-    val processorProvider = TypeScriptDefinitionGenerationProcessorProvider()
-
-    val kotlinSource = SourceFile.kotlin(
-      "KClass.kt",
+    val collectingContext = collect(
       //language=kotlin
       """
         @it.neckar.open.annotations.TsExport
@@ -336,23 +248,6 @@ class InlineCollectingTest {
         )
     """
     )
-
-    val kotlinCompilation = KotlinCompilation().apply {
-      sources = listOf(kotlinSource)
-
-      configureKsp {
-        symbolProcessorProviders.add(processorProvider)
-
-        processorOptions.putAll(unitTestOptions)
-      }
-
-      inheritClassPath = true
-      messageOutputStream = System.out // see diagnostics in real time
-      kotlincArguments += "-Xskip-prerelease-check"
-    }
-
-    kotlinCompilation.compile()
-    val collectingContext = processorProvider.collectingContext
 
     assertThat(collectingContext.classes()).hasSize(1)
 
@@ -377,10 +272,7 @@ class InlineCollectingTest {
 
   @Test
   fun `test simple interface`() {
-    val processorProvider = TypeScriptDefinitionGenerationProcessorProvider()
-
-    val kotlinSource = SourceFile.kotlin(
-      "KClass.kt",
+    val collectingContext = collect(
       //language=kotlin
       """
         @it.neckar.open.annotations.TsExport
@@ -391,27 +283,6 @@ class InlineCollectingTest {
         }
     """
     )
-
-    val kotlinCompilation = KotlinCompilation().apply {
-      sources = listOf(kotlinSource)
-
-      configureKsp {
-        symbolProcessorProviders.add(processorProvider)
-
-        processorOptions.putAll(unitTestOptions)
-      }
-
-      inheritClassPath = true
-      messageOutputStream = System.out // see diagnostics in real time
-      kotlincArguments += "-Xskip-prerelease-check"
-    }
-
-    val compilationResult = kotlinCompilation.compile()
-
-
-    val collectingContext = processorProvider.collectingContext
-
-    println("collectingContext: $collectingContext")
 
     assertThat(collectingContext.classes()).hasSize(0)
     assertThat(collectingContext.interfaces()).hasSize(1)
@@ -432,19 +303,13 @@ class InlineCollectingTest {
         assertThat(function.parameters).isEmpty()
       }
     }
-
-    assertThat(compilationResult.exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
   }
 
   @Test
   fun `collect default class`() {
-    this::class.getResourceSafe("/sample/FooBar.kt")
+    val kotlinCompilation = KotlinCompilation()
 
-    val processorProvider = TypeScriptDefinitionGenerationProcessorProvider()
-
-
-    val kotlinSource = SourceFile.kotlin(
-      "KClass.kt",
+    val collectingContext = collect(
       //language=kotlin
       """
         @it.neckar.open.annotations.TsExport
@@ -456,38 +321,9 @@ class InlineCollectingTest {
               println("do nothing...")
             }
         }
-    """
+    """,
+      kotlinCompilation,
     )
-
-    val kotlinCompilation = KotlinCompilation().apply {
-      sources = listOf(kotlinSource)
-
-      configureKsp {
-        symbolProcessorProviders.add(processorProvider)
-
-        processorOptions.putAll(unitTestOptions)
-      }
-
-      inheritClassPath = true
-      messageOutputStream = System.out // see diagnostics in real time
-      kotlincArguments += "-Xskip-prerelease-check"
-    }
-
-    assertThat(kotlinCompilation.workingDir).isDirectory()
-    assertThat(kotlinCompilation.kaptSourceDir.absolutePath).endsWith("/kapt/sources")
-    assertThat(kotlinCompilation.classesDir.absolutePath).endsWith("/classes")
-    assertThat(kotlinCompilation.kaptStubsDir.absolutePath).endsWith("/kapt/stubs")
-    assertThat(kotlinCompilation.kaptKotlinGeneratedDir.absolutePath).endsWith("/kapt/kotlinGenerated")
-
-    assertThat(kotlinCompilation.kspSourcesDir.absolutePath).endsWith("/ksp/sources")
-
-    val kspSourcesResourcesDir = kotlinCompilation.kspSourcesDir.file("resources")
-
-
-    val compilationResult = kotlinCompilation.compile()
-
-
-    val collectingContext = processorProvider.collectingContext
 
     assertThat(collectingContext.classes()).hasSize(1)
     assertThat(collectingContext.interfaces()).hasSize(0)
@@ -509,18 +345,34 @@ class InlineCollectingTest {
       }
     }
 
-
-    assertThat(compilationResult.exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
-    assertThat(compilationResult.outputDirectory.absolutePath).endsWith("/classes")
-
-
-    kspSourcesResourcesDir.listFiles(FileFilter { it.isFile }).sorted().let { generatedFiles ->
+    kotlinCompilation.kspSourcesDir.resolve("resources").listFiles { file -> file.isFile }.orEmpty().sorted().let { generatedFiles ->
       assertThat(generatedFiles).hasSize(1)
       assertThat(generatedFiles[0].name).isEqualTo("index.kspunittest.d.ts")
     }
-
-    assertThat(compilationResult.sourcesGeneratedByAnnotationProcessor).isEmpty()
-    assertThat(compilationResult.generatedStubFiles).isEmpty()
   }
 
+  /**
+   * Compiles [kotlinSource] with the TypeScript definition processor attached and returns what the processor collected.
+   */
+  private fun collect(kotlinSource: String, kotlinCompilation: KotlinCompilation = KotlinCompilation()): CollectingContext {
+    val processorProvider = TypeScriptDefinitionGenerationProcessorProvider()
+
+    kotlinCompilation.apply {
+      sources = listOf(SourceFile.kotlin("KClass.kt", kotlinSource))
+
+      configureKsp {
+        symbolProcessorProviders.add(processorProvider)
+
+        processorOptions.putAll(unitTestOptions)
+      }
+
+      inheritClassPath = true
+      messageOutputStream = System.out // see diagnostics in real time
+      kotlincArguments += "-Xskip-prerelease-check"
+    }
+
+    assertThat(kotlinCompilation.compile().exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
+
+    return processorProvider.collectingContext
+  }
 }

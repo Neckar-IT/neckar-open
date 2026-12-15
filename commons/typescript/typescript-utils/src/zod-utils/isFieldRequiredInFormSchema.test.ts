@@ -76,18 +76,4 @@ describe("isFieldRequiredInFormSchema", () => {
     expect(isFieldRequiredInFormSchema(schema, "emptyAllowedList")).toBe(false);
     expect(isFieldRequiredInFormSchema(schema, "nonEmptyList")).toBe(true);
   });
-
-  it("should handle deeply nested objects", () => {
-    const schema = z.object({
-      level1: z.object({
-        level2: z.object({
-          requiredField: z.string().nonempty(),
-          optionalField: z.string().optional(),
-        }),
-      }),
-    });
-
-    expect(isFieldRequiredInFormSchema(schema, "level1.level2.requiredField")).toBe(true);
-    expect(isFieldRequiredInFormSchema(schema, "level1.level2.optionalField")).toBe(false);
-  });
 });

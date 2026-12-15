@@ -49,12 +49,6 @@ class BackgroundJobRegistryTest {
   }
 
   @Test
-  fun `an unregistered job has no state`() {
-    assertThat(BackgroundJobRegistry.stateOf(jobName)).isNull()
-    assertThat(BackgroundJobRegistry.states).isEmpty()
-  }
-
-  @Test
   fun `register creates the state with the registration mark`(nowProvider: VirtualNowProvider) {
     BackgroundJobRegistry.register(jobName, stalenessThreshold = 5.minutes)
 

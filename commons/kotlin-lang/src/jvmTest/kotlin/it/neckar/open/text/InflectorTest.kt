@@ -55,7 +55,6 @@ class InflectorTest {
   fun testOrdinalize() {
     val inflector = Inflector()
 
-    assertThat(inflector.capitalize("hello wOrld")).isEqualTo("Hello world")
     assertThat(inflector.ordinalize(13)).isEqualTo("13th")
     assertThat(inflector.ordinalize(1)).isEqualTo("1st")
     assertThat(inflector.ordinalize(2)).isEqualTo("2nd")

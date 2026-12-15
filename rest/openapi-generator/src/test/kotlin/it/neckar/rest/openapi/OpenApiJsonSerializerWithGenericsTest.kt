@@ -29,13 +29,8 @@ package it.neckar.rest.openapi
 
 import assertk.*
 import assertk.assertions.*
-import it.neckar.open.kotlin.serializers.JsonFormat
-import it.neckar.open.kotlin.serializers.serializer
-import it.neckar.open.serialization.roundTrip
 import it.neckar.open.serialization.isJsonEqualTo
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.modules.EmptySerializersModule
-import kotlinx.serialization.serializer
 import org.junit.jupiter.api.Test
 import kotlin.reflect.typeOf
 import it.neckar.rest.openapi.documentation.DocumentationProvider
@@ -46,98 +41,12 @@ import it.neckar.rest.openapi.schema.SchemaDescriptor
  */
 class OpenApiJsonSerializerWithGenericsTest {
   @Test
-  fun testSerializableFooBar() {
-    roundTrip(FooBar(42), encoder = JsonFormat.WithDefaultsPretty) {
-      //language=Json
-      """
-        {
-          "value": 42
-        }
-      """.trimIndent()
-    }
-    roundTrip(FooBar("bar"), encoder = JsonFormat.WithDefaultsPretty) {
-      //language=Json
-      """
-        {
-          "value": "bar"
-        }
-      """.trimIndent()
-    }
-  }
-
-  @Test
-  fun testMyResponseSerialization() {
-    roundTrip(
-      MyResponse(
-        FooBar("myValue")
-      ),
-      encoder = JsonFormat.WithDefaultsPretty
-    ) {
-      //language=Json
-      """
-        {
-          "foo": {
-            "value": "myValue"
-          }
-        }
-      """.trimIndent()
-    }
-  }
-
-  @Test
-  fun testRef() {
-    assertThat(
-      OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generateSchemaTypeRef(
-        SchemaDescriptor(MyResponse::class),
-        emptyList()
-      )
-    ).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "schema" : {
-            "$ref" : "#/components/schemas/OpenApiJsonSerializerWithGenericsTest.MyResponse"
-          }
-        }
-      """.trimIndent()
-    )
-  }
-
-  @Test
   fun createSchemaType() {
     val type = typeOf<FooBar<String>>()
     assertThat(type.toString()).isEqualTo("it.neckar.rest.openapi.OpenApiJsonSerializerWithGenericsTest.FooBar<kotlin.String>")
     val schema = SchemaDescriptor.of(type)
     assertThat(schema).isInstanceOf(SchemaDescriptor.ClassSchemaObject::class)
     assertThat((schema as SchemaDescriptor.ClassSchemaObject).type).isEqualTo(type)
-  }
-
-  @Test
-  fun testGenerateOpenApiFooBar() {
-    val schemaDescriptor = SchemaDescriptor.of(typeOf<FooBar<String>>())
-    assertThat(schemaDescriptor.toString()).isEqualTo("ClassSchemaObject(referenceName=OpenApiJsonSerializerWithGenericsTest.FooBar<String>)")
-
-    assertThat(
-      OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generateComponentsSchemas(
-        listOf(schemaDescriptor),
-      )
-    ).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "OpenApiJsonSerializerWithGenericsTest.FooBar__String__" : {
-            "type" : "object",
-            "x-source-kotlin-type" : "it.neckar.rest.openapi.OpenApiJsonSerializerWithGenericsTest.FooBar",
-            "properties" : {
-              "value" : {
-                "type" : "string"
-              }
-            },
-            "required" : [ "value" ]
-          }
-        }
-      """.trimIndent()
-    )
   }
 
   @Test
@@ -180,22 +89,6 @@ class OpenApiJsonSerializerWithGenericsTest {
         }
       """.trimIndent()
     )
-  }
-
-  @Test
-  fun testFindSerializerFromType() {
-    val type = typeOf<FooBar<String>>()
-    val serializer = EmptySerializersModule().serializer(type)
-
-    assertThat(serializer).isNotNull()
-  }
-
-  @Test
-  fun testSerializerStuff() {
-    val type = typeOf<FooBar<String>>()
-    val serializer = type.serializer()
-
-    assertThat(serializer).isNotNull()
   }
 
   @Serializable

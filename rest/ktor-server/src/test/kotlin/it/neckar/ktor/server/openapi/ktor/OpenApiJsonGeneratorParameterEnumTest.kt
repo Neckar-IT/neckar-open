@@ -73,8 +73,6 @@ class OpenApiJsonGeneratorParameterEnumTest {
     startApplication()
 
 
-    assertThat(application).isNotNull()
-    assertThat(application.attributes).isNotNull()
 
     val routes: List<Route> = application.collectRoutes()
 
@@ -161,8 +159,6 @@ class OpenApiJsonGeneratorParameterEnumTest {
     startApplication()
 
 
-    assertThat(application).isNotNull()
-    assertThat(application.attributes).isNotNull()
 
     val docs = application.openApiRoutes()
 

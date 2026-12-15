@@ -38,28 +38,15 @@ import it.neckar.commons.logback.ConsoleTarget
 import it.neckar.commons.logback.LogbackConfigurer
 import it.neckar.open.app.clikt.model.GitlabAccessToken
 import it.neckar.open.app.clikt.model.ProjectPath
-import it.neckar.open.app.env.EnvFileLocator
-import it.neckar.open.app.env.EnvFileName
-import it.neckar.open.app.env.SystemFileSystemAccess
 import it.neckar.open.crypt.Base64CertificatePem
 import it.neckar.open.http.Url
-import it.neckar.open.kotlin.lang.requireNotNull
 import it.neckar.runtime.context.ServiceHost
-import kotlinx.io.files.Path
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.slf4j.event.Level
 import java.io.File
 
 class BaseCommandTest {
-  @Test
-  fun testFindEnvFile() {
-    val envFilePath = EnvFileLocator.findEnvFile(Path("."), EnvFileName.ForUnitTest, SystemFileSystemAccess)
-      .requireNotNull { "no ${EnvFileName.ForUnitTest} found above the working directory" }
-
-    assertThat(File(envFilePath.toString())).exists()
-  }
-
   @Test
   suspend fun `using command line args`() {
     class TestCommand : BaseCommand<ServiceHost.Default>("test", ServiceHost.Default) {

@@ -34,60 +34,6 @@ import org.junit.jupiter.api.Test
 
 class TsEnumTest {
   @Test
-  fun `test generate simple enum`() {
-    {
-      val toCreate = TsEnumClass(
-        name = "MyEnum",
-        doc = "This is my enum",
-        kotlinSource = "it.neckar.MyEnum",
-        values = listOf(
-          TsEnumClass.TsEnumValue("Value1", "This is value 1"),
-          TsEnumClass.TsEnumValue("Value2", "This is value 2"),
-        ),
-        properties = emptyList(),
-        functions = emptyList(),
-        constructors = emptyList(),
-        superTypes = emptyList(),
-        typeParameters = emptyList(),
-        companionObject = null,
-      )
-
-      val generatedCode = toCreate.toTypescriptString()
-
-      assertThat(generatedCode.trim()).isEqualTo(
-        //language=TypeScript
-        """
-          /**
-           * This is my enum
-           */
-          abstract class MyEnum {
-            /**
-             * This is value 1
-             */
-            static get Value1(): MyEnum & {
-              get name(): string;
-              get ordinal(): number;
-            };
-
-            /**
-             * This is value 2
-             */
-            static get Value2(): MyEnum & {
-              get name(): string;
-              get ordinal(): number;
-            };
-
-            get name(): "Value1" | "Value2";
-            get ordinal(): 0 | 1;
-            static values(): Array<MyEnum>;
-            static valueOf(name: string): MyEnum;
-          }
-        """.trimIndent()
-      )
-    }
-  }
-
-  @Test
   fun `test generate complex enum`() {
     val toCreate = TsEnumClass(
       name = "MyEnum",

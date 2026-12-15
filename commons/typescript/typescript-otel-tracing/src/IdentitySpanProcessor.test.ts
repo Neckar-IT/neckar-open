@@ -22,36 +22,6 @@ describe("IdentitySpanProcessor", () => {
     return { identityProcessor, exporter, provider: p };
   }
 
-  it("adds no identity attributes when identity is not set", () => {
-    const { exporter, provider } = setup();
-    const tracer = provider.getTracer("test");
-    const span = tracer.startSpan("test-span");
-    span.end();
-
-    const exportedSpans = exporter.getFinishedSpans();
-    expect(exportedSpans).toHaveLength(1);
-
-    const attributes = exportedSpans[0]?.attributes;
-    expect(attributes?.["enduser.id"]).toBeUndefined();
-    expect(attributes?.["tenant.id"]).toBeUndefined();
-  });
-
-  it("adds identity attributes when identity is set", () => {
-    const { identityProcessor, exporter, provider } = setup();
-    identityProcessor.setIdentity({ userId: "demo-user", tenantId: "tenant-123" });
-
-    const tracer = provider.getTracer("test");
-    const span = tracer.startSpan("test-span");
-    span.end();
-
-    const exportedSpans = exporter.getFinishedSpans();
-    expect(exportedSpans).toHaveLength(1);
-
-    const attributes = exportedSpans[0]?.attributes;
-    expect(attributes?.["enduser.id"]).toBe("demo-user");
-    expect(attributes?.["tenant.id"]).toBe("tenant-123");
-  });
-
   it("supports partial identity (only userId)", () => {
     const { identityProcessor, exporter, provider } = setup();
     identityProcessor.setIdentity({ userId: "demo-user" });
@@ -85,7 +55,7 @@ describe("IdentitySpanProcessor", () => {
     expect(attributes?.["tenant.id"]).toBeUndefined();
   });
 
-  it("updates identity for subsequent spans", () => {
+  it("adds the identity attributes to the spans started after setIdentity()", () => {
     const { identityProcessor, exporter, provider } = setup();
 
     const tracer = provider.getTracer("test");
@@ -105,6 +75,7 @@ describe("IdentitySpanProcessor", () => {
     expect(exportedSpans).toHaveLength(2);
 
     expect(exportedSpans[0]?.attributes["enduser.id"]).toBeUndefined();
+    expect(exportedSpans[0]?.attributes["tenant.id"]).toBeUndefined();
     expect(exportedSpans[1]?.attributes["enduser.id"]).toBe("user-a");
     expect(exportedSpans[1]?.attributes["tenant.id"]).toBe("tenant-a");
   });

@@ -28,11 +28,8 @@
 package it.neckar.rest.openapi
 
 import assertk.*
-import assertk.assertions.*
 import io.ktor.http.*
-import it.neckar.open.http.UrlParameterName
 import it.neckar.open.test.utils.isJsonEqualTo
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.schema.SchemaDescriptor
@@ -42,13 +39,6 @@ import it.neckar.rest.openapi.dsl.openApiRoute
  *
  */
 class OpenApiJsonHeaderTest {
-  private lateinit var generator: OpenApiJsonGenerator
-
-  @BeforeEach
-  fun setUp() {
-    generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-  }
-
   @Test
   fun testResponseHeader() {
     val route = openApiRoute("/foobars/{MyParam}/bars/{SecondParam}", HttpMethod.Get, emptyList()) {
@@ -65,15 +55,7 @@ class OpenApiJsonHeaderTest {
       }
     }
 
-    assertThat(route.bestResponse?.headers).isNotNull().hasSize(2)
-
-
-    assertThat(route.path.parameterNames()).hasSize(2)
-    assertThat(route.path.parameterNames()).hasSize(2)
-    assertThat(route.path.elements[1]).isInstanceOf<UrlParameterName>()
-    assertThat(route.path.elements[3]).isInstanceOf<UrlParameterName>()
-
-    val generateRouteDetails = generator.generateRouteDetails(route)
+    val generateRouteDetails = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generateRouteDetails(route)
 
     assertThat(generateRouteDetails.toString()).isJsonEqualTo(
       //language=JSON

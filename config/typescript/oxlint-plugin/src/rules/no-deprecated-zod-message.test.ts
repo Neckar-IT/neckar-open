@@ -1,96 +1,17 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { lintAll, messagesOf, type LintedFile, type OxlintDiagnostic } from "./oxlintTestSupport";
 
-interface OxlintDiagnostic {
-  message: string;
-  code?: string;
-  filename?: string;
-}
-
-interface Fixture {
-  readonly name: string;
-  readonly source: string;
-}
-
-interface ViolationFixture extends Fixture {
+interface ViolationFixture extends LintedFile {
   /** The Zod method named by each diagnostic the rule must produce — a bare count would not notice the rule blaming the wrong call. */
   readonly reportedMethods: ReadonlyArray<string>;
 }
-
-const PLUGIN_ENTRY = resolve(import.meta.dirname, "../index.mjs");
 
 function expectedMessage(method: string): string {
   return `Zod deprecated the 'message' parameter of '${method}'. Use 'error' instead — same value, same position.`;
 }
 
-/** Sorted because oxlint does not emit the diagnostics of one file in source order. */
-function messagesOf(diagnostics: Map<string, OxlintDiagnostic[]>, name: string): string[] {
-  const found = diagnostics.get(name);
-  if (found === undefined) throw new Error(`Fixture '${name}' was not linted`);
-  return found.map((diagnostic) => diagnostic.message).sort();
-}
-
 function expectedMessages({ reportedMethods }: ViolationFixture): string[] {
   return reportedMethods.map(expectedMessage).sort();
-}
-
-function slug(name: string): string {
-  return name.replace(/[^a-zA-Z0-9]+/g, "-");
-}
-
-/**
- * Writes each fixture to its own .ts file under a fresh temp dir, runs oxlint
- * once against all of them, and returns a `Map<fixtureName, diagnostics>`.
- */
-function lintAll(fixtures: ReadonlyArray<Fixture>): Map<string, OxlintDiagnostic[]> {
-  const workDir = mkdtempSync(join(tmpdir(), "no-deprecated-zod-message-"));
-  const configFile = join(workDir, ".oxlintrc.json");
-
-  const fileToName = new Map<string, string>();
-  const sourceFiles: string[] = [];
-
-  for (const { name, source } of fixtures) {
-    const filepath = join(workDir, `${slug(name)}.ts`);
-    writeFileSync(filepath, source);
-    fileToName.set(filepath, name);
-    sourceFiles.push(filepath);
-  }
-
-  writeFileSync(
-    configFile,
-    JSON.stringify({
-      jsPlugins: [PLUGIN_ENTRY],
-      rules: { "neckar/no-deprecated-zod-message": "error" },
-    }),
-  );
-
-  let stdout = "";
-  try {
-    stdout = execFileSync("pnpm", ["exec", "oxlint", "--config", configFile, "--format=json", ...sourceFiles], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-  } catch (err) {
-    stdout = (err as { stdout?: string }).stdout ?? "";
-  }
-
-  rmSync(workDir, { recursive: true, force: true });
-
-  const result = new Map<string, OxlintDiagnostic[]>();
-  for (const name of fileToName.values()) result.set(name, []);
-
-  if (!stdout.trim()) return result;
-  const parsed = JSON.parse(stdout) as { diagnostics?: OxlintDiagnostic[] };
-  for (const diag of parsed.diagnostics ?? []) {
-    if (diag.code !== "neckar(no-deprecated-zod-message)") continue;
-    const name = diag.filename ? fileToName.get(diag.filename) : undefined;
-    if (name === undefined) continue;
-    result.get(name)!.push(diag);
-  }
-  return result;
 }
 
 const VIOLATIONS: ReadonlyArray<ViolationFixture> = [
@@ -139,7 +60,7 @@ const VIOLATIONS: ReadonlyArray<ViolationFixture> = [
   },
 ];
 
-const NON_VIOLATIONS: ReadonlyArray<Fixture> = [
+const NON_VIOLATIONS: ReadonlyArray<LintedFile> = [
   { name: "min with the error parameter", source: `const s = z.string().min(1, { error: "required" });` },
   { name: "positive with the error parameter", source: `const s = z.number().positive({ error: "must be positive" });` },
   { name: "enum with the error parameter", source: `const s = z.enum(BuildingType, { error: "pick one" });` },
@@ -168,7 +89,7 @@ describe("no-deprecated-zod-message", () => {
     let diagnostics: Map<string, OxlintDiagnostic[]>;
 
     beforeAll(() => {
-      diagnostics = lintAll(VIOLATIONS);
+      diagnostics = lintAll("no-deprecated-zod-message", VIOLATIONS);
     });
 
     it.each(VIOLATIONS)("flags $name", (fixture) => {
@@ -180,7 +101,7 @@ describe("no-deprecated-zod-message", () => {
     let diagnostics: Map<string, OxlintDiagnostic[]>;
 
     beforeAll(() => {
-      diagnostics = lintAll([...NON_VIOLATIONS, CANARY]);
+      diagnostics = lintAll("no-deprecated-zod-message", [...NON_VIOLATIONS, CANARY]);
     });
 
     it(`flags the ${CANARY.name}`, () => {

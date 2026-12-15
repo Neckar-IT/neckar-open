@@ -90,24 +90,4 @@ class ObservableObjectFxExtTest {
     assertThat(observableObject.value).isEqualTo("bla")
     assertThat(fxProperty.value).isEqualTo("bla")
   }
-
-  @Test
-  internal fun testBidirectionalDirection() {
-    //Check with JavaFX
-    val fxProp0 = SimpleStringProperty("foo")
-    val fxProp1 = SimpleStringProperty("bar")
-
-    fxProp0.bindBidirectional(fxProp1)
-
-    assertThat(fxProp0.value).isEqualTo("bar")
-    assertThat(fxProp1.value).isEqualTo("bar")
-
-    //Same with ObservableObject
-    val observableObject0 = ObservableObject("foo")
-    val observableObject1 = ObservableObject("bar")
-
-    observableObject0.bindBidirectional(observableObject1)
-    assertThat(observableObject0.value).isEqualTo("bar")
-    assertThat(observableObject1.value).isEqualTo("bar")
-  }
 }

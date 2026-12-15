@@ -97,10 +97,8 @@ class ContainsFileMatcherTest {
   @Test
   @Throws(IOException::class)
   fun testNontExistent() {
-    try {
+    assertThrows(AssertionError::class.java) {
       assertThat(directory).containsFiles("a")
-      throw RuntimeException("expected assertion")
-    } catch (ignore: AssertionError) {
     }
   }
 }

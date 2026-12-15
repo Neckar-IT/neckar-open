@@ -43,7 +43,7 @@ import kotlin.time.Duration.Companion.hours
 class JwksRefreshPrefilterTest {
   private val ourRealm = "https://auth.neckar.it/realms/internal"
   private val ourClient = "patterns.neckar.it"
-  private val ourKey = JwksTestKey.generate("rotated-key")
+  private val ourKey = JwksTestKey.named("rotated-key")
 
   private val prefilter = JwksRefreshPrefilter(issuer = ourRealm, audience = ourClient)
 

@@ -54,35 +54,16 @@ class PasswordUtilsTest {
   }
 
   @Test
-  @Throws(InvalidPasswordException::class)
-  fun testEx() {
+  fun `validatePasswordHash accepts an equal hash and rejects a missing, longer or different one`() {
     validatePasswordHash("a".toByteArray(StandardCharsets.UTF_8), "a".toByteArray(StandardCharsets.UTF_8))
     assertFailsWith<InvalidPasswordException> {
-      validatePasswordHash("a".toByteArray(StandardCharsets.UTF_8), "b".toByteArray(StandardCharsets.UTF_8))
+      validatePasswordHash("a".toByteArray(StandardCharsets.UTF_8), null)
     }
-  }
-
-  @Test
-  @Throws(InvalidPasswordException::class)
-  fun testEx2() {
-    assertFailsWith<InvalidPasswordException> {
-      validatePasswordHash(null, null)
-    }
-  }
-
-  @Test
-  @Throws(InvalidPasswordException::class)
-  fun testEx3() {
     assertFailsWith<InvalidPasswordException> {
       validatePasswordHash("a".toByteArray(StandardCharsets.UTF_8), "ab".toByteArray(StandardCharsets.UTF_8))
     }
-  }
-
-  @Test
-  @Throws(InvalidPasswordException::class)
-  fun testEx4() {
     assertFailsWith<InvalidPasswordException> {
-      validatePasswordHash("a".toByteArray(StandardCharsets.UTF_8), null)
+      validatePasswordHash("a".toByteArray(StandardCharsets.UTF_8), "b".toByteArray(StandardCharsets.UTF_8))
     }
   }
 }

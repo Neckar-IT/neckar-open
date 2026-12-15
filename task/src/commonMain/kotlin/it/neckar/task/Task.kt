@@ -55,6 +55,8 @@ data class Task(
   val completed: TaskAction?,
   /** The latest reopening; a later completion leaves it in place. */
   val reopened: TaskAction?,
+  /** The latest edit of title, description or due date. */
+  val edited: TaskAction?,
   val currentVersion: DocumentVersion = DocumentVersion.Initial,
 ) {
   init {
@@ -62,11 +64,15 @@ data class Task(
     started?.let { require(it.at >= created.at) { "Task $id is started at ${it.at}, before its creation at ${created.at}" } }
     completed?.let { require(it.at >= created.at) { "Task $id is completed at ${it.at}, before its creation at ${created.at}" } }
     reopened?.let { require(it.at >= created.at) { "Task $id is reopened at ${it.at}, before its creation at ${created.at}" } }
+    edited?.let { require(it.at >= created.at) { "Task $id is edited at ${it.at}, before its creation at ${created.at}" } }
     if (started != null && completed != null) {
       require(completed.at >= started.at) { "Task $id is completed at ${completed.at}, before its start at ${started.at}" }
     }
     if (reopened != null && completed != null) {
       require(completed.at >= reopened.at) { "Task $id is completed at ${completed.at}, before its reopening at ${reopened.at}" }
+    }
+    if (edited != null && completed != null) {
+      require(completed.at >= edited.at) { "Task $id is completed at ${completed.at}, before its edit at ${edited.at}" }
     }
   }
 
@@ -106,6 +112,15 @@ data class Task(
     val completed: TaskAction = this.completed.requireNotNull { "Task $id is open" }
     require(reopened.at >= completed.at) { "Task $id is reopened at ${reopened.at}, before its completion at ${completed.at}" }
     return copy(completed = null, reopened = reopened)
+  }
+
+  /** An edit that changes nothing is checked like any edit and records no [edited]. */
+  fun edit(title: TaskTitle, description: String?, dueDate: LocalDate?, edited: TaskAction): Task {
+    require(isOpen) { "Task $id is completed at ${completed?.at}" }
+    this.edited?.let { require(edited.at >= it.at) { "Task $id is edited at ${edited.at}, before its latest edit at ${it.at}" } }
+    reopened?.let { require(edited.at >= it.at) { "Task $id is edited at ${edited.at}, before its reopening at ${it.at}" } }
+    val changed: Task = copy(title = title, description = description, dueDate = dueDate, edited = edited)
+    return if (title == this.title && description == this.description && dueDate == this.dueDate) this else changed
   }
 
   @Serializable

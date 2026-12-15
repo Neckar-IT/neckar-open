@@ -33,20 +33,6 @@ import org.junit.jupiter.api.Test
 
 class FilteredSizedProviderTest {
   @Test
-  fun testIt() {
-    val unfiltered = SizedProvider.forValues("a", null, "c", "d", "e")
-    val filtered = unfiltered.filtered { index: Int, value: String? ->
-      value != null
-    }
-
-    assertThat(unfiltered.toList()).containsExactly("a", null, "c", "d", "e")
-
-    //Call to size triggers the sorting
-    assertThat(filtered.size()).isEqualTo(4)
-    assertThat(filtered.toList()).containsExactly("a", "c", "d", "e")
-  }
-
-  @Test
   fun testMultiProvider() {
     val unfiltered = SizedProvider.forValues("a", null, "c", "d", "e")
     val filtered: SizedProviderWithIndexMapping<String?> = unfiltered.filtered { index: Int, value: String? ->

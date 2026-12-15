@@ -80,6 +80,7 @@ class NeckarRulesProvider : RuleSetProvider {
       ::TempDirectoryOnlyViaJUnit,
       ::TenantDocumentsOnlyThroughTenantScopedCollection,
       ::ThrowWithoutMessage,
+      ::TransactionControlOnlyInMongoDbPackage,
       ::UnknownKeysOnlyFromForeignSender,
       ::UntypedValueSafeCast,
       ::WhenInitializerRequiresExplicitType,

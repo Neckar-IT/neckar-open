@@ -47,7 +47,7 @@ import it.neckar.rest.health.ServiceStateDto
 import org.junit.jupiter.api.Test
 
 class JwksDependencyProbeTest {
-  private val key = JwksTestKey.generate("some-key")
+  private val key = JwksTestKey.named("some-key")
   private val store = JwksStore()
   private val probe = JwksDependencyProbe(store)
 

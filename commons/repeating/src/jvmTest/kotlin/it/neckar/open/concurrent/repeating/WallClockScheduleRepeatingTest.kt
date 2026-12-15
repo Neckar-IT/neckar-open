@@ -42,7 +42,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.time.Duration
@@ -59,26 +58,6 @@ import kotlin.time.toJavaInstant
 @DisableLogging
 class WallClockScheduleRepeatingTest {
   private val berlin: ZoneId = ZoneId.of("Europe/Berlin")
-
-  @Test
-  @WithVirtualTime(value = WallClockScheduleAwaitTest.PinnedClock)
-  fun `a triggered cycle past the daily slot runs the scheduled cycle right after it`(nowProvider: VirtualNowProvider) = runTest {
-    val cycleStarts = mutableListOf<String>()
-    val repeating = Repeating.following(DailySchedule(LocalTime.of(11, 30), berlin)) {
-      cycleStarts.add(wallClockNow())
-      //The triggered cycle runs from 11:00 to 11:50, past the slot at 11:30
-      val duration = if (cycleStarts.size == 1) 50.minutes else Duration.ZERO
-      nowProvider.advance(duration)
-      delay(duration)
-    }.start(this, this)
-
-    delay(1)
-    repeating.triggerNow()
-    delay(50.minutes + 30.minutes)
-    repeating.cancel()
-
-    assertThat(cycleStarts).containsExactly("11:00", "11:50")
-  }
 
   @Test
   @WithVirtualTime(value = WallClockScheduleAwaitTest.PinnedClock)

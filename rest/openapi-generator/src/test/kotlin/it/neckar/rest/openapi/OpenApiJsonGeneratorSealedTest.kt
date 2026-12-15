@@ -32,22 +32,11 @@ import assertk.assertions.*
 import it.neckar.open.serialization.isJsonEqualTo
 import it.neckar.open.serialization.isOpenApiEqualTo
 import it.neckar.rest.openapi.OpenApiPropertyGenerator.NamedPropertyCreationContext
-import kotlinx.serialization.InternalSerializationApi
-import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.descriptors.PolymorphicKind
-import kotlinx.serialization.descriptors.PrimitiveKind
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.descriptors.StructureKind
-import kotlinx.serialization.descriptors.capturedKClass
-import kotlinx.serialization.descriptors.elementDescriptors
-import kotlinx.serialization.descriptors.nullable
-import kotlinx.serialization.internal.GeneratedSerializer
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import kotlin.reflect.typeOf
 import it.neckar.open.test.utils.isOpenApiEqualTo
@@ -64,37 +53,6 @@ class OpenApiJsonGeneratorSealedTest {
   }
 
   @Test
-  fun testSerializer() {
-    val serializer = FooWithPropOfSealedSubclass.serializer()
-    serializer.descriptor.let { descriptor ->
-      assertThat(descriptor).isNotNull()
-      assertThat(descriptor.annotations).isEmpty()
-      assertThat(descriptor.nullable).isNotNull()
-      assertThat(descriptor.serialName).isEqualTo("it.neckar.rest.openapi.OpenApiJsonGeneratorSealedTest.FooWithPropOfSealedSubclass")
-      assertThat(descriptor.capturedKClass).isNull() //is always null for non context serializers
-
-      assertThat(descriptor.elementsCount).isEqualTo(1)
-      assertThat(descriptor.getElementName(0)).isEqualTo("companyProfile")
-      assertThat(descriptor.getElementIndex("companyProfile")).isEqualTo(0)
-      assertThat(descriptor.getElementAnnotations(0)).isEmpty()
-
-      val companyProfileDescriptor = descriptor.getElementDescriptor(0)
-      assertThat(companyProfileDescriptor).isNotNull()
-      assertThat(companyProfileDescriptor.serialName).isEqualTo("Main")
-      assertThat(companyProfileDescriptor.annotations).isEmpty()
-
-      assertThat(companyProfileDescriptor.elementsCount).isEqualTo(1)
-      assertThat(companyProfileDescriptor.capturedKClass).isNull()
-      assertThat(companyProfileDescriptor.getElementName(0)).isEqualTo("companyCode")
-      assertThat(companyProfileDescriptor.kind).isEqualTo(StructureKind.CLASS)
-
-      assertThat(companyProfileDescriptor.getElementDescriptor(0).kind).isEqualTo(PrimitiveKind.STRING)
-    }
-
-    assertThat(serializer.javaClass.name).isEqualTo($$$"it.neckar.rest.openapi.OpenApiJsonGeneratorSealedTest$FooWithPropOfSealedSubclass$$serializer".trimIndent())
-  }
-
-  @Test
   fun testSealedSubclassAsDirectType() {
     val generated: JsonObject
 
@@ -108,7 +66,6 @@ class OpenApiJsonGeneratorSealedTest {
           assertThat(expectedCalls.remove(it), "Did not expected [$it]").isTrue()
         }
       }
-      generated
     }
 
     assertThat(expectedCalls).isEmpty()
@@ -140,7 +97,7 @@ class OpenApiJsonGeneratorSealedTest {
   )
 
   @Test
-  fun testGenerateTyp1e() {
+  fun testSealedInterfaceAndItsSubclass() {
     val generatedSealedInterface: JsonObject
     val expectedCalls = mutableSetOf(
       SchemaDescriptor(typeOf<MyMainCompanyProfile>()),
@@ -154,7 +111,6 @@ class OpenApiJsonGeneratorSealedTest {
           assertThat(expectedCalls.remove(it), "Did not expected [$it]").isTrue()
         }
       }
-      generatedSealedInterface
     }
 
     assertThat(expectedCalls).isEmpty()
@@ -193,7 +149,6 @@ class OpenApiJsonGeneratorSealedTest {
           fail("must not be called with type [$it]")
         }
       }
-      generatedSealedInterface
     }
 
     assertThat(generatedSealedClass).isOpenApiEqualTo(
@@ -218,9 +173,6 @@ class OpenApiJsonGeneratorSealedTest {
   @Test
   fun testNormalInListTest() {
     val serializer = FooBarList.serializer()
-    assertThat(serializer.descriptor.elementsCount).isEqualTo(1)
-
-    val detected = mutableListOf<SchemaDescriptor>()
 
     val generated = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generatePropertyStatementForSchema(
       context = NamedPropertyCreationContext(FooBarList::class, serializer.descriptor, typeOf<FooBarList>(), "fooBars"),
@@ -228,9 +180,7 @@ class OpenApiJsonGeneratorSealedTest {
       propertyDescriptor = serializer.descriptor.getElementDescriptor(0),
       forceType = null,
       schemaConstraints = SchemaPropertyConstraints.Required,
-      registerCompositeType = {
-        detected.add(it)
-      },
+      registerCompositeType = {},
     )
 
     assertThat(generated).isOpenApiEqualTo(
@@ -249,95 +199,36 @@ class OpenApiJsonGeneratorSealedTest {
   @Test
   fun testSealedInListTest() {
     val serializer = MyCompanyProfileList.serializer()
-    assertThat(serializer.descriptor.elementsCount).isEqualTo(1)
 
-    assertThat(
-      OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generatePropertyStatementForSchema(
-        context = NamedPropertyCreationContext(MyCompanyProfileList::class, serializer.descriptor, typeOf<MyCompanyProfileList>(), "fooBars"),
-        propertyType = typeOf<List<MyCompanyProfile>>(),
-        propertyDescriptor = serializer.descriptor.getElementDescriptor(0),
-        forceType = null,
-        schemaConstraints = SchemaPropertyConstraints.Required,
-        {
-        },
-      )
-    ).isOpenApiEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/components/schemas/OpenApiJsonGeneratorSealedTest.MyCompanyProfile"
-          }
-        }
-      """.trimIndent()
+    val constraints = listOf(
+      SchemaPropertyConstraints.Required,
+      SchemaPropertyConstraints.Optional,
+      SchemaPropertyConstraints.OptionalNullable,
+      SchemaPropertyConstraints.RequiredNullable,
     )
-
-    assertThat(
-      OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generatePropertyStatementForSchema(
-        context = NamedPropertyCreationContext(MyCompanyProfileList::class, serializer.descriptor, typeOf<MyCompanyProfileList>(), "fooBars"),
-        propertyType = typeOf<List<MyCompanyProfile>>(),
-        propertyDescriptor = serializer.descriptor.getElementDescriptor(0),
-        forceType = null,
-        schemaConstraints = SchemaPropertyConstraints.Optional,
-        {
-        },
-      )
-    ).isOpenApiEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/components/schemas/OpenApiJsonGeneratorSealedTest.MyCompanyProfile"
+    for (schemaConstraints in constraints) {
+      assertThat(
+        OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generatePropertyStatementForSchema(
+          context = NamedPropertyCreationContext(MyCompanyProfileList::class, serializer.descriptor, typeOf<MyCompanyProfileList>(), "fooBars"),
+          propertyType = typeOf<List<MyCompanyProfile>>(),
+          propertyDescriptor = serializer.descriptor.getElementDescriptor(0),
+          forceType = null,
+          schemaConstraints = schemaConstraints,
+          registerCompositeType = {},
+        ),
+        name = schemaConstraints.toString(),
+      ).isOpenApiEqualTo(
+        //language=JSON
+        $$"""
+          {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OpenApiJsonGeneratorSealedTest.MyCompanyProfile"
+            }
           }
-        }
-      """.trimIndent()
-    )
-
-    assertThat(
-      OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generatePropertyStatementForSchema(
-        context = NamedPropertyCreationContext(MyCompanyProfileList::class, serializer.descriptor, typeOf<MyCompanyProfileList>(), "fooBars"),
-        propertyType = typeOf<List<MyCompanyProfile>>(),
-        propertyDescriptor = serializer.descriptor.getElementDescriptor(0),
-        forceType = null,
-        schemaConstraints = SchemaPropertyConstraints.OptionalNullable,
-        {
-        },
+        """.trimIndent()
       )
-    ).isOpenApiEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/components/schemas/OpenApiJsonGeneratorSealedTest.MyCompanyProfile"
-          }
-        }
-      """.trimIndent()
-    )
-
-    assertThat(
-      OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).generatePropertyStatementForSchema(
-        context = NamedPropertyCreationContext(MyCompanyProfileList::class, serializer.descriptor, typeOf<MyCompanyProfileList>(), "fooBars"),
-        propertyType = typeOf<List<MyCompanyProfile>>(),
-        propertyDescriptor = serializer.descriptor.getElementDescriptor(0),
-        forceType = null,
-        schemaConstraints = SchemaPropertyConstraints.RequiredNullable,
-        {
-        },
-      )
-    ).isOpenApiEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/components/schemas/OpenApiJsonGeneratorSealedTest.MyCompanyProfile"
-          }
-        }
-      """.trimIndent()
-    )
+    }
   }
 
   @Test
@@ -388,18 +279,6 @@ class OpenApiJsonGeneratorSealedTest {
         }
       """.trimIndent()
     )
-  }
-
-  @Test
-  fun testMore() {
-    //Sealed interface
-    assertThat(MyCompanyProfile.serializer().descriptor.kind).isEqualTo(PolymorphicKind.SEALED)
-
-    //Class implementing sealed interface
-    MyMainCompanyProfile.serializer().descriptor.let { descriptor ->
-      assertThat(descriptor.kind).isEqualTo(StructureKind.CLASS)
-      assertThat(descriptor.serialName).isEqualTo("Main") //as defined in the annotation!
-    }
   }
 
   @Serializable

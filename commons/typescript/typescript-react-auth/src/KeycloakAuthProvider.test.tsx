@@ -38,6 +38,16 @@ const config: KeycloakAuthConfig = {
   onGetMe: () => Promise.resolve({ userName: "irrelevant" }),
 } as unknown as KeycloakAuthConfig;
 
+function renderProvider(): void {
+  render(
+    <I18nProvider>
+      <KeycloakAuthProvider config={config}>
+        <div>app content</div>
+      </KeycloakAuthProvider>
+    </I18nProvider>,
+  );
+}
+
 /**
  * Tests
  */
@@ -55,13 +65,7 @@ describe("KeycloakAuthProvider with a failing Keycloak init", () => {
   });
 
   it("shows the loading indicator while the init is still within its budget", async () => {
-    render(
-      <I18nProvider>
-        <KeycloakAuthProvider config={config}>
-          <div>app content</div>
-        </KeycloakAuthProvider>
-      </I18nProvider>,
-    );
+    renderProvider();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1_000);
@@ -75,13 +79,7 @@ describe("KeycloakAuthProvider with a failing Keycloak init", () => {
     // never rejects, so the existing catch branch is unreachable and the user gets a spinner
     // with no explanation. Observed live on https://huddle.neckar.it while the Keycloak client
     // `huddle.neckar.it` was missing from realm `internal`.
-    render(
-      <I18nProvider>
-        <KeycloakAuthProvider config={config}>
-          <div>app content</div>
-        </KeycloakAuthProvider>
-      </I18nProvider>,
-    );
+    renderProvider();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60_000);
@@ -97,13 +95,7 @@ describe("KeycloakAuthProvider with a failing Keycloak init", () => {
     // included. While the provider gave up but never reported that outcome, those requests kept
     // waiting for a token that would never arrive and then failed — which showed a heartbeat poll
     // as "server unreachable" although the backend was answering.
-    render(
-      <I18nProvider>
-        <KeycloakAuthProvider config={config}>
-          <div>app content</div>
-        </KeycloakAuthProvider>
-      </I18nProvider>,
-    );
+    renderProvider();
 
     const tokenPromise = getKeycloakAccessToken();
 
@@ -115,13 +107,7 @@ describe("KeycloakAuthProvider with a failing Keycloak init", () => {
   });
 
   it("reports the init timeout as AuthInitFailed", async () => {
-    render(
-      <I18nProvider>
-        <KeycloakAuthProvider config={config}>
-          <div>app content</div>
-        </KeycloakAuthProvider>
-      </I18nProvider>,
-    );
+    renderProvider();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(KeycloakInitTimeoutMs);
@@ -133,13 +119,7 @@ describe("KeycloakAuthProvider with a failing Keycloak init", () => {
   it("reports a rejected init as AuthInitFailed", async () => {
     keycloakInit.mockImplementationOnce(() => Promise.reject(new Error("realm internal not found")));
 
-    render(
-      <I18nProvider>
-        <KeycloakAuthProvider config={config}>
-          <div>app content</div>
-        </KeycloakAuthProvider>
-      </I18nProvider>,
-    );
+    renderProvider();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0);

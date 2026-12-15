@@ -33,56 +33,21 @@ import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import io.ktor.server.testing.*
 import it.neckar.ktor.collectAllRoutes
-import it.neckar.open.test.utils.isJsonEqualTo
 import it.neckar.open.test.utils.isOpenApiEqualTo
 import it.neckar.rest.RestResponse
 import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.OpenApiJsonGenerator
 import it.neckar.rest.openapi.OpenApiMetaData
-import it.neckar.rest.openapi.schema.SchemaDescriptor
-import it.neckar.rest.openapi.schema.SchemaPropertyConstraints
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.buildJsonObject
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import it.neckar.open.test.utils.DisableLogging
-import kotlin.reflect.full.starProjectedType
 
 /**
  *
  */
 @DisableLogging
 class OpenApiSealedInterfaceHierarchy2Test {
-  private lateinit var generator: OpenApiJsonGenerator
-
-  @BeforeEach
-  fun setUp() {
-    generator = OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None)
-  }
-
-  @Test
-  fun testType() {
-    val additionalTypes = mutableListOf<SchemaDescriptor>()
-
-    val jsonObject = buildJsonObject {
-      OpenApiJsonGenerator(documentationProvider = DocumentationProvider.None).buildSealedClassPropertyElement(SealedInterface.serializer().descriptor, null, SealedInterface::class.starProjectedType, SchemaPropertyConstraints.Required, { type: SchemaDescriptor ->
-        additionalTypes.add(type)
-      })
-    }
-
-    assertThat(jsonObject.toString()).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "$ref" : "#/components/schemas/OpenApiSealedInterfaceHierarchy2Test.SealedInterface"
-        }
-      """.trimIndent()
-    )
-
-    assertThat(additionalTypes).hasSize(1)
-  }
-
   @Test
   fun testComplete() = testApplication {
     routing {

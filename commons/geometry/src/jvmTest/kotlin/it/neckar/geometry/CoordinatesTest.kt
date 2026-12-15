@@ -50,14 +50,6 @@ internal class CoordinatesTest {
   }
 
   @Test
-  fun testComparator() {
-    val list = listOf(Coordinates(1.0, 2.0), Coordinates(7.0, 2.0), Coordinates(4.0, 2.0))
-    list.sortedWith(Coordinates.CompareByYThenX).let {
-      assertThat(it).isEqualTo(listOf(Coordinates(1.0, 2.0), Coordinates(4.0, 2.0), Coordinates(7.0, 2.0)))
-    }
-  }
-
-  @Test
   fun `CompareByYThenX should correctly compare coordinates`() {
     assertThat(Coordinates.CompareByYThenX.compare(Coordinates(1.0, 2.0), Coordinates(2.0, 1.0))).isGreaterThan(0)
     assertThat(Coordinates.CompareByYThenX.compare(Coordinates(2.0, 1.0), Coordinates(1.0, 2.0))).isLessThan(0)
@@ -71,11 +63,6 @@ internal class CoordinatesTest {
     assertThat(Coordinates.CompareByXThenY.compare(Coordinates(2.0, 1.0), Coordinates(1.0, 2.0))).isGreaterThan(0)
     assertThat(Coordinates.CompareByXThenY.compare(Coordinates(1.0, 1.0), Coordinates(2.0, 1.0))).isLessThan(0)
     assertThat(Coordinates.CompareByXThenY.compare(Coordinates(1.0, 1.0), Coordinates(1.0, 1.0))).isEqualTo(0)
-  }
-
-  @Test
-  fun testRotate() {
-    assertThat(Coordinates(2.0, 2.0).rotateAround(Coordinates(1.0, 1.0), 90.0)).isCloseTo(Coordinates(0.0, 2.0))
   }
 
   @Test

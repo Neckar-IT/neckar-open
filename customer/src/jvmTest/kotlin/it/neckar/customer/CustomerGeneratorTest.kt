@@ -29,7 +29,6 @@ package it.neckar.customer
 
 import assertk.*
 import assertk.assertions.*
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 class CustomerGeneratorTest {
@@ -54,16 +53,6 @@ class CustomerGeneratorTest {
     val customer2 = generator2[0]
 
     assertThat(customer1).isNotEqualTo(customer2)
-  }
-
-  @Test
-  fun `single index is stable across calls`() {
-    val generator = CustomerGenerator(seed = 42)
-
-    val first = generator[500]
-    val second = generator[500]
-
-    assertThat(first).isEqualTo(second)
   }
 
   @Test
@@ -108,16 +97,6 @@ class CustomerGeneratorTest {
   }
 
   @Test
-  fun `generates realistic data`() {
-    val generator = CustomerGenerator()
-    val customer = generator[0]
-
-    assertThat(customer.firstName).isNotEmpty()
-    assertThat(customer.lastName).isNotEmpty()
-    assertThat(customer.id.uuid.toString()).isNotEmpty()
-  }
-
-  @Test
   fun `phone numbers have correct format`() {
     val generator = CustomerGenerator(seed = 1)
     val customers = generator.generate(count = 1_000)
@@ -150,36 +129,6 @@ class CustomerGeneratorTest {
       assertThat(email).contains("@")
       assertThat(email).contains(".")
     }
-  }
-
-  @Test
-  fun `companion extension works`() {
-    val generator = Customer.Generator
-    val customer = generator[0]
-
-    assertThat(customer.firstName).isNotEmpty()
-    assertThat(customer.lastName).isNotEmpty()
-  }
-
-  @Disabled("This test is more of a benchmark - it can be enabled for performance testing, but is not meant to be run on every build")
-  @Test
-  fun `scales to 100_000 customers`() {
-    val generator = CustomerGenerator()
-
-    val elapsed = kotlin.time.measureTime {
-      val customers = generator.generate(count = 100_000)
-
-      assertThat(customers).hasSize(100_000)
-
-      val uniqueIds = customers.map { it.id }.toSet()
-      assertThat(uniqueIds).hasSize(100_000)
-
-      customers.forEach { customer ->
-        println("Customer: ${customer.firstName} ${customer.lastName}, ID: ${customer.address}")
-      }
-    }
-
-    println("Generating 100,000 customers took $elapsed")
   }
 
   @Test

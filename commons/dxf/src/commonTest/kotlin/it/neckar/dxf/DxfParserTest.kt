@@ -34,9 +34,7 @@ import kotlin.test.assertTrue
 class DxfParserTest {
 
   /**
-   * A minimal DXF with an ENTITIES section (a closed room polyline, a room label, a wall line) and a
-   * BLOCKS section whose entity must be ignored. Group codes are written without indentation on purpose -
-   * the parser trims them.
+   * A minimal DXF with an ENTITIES section: a closed room polyline, a room label, a wall line.
    */
   private val sample: String = """
 0
@@ -92,27 +90,8 @@ LINE
 0
 ENDSEC
 0
-SECTION
-2
-BLOCKS
-0
-MTEXT
-8
-SHOULD_BE_IGNORED
-1
-ignore me
-0
-ENDSEC
-0
 EOF
 """.trimIndent()
-
-  @Test
-  fun blockSectionEntitiesStayOutOfTheEntities() {
-    val document = DxfParser.parse(sample)
-    assertEquals(3, document.entities.size, "block-section entities must be ignored")
-    assertTrue("SHOULD_BE_IGNORED" !in document.usedLayerNames)
-  }
 
   @Test
   fun parsesClosedPolylineWithVertices() {

@@ -29,6 +29,7 @@ package it.neckar.detekt
 
 import assertk.assertThat
 import assertk.assertions.contains
+import assertk.assertions.containsExactly
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import dev.detekt.api.Config
@@ -56,56 +57,30 @@ class OpenApiEntityViewPlacementTest {
   }
 
   @Test
-  fun `flags the annotation on a data class`() {
+  fun `flags the annotation on a data class, an enum class, an object and a value class`() {
     val findings = rule.lint(
       """
       @OpenApiEntityView(Book::class)
       data class BookDetails(val title: String)
-      """.trimIndent(),
-    )
 
-    assertThat(findings).hasSize(1)
-    assertThat(findings[0].message).contains("[BookDetails] is no interface - move it to the `BookDataView` interface")
-  }
-
-  @Test
-  fun `flags the annotation on an enum class`() {
-    val findings = rule.lint(
-      """
       @OpenApiEntityView(Book::class)
       enum class BookKind { Hardcover, Paperback }
-      """.trimIndent(),
-    )
 
-    assertThat(findings).hasSize(1)
-    assertThat(findings[0].message).contains("is no interface")
-  }
-
-  @Test
-  fun `flags the annotation on an object`() {
-    val findings = rule.lint(
-      """
       @OpenApiEntityView(Book::class)
       object BookRegistry
-      """.trimIndent(),
-    )
 
-    assertThat(findings).hasSize(1)
-    assertThat(findings[0].message).contains("is no interface")
-  }
-
-  @Test
-  fun `flags the annotation on a value class`() {
-    val findings = rule.lint(
-      """
       @OpenApiEntityView(Book::class)
       @JvmInline
       value class BookTitle(val value: String)
       """.trimIndent(),
     )
 
-    assertThat(findings).hasSize(1)
-    assertThat(findings[0].message).contains("is no interface")
+    assertThat(findings.map { it.message }).containsExactly(
+      "`@OpenApiEntityView` marks the REST super-interface of the views of one entity, and [BookDetails] is no interface - move it to the `BookDataView` interface.",
+      "`@OpenApiEntityView` marks the REST super-interface of the views of one entity, and [BookKind] is no interface - move it to the `BookDataView` interface.",
+      "`@OpenApiEntityView` marks the REST super-interface of the views of one entity, and [BookRegistry] is no interface - move it to the `BookDataView` interface.",
+      "`@OpenApiEntityView` marks the REST super-interface of the views of one entity, and [BookTitle] is no interface - move it to the `BookDataView` interface.",
+    )
   }
 
   @Test

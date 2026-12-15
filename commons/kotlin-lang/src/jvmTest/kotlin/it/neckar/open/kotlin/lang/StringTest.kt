@@ -30,19 +30,10 @@ package it.neckar.open.kotlin.lang
 import assertk.*
 import assertk.assertions.*
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 
-/**
- *
- */
 class StringTest {
   @Test
-  fun testSubString() {
-    assertThat("asdfasdfasdfsadf".substring(0, 4)).isEqualTo("asdf")
-    assertThrows<StringIndexOutOfBoundsException> {
-      "asdf".substring(0, 400)
-    }
-
+  fun `substr clamps an end beyond the length`() {
     assertThat("asdf".substr(0, 400)).isEqualTo("asdf")
   }
 

@@ -40,24 +40,6 @@ class TsTypeTest {
     assertThat(TsType.String.isPrimitive).isTrue()
     assertThat(TsType.Number.isPrimitive).isTrue()
     assertThat(TsType.Void.isPrimitive).isTrue()
-    assertThat(TsType.String.isPrimitive).isTrue()
-    assertThat(TsType.Void.isPrimitive).isTrue()
-  }
-
-  @Test
-  fun testEquals() {
-    assertThat(
-      TsType.defaultClass(
-        "ExampleTestEnum",
-        isArray = true,
-        importedFrom = TsModuleReference.ModuleReference("foobar-module")
-      )
-    ).isEqualTo(
-      TsType.defaultClass(
-        "ExampleTestEnum",
-        isArray = true,
-        importedFrom = TsModuleReference.ModuleReference("foobar-module")
-      )
-    )
+    assertThat(TsType.defaultClass("ExampleTestEnum", importedFrom = TsModuleReference.SameFile).isPrimitive).isFalse()
   }
 }

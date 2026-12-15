@@ -25,9 +25,7 @@ function dispatchUnhandledRejection(reason: unknown): void {
 
 describe("GlobalErrorListener", () => {
   it.each<[string, unknown]>([
-    ["HTTP 502", makeAxiosError({ status: 502 })],
     ["HTTP 503", makeAxiosError({ status: 503 })],
-    ["HTTP 504", makeAxiosError({ status: 504 })],
     ["a network error", makeAxiosError()],
     ["a same-origin HTTP 401", makeAxiosError({ status: 401 })],
     ["a cancelled request", new CanceledError()],

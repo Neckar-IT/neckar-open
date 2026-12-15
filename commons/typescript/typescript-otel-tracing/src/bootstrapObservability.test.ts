@@ -34,18 +34,12 @@ describe("bootstrapObservability", () => {
     expect(calls).toEqual(["installClientErrorReporter", "initializeOtel", "installWindowErrorLogger", "installConsoleLogger"]);
   });
 
-  it("passes the service name and the short image digest as service version", () => {
-    bootstrapObservability({ serviceName: "patterns" });
-
-    expect(installClientErrorReporter).toHaveBeenCalledWith({ serviceVersion: "sha256:abc123" });
-    expect(initializeOtel).toHaveBeenCalledWith({ serviceName: "patterns", serviceVersion: "sha256:abc123", exportHeaders: undefined });
-  });
-
-  it("passes the export headers to initializeOtel", () => {
+  it("passes the service name, the short image digest as service version and the export headers", () => {
     const exportHeaders = () => Promise.resolve({ Authorization: "Bearer token" });
 
     bootstrapObservability({ serviceName: "huddle-ui", exportHeaders });
 
+    expect(installClientErrorReporter).toHaveBeenCalledWith({ serviceVersion: "sha256:abc123" });
     expect(initializeOtel).toHaveBeenCalledWith({ serviceName: "huddle-ui", serviceVersion: "sha256:abc123", exportHeaders });
   });
 });

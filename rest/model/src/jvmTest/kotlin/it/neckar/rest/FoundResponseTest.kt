@@ -30,41 +30,12 @@ package it.neckar.rest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import it.neckar.open.kotlin.serializers.JsonFormat
-import it.neckar.open.serialization.roundTrip
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.serializer
 import org.junit.jupiter.api.Test
 
 class FoundResponseTest {
   private val good: FoundResponse<TestPreview> = FoundResponse.good(TestPreview(name = "Mark Twain"))
-
-  @Test
-  fun `Good round-trips with the data`() {
-    roundTrip(good, FoundResponse.serializer(TestPreview.serializer()), encoder = JsonFormat.WithDefaultsPretty) {
-      //language=JSON
-      """
-        {
-          "type" : "good",
-          "data" : {
-            "name" : "Mark Twain"
-          }
-        }
-      """.trimIndent()
-    }
-  }
-
-  @Test
-  fun `NotFound round-trips as type-only object`() {
-    val notFound: FoundResponse<TestPreview> = FoundResponse.notFound()
-    roundTrip(notFound, FoundResponse.serializer(TestPreview.serializer()), encoder = JsonFormat.WithDefaultsPretty) {
-      //language=JSON
-      """
-        {
-          "type" : "bad/NotFound"
-        }
-      """.trimIndent()
-    }
-  }
 
   /**
    * Ktor's `call.respond<T>` resolves the serializer from the [kotlin.reflect.KType] of `T`.

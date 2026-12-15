@@ -27,21 +27,18 @@
  */
 package it.neckar.open.exceptions
 
-import assertk.*
-import assertk.assertions.*
+import assertk.assertThat
+import assertk.assertions.startsWith
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class StacktraceExtTest {
   @Test
-  fun testIt() {
-    testCallerLocation()
+  fun `answers the location that called the caller`() {
+    assertThat(callerLocationOfThisMethod().toString()).startsWith(
+      "it.neckar.open.exceptions.StacktraceExtTest.answers the location that called the caller(StacktraceExtTest.kt:"
+    )
   }
 
-  fun testCallerLocation(): Unit {
-    val callerLocation = findCallerLocation()
-    assertThat(callerLocation.toString()).startsWith("it.neckar.open.exceptions.StacktraceExtTest.testIt(StacktraceExtTest.kt:")
-  }
+  /** [findCallerLocation] skips its own caller, so it needs one call level between it and the test method. */
+  private fun callerLocationOfThisMethod(): StackTraceElement? = findCallerLocation()
 }
