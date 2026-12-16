@@ -39,8 +39,6 @@ import it.neckar.projects.common.docker.DockerTag
 import org.junit.jupiter.api.Test
 
 class DockerSupportPullTest {
-  private val inputTag = DockerTag("in-${"c".repeat(64)}")
-
   @Test
   fun `a failed pull of a foreign image names its reference`() {
     val image = DockerImageDescriptor.default(DockerRepository("library/nginx"), DockerTag("1.31.6-alpine"))

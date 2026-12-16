@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Test
 
 class ArchiveStateTest {
   @Test
-  fun testIt() {
+  fun `and is Archived when either state is Archived`() {
     val activeState = ArchiveState.Active
     val noLongerSupported = ArchiveState.Archived
 

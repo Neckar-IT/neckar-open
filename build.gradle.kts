@@ -2,6 +2,7 @@ import com.diffplug.gradle.spotless.SpotlessExtension
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import it.neckar.gradle.BuildplatformPlugins
 import it.neckar.gradle.ansiConsole
+import it.neckar.gradle.mergeRequestGate
 import it.neckar.gradle.publishing.MavenCentralPublicationRules
 import it.neckar.gradle.publishing.MavenCentralPublishingPlugin
 import it.neckar.projects.Projects
@@ -170,10 +171,10 @@ subprojects {
   }
 }
 
-// Fails if any published module lacks a POM description. Wired into `checkMergeRequest` (root
-// build.gradle.kts) so a new module without a description is caught in CI before a publish, and
-// mirrors the fail-on-missing that the pom `description` provider enforces at publish time.
-tasks.register("checkPublishedModuleDescriptions") {
+// Fails if any published module lacks a POM description. Part of `checkMergeRequest`, so a new module
+// without a description is caught in CI before a publish, and mirrors the fail-on-missing that the
+// pom `description` provider enforces at publish time.
+val checkPublishedModuleDescriptions: TaskProvider<Task> = tasks.register("checkPublishedModuleDescriptions") {
   group = "verification"
   description = "Fails if any published internal/open module lacks a POM description"
 
@@ -200,6 +201,8 @@ tasks.register("checkPublishedModuleDescriptions") {
     }
   }
 }
+
+mergeRequestGate(checkPublishedModuleDescriptions)
 
 // Print a final summary after the build completes
 val taskNames = gradle.startParameter.taskNames

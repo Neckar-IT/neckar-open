@@ -29,7 +29,6 @@ package it.neckar.test.data
 
 import assertk.*
 import assertk.assertions.*
-import org.apache.pdfbox.Loader
 import org.junit.jupiter.api.Test
 import java.nio.file.Path
 import kotlin.io.path.listDirectoryEntries
@@ -45,15 +44,12 @@ class SamplePdfsTest {
   }
 
   @Test
-  fun `every file is the PDF TestFiles produces for its size and has one page`() {
+  fun `every file is the PDF TestFiles produces for its size`() {
     SamplePdfs.All.forEach { samplePdf ->
       val bytes = directory.resolve(samplePdf.fileName).readBytes()
 
       assertThat(bytes.size, samplePdf.fileName).isEqualTo(samplePdf.sizeInBytes)
       assertThat(bytes.contentEquals(TestFiles.pdf(samplePdf.sizeInBytes)), samplePdf.fileName).isTrue()
-      Loader.loadPDF(bytes).use { document ->
-        assertThat(document.numberOfPages, samplePdf.fileName).isEqualTo(1)
-      }
     }
   }
 

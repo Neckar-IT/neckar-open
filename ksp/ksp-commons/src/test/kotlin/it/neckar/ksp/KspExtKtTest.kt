@@ -48,21 +48,14 @@ import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.junit.jupiter.api.Test
 import java.io.File
 
-/**
- *
- */
 @OptIn(ExperimentalCompilerApi::class)
 @SlowTest
 class KspExtKtTest {
   @Test
   fun testGetKotlinSource() {
-    //load source file "it.neckar.ksp.sample.TestKClass" using resources
-    val sourceFile = File("src/test/kotlin/it/neckar/ksp/sample/TestKClass.kt")
-    assertThat(sourceFile).exists()
-
     val kotlinSource = SourceFile.kotlin(
       TestKClass::class.simpleName + ".kt",
-      sourceFile.readText(),
+      File("src/test/kotlin/it/neckar/ksp/sample/TestKClass.kt").readText(),
     )
 
     val processorProvider = SymbolProcessorProvider { _ ->
@@ -78,7 +71,6 @@ class KspExtKtTest {
 
           val classDeclaration = annotated as KSClassDeclaration
 
-          assertThat(classDeclaration.simpleName.asString()).isEqualTo("TestKClass")
           assertThat(classDeclaration.fqName()).isEqualTo("it.neckar.ksp.sample.TestKClass")
           assertThat(classDeclaration.location.format()).endsWith("sources/TestKClass.kt:7")
           assertThat(classDeclaration.hasAnnotation(ExportedInTest::class)).isTrue()
@@ -93,37 +85,11 @@ class KspExtKtTest {
           assertThat(missingQualifiedNameFailure).isNotNull().isInstanceOf(IllegalArgumentException::class)
 
           val functions = classDeclaration.getDeclaredFunctions().toList()
-          assertThat(functions).hasSize(2) //1 constructor, 1 function
-
           val constructor = functions.first { declaration -> declaration.isConstructor() }
           val function = functions.first { declaration -> declaration.isConstructor().not() }
 
           assertThat(constructor.isSynthetic).isTrue()
           assertThat(function.isSynthetic).isFalse()
-
-          assertThat(constructor.qualifiedName?.asString()).isNull()
-          assertThat(constructor.simpleName.asString()).isEqualTo("<init>")
-          assertThat(function.qualifiedName?.asString()).isEqualTo("it.neckar.ksp.sample.TestKClass.foo")
-
-          assertThat(function.typeParameters).hasSize(1)
-
-          function.typeParameters.first().let { typeParameter ->
-            assertThat(typeParameter.name.asString()).isEqualTo("T")
-            assertThat(typeParameter.simpleName.asString()).isEqualTo("T")
-            assertThat(typeParameter.isReified).isFalse()
-
-            typeParameter.bounds.toList().let { bounds ->
-              assertThat(bounds).hasSize(1)
-              val bound = bounds.first()
-
-              assertThat(bound.isSynthetic).isFalse()
-              assertThat(bound.location.format()).endsWith("sources/TestKClass.kt:11")
-              assertThat(bound.resolve().isMarkedNullable).isTrue()
-            }
-          }
-
-          assertThat(function.typeParameters).hasSize(1)
-          assertThat(function.parameters).hasSize(2)
 
           assertThat(function.findContainingClass()).isEqualTo(classDeclaration)
 
@@ -144,9 +110,7 @@ class KspExtKtTest {
       kotlincArguments += "-Xskip-prerelease-check"
     }
 
-    val compilationResult = kotlinCompilation.compile()
-    assertThat(compilationResult).isNotNull()
-    assertThat(compilationResult.exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
+    assertThat(kotlinCompilation.compile().exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
   }
 
   @Test

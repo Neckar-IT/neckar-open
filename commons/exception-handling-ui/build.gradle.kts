@@ -39,8 +39,5 @@ dependencies {
   runtimeOnly(libs.controlsfx)
 
   addKotlinTestDependencies(project)
-  testImplementation(project(Projects.open.commons.testUtils))
-  testImplementation(libs.testfx.junit5)
-  testImplementation(libs.testfx.core)
   testImplementation(libs.controlsfx)
 }

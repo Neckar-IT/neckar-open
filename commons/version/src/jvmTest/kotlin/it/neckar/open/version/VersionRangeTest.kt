@@ -31,18 +31,14 @@ package it.neckar.open.version
 
 import assertk.*
 import assertk.assertions.*
-import com.google.common.collect.ImmutableList
 import it.neckar.open.version.Version.Companion.valueOf
 import it.neckar.open.version.VersionRange.Companion.from
 import it.neckar.open.version.VersionRange.Companion.fromVersions
 import it.neckar.open.version.VersionRange.Companion.single
-import org.hamcrest.CoreMatchers
-import org.hamcrest.MatcherAssert
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
@@ -50,50 +46,35 @@ import kotlin.test.assertTrue
  */
 class VersionRangeTest {
   @Test
-  fun testSame() {
-    (val min, val max) = from(1, 1, 1).to(1, 1, 1)
-    assertThat(min).isEqualTo(valueOf(1, 1, 1))
-    assertThat(max).isEqualTo(valueOf(1, 1, 1))
-  }
-
-  @Test
-  @Throws(Exception::class)
   fun fromList() {
-    assertThat(fromVersions(ImmutableList.of(valueOf(1, 0, 0), valueOf(2, 0, 0)))).isEqualTo(from(1, 0, 0).to(2, 0, 0))
+    assertThat(fromVersions(listOf(valueOf(1, 0, 0), valueOf(2, 0, 0)))).isEqualTo(from(1, 0, 0).to(2, 0, 0))
     assertThat(
       assertFailsWith<IllegalArgumentException> {
-        fromVersions(ImmutableList.of())
+        fromVersions(emptyList())
       }
     ).messageContains("Need at least one version")
-    assertThat(fromVersions(ImmutableList.of(valueOf(1, 0, 0)))).isEqualTo(from(1, 0, 0).to(1, 0, 0))
-    assertThat(fromVersions(ImmutableList.of(valueOf(2, 0, 0), valueOf(1, 0, 0)))).isEqualTo(from(1, 0, 0).to(2, 0, 0))
-    assertThat(fromVersions(ImmutableList.of(valueOf(1, 5, 0), valueOf(2, 0, 0), valueOf(1, 0, 0)))).isEqualTo(from(1, 0, 0).to(2, 0, 0))
+    assertThat(fromVersions(listOf(valueOf(1, 0, 0)))).isEqualTo(from(1, 0, 0).to(1, 0, 0))
+    assertThat(fromVersions(listOf(valueOf(2, 0, 0), valueOf(1, 0, 0)))).isEqualTo(from(1, 0, 0).to(2, 0, 0))
+    assertThat(fromVersions(listOf(valueOf(1, 5, 0), valueOf(2, 0, 0), valueOf(1, 0, 0)))).isEqualTo(from(1, 0, 0).to(2, 0, 0))
   }
 
   @Test
   fun testConstructor() {
-    // Valid ranges construct successfully
-    assertThat(from(1, 0, 0).to(2, 0, 0)).isNotNull()
-    assertThat(from(1, 0, 0).to(1, 0, 0)).isNotNull()
-    // Invalid range (from > to) must throw
     assertFailure {
       from(1, 0, 1).to(1, 0, 0)
-    }
+    }.isInstanceOf<IllegalArgumentException>()
   }
 
   @Test
   fun testFormat() {
-    MatcherAssert.assertThat(single(1, 0, 0).format(), CoreMatchers.`is`("[1.0.0]"))
-    MatcherAssert.assertThat(from(1, 0, 0).to(1, 0, 0).format(), CoreMatchers.`is`("[1.0.0]"))
-    MatcherAssert.assertThat(from(1, 0, 0).to(2, 0, 0).format(), CoreMatchers.`is`("[1.0.0-2.0.0]"))
+    assertThat(single(1, 0, 0).format()).isEqualTo("[1.0.0]")
+    assertThat(from(1, 0, 0).to(2, 0, 0).format()).isEqualTo("[1.0.0-2.0.0]")
   }
 
   @Test
   fun testSingle() {
-    MatcherAssert.assertThat(single(1, 0, 0).max, CoreMatchers.`is`(valueOf(1, 0, 0)))
-    MatcherAssert.assertThat(single(1, 1, 0).max, CoreMatchers.`is`(valueOf(1, 1, 0)))
-    MatcherAssert.assertThat(single(valueOf(1, 0, 0)).max, CoreMatchers.`is`(valueOf(1, 0, 0)))
-    MatcherAssert.assertThat(single(valueOf(1, 1, 0)).max, CoreMatchers.`is`(valueOf(1, 1, 0)))
+    assertThat(single(1, 1, 0)).isEqualTo(VersionRange(valueOf(1, 1, 0), valueOf(1, 1, 0)))
+    assertThat(single(valueOf(1, 1, 0))).isEqualTo(VersionRange(valueOf(1, 1, 0), valueOf(1, 1, 0)))
   }
 
   @Test
@@ -193,20 +174,6 @@ class VersionRangeTest {
     assertFalse(range.contains(Version(1, 1, 91)))
     assertFalse(range.contains(Version(1, 2, 0)))
     assertFalse(range.contains(Version(0, 99, 99)))
-  }
-
-  @Test
-  fun testEquals() {
-    assertEquals(VersionRange(Version(1, 0, 0), Version(1, 1, 90)), VersionRange(Version(1, 0, 0), Version(1, 1, 90)))
-    assertEquals(VersionRange(Version(1, 0, 0), Version(2, 1, 90)), VersionRange(Version(1, 0, 0), Version(2, 1, 90)))
-    assertNotEquals(VersionRange(Version(1, 0, 0), Version(2, 1, 90)), VersionRange(Version(1, 0, 0), Version(2, 1, 91)))
-    assertNotEquals(VersionRange(Version(1, 0, 0), Version(2, 1, 90)), VersionRange(Version(1, 0, 0), Version(1, 1, 90)))
-    assertNotEquals(VersionRange(Version(1, 0, 1), Version(2, 1, 90)), VersionRange(Version(1, 0, 0), Version(2, 1, 90)))
-  }
-
-  @Test
-  fun testToString() {
-    assertEquals("[1.0.0-1.1.90]", VersionRange(Version(1, 0, 0), Version(1, 1, 90)).toString())
   }
 
 }

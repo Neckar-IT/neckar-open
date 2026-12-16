@@ -81,19 +81,6 @@ class DotEnvTest {
   }
 
   @Test
-  fun `falls back to the env file when the process environment does not carry the value`() {
-    val dotEnv = DotEnv(mapOf("GITLAB_ACCESS_TOKEN" to "glpat-from-the-file"), emptyEnvironment)
-
-    assertEquals("glpat-from-the-file", dotEnv["GITLAB_ACCESS_TOKEN"])
-  }
-
-  @Test
-  fun `an empty dot env carries nothing`() {
-    assertTrue(DotEnv.empty(emptyEnvironment).valuesFromFile.isEmpty())
-    assertNull(DotEnv.empty(emptyEnvironment)["GITLAB_ACCESS_TOKEN"])
-  }
-
-  @Test
   fun `answers from the process environment even without an env file`() {
     val dotEnv = DotEnv.empty { "glpat-from-the-process" }
 

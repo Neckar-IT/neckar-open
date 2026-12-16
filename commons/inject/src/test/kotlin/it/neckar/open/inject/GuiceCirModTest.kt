@@ -34,22 +34,17 @@ import com.google.inject.Guice
 import com.google.inject.Provides
 import jakarta.inject.Inject
 import jakarta.inject.Qualifier
-import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import java.util.Arrays
 
-/**
- *
- */
 class GuiceCirModTest {
   @Test
-  fun testIt() {
-    val myObject = Guice.createInjector(Module1(), Module2()).getInstance(MyObject::class.java)
-    assertEquals("", Guice.createInjector(Module1(), Module2()).getInstance(String::class.java))
-    assertEquals(7, myObject.id.toLong())
+  fun `minimize keeps a module whose binding a provider of another module needs`() {
+    assertEquals(7, Guice.createInjector(Module1(), Module2()).getInstance(MyObject::class.java).id)
+
     val result = minimize(listOf(Module1(), Module2()), MyObject::class.java)
-    assertEquals(0, result.getRemoved().size.toLong())
+
+    assertEquals(0, result.getRemoved().size)
   }
 
   class Module1 : AbstractModule() {

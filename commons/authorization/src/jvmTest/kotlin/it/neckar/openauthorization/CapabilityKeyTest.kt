@@ -36,48 +36,29 @@ import org.junit.jupiter.api.Test
 
 class CapabilityKeyTest {
   @Test
-  fun `accepts well-formed namespace and action`() {
+  fun `accepts lowercase namespace and action with digits and hyphens after the leading letter`() {
     assertThat(CapabilityKey("core:read-data").value).isEqualTo("core:read-data")
-    assertThat(CapabilityKey("patterns:manage-books").value).isEqualTo("patterns:manage-books")
     assertThat(CapabilityKey("a:b").value).isEqualTo("a:b")
-  }
-
-  @Test
-  fun `accepts digits and hyphens after the leading letter`() {
     assertThat(CapabilityKey("ns1:action-2").value).isEqualTo("ns1:action-2")
   }
 
   @Test
-  fun `rejects missing colon`() {
-    assertFailure { CapabilityKey("coreread") }.messageContains("does not match")
-  }
+  fun `rejects every value outside namespace colon action`() {
+    val invalid = listOf(
+      "coreread",
+      ":read",
+      "core:",
+      "Core:read",
+      "core:Read",
+      "1ns:read",
+      "ns:1read",
+      "core:read_data",
+      "core:read data",
+    )
 
-  @Test
-  fun `rejects empty namespace`() {
-    assertFailure { CapabilityKey(":read") }.messageContains("does not match")
-  }
-
-  @Test
-  fun `rejects empty action`() {
-    assertFailure { CapabilityKey("core:") }.messageContains("does not match")
-  }
-
-  @Test
-  fun `rejects uppercase letters`() {
-    assertFailure { CapabilityKey("Core:read") }.messageContains("does not match")
-    assertFailure { CapabilityKey("core:Read") }.messageContains("does not match")
-  }
-
-  @Test
-  fun `rejects leading digit`() {
-    assertFailure { CapabilityKey("1ns:read") }.messageContains("does not match")
-    assertFailure { CapabilityKey("ns:1read") }.messageContains("does not match")
-  }
-
-  @Test
-  fun `rejects underscore and other special characters`() {
-    assertFailure { CapabilityKey("core:read_data") }.messageContains("does not match")
-    assertFailure { CapabilityKey("core:read data") }.messageContains("does not match")
+    invalid.forEach { value ->
+      assertFailure { CapabilityKey(value) }.messageContains("CapabilityKey [$value] does not match")
+    }
   }
 
   @Test

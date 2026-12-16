@@ -28,73 +28,42 @@
 package it.neckar.open.io
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.io.File
 
-/**
- *
- */
 class RelativePathFinderTest {
-  private lateinit var s: String
-
-  @BeforeEach
-  fun setUp() {
-    s = File.separator
+  @Test
+  fun `a target below the base is the path below the base`() {
+    assertEquals("stuff/xyz.dat", RelativePathFinder.getRelativePath("/var/data/stuff/xyz.dat", "/var/data/", "/"))
+    assertEquals("stuff/xyz.dat", RelativePathFinder.getRelativePath("/var/data/stuff/xyz.dat/", "/var/data", "/"))
   }
 
   @Test
-  fun testBug() {
+  fun `a target beside the base climbs to the common parent`() {
+    assertEquals("../../b/c", RelativePathFinder.getRelativePath("/a/b/c", "/a/x/y/", "/"))
+    assertEquals("../../b", RelativePathFinder.getRelativePath("/a/b/", "/a/x/y/", "/"))
+    assertEquals("../../../a", RelativePathFinder.getRelativePath("/a", "/other/a/b", "/"))
     assertEquals(
-      ".." + s + ".." + s + ".." + s + ".." + s + ".." + s + ".." + s + "repository" + s + "10" + s + "6d775ae5eda36d969c9ab21068a32803b2ebe96b2ad581ab4e84fe0cc9d34b" + s + "data.CR2", RelativePathFinder.getRelativePath(
-        "" + s + "media" + s + "tamar" + s + "data" + s + "fotos" + s + "collustra" + s + "repository" + s + "10" + s + "6d775ae5eda36d969c9ab21068a32803b2ebe96b2ad581ab4e84fe0cc9d34b" + s + "data.CR2",
-        "" + s + "media" + s + "tamar" + s + "data" + s + "fotos" + s + "collustra" + s + "links" + s + "by-date" + s + "UTC" + s + "2009" + s + "05" + s + "20",
-        "" + s + ""
-      )
+      "../../../../../../repository/10/6d775ae5/data.CR2",
+      RelativePathFinder.getRelativePath("/media/fotos/collustra/repository/10/6d775ae5/data.CR2", "/media/fotos/collustra/links/by-date/UTC/2009/05/20", "/"),
     )
   }
 
   @Test
-  fun testGetRelativePath() {
-    assertEquals(".." + s + ".." + s + ".." + s + "a", RelativePathFinder.getRelativePath("" + s + "tmp" + s + "a", "" + s + "tmp" + s + "other" + s + "a" + s + "b", "" + s + ""))
-    assertEquals(".." + s + ".." + s + ".." + s + "referenced", RelativePathFinder.getRelativePath("" + s + "tmp" + s + "referenced" + s + "", "" + s + "tmp" + s + "356406" + s + "a" + s + "b", "" + s + ""))
-    assertEquals(".." + s + ".." + s + ".." + s + "referenced", RelativePathFinder.getRelativePath("" + s + "tmp" + s + "referenced", "" + s + "tmp" + s + "356406" + s + "a" + s + "b", "" + s + ""))
+  fun `a target above the base is a chain of parent steps`() {
+    assertEquals(".", RelativePathFinder.getRelativePath("/a", "/a", "/"))
+    assertEquals("..", RelativePathFinder.getRelativePath("/a", "/a/b", "/"))
+    assertEquals("../../..", RelativePathFinder.getRelativePath("/a", "/a/b/c/d", "/"))
   }
 
   @Test
-  fun testGetRelativePathWin() {
+  fun `Windows paths use the backslash`() {
     assertEquals("..\\..\\..\\a", RelativePathFinder.getRelativePath("C:\\tmp\\a", "C:\\tmp\\other\\a\\b", "\\"))
     assertEquals("..\\..\\..\\referenced", RelativePathFinder.getRelativePath("C:\\tmp\\referenced\\", "C:\\tmp\\356406\\a\\b", "\\"))
-    assertEquals("..\\..\\..\\referenced", RelativePathFinder.getRelativePath("C:\\tmp\\referenced", "C:\\tmp\\356406\\a\\b", "\\"))
   }
 
   @Test
-  fun testGetRelativePath3() {
-    assertEquals(".", RelativePathFinder.getRelativePath("" + s + "a", "" + s + "a", "" + s + ""))
-    assertEquals("..", RelativePathFinder.getRelativePath("" + s + "a", "" + s + "a" + s + "b", "" + s + ""))
-    assertEquals("..$s..", RelativePathFinder.getRelativePath("" + s + "a", "" + s + "a" + s + "b" + s + "c", "" + s + ""))
-    assertEquals("..$s..$s..", RelativePathFinder.getRelativePath("" + s + "a", "" + s + "a" + s + "b" + s + "c" + s + "d", "" + s + ""))
-    assertEquals(".." + s + ".." + s + ".." + s + "a", RelativePathFinder.getRelativePath("" + s + "a", "" + s + "other" + s + "a" + s + "b", "" + s + ""))
-  }
-
-  @Test
-  fun testGetRelativePath2() {
-    assertEquals(".." + s + ".." + s + "b" + s + "c", RelativePathFinder.getRelativePath("" + s + "a" + s + "b" + s + "c", "" + s + "a" + s + "x" + s + "y" + s + "", "" + s + ""))
-    assertEquals(".." + s + ".." + s + "b", RelativePathFinder.getRelativePath("" + s + "a" + s + "b" + s + "", "" + s + "a" + s + "x" + s + "y" + s + "", "" + s + ""))
-    assertEquals("..$s..", RelativePathFinder.getRelativePath("" + s + "a" + s + "", "" + s + "a" + s + "x" + s + "y" + s + "", "" + s + ""))
-  }
-
-  @Test
-  fun testDirectParent() {
-    assertEquals("stuff" + s + "xyz.dat", RelativePathFinder.getRelativePath("" + s + "var" + s + "data" + s + "stuff" + s + "xyz.dat", "" + s + "var" + s + "data" + s + "", "" + s + ""))
-    assertEquals("stuff" + s + "xyz.dat", RelativePathFinder.getRelativePath("" + s + "var" + s + "data" + s + "stuff" + s + "xyz.dat" + s + "", "" + s + "var" + s + "data" + s + "", "" + s + ""))
-    assertEquals("stuff" + s + "xyz.dat", RelativePathFinder.getRelativePath("" + s + "var" + s + "data" + s + "stuff" + s + "xyz.dat" + s + "", "" + s + "var" + s + "data", "" + s + ""))
-    assertEquals("stuff" + s + "xyz.dat", RelativePathFinder.getRelativePath("" + s + "var" + s + "data" + s + "stuff" + s + "xyz.dat", "" + s + "var" + s + "data", "" + s + ""))
-  }
-
-  @Test
-  fun testFile() {
-    assertEquals("stuff" + s + "xyz.dat", RelativePathFinder.getRelativePath(File("" + s + "var" + s + "data" + s + "stuff" + s + "xyz.dat"), File("" + s + "var" + s + "data" + s + ""), "" + s + "").path)
-    assertEquals(".." + s + ".." + s + "b" + s + "c", RelativePathFinder.getRelativePath(File("" + s + "a" + s + "b" + s + "c"), File("" + s + "a" + s + "x" + s + "y" + s + ""), "" + s + "").path)
+  fun `files resolve with the platform separator`() {
+    assertEquals(File("../../b/c"), RelativePathFinder.getRelativePath(File("/a/b/c"), File("/a/x/y")))
   }
 }

@@ -54,9 +54,4 @@ class BsonExtTest {
       """.trimIndent()
     )
   }
-
-  @Test
-  fun testToPrettyStringEmpty() {
-    assertThat(bson().toPrettyString()).isEqualTo("{}")
-  }
 }

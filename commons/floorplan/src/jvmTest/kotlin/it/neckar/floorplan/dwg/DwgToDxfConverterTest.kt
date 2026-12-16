@@ -87,7 +87,11 @@ class DwgToDxfConverterTest {
     try {
       val pidFile = directory.resolve("converter-child.pid")
       val conversion: Future<String> = executor.submit<String> { converter("sleep 30 & echo $! > ${pidFile.path}; wait").convert(ByteArray(1)) }
-      Thread.sleep(300.milliseconds.inWholeMilliseconds)
+      val converterRunning = monotonicTimeSource.markNow()
+      while (pidFile.takeIf { it.exists() }?.readText().isNullOrBlank()) {
+        check(converterRunning.elapsedNow() < 5.seconds) { "the converter did not start within 5 s" }
+        Thread.sleep(10)
+      }
       val started = monotonicTimeSource.markNow()
       conversion.cancel(true)
       executor.shutdown()

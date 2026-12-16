@@ -43,10 +43,8 @@ class TestDataTest {
   }
 
   @Test
-  suspend fun testLoadedResources() {
-    assertThat(ImageIO.read(TestData.loadDrop300Bytes().inputStream())).isNotNull()
+  fun testLoadedResources() {
     assertThat(ImageIO.read(TestData.drop300Bytes.inputStream())).isNotNull()
-    assertThat(ImageIO.read(TestData.loadDropBytes().inputStream())).isNotNull()
     assertThat(ImageIO.read(TestData.dropBytes.inputStream())).isNotNull()
   }
 }

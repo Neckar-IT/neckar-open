@@ -67,14 +67,7 @@ class UndoStateTest {
   @Test
   fun testUndo() {
     var state = UndoState(state0, maxHistoryLength = 10)
-    assertThat(state.previous).isEmpty()
-    assertThat(state.currentState).isSameAs(state0)
-    assertThat(state.future).isEmpty()
-
     state = state.update(state1, ChangeType.MinorChange)
-    assertThat(state.previous.states()).containsExactly(state0)
-    assertThat(state.currentState).isSameAs(state1)
-    assertThat(state.future).isEmpty()
 
     state = state.undo()
     assertThat(state.previous).isEmpty()
@@ -107,10 +100,6 @@ class UndoStateTest {
   @Test
   fun testUndoRedo() {
     var state = UndoState(state0, maxHistoryLength = 10)
-    assertThat(state.previous).isEmpty()
-    assertThat(state.currentState).isEqualTo(state0)
-    assertThat(state.future).isEmpty()
-
     state = state.update(state1, ChangeType.MinorChange)
     state = state.update(state2, ChangeType.MinorChange)
     state = state.update(state3, ChangeType.MinorChange)

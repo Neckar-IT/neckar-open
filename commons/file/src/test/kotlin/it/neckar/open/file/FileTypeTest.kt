@@ -71,6 +71,11 @@ class FileTypeTest {
     assertEquals("asdf", FileTypeRegistry.JPEG.getFileName("asdf.jpg").baseName.name)
     assertEquals("jpg", FileTypeRegistry.JPEG.getFileName("asdf.jpg").extension.extension)
     assertEquals(".", FileTypeRegistry.JPEG.getFileName("asdf.jpg").extension.delimiter)
+  }
+
+  @Test
+  fun testGetBase() {
+    assertEquals("asdf", FileTypeRegistry.JPEG.getBaseName("asdf.jpg"))
     assertEquals("asdf_", FileTypeRegistry.JPEG.getBaseName("asdf_.jpg"))
     assertEquals("asdf_", FileTypeRegistry.JPEG.getBaseName("asdf_.jpeg"))
     assertEquals("asdf_", FileTypeRegistry.JPEG.getBaseName("asdf_.JPEG"))
@@ -86,18 +91,6 @@ class FileTypeTest {
   }
 
   @Test
-  fun testGetBase() {
-    assertEquals("asdf", FileTypeRegistry.JPEG.getBaseName("asdf.jpg"))
-    assertEquals("asdf_", FileTypeRegistry.JPEG.getBaseName("asdf_.jpg"))
-    assertEquals("asdf_", FileTypeRegistry.JPEG.getBaseName("asdf_.jpeg"))
-    assertEquals("asdf_", FileTypeRegistry.JPEG.getBaseName("asdf_.JPEG"))
-    assertEquals("Asdf_", FileTypeRegistry.JPEG.getBaseName("Asdf_.JPEG"))
-    assertEquals("asdf", FileTypeRegistry.LIGHT_ZONE.getBaseName("asdf_lzn.jpg"))
-    assertEquals("asdf_", FileTypeRegistry.LIGHT_ZONE.getBaseName("asdf__lzn.jpg"))
-    assertEquals("asdf_", FileTypeRegistry.LIGHT_ZONE.getBaseName("asdf__LZN.JPG"))
-  }
-
-  @Test
   fun testGetExtension() {
     assertEquals("jpg", FileTypeRegistry.JPEG.getExtension("asdf.jpg").extension)
     assertEquals("jpg", FileTypeRegistry.JPEG.getExtension("asdf_.jpg").extension)
@@ -105,7 +98,6 @@ class FileTypeTest {
     assertEquals("JPEG", FileTypeRegistry.JPEG.getExtension("asdf_.JPEG").extension)
     assertEquals("JPEG", FileTypeRegistry.JPEG.getExtension("Asdf_.JPEG").extension)
     assertEquals(2, FileTypeRegistry.JPEG.extensions.size.toLong())
-    assertEquals(".jpg", FileTypeRegistry.JPEG.defaultExtension.combined)
     assertEquals("lzn.jpg", FileTypeRegistry.LIGHT_ZONE.getExtension("asdf_lzn.jpg").extension)
     assertEquals("lzn.jpg", FileTypeRegistry.LIGHT_ZONE.getExtension("asdf__lzn.jpg").extension)
     assertEquals("LZN.JPG", FileTypeRegistry.LIGHT_ZONE.getExtension("asdf__LZN.JPG").extension)

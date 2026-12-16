@@ -15,6 +15,8 @@ plugins {
 commandLineTool {
   name = CommandLineToolName("nit-container")
   artifact = CommandLineToolArtifact.KotlinNativeExecutable
+  // Writes the container of a backup archive on the secured host.
+  installOnEveryHost = true
 }
 
 kotlin {

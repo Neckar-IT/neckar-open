@@ -29,112 +29,37 @@ package it.neckar.open.license
 
 import assertk.*
 import assertk.assertions.*
-
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.Locale
 
-/**
- *
- */
 class CreativeCommonsLicenseTest {
   @Test
-  fun testUrls() {
-    assertNotNull(License.CC_BY.url)
-    assertNotNull(License.CC_BY_NC.url)
-    assertNotNull(License.CC_BY_NC_ND.url)
-    assertNotNull(License.CC_BY_NC_SA.url)
-    assertNotNull(License.CC_BY_ND.url)
-    assertNotNull(License.CC_BY_SA.url)
-
-    //Ensure different urls
-    val urls: MutableSet<String> = HashSet()
-    for (license in License.CC_LICENSES) {
-      assertNotNull(license)
-      val url = license.url
-      if (url != null) {
-        urls.add(url.toString())
-      }
-    }
-    assertEquals(6, urls.size.toLong())
-  }
-
-  @Test
   fun testLicenseUrlTranslated() {
-    assertNotNull(License.CC_BY.getUrl(Locale.GERMAN))
-    assertEquals("http://creativecommons.org/licenses/by/3.0/de", License.CC_BY.getUrl(Locale.GERMAN).toString())
-    assertEquals("http://creativecommons.org/licenses/by-nc-nd/3.0/de", License.CC_BY_NC_ND.getUrl(Locale.GERMAN).toString())
+    assertThat(License.CC_BY.getUrl(Locale.GERMAN).toString()).isEqualTo("http://creativecommons.org/licenses/by/3.0/de")
+    assertThat(License.CC_BY_NC_ND.getUrl(Locale.GERMAN).toString()).isEqualTo("http://creativecommons.org/licenses/by-nc-nd/3.0/de")
   }
 
   @Test
-  fun testAll() {
-    assertEquals(6, License.CC_LICENSES.size.toLong())
-  }
+  fun `the permissions follow from the allowed modifications and the commercial restriction`() {
+    val permissions = License.CC_LICENSES.associate { license ->
+      license.id to Permissions(license.isDerivedWorkAllowed, license.isSharedAlikeDerivedWorkAllowed, license.isUsableCommercially)
+    }
 
-  @Test
-  fun testCCBy() {
-    assertFalse(License.CC_BY.isRestrictedToNonCommercial)
-    assertTrue(License.CC_BY.isDerivedWorkAllowed)
-    assertTrue(License.CC_BY.isSharedAlikeDerivedWorkAllowed)
-    assertTrue(License.CC_BY.isUsableCommercially)
-    assertEquals(CreativeCommonsLicense.ModificationsAllowed.YES, License.CC_BY.modificationsAllowed)
-  }
-
-  @Test
-  fun testCCSA() {
-    assertFalse(License.CC_BY_SA.isRestrictedToNonCommercial)
-    assertFalse(License.CC_BY_SA.isDerivedWorkAllowed)
-    assertTrue(License.CC_BY_SA.isSharedAlikeDerivedWorkAllowed)
-    assertTrue(License.CC_BY_SA.isUsableCommercially)
-    assertEquals(CreativeCommonsLicense.ModificationsAllowed.SHARE_ALIKE, License.CC_BY_SA.modificationsAllowed)
-  }
-
-  @Test
-  fun testCCND() {
-    assertFalse(License.CC_BY_ND.isRestrictedToNonCommercial)
-    assertFalse(License.CC_BY_ND.isDerivedWorkAllowed)
-    assertFalse(License.CC_BY_ND.isSharedAlikeDerivedWorkAllowed)
-    assertTrue(License.CC_BY_ND.isUsableCommercially)
-    assertEquals(CreativeCommonsLicense.ModificationsAllowed.NO, License.CC_BY_ND.modificationsAllowed)
-  }
-
-  @Test
-  fun testCCNC() {
-    assertTrue(License.CC_BY_NC.isRestrictedToNonCommercial)
-    assertTrue(License.CC_BY_NC.isDerivedWorkAllowed)
-    assertTrue(License.CC_BY_NC.isSharedAlikeDerivedWorkAllowed)
-    assertFalse(License.CC_BY_NC.isUsableCommercially)
-    assertEquals(CreativeCommonsLicense.ModificationsAllowed.YES, License.CC_BY_NC.modificationsAllowed)
-  }
-
-  @Test
-  fun testCCNCSA() {
-    assertTrue(License.CC_BY_NC_SA.isRestrictedToNonCommercial)
-    assertFalse(License.CC_BY_NC_SA.isDerivedWorkAllowed)
-    assertTrue(License.CC_BY_NC_SA.isSharedAlikeDerivedWorkAllowed)
-    assertFalse(License.CC_BY_NC_SA.isUsableCommercially)
-    assertEquals(CreativeCommonsLicense.ModificationsAllowed.SHARE_ALIKE, License.CC_BY_NC_SA.modificationsAllowed)
-  }
-
-  @Test
-  fun testCCNCND() {
-    assertTrue(License.CC_BY_NC_ND.isRestrictedToNonCommercial)
-    assertFalse(License.CC_BY_NC_ND.isDerivedWorkAllowed)
-    assertFalse(License.CC_BY_NC_ND.isSharedAlikeDerivedWorkAllowed)
-    assertFalse(License.CC_BY_NC_ND.isUsableCommercially)
-    assertEquals(CreativeCommonsLicense.ModificationsAllowed.NO, License.CC_BY_NC_ND.modificationsAllowed)
+    assertThat(permissions).isEqualTo(
+      mapOf(
+        "CC-BY" to Permissions(derivedWork = true, sharedAlikeDerivedWork = true, commercialUse = true),
+        "CC-BY-SA" to Permissions(derivedWork = false, sharedAlikeDerivedWork = true, commercialUse = true),
+        "CC-BY-ND" to Permissions(derivedWork = false, sharedAlikeDerivedWork = false, commercialUse = true),
+        "CC-BY-NC" to Permissions(derivedWork = true, sharedAlikeDerivedWork = true, commercialUse = false),
+        "CC-BY-NC-SA" to Permissions(derivedWork = false, sharedAlikeDerivedWork = true, commercialUse = false),
+        "CC-BY-NC-ND" to Permissions(derivedWork = false, sharedAlikeDerivedWork = false, commercialUse = false),
+      )
+    )
   }
 
   @Test
   fun testResolve() {
-    assertEquals(20, License.LICENSES.size.toLong())
-    assertEquals(6, License.CC_LICENSES.size.toLong())
-    Assertions.assertSame(License.GPL_3, License[License.GPL_3.id])
-    Assertions.assertSame(License.CC_BY_NC_ND, CreativeCommonsLicense[License.CC_BY_NC_ND.id])
+    assertThat(CreativeCommonsLicense[License.CC_BY_NC_ND.id]).isSameInstanceAs(License.CC_BY_NC_ND)
   }
 
   @Test
@@ -145,4 +70,6 @@ class CreativeCommonsLicenseTest {
       .isInstanceOf(IllegalArgumentException::class)
       .hasMessage("No license found for id <GPLv3>")
   }
+
+  private data class Permissions(val derivedWork: Boolean, val sharedAlikeDerivedWork: Boolean, val commercialUse: Boolean)
 }

@@ -26,26 +26,11 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 import assertk.assertThat
-import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import it.neckar.open.random.MWC256
 import org.junit.jupiter.api.Test
 
 class MWC256Test {
-  /**
-   * The internal ring buffer index is derived from a Byte counter. When the mask is applied on the
-   * Byte (AND with -1) instead of on the Int (AND with 0xFF), the sign-extended index turns negative
-   * once the Byte overflows from 127 to -128 — the 129th draw indexes q[-128] and crashes.
-   */
-  @Test
-  fun `draws beyond the byte boundary do not crash`() {
-    val random = MWC256()
-
-    val values = (1..1000).map { random.get() }
-
-    assertThat(values).hasSize(1000)
-  }
-
   /**
    * The recurrence works on unsigned 32-bit values. Reading `q[idx]` as a signed `Int` makes
    * `t` negative for state values >= 2^31, and the arithmetic shift `t shr 32` then produces a

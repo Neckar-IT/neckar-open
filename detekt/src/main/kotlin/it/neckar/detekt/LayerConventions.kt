@@ -163,6 +163,7 @@ internal object LayerConventions {
     "Generator",      // demo-data generators
     "Seed",           // initial data: a step writing it through a SeedTarget, or a source like JwksSeed
     "Seeder",         // seed step, agent-noun form (e.g. BranchCustomDataSeeder)
+    "SeedTargets",    // the collections a seed run writes (e.g. PatternsSeedTargets)
     "Test",           // test classes (also excluded via `excludes` config, but defense in depth)
     "Tests",          // test classes
   )

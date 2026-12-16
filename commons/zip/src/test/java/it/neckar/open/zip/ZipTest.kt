@@ -27,46 +27,25 @@
  */
 package it.neckar.open.zip
 
-import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
-/**
- */
 class ZipTest {
   @Test
-  fun testFile(@TempDir parent: File) {
-    val name = "asdf" + System.nanoTime()
-    val file = File(parent, name)
-    Assertions.assertFalse(file.isDirectory())
-    assertEquals(name, ZipCreator.getRelativePath(parent.absolutePath, file))
+  fun `a file path is relative to the base`(@TempDir parent: File) {
+    val file = File(parent, "file")
+
+    assertEquals("file", ZipCreator.getRelativePath(parent.absolutePath, file))
+    assertEquals("file", ZipCreator.getCanonicalRelativePath(parent.canonicalPath, file))
   }
 
   @Test
-  fun testFileCanonical(@TempDir parent: File) {
-    val name = "asdf" + System.nanoTime()
-    val file = File(parent, name)
-    Assertions.assertFalse(file.isDirectory())
-    assertEquals(name, ZipCreator.getCanonicalRelativePath(parent.getCanonicalPath(), file))
-  }
+  fun `a directory path ends with a slash`(@TempDir parent: File) {
+    val directory = File(parent, "directory").apply { mkdirs() }
 
-  @Test
-  fun testDirectory(@TempDir parent: File) {
-    val name = "asdf" + System.nanoTime()
-    val file = File(parent, name)
-    file.mkdirs()
-    Assertions.assertTrue(file.isDirectory())
-    assertEquals("$name/", ZipCreator.getRelativePath(parent.absolutePath, file))
-  }
-
-  @Test
-  fun testDirectoryCanonical(@TempDir parent: File) {
-    val name = "asdf" + System.nanoTime()
-    val file = File(parent, name)
-    file.mkdirs()
-    Assertions.assertTrue(file.isDirectory())
-    assertEquals("$name/", ZipCreator.getCanonicalRelativePath(parent.getCanonicalPath(), file))
+    assertEquals("directory/", ZipCreator.getRelativePath(parent.absolutePath, directory))
+    assertEquals("directory/", ZipCreator.getCanonicalRelativePath(parent.canonicalPath, directory))
   }
 }

@@ -20,6 +20,5 @@ dependencies {
   implementation(project(Projects.open.commons.kotlinLang))
 
   addKotlinTestDependencies(project)
-  testImplementation(libs.guava)
   testImplementation(project(Projects.open.commons.testUtils))
 }

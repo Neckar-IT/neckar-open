@@ -40,15 +40,6 @@ class TagsExtTest {
   }
 
   @Test
-  fun `a nullable receiver needs a safe call - there is no nullable toTags overload`() {
-    val present: Tag? = Tag("foo")
-    val absent: Tag? = null
-
-    assertThat(present?.toTags()).isEqualTo(Tags(Tag("foo")))
-    assertThat(absent?.toTags()).isNull()
-  }
-
-  @Test
   fun `nullable toTagsOrEmpty returns Tags when receiver is non-null`() {
     val tag = Tag("bar")
     val asNullable: Tag? = tag

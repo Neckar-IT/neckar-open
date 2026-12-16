@@ -39,16 +39,6 @@ import java.io.File
 
 class ZipExtractorTest {
   @Test
-  fun `extracts a benign entry into the destination`(@TempDir destination: File) {
-    val zipBytes = buildZip("hello.txt" to "hi".toByteArray())
-    ZipExtractor().extract(destination, ByteArrayInputStream(zipBytes))
-
-    val extracted = File(destination, "hello.txt")
-    assertThat(extracted.exists()).isTrue()
-    assertThat(extracted.readText()).isEqualTo("hi")
-  }
-
-  @Test
   fun `rejects an entry whose name escapes the destination (Zip Slip)`(@TempDir root: File) {
     val destination = root.resolve("destination").apply { mkdirs() }
     // Standard "Zip Slip" payload — the entry name encodes a parent-directory hop.

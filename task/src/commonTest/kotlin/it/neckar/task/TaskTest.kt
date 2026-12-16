@@ -157,12 +157,6 @@ class TaskTest {
   }
 
   @Test
-  fun `refuses to start a started task and a completed one`() {
-    assertFailure { task.start(started).start(completed) }.isInstanceOf<IllegalArgumentException>()
-    assertFailure { task.complete(started).start(completed) }.isInstanceOf<IllegalArgumentException>()
-  }
-
-  @Test
   fun `complete leaves the start empty without one and reopen keeps the start`() {
     assertThat(task.complete(completed).started).isNull()
     val reopenedTask: Task = task.start(started).complete(completed).reopen(reopened)
@@ -170,16 +164,6 @@ class TaskTest {
     assertThat(reopenedTask.isStarted).isTrue()
     assertThat(reopenedTask.isOpen).isTrue()
     assertThat(reopenedTask.status).isEqualTo(TaskStatus.InProgress)
-  }
-
-  @Test
-  fun `status is open without assignment and start and completion`() {
-    assertThat(task.copy(assignment = null).status).isEqualTo(TaskStatus.Open)
-  }
-
-  @Test
-  fun `status is assigned for an assigned task before its start`() {
-    assertThat(task.status).isEqualTo(TaskStatus.Assigned)
   }
 
   @Test

@@ -22,7 +22,4 @@ dependencies {
   implementation(libs.commons.io)
 
   addKotlinTestDependencies(project)
-  testImplementation(project(Projects.open.commons.testUtils))
-  testImplementation(project(Projects.open.commons.file))
-  testImplementation(libs.guava)
 }

@@ -48,61 +48,29 @@ fun Assert<HttpResponse>.isHttpStatusSuccess(): Unit = given { current ->
   fail("Expected success response, but got ${current.status}")
 }
 
-fun Assert<HttpResponse>.isOk(): Unit = given { current ->
-  if (current.status == HttpStatusCode.OK) {
+private fun Assert<HttpResponse>.hasStatus(expected: HttpStatusCode): Unit = given { current ->
+  if (current.status == expected) {
     return@given
   }
 
-  fail("Expected 200 OK, but got ${current.status}")
+  fail("Expected $expected, but got ${current.status}")
 }
 
-fun Assert<HttpResponse>.isCreated(): Unit = given { current ->
-  if (current.status == HttpStatusCode.Created) {
-    return@given
-  }
+fun Assert<HttpResponse>.isOk(): Unit = hasStatus(HttpStatusCode.OK)
 
-  fail("Expected 201 Created, but got ${current.status}")
-}
+fun Assert<HttpResponse>.isCreated(): Unit = hasStatus(HttpStatusCode.Created)
 
-fun Assert<HttpResponse>.isForbidden(): Unit = given { current ->
-  if (current.status == HttpStatusCode.Forbidden) {
-    return@given
-  }
+fun Assert<HttpResponse>.isForbidden(): Unit = hasStatus(HttpStatusCode.Forbidden)
 
-  fail("Expected 403 Forbidden, but got ${current.status}")
-}
+fun Assert<HttpResponse>.isNotFound(): Unit = hasStatus(HttpStatusCode.NotFound)
 
-fun Assert<HttpResponse>.isNotFound(): Unit = given { current ->
-  if (current.status == HttpStatusCode.NotFound) {
-    return@given
-  }
+fun Assert<HttpResponse>.isInternalServerError(): Unit = hasStatus(HttpStatusCode.InternalServerError)
 
-  fail("Expected 404 Not Found, but got ${current.status}")
-}
+fun Assert<HttpResponse>.isBadRequest(): Unit = hasStatus(HttpStatusCode.BadRequest)
 
-fun Assert<HttpResponse>.isInternalServerError(): Unit = given { current ->
-  if (current.status == HttpStatusCode.InternalServerError) {
-    return@given
-  }
+fun Assert<HttpResponse>.isConflict(): Unit = hasStatus(HttpStatusCode.Conflict)
 
-  fail("Expected 500 Internal Server Error, but got ${current.status}")
-}
-
-fun Assert<HttpResponse>.isBadRequest(): Unit = given { current ->
-  if (current.status == HttpStatusCode.BadRequest) {
-    return@given
-  }
-
-  fail("Expected bad request, but got ${current.status}")
-}
-
-fun Assert<HttpResponse>.isUnauthorized(): Unit = given { current ->
-  if (current.status == HttpStatusCode.Unauthorized) {
-    return@given
-  }
-
-  fail("Expected 401 Unauthorized, but got ${current.status}")
-}
+fun Assert<HttpResponse>.isUnauthorized(): Unit = hasStatus(HttpStatusCode.Unauthorized)
 
 /**
  * Asserts that [request] is turned away with 401, for a client that throws on a failed status —

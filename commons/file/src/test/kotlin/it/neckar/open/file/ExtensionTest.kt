@@ -44,6 +44,5 @@ class ExtensionTest {
   @Test
   fun testEmpty() {
     assertThat(Extension("", "").combined).isEqualTo("")
-    assertThat(Extension("txt").combined).isEqualTo(".txt")
   }
 }

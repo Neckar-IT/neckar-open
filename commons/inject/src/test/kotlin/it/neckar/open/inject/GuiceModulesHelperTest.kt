@@ -40,9 +40,6 @@ import org.junit.jupiter.api.Test
 import java.util.Arrays
 import kotlin.test.assertFailsWith
 
-/**
- *
- */
 class GuiceModulesHelperTest {
   @Test
   fun testFail() {
@@ -74,25 +71,16 @@ class GuiceModulesHelperTest {
   }
 
   @Test
-  @Throws(Exception::class)
   fun testAssertMini() {
     assertThrows(AssertionError::class.java) { assertMinimizeNotPossible(Arrays.asList(Module1(), Module2()), MyObject::class.java) }
   }
 
   @Test
-  @Throws(Exception::class)
   fun testAssertMini4() {
     assertThrows(AssertionError::class.java) { assertMinimizeNotPossible(listOf(Module2()), Any::class.java) }
   }
 
   @Test
-  @Throws(Exception::class)
-  fun testAssertMini2() {
-    assertMinimizeNotPossible(listOf(Module1()), MyObject::class.java, Any::class.java)
-  }
-
-  @Test
-  @Throws(Exception::class)
   fun testAssertMini3() {
     //    GuiceModulesHelper.assertMinimizeNotPossible( Arrays.asList( new Module1() ), MyObject.class, Object.class );
     assertMinimizeNotPossible(listOf(Module1()), MyObject::class.java)

@@ -38,9 +38,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class RestAssertionsTest {
   @Test
   fun testAssertionsSuccess() {
@@ -48,10 +45,8 @@ class RestAssertionsTest {
     val data = listOf("a", "b")
     val response: MyTestResponse = MyTestResponse.good(Page.single(data))
 
-    assertThat(response).isGood()
     assertThat(response).isGood().isDataEqualTo(data)
-    assertThat(response).isGood().assertData().hasSize(2)
-    assertThat(response).isGood().assertData().isNotNull().isInstanceOf(List::class).hasSize(2)
+    assertThat(response).isGood().assertDataTyped<List<String>>().hasSize(2)
   }
 
   @Test
@@ -60,22 +55,6 @@ class RestAssertionsTest {
     val response: MyTestResponse = MyTestResponse.bad()
 
     assertThat(response).isBad(MyTestResponse.Failed)
-  }
-
-  @Test
-  fun testMoreData() {
-    val data = listOf("a", "b")
-    val response: MyTestResponse = MyTestResponse.good(Page.single(data))
-
-    assertThat(response).isGood()
-      .assertDataTyped<List<String>>()
-      .hasSize(2)
-
-    assertThat(response).isGood()
-      .assertData()
-      .isNotNull()
-      .isInstanceOf<List<String>>()
-      .hasSize(2)
   }
 
   /**

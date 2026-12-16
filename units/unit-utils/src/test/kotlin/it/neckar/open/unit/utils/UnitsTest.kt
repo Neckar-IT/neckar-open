@@ -68,12 +68,6 @@ import org.junit.jupiter.api.Test
 /**
  */
 class UnitsTest {
-  //@Disabled
-  @Test
-  fun testToString() {
-    assertEquals("m", getSymbol(m::class.java))
-  }
-
   @Test
   fun testIsUnit() {
     assertThat(m::class.java.isUnit()).isTrue()

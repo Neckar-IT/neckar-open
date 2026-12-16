@@ -36,13 +36,8 @@ import org.junit.jupiter.api.Test
 
 class RoleLabelTest {
   @Test
-  fun `accepts predefined slug values`() {
+  fun `accepts slug values and user-entered labels with whitespace, umlauts, and mixed case`() {
     assertThat(RoleLabel("owner").value).isEqualTo("owner")
-    assertThat(RoleLabel("admin").value).isEqualTo("admin")
-  }
-
-  @Test
-  fun `accepts user-entered labels with whitespace, umlauts, and mixed case`() {
     assertThat(RoleLabel("Buchhalter Pro").value).isEqualTo("Buchhalter Pro")
     assertThat(RoleLabel("Außendienst").value).isEqualTo("Außendienst")
   }

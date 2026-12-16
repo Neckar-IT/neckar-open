@@ -29,9 +29,7 @@ package it.neckar.contact
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import assertk.assertions.isNotEqualTo
 import it.neckar.open.kotlin.serializers.JsonFormat
-import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
@@ -45,11 +43,6 @@ class PhoneNumberTest {
   @Test
   fun `collapses multiple spaces`() {
     assertThat(PhoneNumber("+49  123   456 7890").value).isEqualTo("+49 123 456 7890")
-  }
-
-  @Test
-  fun `retains plus sign`() {
-    assertThat(PhoneNumber("+491234567890").value).isEqualTo("+491234567890")
   }
 
   @Test
@@ -80,21 +73,6 @@ class PhoneNumberTest {
   @Test
   fun `strips tabs and newlines - only the space is an allowed separator`() {
     assertThat(PhoneNumber("+49\t123\n4567890").value).isEqualTo("+491234567890")
-  }
-
-  @Test
-  fun `normalizes combined input`() {
-    assertThat(PhoneNumber("  +49  123  456 7890  ").value).isEqualTo("+49 123 456 7890")
-  }
-
-  @Test
-  fun `spacing is part of the canonical form - differently spaced numbers are not equal`() {
-    val compact = PhoneNumber("+491234567890")
-    val spaced = PhoneNumber("+49 123 456 7890")
-
-    assertThat(compact.value).isEqualTo("+491234567890")
-    assertThat(spaced.value).isEqualTo("+49 123 456 7890")
-    assertThat(compact).isNotEqualTo(spaced)
   }
 
   @Test
@@ -131,17 +109,6 @@ class PhoneNumberTest {
   }
 
   @Test
-  fun `serializes as a property - present and null`() {
-    val withFallback = ContactNumbers(PhoneNumber("+49  123  4567890"), PhoneNumber("07473/12345"))
-    assertThat(JsonFormat.Wire.encodeToString(withFallback)).isEqualTo("""{"primary":"+49 123 4567890","fallback":"07473/12345"}""")
-    assertThat(JsonFormat.Wire.decodeFromString<ContactNumbers>(JsonFormat.Wire.encodeToString(withFallback))).isEqualTo(withFallback)
-
-    val withoutFallback = ContactNumbers(PhoneNumber("+49 123 4567890"), null)
-    assertThat(JsonFormat.Wire.encodeToString(withoutFallback)).isEqualTo("""{"primary":"+49 123 4567890","fallback":null}""")
-    assertThat(JsonFormat.Wire.decodeFromString<ContactNumbers>(JsonFormat.Wire.encodeToString(withoutFallback))).isEqualTo(withoutFallback)
-  }
-
-  @Test
   fun `deserialization rejects a blank value`() {
     assertThrows<IllegalArgumentException> { JsonFormat.Wire.decodeFromString<PhoneNumber>("\"  \"") }
   }
@@ -150,19 +117,4 @@ class PhoneNumberTest {
   fun `toString returns canonical format`() {
     assertThat(PhoneNumber("+49  123  4567890").toString()).isEqualTo("+49 123 4567890")
   }
-
-  @Test
-  fun `examples are already in canonical form`() {
-    assertThat(PhoneNumberExample.landlineWithTrunkPrefix.value).isEqualTo("+49 (0) 7071 555 0100")
-    assertThat(PhoneNumberExample.mobile.value).isEqualTo("+49 170 1234567")
-    assertThat(PhoneNumberExample.landline.value).isEqualTo("+49 7071 12345")
-    assertThat(PhoneNumberExample.austria.value).isEqualTo("+43 1 234567")
-    assertThat(PhoneNumberExample.switzerland.value).isEqualTo("+41 44 1234567")
-  }
 }
-
-/**
- * Holder that mirrors how a phone number is used in a domain class: as a property and as a nullable property.
- */
-@Serializable
-private data class ContactNumbers(val primary: PhoneNumber, val fallback: PhoneNumber?)

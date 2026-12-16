@@ -31,14 +31,10 @@ import assertk.*
 import assertk.assertions.*
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class ServiceExtTest {
   @Test
-  fun testIt() {
+  fun `the base URL defaults to localhost and the port of the descriptor`() {
     val service = ExampleService()
-    assertThat(service.serviceDescriptor.apiPrefix).isEqualTo("api/example")
     assertThat(service.baseUrl.value).isEqualTo("http://localhost:9999/")
   }
 }

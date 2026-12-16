@@ -27,8 +27,6 @@
  */
 package it.neckar.problem
 
-import assertk.*
-import assertk.assertions.*
 import it.neckar.open.exceptions.ApplicationException
 import it.neckar.open.exceptions.ErrorCode
 import it.neckar.open.kotlin.serializers.JsonFormat
@@ -37,18 +35,6 @@ import it.neckar.open.tracing.TraceId
 import org.junit.jupiter.api.Test
 
 class ExpectedApplicationErrorTest {
-  @Test
-  fun testIt() {
-    val expectedProblem = ExpectedApplicationError(
-      errorCode = ErrorCode.create("TEST", 17),
-      fallbackMessage = "the fallback message",
-      instanceUri = "the details",
-      attributes = emptyMap(),
-    )
-
-    assertThat(expectedProblem).isNotNull()
-  }
-
   @Test
   fun testAppException() {
     val expectedProblem = MyAppException()

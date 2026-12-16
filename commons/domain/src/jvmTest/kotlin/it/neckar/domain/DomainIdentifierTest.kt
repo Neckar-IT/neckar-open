@@ -25,33 +25,33 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package it.neckar.open.bson
+package it.neckar.domain
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
+import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
-class DocumentBuilderTest {
+class DomainIdentifierTest {
   @Test
-  fun testDocumentBuilder() {
-    val doc = bson {
-      put("name", "John Doe")
-      put("age", 30)
-      nested("address") {
-        put("street", "123 Main St")
-        put("city", "Anytown")
-        put("zip", "12345")
-      }
-    }
+  fun testBasics() {
+    val electro = DomainIdentifier("electro")
 
-    assertThat(doc.toJson()).isEqualTo(
+    assertThat(electro.value).isEqualTo("electro")
+    assertThat(electro.toString()).isEqualTo("electro")
+    assertThat(electro).isEqualTo(DomainIdentifier("electro"))
+    assertThat(electro.domainIdentifier).isEqualTo(electro)
+    assertThat(DomainIdentifier.Unknown.value).isEqualTo("unknown")
+  }
+
+  @Test
+  fun testSerializesAsPlainString() {
+    roundTrip(DomainIdentifier("electro"), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
-      """
-        {"name": "John Doe", "age": 30, "address": {"street": "123 Main St", "city": "Anytown", "zip": "12345"}}
+      $$"""
+        "electro"
       """.trimIndent()
-    )
+    }
   }
 }

@@ -25,47 +25,60 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package it.neckar.problem
+package it.neckar.domain
 
-import it.neckar.open.exceptions.ErrorCode
 import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
-import it.neckar.open.tracing.TraceId
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
 
 /**
- *
+ * Proves the recommended usage of [HasTypeDiscriminator]: a discriminator computed in the
+ * sealed base class has no backing field and stays out of the JSON next to the "type" field.
  */
-class ExpectedApplicationErrorJsonTest {
-  @Test
-  fun testJsonRoundtrip() {
-    val expectedProblem = ExpectedApplicationError(
-      errorCode = ErrorCode.create("TEST", 17),
-      fallbackMessage = "theFallbackMessage",
-      instanceUri = "the instance uri",
-      attributes = mapOf(
-        "a" to 1.0,
-        "b" to "astring",
-      ),
-      traceId = TraceId("0af7651916cd43dd8448eb211c80319c"),
-    )
+class HasTypeDiscriminatorTest {
+  private enum class PaymentType {
+    CreditCard,
+    BankTransfer,
+  }
 
-    roundTrip(
-      expectedProblem,
-      ExpectedApplicationError.serializer(),
-      encoder = JsonFormat.WithDefaultsPretty,
-    ) {
+  @Serializable
+  private sealed class Payment : HasTypeDiscriminator<PaymentType> {
+    abstract val amount: Double
+
+    override val typeDiscriminator: PaymentType
+      get() = when (this) {
+        is CreditCard -> PaymentType.CreditCard
+        is BankTransfer -> PaymentType.BankTransfer
+      }
+
+    @Serializable
+    @SerialName("CreditCard")
+    data class CreditCard(
+      override val amount: Double,
+      val cardNumber: String
+    ) : Payment()
+
+    @Serializable
+    @SerialName("BankTransfer")
+    data class BankTransfer(
+      override val amount: Double,
+      val iban: String
+    ) : Payment()
+  }
+
+  @Test
+  fun testComputedDiscriminatorIsNotSerialized() {
+    val payment: Payment = Payment.CreditCard(100.0, "1234-5678")
+
+    roundTrip(payment, Payment.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
-      """
+      $$"""
         {
-          "errorCode" : "TEST-17",
-          "fallbackMessage" : "theFallbackMessage",
-          "instanceUri" : "the instance uri",
-          "attributes" : {
-            "a" : 1.0,
-            "b" : "astring"
-          },
-          "traceId" : "0af7651916cd43dd8448eb211c80319c"
+          "type" : "CreditCard",
+          "amount" : 100.0,
+          "cardNumber" : "1234-5678"
         }
       """.trimIndent()
     }

@@ -29,38 +29,20 @@ package it.neckar.open.license
 
 import assertk.*
 import assertk.assertions.*
-
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class LicenseTest {
   @Test
-  fun testEquals() {
-    assertEquals(License.ALL_RIGHTS_RESERVED, License.ALL_RIGHTS_RESERVED)
-    assertFalse(License.PUBLIC_DOMAIN.equals(License.ALL_RIGHTS_RESERVED))
-    assertFalse(License.PUBLIC_DOMAIN.equals("asdf"))
-  }
-
-  @Test
-  fun testUrl() {
-    assertNull(License.ALL_RIGHTS_RESERVED.url)
-    assertNull(License.PUBLIC_DOMAIN.url)
-    assertNull(License.UNKNOWN.url)
-    assertNotNull(License.CDDL.url)
+  fun `licenses are equal by id`() {
+    assertThat(License("GPLv3", "Another name")).isEqualTo(License.GPL_3)
+    assertThat(License.PUBLIC_DOMAIN).isNotEqualTo(License.ALL_RIGHTS_RESERVED)
+    assertThat(License.PUBLIC_DOMAIN as Any).isNotEqualTo("PUBLIC_DOMAIN")
   }
 
   @Test
   fun testResolve() {
-    assertEquals(20, License.LICENSES.size.toLong())
-    assertSame(License.GPL_3, License[License.GPL_3.id])
-    assertSame(License.CC_BY_NC_ND, License[License.CC_BY_NC_ND.id])
+    assertThat(License[License.GPL_3.id]).isSameInstanceAs(License.GPL_3)
+    assertThat(License[License.CC_BY_NC_ND.id]).isSameInstanceAs(License.CC_BY_NC_ND)
   }
 
   @Test

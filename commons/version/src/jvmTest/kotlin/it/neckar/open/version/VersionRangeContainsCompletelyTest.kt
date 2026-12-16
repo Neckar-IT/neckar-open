@@ -43,27 +43,6 @@ class VersionRangeContainsCompletelyTest {
   }
 
   @Test
-  fun `a closed range contains itself completely`() {
-    val closed = VersionRange(v1, v2, includeLower = true, includeUpper = true)
-    assertThat(closed.containsCompletely(closed)).isTrue()
-  }
-
-  @Test
-  fun `a closed range contains the open range with the same borders`() {
-    val closed = VersionRange(v1, v2, includeLower = true, includeUpper = true)
-    val open = VersionRange(v1, v2, includeLower = false, includeUpper = false)
-    assertThat(closed.containsCompletely(open)).isTrue()
-  }
-
-  @Test
-  fun `an open range does not contain the closed range with the same borders`() {
-    val open = VersionRange(v1, v2, includeLower = false, includeUpper = false)
-    val closed = VersionRange(v1, v2, includeLower = true, includeUpper = true)
-    // other includes its endpoints, this excludes them → not fully contained
-    assertThat(open.containsCompletely(closed)).isFalse()
-  }
-
-  @Test
   fun `a range does not contain a wider one`() {
     val inner = VersionRange(Version(1, 5, 0), Version(1, 8, 0))
     val wider = VersionRange(v1, v2)

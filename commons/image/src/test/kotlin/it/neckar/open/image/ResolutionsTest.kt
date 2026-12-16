@@ -30,73 +30,39 @@ package it.neckar.open.image
 import assertk.*
 import assertk.assertions.*
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import java.awt.Dimension
-import java.util.Arrays
 import kotlin.test.assertFailsWith
 
-/**
- *
- */
 class ResolutionsTest {
-  private var resolutions: Resolutions? = null
-
-  @BeforeEach
-  @Throws(Exception::class)
-  fun setUp() {
-    resolutions = Resolutions()
-  }
+  private val resolutions = Resolutions()
 
   @Test
-  fun testScreenResolutions() {
-    assertEquals(25, resolutions!!.getScreenResolutions().size.toLong())
-    for (resolution in resolutions!!.getScreenResolutions()) {
-      assertTrue(resolution.width > 0, resolution.toString())
-      assertTrue(resolution.height > 0, resolution.toString())
-    }
-  }
-
-  @Test
-  fun testSorting() {
-    val first = resolutions!!.getScreenResolutions()[0]
-    assertTrue(first.compareTo(resolutions!!.getScreenResolutions()[1]) > 0)
-    val screenResolutions = resolutions!!.getScreenResolutions()
-    for (i in screenResolutions.indices) {
-      val resolution = screenResolutions[i]
-      for (j in i + 1 until screenResolutions.size) {
-        assertTrue(resolution.compareTo(screenResolutions[j]) > 0)
-      }
-    }
+  fun `the screen resolutions are sorted from largest to smallest`() {
+    val screenResolutions = resolutions.getScreenResolutions()
+    assertThat(screenResolutions).isEqualTo(screenResolutions.sortedDescending())
   }
 
   @Test
   fun testNone() {
     assertFailsWith<IllegalArgumentException> {
-      assertEquals(resolutions!!.getBest(-10, -10), Dimension(160, 160))
-    }
-    assertFailsWith<IllegalArgumentException> {
-      assertEquals(resolutions!!.getBest(10, 10), Dimension(160, 160))
+      resolutions.getBest(10, 10)
     }.also { illegalArgumentException ->
       assertThat(illegalArgumentException).hasMessage("No resolution found for 10/10")
-
     }
   }
 
   @Test
   fun testSizes() {
-    assertEquals(Resolutions.LoRES, resolutions!!.getBest(160, 160))
-    assertEquals(Resolutions.LoRES, resolutions!!.getBest(161, 161))
-    assertEquals(Resolutions.FOUR_K, resolutions!!.getBest(Int.MAX_VALUE, Int.MAX_VALUE))
+    assertEquals(Resolutions.LoRES, resolutions.getBest(160, 160))
+    assertEquals(Resolutions.LoRES, resolutions.getBest(161, 161))
+    assertEquals(Resolutions.FOUR_K, resolutions.getBest(Int.MAX_VALUE, Int.MAX_VALUE))
   }
 
   @Test
   fun testConstructor() {
     val small = Resolution(100, 100)
-    resolutions = Resolutions(Arrays.asList(small))
-    assertEquals(resolutions!!.getBest(160, 160), small)
-    assertEquals(resolutions!!.getBest(161, 161), small)
-    assertEquals(resolutions!!.getBest(Int.MAX_VALUE, Int.MAX_VALUE), small)
+    val resolutions = Resolutions(listOf(small))
+    assertEquals(small, resolutions.getBest(160, 160))
+    assertEquals(small, resolutions.getBest(Int.MAX_VALUE, Int.MAX_VALUE))
   }
 }

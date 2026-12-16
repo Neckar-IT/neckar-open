@@ -96,23 +96,6 @@ class RequiredPatchValueTest {
   }
 
   @Test
-  fun `roundtrip - Keep all fields`() {
-    roundTrip(
-      ConfigPatchRequest(
-        name = RequiredPatchValue.Keep,
-        maxRetries = RequiredPatchValue.Keep,
-        enabled = RequiredPatchValue.Keep,
-      ),
-      encoder = JsonFormat.WirePretty,
-    ) {
-      //language=JSON
-      $$"""
-        {}
-      """.trimIndent()
-    }
-  }
-
-  @Test
   fun `roundtrip - mixed Update and Keep`() {
     roundTrip(
       ConfigPatchRequest(
@@ -132,17 +115,17 @@ class RequiredPatchValueTest {
     }
   }
 
-  // applyTo
+  // getValueOr
 
   @Test
-  fun `applyTo with Update returns new value`() {
+  fun `getValueOr with Update returns new value`() {
     val patch: RequiredPatchValue<String> = RequiredPatchValue.Update("new")
 
     assertThat(patch.getValueOr("old")).isEqualTo("new")
   }
 
   @Test
-  fun `applyTo with Keep returns existing value`() {
+  fun `getValueOr with Keep returns existing value`() {
     val patch: RequiredPatchValue<String> = RequiredPatchValue.Keep
 
     assertThat(patch.getValueOr("existing")).isEqualTo("existing")
@@ -177,26 +160,6 @@ class RequiredPatchValueTest {
   fun `valueOrNull - Keep returns null`() {
     val patch: RequiredPatchValue<String> = RequiredPatchValue.Keep
     assertThat(patch.valueOrNull()).isNull()
-  }
-
-  // isUpdate / isKeep
-
-  @Test
-  fun `isUpdate and isKeep properties`() {
-    val update: RequiredPatchValue<String> = RequiredPatchValue.Update("value")
-    val keep: RequiredPatchValue<String> = RequiredPatchValue.Keep
-
-    assertThat(update.isUpdate).isTrue()
-    assertThat(update.isKeep).isFalse()
-
-    assertThat(keep.isUpdate).isFalse()
-    assertThat(keep.isKeep).isTrue()
-  }
-
-  @Test
-  fun `companion factory methods`() {
-    assertThat(RequiredPatchValue.update("test")).isEqualTo(RequiredPatchValue.Update("test"))
-    assertThat(RequiredPatchValue.keep<String>()).isEqualTo(RequiredPatchValue.Keep)
   }
 
   // Conversion

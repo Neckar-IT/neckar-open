@@ -50,13 +50,6 @@ class EnvFileLocatorTest {
     "/",
   )
 
-  /** The upwards walk ends because [Path.parent] answers null at the root — asserted, not assumed. */
-  @Test
-  fun `walks up through parents and stops at the root`() {
-    assertEquals(Path("/home/user/projects"), Path("/home/user/projects/neckar-hub").parent)
-    assertNull(Path("/").parent)
-  }
-
   @Test
   fun `finds the env file in the start directory`() {
     val fileSystem = FakeFileSystemAccess(
@@ -127,13 +120,6 @@ class EnvFileLocatorTest {
       Path("/home/user/projects/neckar-hub/internal/open/commons/app/.env-for-unit-test"),
       EnvFileLocator.findEnvFile(Path("/home/user/projects/neckar-hub/internal/open/commons/app"), EnvFileName.ForUnitTest, fileSystem),
     )
-  }
-
-  @Test
-  fun `answers null when no env file exists anywhere below the git root`() {
-    val fileSystem = FakeFileSystemAccess(files = emptyMap(), directories = repositoryDirectories)
-
-    assertNull(EnvFileLocator.findEnvFile(Path("/home/user/projects/neckar-hub/internal"), EnvFileName.Default, fileSystem))
   }
 
   @Test

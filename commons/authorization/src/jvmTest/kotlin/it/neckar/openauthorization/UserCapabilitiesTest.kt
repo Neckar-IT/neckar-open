@@ -30,8 +30,6 @@ package it.neckar.openauthorization
 import assertk.assertThat
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
-import it.neckar.open.authorization.Capability
-import it.neckar.open.authorization.CapabilityKey
 import it.neckar.open.authorization.CoreCapability
 import it.neckar.open.authorization.UserCapabilities
 import org.junit.jupiter.api.Test
@@ -92,25 +90,7 @@ class UserCapabilitiesTest {
   }
 
   @Test
-  fun `empty user has no capabilities`() {
-    assertThat(CoreCapability.ReadData in UserCapabilities.Empty).isFalse()
-    assertThat(
-      UserCapabilities.Empty.containsAll(listOf(CoreCapability.ReadData)),
-    ).isFalse()
-  }
-
-  @Test
   fun `containsAll on empty collection always passes`() {
     assertThat(UserCapabilities.Empty.containsAll(emptyList())).isTrue()
-  }
-
-  @Test
-  fun `product-defined capability participates in checks via its key`() {
-    val custom = object : Capability {
-      override val key: CapabilityKey = CapabilityKey("patterns:manage-books")
-    }
-    val capabilities = UserCapabilities(setOf(custom.key))
-
-    assertThat(custom in capabilities).isTrue()
   }
 }

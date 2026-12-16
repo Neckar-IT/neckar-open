@@ -21,6 +21,9 @@ import { buildUrl } from "./utils";
  *
  * // Navigate with search params:
  * navigate({ to: "/chickens", searchParams: { sort: "name" } })
+ *
+ * // Replace the current history entry:
+ * navigate({ to: "/chickens", replace: true })
  * ```
  */
 
@@ -30,7 +33,7 @@ export function createUseNavigate<AppRoutes extends Record<string, Record<string
 
     return (link: NavigatePropsPrimitive<AppRoutes>) => {
       const url = buildUrl(link);
-      void navigate(url);
+      void navigate(url, { replace: link.replace === true });
     };
   };
 }

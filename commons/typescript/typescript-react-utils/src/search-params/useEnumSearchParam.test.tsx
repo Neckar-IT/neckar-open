@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing";
 import type { PropsWithChildren, ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
+import type { SearchParamHistory } from "./searchParamHistory";
 import { useEnumSearchParam } from "./useEnumSearchParam";
 
 const TestStatus = {
@@ -80,5 +81,33 @@ describe("useEnumSearchParam", () => {
 
     expect(result.current[0]).toBe("Pending");
     await waitFor(() => expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.has("status")).toBe(false));
+  });
+
+  it.each<[string, SearchParamHistory, SearchParamHistory | undefined]>([
+    ["no history", "push", undefined],
+    ["history replace", "replace", "replace"],
+  ])("writes a change without a default value and with %s as %s", async (_, written, history) => {
+    const onUrlUpdate = vi.fn();
+    const { result } = renderHook(() => useEnumSearchParam(TestStatus, "status", undefined, undefined, history), {
+      wrapper: makeWrapper("", onUrlUpdate),
+    });
+
+    await act(async () => result.current[1](TestStatus.Approved));
+
+    await waitFor(() => expect(onUrlUpdate.mock.calls.at(-1)?.[0].options.history).toBe(written));
+  });
+
+  it.each<[string, SearchParamHistory, SearchParamHistory | undefined]>([
+    ["no history", "push", undefined],
+    ["history replace", "replace", "replace"],
+  ])("writes a change with a default value and with %s as %s", async (_, written, history) => {
+    const onUrlUpdate = vi.fn();
+    const { result } = renderHook(() => useEnumSearchParam(TestStatus, "status", TestStatus.Pending, undefined, history), {
+      wrapper: makeWrapper("", onUrlUpdate),
+    });
+
+    await act(async () => result.current[1](TestStatus.Approved));
+
+    await waitFor(() => expect(onUrlUpdate.mock.calls.at(-1)?.[0].options.history).toBe(written));
   });
 });

@@ -9,6 +9,6 @@ export { type HasConfirmationAndValidation, needsEditing } from "./needsEditing"
 export { ReconfirmAfterSaveWarning } from "./ReconfirmAfterSaveWarning";
 export { useAskCascadingResetDecision } from "./useAskCascadingResetDecision";
 export { type HasConfirmationAndUsedBy, useConfirmCascadingReset } from "./useConfirmCascadingReset";
-export { type FieldValidationError, collectFieldErrors } from "./validation";
+export { type FieldValidationError, type ValidationErrorText, collectFieldErrors, fieldErrorsOf } from "./validation";
 export { ValidationErrorsHoverContent } from "./ValidationErrorsHoverContent";
 export { ValidationErrorsList } from "./ValidationErrorsList";

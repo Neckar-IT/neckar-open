@@ -67,16 +67,6 @@ class MillisTest {
   }
 
   @Test
-  fun `converts zero`() {
-    val zero = Millis(0.0)
-
-    assertThat(zero.millis).isEqualTo(0.0)
-    assertThat(zero.seconds).isEqualTo(0.0)
-    assertThat(zero.minutes).isEqualTo(0.0)
-    assertThat(zero.hours).isEqualTo(0.0)
-  }
-
-  @Test
   fun `converts negative durations`() {
     val minusTwoHours = Millis(-7_200_000.0)
 

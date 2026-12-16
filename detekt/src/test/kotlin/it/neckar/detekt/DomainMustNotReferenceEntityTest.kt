@@ -144,7 +144,7 @@ class DomainMustNotReferenceEntityTest {
   }
 
   @Test
-  fun `does not flag seed step referencing Mongo entity`() {
+  fun `does not flag seed step or seed targets referencing Mongo entity`() {
     val findings = rule.lintWithContext(
       environment,
       """
@@ -158,6 +158,10 @@ class DomainMustNotReferenceEntityTest {
 
       class BranchCustomDataSeeder {
         val entity: BookEntity = BookEntity("seed")
+      }
+
+      class PatternsSeedTargets {
+        val books: Templates<BookEntity> = Templates(emptyList())
       }
       """.trimIndent(),
       ENTITY_STUB,

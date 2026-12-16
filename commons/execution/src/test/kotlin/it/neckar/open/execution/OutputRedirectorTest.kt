@@ -27,19 +27,11 @@
  */
 package it.neckar.open.execution
 
-import it.neckar.open.test.utils.waitUntilFalse
-import kotlinx.coroutines.*
-import kotlinx.coroutines.test.*
-import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.fail
-import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.io.InputStream
 import java.nio.charset.StandardCharsets
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  */
@@ -51,47 +43,4 @@ class OutputRedirectorTest {
     outputRedirector.run()
     assertEquals("asdf", out.toString())
   }
-
-  @Test
-  fun testThreaded() {
-    val out = ByteArrayOutputStream()
-    val outputRedirector = OutputRedirector(ByteArrayInputStream("asdf".toByteArray(StandardCharsets.UTF_8)), out)
-    val thread = Thread(outputRedirector)
-    thread.start()
-    thread.join()
-    assertEquals("asdf", out.toString())
-  }
-
-  @Test
-  fun testStreams() {
-    val stream = ByteArrayInputStream("asdf".toByteArray(StandardCharsets.UTF_8))
-    assertEquals(4, stream.available().toLong())
-    stream.read()
-    assertEquals(3, stream.available().toLong())
-    stream.read()
-    assertEquals(2, stream.available().toLong())
-    stream.read()
-    assertEquals(1, stream.available().toLong())
-    stream.read()
-    assertEquals(0, stream.available().toLong())
-    assertEquals(0, stream.available().toLong())
-    assertEquals(-1, stream.read().toLong())
-  }
-
-  @Test
-  fun testStreamsBuffered() {
-    val stream: InputStream = BufferedInputStream(ByteArrayInputStream("asdf".toByteArray(StandardCharsets.UTF_8)))
-    assertEquals(4, stream.available().toLong())
-    stream.read()
-    assertEquals(3, stream.available().toLong())
-    stream.read()
-    assertEquals(2, stream.available().toLong())
-    stream.read()
-    assertEquals(1, stream.available().toLong())
-    stream.read()
-    assertEquals(0, stream.available().toLong())
-    assertEquals(0, stream.available().toLong())
-    assertEquals(-1, stream.read().toLong())
-  }
-
 }

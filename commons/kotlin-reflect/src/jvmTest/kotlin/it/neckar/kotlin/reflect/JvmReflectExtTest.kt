@@ -47,17 +47,6 @@ class JvmReflectExtTest {
   }
 
   @Test
-  fun testReflectKotlin() {
-    val testData = TestData("test", 42)
-
-    assertThat(TestData::class.java.getDeclaredFieldValue(testData, "name")).isEqualTo("test")
-    assertThat(TestData::class.java.getDeclaredFieldValue(testData, "age")).isEqualTo(42)
-
-    assertThat(testData::class.getDeclaredPropertyValue(testData, "name")).isEqualTo("test")
-    assertThat(testData::class.getDeclaredPropertyValue(testData, "age")).isEqualTo(42)
-  }
-
-  @Test
   fun testSetByReflection() {
     val testData = TestData("test", 42)
 

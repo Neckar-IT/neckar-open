@@ -48,16 +48,6 @@ class FeatureFlagsTest {
   }
 
   @Test
-  fun testEncodeUnknown() {
-    FeatureFlags.decodeFromString(
-      FeatureFlags(FeatureFlag("doesnotexist")).encodeToString()
-    ).flags.let {
-      assertThat(it).hasSize(1)
-      assertThat(it.first().key.value).isEqualTo("doesnotexist")
-    }
-  }
-
-  @Test
   fun additional() {
     val flags = FeatureFlags(FeatureFlag.slowUi, FeatureFlag("another"))
     val newFlags = flags.withAdditional(FeatureFlag.testing)

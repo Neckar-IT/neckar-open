@@ -22,5 +22,4 @@ dependencies {
 
   addKotlinTestDependencies(project)
   testImplementation(project(Projects.open.commons.testUtils))
-  testImplementation(libs.commons.io)
 }

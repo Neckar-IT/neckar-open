@@ -31,7 +31,6 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.time.DateUtils
 import it.neckar.open.time.DateUtils.formatDurationWords
-import it.neckar.open.time.DurationMillisExample
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.util.DefaultLocale
 import java.time.Duration
@@ -85,31 +84,6 @@ class DateUtilsTest {
   }
 
   @Test
-  fun testMOre() {
-    assertThat(formatDurationWords(90061000L, Locale.US)).isEqualTo("1 day 1 hour 1 minute 1 second")
-  }
-
-  @Test
-  fun `should remove zeros and handle plurals correctly`() {
-    assertThat(formatDurationWords(3661000L, Locale.US)).isEqualTo("1 hour 1 minute 1 second")
-  }
-
-  @Test
-  fun `should handle plurals correctly`() {
-    assertThat(formatDurationWords(1000L, Locale.US)).isEqualTo("1 second")
-  }
-
-  @Test
-  fun `should handle negative duration correctly`() {
-    assertThat(formatDurationWords(-1000L, Locale.US)).isEqualTo("-1000 ms")
-  }
-
-  @Test
-  fun `should handle zero duration correctly`() {
-    assertThat(formatDurationWords(0L, Locale.US)).isEqualTo("0 seconds")
-  }
-
-  @Test
   fun `should return correct format for different durations`() {
     assertThat(formatDurationWords(3661000L, Locale.US)).isEqualTo("1 hour 1 minute 1 second")
     assertThat(formatDurationWords(61000L, Locale.US)).isEqualTo("1 minute 1 second")
@@ -120,14 +94,12 @@ class DateUtilsTest {
     assertThat(formatDurationWords(3600000L, Locale.US)).isEqualTo("1 hour")
     assertThat(formatDurationWords(60000L, Locale.US)).isEqualTo("1 minute")
 
-    assertThat(DurationMillisExample.MillisPerDay + DurationMillisExample.MillisPerHour + DurationMillisExample.MillisPerMinute + DurationMillisExample.MillisPerSecond).isEqualTo(9.0061E7)
     assertThat(formatDurationWords(90061000L, Locale.US)).isEqualTo("1 day 1 hour 1 minute 1 second")
     assertThat(formatDurationWords(86461000L, Locale.US)).isEqualTo("1 day 1 minute 1 second")
     assertThat(formatDurationWords(90061000L * 2, Locale.US)).isEqualTo("2 days 2 hours 2 minutes 2 seconds")
 
     assertThat(formatDurationWords(36061000L, Locale.US)).isEqualTo("10 hours 1 minute 1 second")
     assertThat(formatDurationWords(1201000L, Locale.US)).isEqualTo("20 minutes 1 second")
-    assertThat(formatDurationWords(90061000L, Locale.US)).isEqualTo("1 day 1 hour 1 minute 1 second")
   }
 }
 

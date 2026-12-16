@@ -40,6 +40,6 @@ export type NavigatePropsPrimitive<
   T extends keyof AppRoutes = keyof AppRoutes,
 > = {
   [K in T]: AppRoutes[K] extends NoParams
-    ? { to: K; params?: never; searchParams?: URLSearchParams | Record<string, string | undefined> }
-    : { to: K; params: AppRoutes[K]; searchParams?: URLSearchParams | Record<string, string | undefined> };
+    ? { to: K; params?: never; searchParams?: URLSearchParams | Record<string, string | undefined>; replace?: boolean }
+    : { to: K; params: AppRoutes[K]; searchParams?: URLSearchParams | Record<string, string | undefined>; replace?: boolean };
 }[T];

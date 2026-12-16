@@ -18,5 +18,4 @@ describe("calculateSurcharge", () => {
   it("returns a null rate for a zero purchase price, keeping the profit", () => {
     expect(calculateSurcharge({ inputPrice: 0, sellingPrice: 6800 })).toEqual({ profit: 6800, surchargeRate: null });
   });
-
 });

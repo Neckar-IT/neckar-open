@@ -30,7 +30,6 @@ package it.neckar.open.io
 import assertk.*
 import assertk.assertions.*
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -44,12 +43,6 @@ import java.io.IOException
  *
  */
 class LinkUtilsTest {
-  @Test
-  fun testLinkTypes() {
-    assertNotNull(LinkType.HARD)
-    assertNotNull(LinkType.SYMBOLIC)
-  }
-
   @Test
   @DisabledOnOs(OS.WINDOWS)
   @Throws(Exception::class)

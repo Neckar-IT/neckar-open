@@ -17,9 +17,7 @@ const versionInfo: VersionInfoData = {
 describe("GlobalErrorHandler", () => {
   it("should render the children if there is no error in the application", () => {
     render(
-      <GlobalErrorHandler
-        versionInfo={versionInfo}
-      >
+      <GlobalErrorHandler versionInfo={versionInfo}>
         <div>children</div>
       </GlobalErrorHandler>,
     );
@@ -33,9 +31,7 @@ describe("GlobalErrorHandler", () => {
       throw new Error("error from children");
     };
     render(
-      <GlobalErrorHandler
-        versionInfo={versionInfo}
-      >
+      <GlobalErrorHandler versionInfo={versionInfo}>
         <Children />
       </GlobalErrorHandler>,
     );
@@ -46,9 +42,7 @@ describe("GlobalErrorHandler", () => {
   it("should render an error page if there is an error during a click handler", async () => {
     const user = userEvent.setup();
     render(
-      <GlobalErrorHandler
-        versionInfo={versionInfo}
-      >
+      <GlobalErrorHandler versionInfo={versionInfo}>
         <button
           onClick={() => {
             throw new Error("error from onclick");
@@ -68,10 +62,7 @@ describe("GlobalErrorHandler", () => {
     const customErrorHandler: ErrorHandler = (error) =>
       error instanceof Error && error.message === "error from onclick" ? <div>custom error page</div> : null;
     render(
-      <GlobalErrorHandler
-        versionInfo={versionInfo}
-        errorHandlers={[customErrorHandler]}
-      >
+      <GlobalErrorHandler versionInfo={versionInfo} errorHandlers={[customErrorHandler]}>
         <button
           onClick={() => {
             throw new Error("error from onclick");

@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { collectFieldErrors, type FieldValidationError } from "./validation";
+import { collectFieldErrors, type FieldValidationError, fieldErrorsOf, type ValidationErrorText } from "./validation";
 
 /**
  * Tests
@@ -53,5 +53,29 @@ describe("collectFieldErrors", () => {
     });
 
     expect(result).toEqual([{ message: "see details", linkTo: "https://example.com/help" }]);
+  });
+});
+
+describe("fieldErrorsOf", () => {
+  it("groups the texts by field in input order", () => {
+    const texts: ValidationErrorText<"name" | "email">[] = [
+      { field: "name", message: "required" },
+      { field: "email", message: "invalid" },
+      { field: "name", message: "too short", linkTo: "/help" },
+    ];
+
+    expect(fieldErrorsOf(texts)).toEqual({
+      name: [{ message: "required" }, { message: "too short", linkTo: "/help" }],
+      email: [{ message: "invalid" }],
+    });
+  });
+
+  it("drops a text without a field", () => {
+    const texts: ValidationErrorText<"name">[] = [
+      { field: null, message: "spans the whole entity" },
+      { field: "name", message: "required" },
+    ];
+
+    expect(fieldErrorsOf(texts)).toEqual({ name: [{ message: "required" }] });
   });
 });

@@ -258,7 +258,7 @@ class FeatureFlagsPluginTest {
   }
 
   @Test
-  fun `handle adds no second slowServer delay with the plugin installed`() = testApplication {
+  fun `handle adds no second delay with the plugin installed`() = testApplication {
     application {
       install(FeatureFlagsPlugin)
     }
@@ -269,7 +269,7 @@ class FeatureFlagsPluginTest {
       }
     }
 
-    val response = client.get("/") { header(FeatureFlags.HeaderKey, "slowServer") }
+    val response = client.get("/") { header(FeatureFlags.HeaderKey, "realisticLatency") }
 
     assertThat(response.headers.getAll(SimulatedDelayHeader).requireNotNull()).hasSize(1)
   }

@@ -31,9 +31,6 @@ import assertk.*
 import assertk.assertions.*
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class BuildClassNamesListTest {
   /**
    * In a Kotlin Multiplatform module the `expect` declaration and its `actual` counterpart live in two source files

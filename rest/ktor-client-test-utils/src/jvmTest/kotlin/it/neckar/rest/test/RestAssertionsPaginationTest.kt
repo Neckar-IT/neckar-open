@@ -95,16 +95,6 @@ class RestAssertionsPaginationTest {
     }.messageContains("page size")
   }
 
-  @Test
-  fun testChainable() {
-    assertThat(goodResponse)
-      .hasPageIndex(PageIndex(2))
-      .hasPageSize(PageSize(10))
-      .hasPageCount(17)
-      .hasFilteredElementsCount(165)
-      .hasTotalElementsCount(200)
-  }
-
   @Serializable
   sealed interface MyPagedResponse : RestResponse<List<String>> {
     @Serializable

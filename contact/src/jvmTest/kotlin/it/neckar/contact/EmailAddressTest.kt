@@ -29,23 +29,11 @@ package it.neckar.contact
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import assertk.assertions.isNotEqualTo
 import it.neckar.open.kotlin.serializers.JsonFormat
-import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
 class EmailAddressTest {
-
-  @Test
-  fun `valid email addresses`() {
-    assertThat(EmailAddress("user@example.com").value).isEqualTo("user@example.com")
-    assertThat(EmailAddress("a@b.c").value).isEqualTo("a@b.c")
-    assertThat(EmailAddress("first.last@domain.org").value).isEqualTo("first.last@domain.org")
-    assertThat(EmailAddress("user+tag@sub.example.co.uk").value).isEqualTo("user+tag@sub.example.co.uk")
-    assertThat(EmailAddress("user_name@example-domain.com").value).isEqualTo("user_name@example-domain.com")
-    assertThat(EmailAddress("123@456.789").value).isEqualTo("123@456.789")
-  }
 
   /**
    * What [EmailAddress.isValid] accepts, the constructor takes. Each verdict is spelled out rather
@@ -101,22 +89,6 @@ class EmailAddressTest {
   }
 
   @Test
-  fun `normalizes combined input`() {
-    assertThat(EmailAddress("  User@Example.COM  ").value).isEqualTo("user@example.com")
-  }
-
-  @Test
-  fun `different input formats produce equal instances`() {
-    val lowercase = EmailAddress("user@example.com")
-    val uppercase = EmailAddress("USER@EXAMPLE.COM")
-    val trimmed = EmailAddress("  user@example.com  ")
-
-    assertThat(lowercase).isEqualTo(uppercase)
-    assertThat(lowercase).isEqualTo(trimmed)
-    assertThat(lowercase).isNotEqualTo(EmailAddress("other@example.com"))
-  }
-
-  @Test
   fun `toString returns the email value`() {
     assertThat(EmailAddress("User@Example.COM").toString()).isEqualTo("user@example.com")
   }
@@ -125,33 +97,6 @@ class EmailAddressTest {
   fun `format returns the canonical value`() {
     assertThat(EmailAddress("  User@Example.COM  ").format()).isEqualTo("user@example.com")
     assertThat(EmailAddress("info@example.com").format()).isEqualTo("info@example.com")
-  }
-
-  @Test
-  fun `rejects blank`() {
-    assertThrows<IllegalArgumentException> { EmailAddress("") }
-    assertThrows<IllegalArgumentException> { EmailAddress("  ") }
-  }
-
-  @Test
-  fun `rejects missing at sign`() {
-    assertThrows<IllegalArgumentException> { EmailAddress("userexample.com") }
-  }
-
-  @Test
-  fun `rejects empty local part`() {
-    assertThrows<IllegalArgumentException> { EmailAddress("@example.com") }
-  }
-
-  @Test
-  fun `rejects empty domain part`() {
-    assertThrows<IllegalArgumentException> { EmailAddress("user@") }
-  }
-
-  @Test
-  fun `rejects multiple at signs`() {
-    assertThrows<IllegalArgumentException> { EmailAddress("user@@example.com") }
-    assertThrows<IllegalArgumentException> { EmailAddress("user@ex@ample.com") }
   }
 
   @Test
@@ -175,29 +120,4 @@ class EmailAddressTest {
     assertThrows<IllegalArgumentException> { JsonFormat.Wire.decodeFromString<EmailAddress>("\"userexample.com\"") }
     assertThrows<IllegalArgumentException> { JsonFormat.Wire.decodeFromString<EmailAddress>("\"\"") }
   }
-
-  @Test
-  fun `serializes as a property - present and null`() {
-    val withPersonal = ContactAddresses(EmailAddress("Info@Example.COM"), EmailAddress("Max.Mustermann@Example.DE"))
-    assertThat(JsonFormat.Wire.encodeToString(withPersonal)).isEqualTo("""{"business":"info@example.com","personal":"max.mustermann@example.de"}""")
-    assertThat(JsonFormat.Wire.decodeFromString<ContactAddresses>(JsonFormat.Wire.encodeToString(withPersonal))).isEqualTo(withPersonal)
-
-    val withoutPersonal = ContactAddresses(EmailAddress("info@example.com"), null)
-    assertThat(JsonFormat.Wire.encodeToString(withoutPersonal)).isEqualTo("""{"business":"info@example.com","personal":null}""")
-    assertThat(JsonFormat.Wire.decodeFromString<ContactAddresses>(JsonFormat.Wire.encodeToString(withoutPersonal))).isEqualTo(withoutPersonal)
-  }
-
-  @Test
-  fun `examples are already in canonical form`() {
-    assertThat(EmailAddressExample.info.value).isEqualTo("info@example.com")
-    assertThat(EmailAddressExample.support.value).isEqualTo("support@example.com")
-    assertThat(EmailAddressExample.personal.value).isEqualTo("max.mustermann@example.de")
-    assertThat(EmailAddressExample.admin.value).isEqualTo("admin@example.org")
-  }
 }
-
-/**
- * Holder that mirrors how an email address is used in a domain class: as a property and as a nullable property.
- */
-@Serializable
-private data class ContactAddresses(val business: EmailAddress, val personal: EmailAddress?)

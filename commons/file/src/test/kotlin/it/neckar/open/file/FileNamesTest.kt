@@ -46,21 +46,7 @@ class FileNamesTest {
     assertFailure {
       fileNames.add(FileName("asdf", "jpg"))
     }
-    assertFailure {
-      fileNames.add(FileName("asdf", "jpg"))
-    }
 
     assertEquals(2, fileNames.getFileNames().size.toLong())
-  }
-
-  @Test
-  fun testIt() {
-    val fileNames = FileNames()
-    fileNames.add(FileName("img_0001", ".", "jpg"))
-    fileNames.add(FileName("img_0001", ".", "cr2"))
-    fileNames.add(FileName("img_0002", ".", "jpg"))
-    fileNames.add(FileName("img_0002", ".", "cr2"))
-    fileNames.add(FileName("img_0003", ".", "jpg"))
-    assertEquals(5, fileNames.getFileNames().size.toLong())
   }
 }

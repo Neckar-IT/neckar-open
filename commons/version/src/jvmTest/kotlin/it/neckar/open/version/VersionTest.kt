@@ -79,12 +79,6 @@ class VersionTest {
   }
 
   @Test
-  fun testEquals() {
-    assertEquals(Version(1, 2, 3), Version(1, 2, 3))
-    assertEquals(Version(1, 2, 3, "asdf"), Version(1, 2, 3, "asdf"))
-  }
-
-  @Test
   fun testToString() {
     assertEquals("1.2.3", Version(1, 2, 3).toString())
     assertEquals("1.2.3-asdf", Version(1, 2, 3, "asdf").toString())

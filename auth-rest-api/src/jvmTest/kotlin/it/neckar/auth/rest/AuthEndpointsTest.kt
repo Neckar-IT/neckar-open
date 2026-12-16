@@ -34,13 +34,8 @@ import org.junit.jupiter.api.Test
 
 class AuthEndpointsTest {
   @Test
-  fun testUrls() {
+  fun `the login endpoint resolves below the base URL`() {
     val endpoints = AuthEndpoints.forBaseUrl(Url.pattern("foobar/auth"))
-
-    val url = endpoints.Login.resolve()
-    assertThat(url).isInstanceOf<Url>()
-    assertThat(url).isInstanceOf<Url.Relative>()
-    assertThat(url.toString()).isEqualTo("foobar/auth/login")
 
     assertThat(endpoints.Login.resolve()).isEqualTo(Url.Relative("foobar/auth/login"))
   }

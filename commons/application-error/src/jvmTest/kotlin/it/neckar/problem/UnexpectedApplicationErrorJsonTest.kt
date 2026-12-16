@@ -32,36 +32,7 @@ import it.neckar.open.serialization.roundTrip
 import it.neckar.open.tracing.TraceId
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class UnexpectedApplicationErrorJsonTest {
-  @Test
-  fun testJsonRoundtrip() {
-    val problem = UnexpectedApplicationError(
-      fallbackMessage = "This is a test exception",
-      exceptionType = "java.lang.IllegalStateException",
-      instanceUri = "the instance uri",
-      traceId = TraceId("0af7651916cd43dd8448eb211c80319c"),
-    )
-
-    roundTrip(
-      problem,
-      UnexpectedApplicationError.serializer(),
-      encoder = JsonFormat.WithDefaultsPretty,
-    ) {
-      //language=JSON
-      """
-        {
-          "fallbackMessage" : "This is a test exception",
-          "exceptionType" : "java.lang.IllegalStateException",
-          "instanceUri" : "the instance uri",
-          "traceId" : "0af7651916cd43dd8448eb211c80319c"
-        }
-      """.trimIndent()
-    }
-  }
-
   @Test
   fun testConversion() {
     val exception = IllegalStateException("Test message")

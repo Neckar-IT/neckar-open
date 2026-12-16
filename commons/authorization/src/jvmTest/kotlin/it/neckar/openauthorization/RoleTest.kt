@@ -29,7 +29,6 @@ package it.neckar.openauthorization
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import assertk.assertions.isTrue
 import it.neckar.open.authorization.Role
 import it.neckar.open.authorization.CoreCapability
 import it.neckar.open.authorization.RoleLabel
@@ -50,7 +49,5 @@ class RoleTest {
     val capabilities = role.capabilities
 
     assertThat(capabilities.keys).isEqualTo(role.keys)
-    assertThat(CoreCapability.ReadData in capabilities).isTrue()
-    assertThat(CoreCapability.ManageMembers in capabilities).isTrue()
   }
 }

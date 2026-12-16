@@ -14,6 +14,7 @@ export { NuqsAdapter as SearchParamsProvider } from "nuqs/adapters/react-router/
  */
 export { NuqsTestingAdapter as SearchParamsTestingProvider } from "nuqs/adapters/testing";
 
+export type { SearchParamHistory } from "./searchParamHistory";
 export { DEFAULT_PAGE_SIZE, type OnPaginationParamsChange, type PaginationParams } from "./paginationParams";
 export { usePaginationSearchParams } from "./usePaginationSearchParams";
 export { useSortingSearchParams, type OnSortingParamsChange, type SortingParams } from "./useSortingSearchParams";

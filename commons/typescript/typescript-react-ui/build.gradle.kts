@@ -1,10 +1,15 @@
 import com.github.gradle.node.pnpm.task.PnpmTask
+import it.neckar.gradle.pnpm.StorybookSlot
 import it.neckar.projects.Projects
 import it.neckar.projects.project
 import it.neckar.projects.sharing.OpenSharedFiles
 import it.neckar.projects.sharing.resolvedFiles
 
 description = """ react component library """
+
+storybook {
+  slot = StorybookSlot(0)
+}
 
 // `storybook`, its `run` alias, `storybookBuild` and `integrationTest` come from the pnpm configuration —
 // every package with the matching script gets them, with the worktree's Storybook port wired in.

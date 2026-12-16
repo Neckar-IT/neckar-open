@@ -60,18 +60,6 @@ class LoggerJvmTest {
   }
 
   @Test
-  fun testName() {
-    assertThat(logger.name).isEqualTo("it.neckar.logging.LoggerJvmTest")
-  }
-
-  @Test
-  fun testLoggerLevel() {
-    assertThat(LogbackConfigurer.getLoggerLevel(logger)).isEqualTo(Level.DEBUG) //the default level
-    assertThat(logger.isTraceEnabled).isFalse()
-    assertThat(logger.isDebugEnabled).isTrue()
-  }
-
-  @Test
   fun testInstances() {
     assertThat(LoggerFactory.getLogger(LoggerName("A"))).isSameAs(LoggerFactory.getLogger(LoggerName("A")))
   }
@@ -119,8 +107,6 @@ class LoggerJvmTest {
     }
 
     out.reset()
-    assertThat(out.toString("UTF8")).isEmpty()
-
     LogbackConfigurer.setLoggerLevel(logger, Level.INFO)
 
     logger.info("The message")

@@ -30,6 +30,7 @@ package it.neckar.rest.test.ktor
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
 import com.sun.net.httpserver.HttpServer
+import io.opentelemetry.api.GlobalOpenTelemetry
 import it.neckar.ktor.jwt.jwks.JwksTestKey
 import it.neckar.ktor.jwt.jwks.jwksJsonOf
 import it.neckar.open.kotlin.serializers.JsonFormat
@@ -152,6 +153,8 @@ private fun startServiceForSmokeTest(
   keycloak.start()
 
   val service = SmokeTestService(port = freePort(), keycloakRealmUrl = "http://127.0.0.1:${keycloak.address.port}$realmPath")
+  //The start command registers the global OpenTelemetry once per JVM; another start in the same test JVM has registered it already
+  GlobalOpenTelemetry.resetForTest()
   val startFailure = AtomicReference<Throwable?>(null)
   val serviceThread = Thread({
     try {

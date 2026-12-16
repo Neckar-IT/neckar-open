@@ -29,106 +29,44 @@ package it.neckar.open.xml
 
 import assertk.*
 import assertk.assertions.*
-
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.w3c.dom.Document
 import java.io.ByteArrayOutputStream
 import java.io.StringWriter
 import java.nio.charset.StandardCharsets
 import javax.xml.XMLConstants
-import javax.xml.stream.XMLOutputFactory
-import javax.xml.transform.dom.DOMResult
-import javax.xml.transform.dom.DOMSource
-import javax.xml.transform.stream.StreamResult
 
-/**
- *
- */
 class XmlCommonsTest {
-  private lateinit var lineSeparator: String
-
-  @BeforeEach
-  @Throws(Exception::class)
-  fun setUp() {
-    lineSeparator = System.getProperty("line.separator")
-  }
+  private val lineSeparator: String = System.lineSeparator()
 
   @Test
   fun testFormat() {
-    Assertions.assertEquals("", XmlCommons.format(""))
+    assertThat(XmlCommons.format("")).isEqualTo("")
     assertThat(XmlCommons.format("<xml><a/><b>asdf</b></xml>")).contains(lineSeparator)
   }
 
   @Test
-  @Throws(Exception::class)
-  fun testOutDom() {
-    val doc = XmlCommons.documentBuilder.newDocument()
-    val root = doc.createElement("root")
-    doc.appendChild(root)
-    root.appendChild(doc.createElement("child"))
-    val child = doc.createElement("child")
-    root.appendChild(child)
-    child.appendChild(doc.createElement("another"))
+  fun `out writes the document indented to an OutputStream`() {
     val out = ByteArrayOutputStream()
-    val transformer = XmlCommons.createTransformer()
-    transformer.transform(DOMSource(doc), StreamResult(out))
-    assertThat(out.toString()).isEqualTo(
-      "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>" + lineSeparator +
-        "<root>" + lineSeparator +
-        "  <child/>" + lineSeparator +
-        "  <child>" + lineSeparator +
-        "    <another/>" + lineSeparator +
-        "  </child>" + lineSeparator +
-        "</root>" + lineSeparator
-    )
+
+    XmlCommons.out(rootWithNestedChildren(), out)
+
+    assertThat(out.toString()).isEqualTo(expectedRootWithNestedChildren())
   }
 
   @Test
-  @Throws(Exception::class)
-  fun testOutStream() {
-    val factory = XMLOutputFactory.newFactory()
-    val doc = XmlCommons.documentBuilder.newDocument()
-    val writer = factory.createXMLStreamWriter(DOMResult(doc))
-    writer.writeStartElement("daRoot")
-    writer.writeStartElement("daChild")
-    writer.writeEndElement()
-    writer.writeEndElement()
-    writer.close()
-    assertThat(doc.xmlEncoding).isEqualTo(null)
-    assertThat(doc.xmlStandalone).isEqualTo(false)
-    assertThat(doc.xmlVersion).isEqualTo("1.0")
-    val out = ByteArrayOutputStream()
-    XmlCommons.out(doc, out)
-    Assertions.assertEquals("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>" + lineSeparator +
-      "<daRoot>" + lineSeparator +
-      "  <daChild/>" + lineSeparator +
-      "</daRoot>", out.toString().trim { it <= ' ' })
-  }
-
-  @Test
-  @Throws(Exception::class)
-  fun testOutWriter() {
-    val factory = XMLOutputFactory.newFactory()
-    val doc = XmlCommons.documentBuilder.newDocument()
-    val writer = factory.createXMLStreamWriter(DOMResult(doc))
-    writer.writeStartElement("daRoot")
-    writer.writeStartElement("daChild")
-    writer.writeEndElement()
-    writer.writeEndElement()
+  fun `out writes the document indented to a Writer`() {
     val out = StringWriter()
-    XmlCommons.out(doc, out)
-    Assertions.assertEquals("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>" + lineSeparator +
-      "<daRoot>" + lineSeparator +
-      "  <daChild/>" + lineSeparator +
-      "</daRoot>", out.toString().trim { it <= ' ' })
+
+    XmlCommons.out(rootWithNestedChildren(), out)
+
+    assertThat(out.toString()).isEqualTo(expectedRootWithNestedChildren())
   }
 
   @Test
-  @Throws(Exception::class)
   fun testParse() {
     val document = XmlCommons.parse("<xml/>".toByteArray(StandardCharsets.UTF_8))
-    Assertions.assertEquals("xml", document.documentElement.nodeName)
+    assertThat(document.documentElement.nodeName).isEqualTo("xml")
   }
 
   @Test
@@ -162,5 +100,29 @@ class XmlCommonsTest {
           messageContains(RejectingTransformerFactory::class.java.name)
         }
     }
+  }
+
+  private fun rootWithNestedChildren(): Document {
+    val doc = XmlCommons.documentBuilder.newDocument()
+    val root = doc.createElement("root")
+    doc.appendChild(root)
+    root.appendChild(doc.createElement("child"))
+    val child = doc.createElement("child")
+    root.appendChild(child)
+    child.appendChild(doc.createElement("another"))
+    return doc
+  }
+
+  private fun expectedRootWithNestedChildren(): String {
+    return listOf(
+      "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>",
+      "<root>",
+      "  <child/>",
+      "  <child>",
+      "    <another/>",
+      "  </child>",
+      "</root>",
+      "",
+    ).joinToString(lineSeparator)
   }
 }

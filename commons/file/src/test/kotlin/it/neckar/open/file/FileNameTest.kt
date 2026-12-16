@@ -27,7 +27,6 @@
  */
 package it.neckar.open.file
 
-import org.apache.commons.io.FilenameUtils
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -46,17 +45,7 @@ class FileNameTest {
 
   @Test
   fun testCase() {
-    assertEquals("asdf", FileName("asdf", ".", "jpg").baseName.name)
     assertEquals("aSdf", FileName("aSdf", ".", "JPG").baseName.name)
-    assertEquals("jpg", FileName("asdf", ".", "jpg").extension.extension)
     assertEquals("JPG", FileName("asdf", ".", "JPG").extension.extension)
-    assertEquals(".", FileName("asdf", ".", "jpg").extension.delimiter)
-  }
-
-  @Test
-  fun testFileNameUtils() {
-    assertEquals("", FilenameUtils.getExtension("asdf"))
-    assertEquals("", FilenameUtils.getExtension("asdf."))
-    assertEquals("asdf", FilenameUtils.getBaseName("asdf."))
   }
 }

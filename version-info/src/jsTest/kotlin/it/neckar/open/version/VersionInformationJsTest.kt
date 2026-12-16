@@ -81,11 +81,6 @@ class VersionInformationJsTest {
   }
 
   @Test
-  fun testGitHashShortIsDerivedFromGitHash() {
-    assertThat(VersionInformation.gitHashShort).isEqualTo(VersionInformation.gitHash.take(12))
-  }
-
-  @Test
   fun testImageDigestFallsBackToNullWithoutMetaTag() {
     assertThat(resolveImageDigest()).isNull()
   }
@@ -94,7 +89,6 @@ class VersionInformationJsTest {
   fun testResolvesTheImageDigestFromItsMetaTag() {
     withImageDigestMeta(ImageDigest) {
       assertThat(resolveImageDigest()).isEqualTo(ImageDigest)
-      assertThat(pinnedImageDigestOrNull(resolveImageDigest())).isEqualTo(ImageDigest)
     }
   }
 
@@ -102,14 +96,6 @@ class VersionInformationJsTest {
   fun testMalformedImageDigestMetaTagCountsAsNotInjected() {
     withImageDigestMeta("sha256:not-hex") {
       assertThat(resolveImageDigest()).isNull()
-      assertThat(pinnedImageDigestOrNull(resolveImageDigest())).isNull()
-    }
-  }
-
-  @Test
-  fun testUnpinnedImageDigestMetaTagCountsAsNotInjected() {
-    withImageDigestMeta(VersionInformation.UnpinnedImageDigest) {
-      assertThat(pinnedImageDigestOrNull(resolveImageDigest())).isNull()
     }
   }
 

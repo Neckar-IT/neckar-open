@@ -58,14 +58,6 @@ class SystemFileSystemAccessTest {
     SystemFileSystem.delete(directory, mustExist = false)
   }
 
-  @Test
-  fun `reads a file it wrote`() {
-    writeEnvFile("GITLAB_ACCESS_TOKEN=glpat-Ky7mQ2vX8nR4tL9wZ3aB\n")
-
-    assertEquals("GITLAB_ACCESS_TOKEN=glpat-Ky7mQ2vX8nR4tL9wZ3aB\n", SystemFileSystemAccess.readFileOrNull(envFile))
-    assertTrue(SystemFileSystemAccess.fileExists(envFile))
-  }
-
   /** The `.env` files this reads are UTF-8: a value may carry a non-ASCII character. */
   @Test
   fun `reads a value beyond ASCII`() {

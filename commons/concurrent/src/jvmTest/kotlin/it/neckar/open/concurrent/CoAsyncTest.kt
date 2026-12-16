@@ -52,32 +52,27 @@ class CoAsyncTest {
     val firstExecuted = AtomicBoolean(false)
 
     val otherJobsScheduled = AtomicBoolean(false)
+    val overwrittenRuns = AtomicInteger()
 
     async.last {
       firstExecuted.set(true)
-      delay(1000)
       Awaitility.await().atMost(30, TimeUnit.SECONDS).untilTrue(otherJobsScheduled)
     }
 
     Awaitility.await().atMost(30, TimeUnit.SECONDS).untilTrue(firstExecuted)
 
-    async.last {
-      delay(1000)
-      fail("Must not be executed. Should be overwritten by next async")
-    }
-    async.last {
-      delay(1000)
-      fail("Must not be executed. Should be overwritten by next async")
-    }
+    // Both are overwritten by the next job before the first job ends.
+    async.last { overwrittenRuns.incrementAndGet() }
+    async.last { overwrittenRuns.incrementAndGet() }
 
     async.last {
-      delay(1000)
       lastRun.set(true)
     }
 
     otherJobsScheduled.set(true)
 
     Awaitility.await().atMost(30, TimeUnit.SECONDS).untilTrue(lastRun)
+    assertThat(overwrittenRuns.get()).isEqualTo(0)
   }
 
   @Test

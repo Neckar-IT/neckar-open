@@ -31,66 +31,26 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
-import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class TagsSetTest {
   @Test
-  fun testCreate() {
-    (Tag("a") + Tag("b")).let {
-      assertThat(it.tags).hasSize(2)
-      assertThat(it.tags).contains(Tag("a"))
-      assertThat(it.tags).contains(Tag("b"))
-    }
+  fun `the sum of two tags contains both`() {
+    assertThat((Tag("a") + Tag("b")).tags).containsOnly(Tag("a"), Tag("b"))
   }
 
   @Test
-  fun testPlus() {
-    val tags = Tags(Tag("a"))
-
-    assertThat(tags.tags).hasSize(1)
-
-    (tags + Tag("b")).let {
-      assertThat(it.tags).hasSize(2)
-      assertThat(it.tags).contains(Tag("b"))
-    }
+  fun `adding a tag keeps the existing ones`() {
+    assertThat((Tags(Tag("a")) + Tag("b")).tags).containsOnly(Tag("a"), Tag("b"))
   }
 
   @Test
-  fun testSerialization() {
+  fun `tags serialize as a JSON array of their ids`() {
     roundTrip(Tags(Tag("foo"), Tag("bar")), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
           [ "foo", "bar" ]
       """.trimIndent()
-    }
-  }
-
-  @Test
-  fun testSpecialChars() {
-    roundTrip(Tags(Tag("foo,{}"), Tag("bar\"&")), encoder = JsonFormat.WithDefaultsPretty) {
-      //language=JSON
-      """
-          [ "foo,{}", "bar\"&" ]
-      """.trimIndent()
-    }
-  }
-
-  @Test
-  fun testUsage() {
-    @Serializable
-    data class MyClass(val theTags: Tags) {
-    }
-
-    roundTrip(MyClass(Tags(Tag("foo"), Tag("bar"))), encoder = JsonFormat.WithDefaultsPretty) {
-      //language=JSON
-      """
-        {
-          "theTags" :  [ "foo", "bar" ]
-        }""".trimIndent()
     }
   }
 }

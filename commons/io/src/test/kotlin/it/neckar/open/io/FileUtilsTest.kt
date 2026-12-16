@@ -29,58 +29,36 @@ package it.neckar.open.io
 
 import assertk.*
 import assertk.assertions.*
-import it.neckar.open.test.utils.findChildRecursively
-import it.neckar.open.test.utils.getAllChildrenNames
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
-/**
- */
 class FileUtilsTest {
   @Test
-  fun testWriteWithRename(@TempDir folder: File) {
+  fun `writeTextWithRename writes the text`(@TempDir folder: File) {
     val file = File(folder, "myFile")
     file.writeTextWithRename("Content")
     assertThat(file.readText()).isEqualTo("Content")
   }
 
   @Test
-  fun testDirRename(@TempDir baseDirectory: File) {
-    val dirName = "dirName"
-    val sourceTop = File(baseDirectory, "$dirName.new") // new file
-    sourceTop.mkdir()
-    val sourceMiddle = File(sourceTop, "middle")
-    sourceMiddle.mkdir()
-    val sourceLow = File(sourceMiddle, "low")
-    sourceLow.createNewFile()
-    sourceLow.writeText("ContentSource")
-
-    val targetTop = File(baseDirectory, dirName) //to be overwritten
-    targetTop.mkdir()
-    val targetMiddle = File(targetTop, "middle")
-    targetMiddle.mkdir()
-    val targetMiddle2 = File(targetTop, "middle2") // different structure to new file
-    targetMiddle2.mkdir()
-
-    val backupFile = File(baseDirectory, "$dirName.old")
-    targetTop.renameTo(backupFile)
-    sourceTop.renameTo(targetTop)
-
-    backupFile.deleteRecursively()
-    sourceTop.deleteRecursively()
-    assertThat(targetTop.getAllChildrenNames()).contains("low")
-    assertThat(targetTop.getAllChildrenNames()).doesNotContain("middle2")
-    assertThat(targetTop.findChildRecursively("low")?.readText()).isEqualTo("ContentSource")
-  }
-
-  @Test
-  fun testWriteBytesWithRename(@TempDir folder: File) {
+  fun `writeBytesWithRename writes the bytes`(@TempDir folder: File) {
     val file = File(folder, "myFile")
     file.writeBytesWithRename(byteArrayOf(1, 2, 3))
     assertThat(file.readBytes()).isEqualTo(byteArrayOf(1, 2, 3))
   }
+
+  @Test
+  fun `replaceDirWithRename replaces the directory and removes the backup`(@TempDir baseDirectory: File) {
+    val source = File(baseDirectory, "dirName.new").apply { mkdirs() }
+    File(source, "middle/low").apply { parentFile.mkdirs() }.writeText("ContentSource")
+    val target = File(baseDirectory, "dirName")
+    File(target, "middle2").mkdirs()
+
+    target.replaceDirWithRename(source)
+
+    assertThat(File(target, "middle/low").readText()).isEqualTo("ContentSource")
+    assertThat(File(target, "middle2").exists()).isFalse()
+    assertThat(baseDirectory.list()!!.toList()).containsExactly("dirName")
+  }
 }
-
-
-

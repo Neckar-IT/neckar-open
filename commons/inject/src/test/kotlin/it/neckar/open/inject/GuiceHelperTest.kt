@@ -35,34 +35,29 @@ import com.google.inject.Guice
 import com.google.inject.Key
 import com.google.inject.util.Types
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class GuiceHelperTest {
   @Test
-  fun testBindCollections() {
-    val module: AbstractModule = object : AbstractModule() {
+  fun `a wildcard collection resolves to the bound set`() {
+    val strings = hashSetOf("a")
+    val module = object : AbstractModule() {
       override fun configure() {
-        val setKey = Key.get(Types.setOf(String::class.java)) as Key<Set<String>>
-        bind(setKey).toInstance(HashSet())
+        @Suppress("UNCHECKED_CAST")
+        bind(Key.get(Types.setOf(String::class.java)) as Key<Set<String>>).toInstance(strings)
         bindWildcardCollectionForSet<Any>(binder(), String::class.java)
       }
     }
-    Guice.createInjector(module)
+
+    val collection = Guice.createInjector(module).getInstance(Key.get(superCollectionOf(String::class.java)))
+
+    assertSame(strings, collection)
   }
 
   @Test
-  fun testIt() {
+  fun `super types are wildcard collections and lists`() {
     assertEquals("java.util.Collection<? extends java.lang.String>", superCollectionOf(String::class.java).toString())
     assertEquals("java.util.List<? extends java.lang.String>", superListOf(String::class.java).toString())
-  }
-
-  @Test
-  fun testGuice() {
-    assertEquals("java.util.List<java.lang.String>", Types.listOf(String::class.java).toString())
-    assertEquals("java.util.List<? extends java.lang.String>", Types.listOf(Types.subtypeOf(String::class.java)).toString())
-    assertEquals("java.util.Collection<? extends java.lang.String>", Types.newParameterizedType(MutableCollection::class.java, Types.subtypeOf(String::class.java)).toString())
   }
 }

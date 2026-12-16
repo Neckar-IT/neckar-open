@@ -52,7 +52,14 @@ describe("classifyHttpFailure", () => {
 
 describe("isServiceUnavailable", () => {
   it("holds for 502, 503, 504 and a network error, but not for 404 and 500", () => {
-    const errors = [errorWithStatus(502), errorWithStatus(503), errorWithStatus(504), new TypeError("Load failed"), errorWithStatus(404), errorWithStatus(500)];
+    const errors = [
+      errorWithStatus(502),
+      errorWithStatus(503),
+      errorWithStatus(504),
+      new TypeError("Load failed"),
+      errorWithStatus(404),
+      errorWithStatus(500),
+    ];
 
     expect(errors.map(isServiceUnavailable)).toEqual([true, true, true, true, false, false]);
   });

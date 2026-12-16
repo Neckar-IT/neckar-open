@@ -28,3 +28,7 @@ export default meta;
 export const Cut: StoryObj<typeof meta> = {};
 
 export const Fits: StoryObj<typeof meta> = { args: { content: "PLATFORM", children: <span className="block truncate">PLATFORM</span> } };
+
+export const ClampedToTwoLines: StoryObj<typeof meta> = {
+  args: { children: <span className="line-clamp-2">{Goal}</span> },
+};

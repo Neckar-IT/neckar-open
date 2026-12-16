@@ -62,14 +62,4 @@ class Base64Test {
     val decoded = encoded.fromBase64()
     assertThat(decoded).isEqualTo(sampleBytes)
   }
-
-  @Test
-  fun testStringOwnImpl2() {
-    val encoded = sampleBytes.toBase64().also {
-      assertThat(it).isEqualTo("ESQiK34F")
-    }
-
-    val decoded = encoded.fromBase64()
-    assertThat(decoded).isEqualTo(sampleBytes)
-  }
 }

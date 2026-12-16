@@ -33,28 +33,23 @@ import it.neckar.open.file.requireIsDirectory
 import it.neckar.open.test.utils.containsOnlyFiles
 import it.neckar.open.zip.ZipExtractor.InvertedCondition
 import org.apache.commons.io.FileUtils
-import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.nio.charset.StandardCharsets
 import javax.annotation.Nonnull
 
-/**
- *
- */
 class ZipCreatorTest {
   @Test
-  fun testIt(@TempDir directory: File) {
+  fun `extracts the files of every zipped directory relative to that directory`(@TempDir directory: File) {
     val target = directory.resolve("target").apply { mkdirs() }.requireIsDirectory()
     val extractor = ZipExtractor()
     extractor.extract(target, FileUtils.openInputStream(createZip(directory)))
-    assertThat(target.listFiles()).hasSize(2)
     assertThat(target).containsOnlyFiles("file1", "subDir/file2")
   }
 
   @Test
-  fun testCondition(@TempDir directory: File) {
+  fun `extracts only the entries the condition accepts`(@TempDir directory: File) {
     val target = directory.resolve("target").apply { mkdirs() }
     val extractor = ZipExtractor(InvertedCondition { true })
     extractor.extract(target, FileUtils.openInputStream(createZip(directory)))
@@ -71,7 +66,6 @@ class ZipCreatorTest {
     val baseDir2 = directory.resolve("base2").apply { mkdirs() }
     val file2 = File(File(baseDir2, "subDir"), "file2")
     FileUtils.writeStringToFile(file2, "file2content", StandardCharsets.UTF_8)
-    assertSame(file, creator.zipFile)
     return creator.zip(baseDir1, baseDir2)
   }
 }

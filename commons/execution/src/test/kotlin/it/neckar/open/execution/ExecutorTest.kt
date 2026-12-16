@@ -29,7 +29,6 @@
 
 package it.neckar.open.execution
 
-import com.google.common.io.ByteStreams
 import io.mockk.confirmVerified
 import io.mockk.mockk
 import io.mockk.verifyOrder
@@ -38,7 +37,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayOutputStream
-import java.nio.charset.StandardCharsets
 import assertk.*
 import assertk.assertions.*
 import it.neckar.open.test.utils.SlowTest
@@ -78,6 +76,7 @@ class ExecutorTest {
   fun testAsync() {
     val executor = Executor(ProcessBuilder("java", "-version"), targetOut, targetErr)
     executor.executeAsync().join()
+    assertThat(targetErr.toString()).contains("version")
   }
 
   @Test
@@ -88,22 +87,5 @@ class ExecutorTest {
     executor.execute()
     assertEquals("", out.toString())
     assertTrue(errorOut.toString().contains("version"), errorOut.toString())
-  }
-
-  @Test
-  fun testOutput() {
-    val process = ProcessBuilder("java", "-version").start()
-    assertEquals("", String(ByteStreams.toByteArray(process.inputStream), StandardCharsets.UTF_8))
-    assertThat(String(ByteStreams.toByteArray(process.errorStream), StandardCharsets.UTF_8)).contains("version")
-  }
-
-  @Test
-  fun testStreams() {
-    val process = ProcessBuilder("java", "-version").start()
-    val inStream = process.errorStream
-    assertEquals(0, inStream.available().toLong())
-    assertEquals(0, process.waitFor().toLong())
-    val available = inStream.available()
-    assertTrue(available > 100)
   }
 }

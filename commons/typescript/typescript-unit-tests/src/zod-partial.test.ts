@@ -9,20 +9,6 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 describe("zod-partial", () => {
-  it("should mark a field as optional", () => {
-    const schema = z.object({
-      name: z.string().nonempty(),
-    });
-
-    expect(schema.safeParse({}).success).toBe(false);
-    expect(schema.safeParse({ name: "John" }).success).toBe(true);
-
-    const partialSchema = schema.partial();
-
-    expect(partialSchema.safeParse({}).success).toBe(true);
-    expect(partialSchema.safeParse({ name: "John" }).success).toBe(true);
-  });
-
   it("does not mark nested objects as optional", () => {
     const schema = z.object({
       address: z.object({

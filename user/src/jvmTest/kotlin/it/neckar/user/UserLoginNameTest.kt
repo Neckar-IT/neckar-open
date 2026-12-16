@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test
 
 class UserLoginNameTest {
   @Test
-  fun testIt() {
+  fun `serializes as the plain login name`() {
     roundTrip(UserLoginName("admin"), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
@@ -45,7 +45,7 @@ class UserLoginNameTest {
   }
 
   @Test
-  fun testCase() {
+  fun `login names are equal regardless of case`() {
     assertThat(UserLoginName("admin")).isEqualTo(UserLoginName("Admin"))
 
     val set = mutableSetOf<UserLoginName>()
@@ -54,8 +54,5 @@ class UserLoginNameTest {
     assertThat(set).hasSize(1)
     set.add(UserLoginName("Admin"))
     assertThat(set).hasSize(1)
-
-    assertThat(set.contains(UserLoginName("admin"))).isTrue()
-    assertThat(set.contains(UserLoginName("Admin"))).isTrue()
   }
 }

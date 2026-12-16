@@ -11,7 +11,6 @@ plugins {
   kotlinxSerialization
   kspSerialization
   generateTypesList
-  openapiGenerationConfig
 }
 
 description = "Feature-flag toggles (experiments, ops, permissions) for multiplatform applications."
@@ -53,8 +52,6 @@ kotlin {
 
     jvmTest {
       dependencies {
-        implementation(project(Projects.open.commons.testUtils))
-        implementation(project(Projects.open.rest.openapiGenerator))
       }
     }
   }

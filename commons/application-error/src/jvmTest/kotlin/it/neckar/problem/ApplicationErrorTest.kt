@@ -33,9 +33,6 @@ import it.neckar.open.serialization.roundTrip
 import it.neckar.open.tracing.TraceId
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class ApplicationErrorTest {
   @Test
   fun testJsonUnexpected() {
@@ -67,7 +64,8 @@ class ApplicationErrorTest {
         fallbackMessage = "the fallbackMessage",
         instanceUri = "the instance uri",
         errorCode = ErrorCode.parse("AS-123"),
-        attributes = mapOf("key" to "value"),
+        attributes = mapOf("a" to 1.0, "b" to "astring"),
+        traceId = TraceId("0af7651916cd43dd8448eb211c80319c"),
       ), encoder = JsonFormat.Wire
     ) {
       //language=JSON
@@ -78,8 +76,10 @@ class ApplicationErrorTest {
           "fallbackMessage" : "the fallbackMessage",
           "instanceUri" : "the instance uri",
           "attributes" : {
-            "key" : "value"
-          }
+            "a" : 1.0,
+            "b" : "astring"
+          },
+          "traceId" : "0af7651916cd43dd8448eb211c80319c"
         }
       """.trimIndent()
     }

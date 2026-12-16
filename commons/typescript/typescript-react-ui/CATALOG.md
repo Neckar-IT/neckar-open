@@ -416,6 +416,7 @@ Barrel modules of one business domain that export several related symbols under 
 | `collectFieldErrors` | Flattens a field-keyed validation error record into a flat error list. |
 | `ConfirmationStatusBadge` | Badge showing an entity's draft/confirmed confirmation status. |
 | `ConfirmEntityDialog` | Confirmation dialog for confirming a draft entity. |
+| `fieldErrorsOf` | Groups translated validation errors by their field, in input order; a text with `field: null` is dropped. |
 | `FilterByConfirmationStatus` | Filter control for an entity's confirmation status (draft/confirmed). |
 | `HasValidationErrors` | HasValidationErrors adds an alert icon and a hover card with validation error details to its children when validation errors are present. |
 | `needsEditing` | True when a draft still has unresolved validation errors and should be routed to editing. |

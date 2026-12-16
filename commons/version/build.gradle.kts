@@ -51,7 +51,6 @@ kotlin {
         implementation(project(Projects.open.commons.kotlinxSerializationTestUtils))
         implementation(libs.kotlinx.serialization.json)
         implementation(libs.guava)
-        implementation(libs.hamcrest)
       }
     }
   }

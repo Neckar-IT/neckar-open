@@ -13,19 +13,19 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../../primitives/toolti
 interface OverflowTooltipProps {
   /** The full text, shown in the tooltip. */
   content: ReactNode;
-  /** The line whose text may be cut; the wrapper is a block that shrinks in a flex row. */
+  /** The lines whose text may be cut, by `truncate` or `line-clamp`; the wrapper is a block that shrinks in a flex row. */
   children: ReactNode;
   side?: "top" | "right" | "bottom" | "left";
-  /** The content shows more than the line, such as a note: the tooltip opens while the line fits as well. */
+  /** The content shows more than the lines, such as a note: the tooltip opens while the lines fit as well. */
   showsMore?: boolean;
-  /** Milliseconds the pointer rests on the line before the tooltip opens. */
+  /** Milliseconds the pointer rests on the lines before the tooltip opens. */
   delayDuration?: number;
   className?: string;
 }
 
 /**
- * Tooltip with the full text of a line that truncates: it opens only while the line or an element in it is cut, so a list of
- * short lines stays quiet; `showsMore` opens it for a fitting line too. The content wraps to several lines up to a readable width.
+ * Tooltip with the full text of lines that truncate: it opens only while one of them is cut, so a list of short lines stays quiet;
+ * `showsMore` opens it for fitting lines too.
  */
 
 export function OverflowTooltip({
@@ -52,10 +52,18 @@ export function OverflowTooltip({
   );
 }
 
-/** Whether [line] or one of its elements shows less than its content in width. */
+/** Whether [line] or one of its elements shows less than its content in width, or a clamped one less in height. */
 function isCut(line: HTMLElement | null): boolean {
   if (line === null) {
     return false;
   }
-  return [line, ...line.querySelectorAll<HTMLElement>("*")].some((element) => element.scrollWidth > element.clientWidth);
+  return [line, ...line.querySelectorAll<HTMLElement>("*")].some(
+    (element) => element.scrollWidth > element.clientWidth || (isClamped(element) && element.scrollHeight > element.clientHeight),
+  );
+}
+
+/** Only under `line-clamp` a greater content height means cut text; the zero-height sizer of `MiddleTruncate` overflows uncut. */
+function isClamped(element: HTMLElement): boolean {
+  const clamp = getComputedStyle(element).getPropertyValue("-webkit-line-clamp");
+  return clamp !== "" && clamp !== "none";
 }

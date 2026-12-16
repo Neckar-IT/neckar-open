@@ -35,9 +35,6 @@ import io.ktor.client.statement.*
 import it.neckar.ktor.client.bodyAsTextSuccess
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class KtorClientTestExtKtTest {
   @Test
   suspend fun testSingle() {
@@ -51,40 +48,7 @@ class KtorClientTestExtKtTest {
   }
 
   @Test
-  suspend fun testMultiple() {
-    val client = createMockClient(
-      clientConfig = {
-        expectSuccess = false
-      }
-    ) {
-      val urlAsString = it.url.toString()
-
-      when {
-        urlAsString.endsWith("1") -> respondOk("OK1")
-        urlAsString.endsWith("2") -> respondOk("OK2")
-        urlAsString.endsWith("3") -> respondBadRequest()
-        else -> TODO()
-      }
-    }
-
-    assertThat(client.get("does-not-matter-at-all1")).given {
-      assertThat(it.status.value).isEqualTo(200)
-      assertThat(it.bodyAsText()).isEqualTo("OK1")
-    }
-
-    assertThat(client.get("does-not-matter-at-all2")).given {
-      assertThat(it.status.value).isEqualTo(200)
-      assertThat(it.bodyAsText()).isEqualTo("OK2")
-    }
-
-    assertThat(client.get("does-not-matter-at-all3")).given {
-      assertThat(it.status.value).isEqualTo(400)
-      assertThat(it.bodyAsText()).isEqualTo("Bad Request")
-    }
-  }
-
-  @Test
-  suspend fun testMultiple2() {
+  suspend fun testSequential() {
     val client = createMockClient(
       clientConfig = {
         expectSuccess = false

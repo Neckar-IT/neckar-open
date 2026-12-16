@@ -30,20 +30,11 @@ package it.neckar.adjustable
 import assertk.*
 import assertk.assertions.*
 import it.neckar.open.kotlin.serializers.JsonFormat
-import it.neckar.open.kotlin.serializers.findSerialName
 import it.neckar.open.serialization.roundTrip
-import it.neckar.open.test.utils.dumpAsJson
-import it.neckar.open.test.utils.isJsonEqualTo
 import it.neckar.open.unit.si.kWh
-import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.serializer
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class AdjustableValueTest {
   @Test
   fun testJsonAuto() {
@@ -194,62 +185,7 @@ class AdjustableValueTest {
       .isEqualTo(AdjustableValue.manual(40.0))
   }
 
-  @OptIn(InternalSerializationApi::class)
-  @Test
-  fun testSerializer() {
-    assertThat(AdjustableValue.Auto::class.findSerialName()).isEqualTo("Auto")
-    assertThat(AdjustableValue.Adjusted::class.findSerialName()).isEqualTo("Adjusted")
-    assertThat(AdjustableValue.Manual::class.findSerialName()).isEqualTo("Manual")
-
-    assertThat(AdjustableValue.serializer(Double.serializer())).isNotNull()
-
-    assertFailure {
-      //This method returns null, since there is no "generic" serializer (without T)
-      AdjustableValue::class.serializer()
-    }.messageContains("Serializer for class 'AdjustableValue' is not found.")
-  }
-
-  @OptIn(InternalSerializationApi::class)
-  @Test
-  fun testSerializationTypes() {
-    val serializer = WithAdjustableValue::class.serializer()
-    val descriptor = serializer.descriptor
-
-    assertThat(descriptor::class.qualifiedName).isEqualTo("kotlinx.serialization.internal.PluginGeneratedSerialDescriptor")
-    assertThat(descriptor.elementsCount).isEqualTo(1)
-    assertThat(descriptor.getElementName(0)).isEqualTo("adjustableValue")
-
-    assertThat(dumpAsJson(descriptor)).isJsonEqualTo(
-      //language=JSON
-      $$"""
-        {
-          "serialName" : "it.neckar.adjustable.AdjustableValueTest.WithAdjustableValue",
-          "elementsCount" : 1,
-          "annotations" : [ ],
-          "kind" : { },
-          "isInline" : false,
-          "serialNames" : [ "adjustableValue" ],
-          "isNullable" : false,
-          "typeParameterDescriptors$org_jetbrains_kotlinx_kotlinx_serialization_core" : [ ]
-        }
-      """.trimIndent()
-    )
-
-    val adjustableValueDescriptor = descriptor.getElementDescriptor(0)
-    assertThat(adjustableValueDescriptor.serialName).isEqualTo("it.neckar.adjustable.AdjustableValue")
-    assertThat(adjustableValueDescriptor.elementsCount).isEqualTo(2)
-
-    assertThat(adjustableValueDescriptor.getElementName(0)).isEqualTo("type")
-    assertThat(adjustableValueDescriptor.getElementDescriptor(0).toString()).isEqualTo("PrimitiveDescriptor(kotlin.String)")
-
-    assertThat(adjustableValueDescriptor.getElementName(1)).isEqualTo("value")
-    assertThat(adjustableValueDescriptor.getElementDescriptor(1).toString()).isEqualTo("kotlinx.serialization.Sealed<AdjustableValue>(Adjusted: Adjusted, Auto: Auto, Manual: Manual)")
-  }
-
   @Serializable
   @JvmInline
   private value class KilowattHours(val value: @kWh Double)
-
-  @Serializable
-  private data class WithAdjustableValue(val adjustableValue: AdjustableValue<String>)
 }

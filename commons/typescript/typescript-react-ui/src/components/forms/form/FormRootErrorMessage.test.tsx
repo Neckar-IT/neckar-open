@@ -17,7 +17,7 @@ const formSchema = z.object({
 
 type FormSchema = z.infer<typeof formSchema>;
 
-function Harness({ name, rootError }: { name: string; rootError: boolean }): React.ReactElement {
+function Harness({ name, rootError, message = rootMessage }: { name: string; rootError: boolean; message?: string }): React.ReactElement {
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: { name },
@@ -25,9 +25,9 @@ function Harness({ name, rootError }: { name: string; rootError: boolean }): Rea
 
   useEffect(() => {
     if (rootError) {
-      form.setError("root", { type: "server", message: rootMessage });
+      form.setError("root", { type: "server", message });
     }
-  }, [form, rootError]);
+  }, [form, rootError, message]);
 
   return (
     <FormCard form={form} onSubmit={form.handleSubmit(() => {})}>
@@ -51,6 +51,14 @@ describe("FormRootErrorMessage", () => {
     expect(alert.textContent).toBe(rootMessage);
     const submit = screen.getByRole("button", { name: "Submit" });
     expect(alert.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("keeps each line of a multi-line root error on its own line", async () => {
+    render(<Harness name="Montage" rootError={true} message={"Erste Regel\nZweite Regel"} />);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("Erste Regel\nZweite Regel");
+    expect(alert.className).toContain("whitespace-pre-line");
   });
 
   it("renders no alert for a field error without a root error", async () => {

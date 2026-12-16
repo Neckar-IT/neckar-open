@@ -29,10 +29,6 @@ package it.neckar.heartbeat
 
 import assertk.*
 import assertk.assertions.*
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.test.*
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -50,96 +46,5 @@ class ServiceHeartbeatSupportTest {
     )
 
     assertThat(heartbeatSupport.logger.name).isEqualTo("heartbeat-https://example.org/health")
-  }
-
-  @Test
-  @Disabled
-  fun testVerySlowIt() = runTest {
-    val heartbeatSupport = ServiceHeartbeatSupport(
-      delayBetweenChecks = 1000.milliseconds,
-      timeout = 250.milliseconds,
-      heartbeatFlowShareScope = TestScope(testScheduler),
-      heartbeatFlowDispatcher = StandardTestDispatcher(testScheduler),
-      heartbeatCheck = object : HeartbeatCheck {
-        override val description: String = "the check"
-
-        var count = 0
-
-        override suspend fun check(): HeartbeatState {
-          count++
-          return HeartbeatState.Alive((10 + count).milliseconds)
-        }
-      }
-    )
-
-    assertThat(heartbeatSupport.heartbeat).isNotNull()
-    assertThat(heartbeatSupport.heartbeatFlow.first()).isEqualTo(HeartbeatState.Alive(11.milliseconds))
-
-    heartbeatSupport.heartbeatFlow.take(7).toList().let {
-      assertThat(it).hasSize(7)
-      assertThat((it[0] as HeartbeatState.Alive).responseTime).isEqualTo(12.milliseconds)
-      assertThat((it[1] as HeartbeatState.Alive).responseTime).isEqualTo(13.milliseconds)
-    }
-  }
-
-  @Test
-  fun testMutableStateFlow() = runTest {
-    val flow = MutableStateFlow(0)
-    val stateFlow = flow.asStateFlow()
-
-    val job = launch {
-      var counter = 0
-      while (isActive) {
-        delay(500)
-        counter++
-        flow.value = counter
-        yield()
-      }
-    }
-
-    stateFlow
-      .take(10)
-      .collect { value -> println("collecting $value") }
-
-    delay(1000)
-    job.cancel()
-  }
-
-  @Test
-  fun testMutableShareInFlow() = runTest {
-    val flow = MutableStateFlow(0)
-    val sharedFlow = flow
-      .shareIn(TestScope(testScheduler), SharingStarted.Lazily)
-
-    val job = launch {
-      var counter = 0
-      while (isActive) {
-        delay(500)
-        counter++
-        flow.value = counter
-      }
-    }
-
-    sharedFlow
-      .take(10)
-      .toList().let {
-        assertThat(it).hasSize(10)
-      }
-
-    delay(1000)
-
-    assertThat(job.isActive).isTrue()
-    assertThat(job.isCancelled).isFalse()
-    assertThat(job.isCompleted).isFalse()
-
-    job.cancel()
-    assertThat(job.isActive).isFalse()
-    assertThat(job.isCancelled).isTrue()
-    assertThat(job.isCompleted).isFalse()
-
-    job.join()
-    assertThat(job.isActive).isFalse()
-    assertThat(job.isCancelled).isTrue()
-    assertThat(job.isCompleted).isTrue()
   }
 }

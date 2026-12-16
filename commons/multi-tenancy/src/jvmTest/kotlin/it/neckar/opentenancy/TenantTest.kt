@@ -27,8 +27,6 @@
  */
 package it.neckar.opentenancy
 
-import assertk.*
-import assertk.assertions.*
 import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.tenancy.DefaultTenant
@@ -63,10 +61,5 @@ class TenantTest {
         }
       """.trimIndent()
     }
-  }
-
-  @Test
-  fun testDate() {
-    assertThat(Tenant.NeckarIT.createdAt.toString()).isEqualTo("2019-09-09T00:00:00Z")
   }
 }

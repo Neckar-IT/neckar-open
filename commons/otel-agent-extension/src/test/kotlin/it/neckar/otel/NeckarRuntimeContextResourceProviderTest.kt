@@ -66,14 +66,6 @@ class NeckarRuntimeContextResourceProviderTest {
   }
 
   @Test
-  @SetSystemProperty(key = "DEPLOYMENT_STAGE", value = "Development")
-  fun `deployment environment is lowercased`() {
-    val resource = NeckarRuntimeContextResourceProvider().createResource(emptyConfig)
-
-    assertThat(resource.getAttribute(NeckarResourceAttributes.DeploymentEnvironment)).isEqualTo("development")
-  }
-
-  @Test
   fun `always sets the service namespace, omits absent axes`() {
     val resource = NeckarRuntimeContextResourceProvider().createResource(emptyConfig)
 

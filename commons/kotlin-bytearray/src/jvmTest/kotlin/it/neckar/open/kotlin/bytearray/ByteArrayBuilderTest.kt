@@ -69,7 +69,6 @@ class ByteArrayBuilderTest {
     assertThat(builder.toByteArray().hex).isEqualTo("0001")
 
     builder.s8(0xff)
-    assertThat(0xff).isEqualTo(255)
     assertThat(builder.toByteArray().hex).isEqualTo("0001ff")
   }
 }

@@ -38,14 +38,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
-/**
- *
- *
- * Date: 25.08.2006<br></br>
- * Time: 17:07:01<br></br>
- *
- * GlobalTilesCache *         [Xore Systems](http://www.xore.de)
- */
 class FileCopyTest {
   @TempDir
   private lateinit var directory: File

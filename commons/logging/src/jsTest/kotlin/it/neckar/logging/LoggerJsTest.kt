@@ -35,11 +35,6 @@ class LoggerJsTest {
   val logger: Logger by LoggerDelegate()
 
   @Test
-  fun testName() {
-    assertThat(logger.getName()).isEqualTo("LoggerJsTest")
-  }
-
-  @Test
   fun testInstances() {
     assertThat(LoggerFactory.getLogger("A")).isSameAs(LoggerFactory.getLogger("A"))
   }

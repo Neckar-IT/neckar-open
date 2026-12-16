@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test
 
 class UserTest {
   @Test
-  fun testJson() {
+  fun `serializes every field`() {
     val userId = User.Id(parseUuid("550e8400-e29b-41d4-a716-446655440000"))
     roundTrip(User(userId, UserLoginName("test"), "first", "last", EmailAddress("test@example.com"), null, emptySet()), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON

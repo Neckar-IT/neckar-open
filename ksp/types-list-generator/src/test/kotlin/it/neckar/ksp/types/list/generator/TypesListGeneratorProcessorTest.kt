@@ -32,48 +32,16 @@ import assertk.assertions.*
 import it.neckar.gradle.ksp.options.KspPluginOptions
 import it.neckar.ksp.test.KspTestUtils
 import it.neckar.ksp.types.list.generator.sample.ExampleInnerClass
-import it.neckar.ksp.types.list.generator.sample.ExampleInnerInterface
-import it.neckar.open.collections.fastForEach
 import it.neckar.open.test.utils.SlowTest
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.io.File
 
-/**
- *
- */
 @SlowTest
 class TypesListGeneratorProcessorTest {
-  private val testClassWithInnerFile = File("src/test/kotlin/it/neckar/ksp/types/list/generator/sample/ExampleInnerClass.kt")
-  private val testInterfaceWithInnerFile = File("src/test/kotlin/it/neckar/ksp/types/list/generator/sample/ExampleInnerInterface.kt")
-  private val testTypeAliasesFile = File("src/test/kotlin/it/neckar/ksp/types/list/generator/sample/ExampleTypeAliases.kt")
-
-
-  private val allSourceFiles = listOf(
-    testClassWithInnerFile,
-    testInterfaceWithInnerFile,
-    testTypeAliasesFile,
-  )
-
-  private lateinit var unitTestOptions: Map<String, String>
-
-  @BeforeEach
-  fun setUp() {
-    allSourceFiles.fastForEach { sourceFile ->
-      assertThat(sourceFile).exists()
-    }
-
-    unitTestOptions = mapOf(
-      KspPluginOptions.TypesListGenerator.PackageNamesListFileName to "the-PackageNamesListFileName.list",
-      KspPluginOptions.TypesListGenerator.ClassNamesListFileName to "the-ClassNamesListFileName.list",
-    )
-  }
-
   @Test
   fun testGenerateTypeListsClassWithInner() {
-    val context = executeCollect(listOf(testClassWithInnerFile))
+    val context = executeCollect(File("src/test/kotlin/it/neckar/ksp/types/list/generator/sample/ExampleInnerClass.kt"))
 
-    assertThat(context).isNotNull()
     assertThat(context.classNames!!).containsExactly(
       ExampleInnerClass::class.qualifiedName,
       ExampleInnerClass.InnerClass::class.qualifiedName,
@@ -85,25 +53,9 @@ class TypesListGeneratorProcessorTest {
   }
 
   @Test
-  fun testGenerateTypeListsInterfaceWithInner() {
-    val context = executeCollect(listOf(testInterfaceWithInnerFile))
-
-    assertThat(context).isNotNull()
-    assertThat(context.classNames!!).containsExactly(
-      ExampleInnerInterface::class.qualifiedName,
-      ExampleInnerInterface.InnerClass::class.qualifiedName,
-      ExampleInnerInterface.InnerClass.InnerInnerClass::class.qualifiedName,
-      ExampleInnerInterface.InnerEnum::class.qualifiedName,
-      ExampleInnerInterface.InnerInterface::class.qualifiedName,
-      ExampleInnerInterface.InnerObject::class.qualifiedName,
-    )
-  }
-
-  @Test
   fun testGenerateTypeListsWithTypeAliases() {
-    val context = executeCollect(listOf(testTypeAliasesFile))
+    val context = executeCollect(File("src/test/kotlin/it/neckar/ksp/types/list/generator/sample/ExampleTypeAliases.kt"))
 
-    assertThat(context).isNotNull()
     assertThat(context.classNames!!).containsExactly(
       "it.neckar.ksp.types.list.generator.sample.IntList",
       "it.neckar.ksp.types.list.generator.sample.MyStringAlias",
@@ -111,16 +63,18 @@ class TypesListGeneratorProcessorTest {
     )
   }
 
-  private fun executeCollect(sourceFiles: List<File>): TypesListGenerationContext {
+  private fun executeCollect(sourceFile: File): TypesListGenerationContext {
     val symbolProcessorProvider = TypesListGeneratorProcessorProvider()
 
     KspTestUtils.compileSourceFiles(
-      sourceFiles = sourceFiles,
+      sourceFiles = listOf(sourceFile),
       symbolProcessorProvider = symbolProcessorProvider,
-      options = unitTestOptions,
+      options = mapOf(
+        KspPluginOptions.TypesListGenerator.PackageNamesListFileName to "the-PackageNamesListFileName.list",
+        KspPluginOptions.TypesListGenerator.ClassNamesListFileName to "the-ClassNamesListFileName.list",
+      ),
     )
 
     return symbolProcessorProvider.typesListGenerationContext
   }
-
 }

@@ -48,16 +48,6 @@ describe("zod-required-strings", () => {
     ]);
   });
 
-  it("should not produce an error if the string is marked as optional", () => {
-    const schema = zod.object({
-      name: zod.string().optional(),
-    });
-
-    const result = schema.safeParse({});
-
-    expect(result.success).toBe(true);
-  });
-
   it("should produce an error if the values is an empty string", () => {
     // A required string still accepts "". Rejecting the empty value takes an explicit rule, and there
     // are two spellings of the same one.

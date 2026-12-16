@@ -48,9 +48,7 @@ class FloorPlanVerticalSpaceExtractionTest {
    * space. A single `Luftraum` annotation exists only on floor 2 and must stay unconfirmed. An
    * unrelated note must produce nothing.
    */
-  private val sample: String = buildString {
-    appendLine("0"); appendLine("SECTION"); appendLine("2"); appendLine("ENTITIES")
-
+  private val sample: String = dxfEntities {
     // First floor - rooms Küche and Bad.
     appendRoomOutline(layer = "00_Räume", minX = 0.0, minY = 0.0, maxX = 5.0, maxY = 5.0)
     appendMText(x = 2.5, y = 2.5, text = """Küche\P12.00m²""")
@@ -72,8 +70,6 @@ class FloorPlanVerticalSpaceExtractionTest {
 
     // An unrelated note containing no vertical-space keyword.
     appendMText(x = 3.0, y = 4.0, text = "Rohbauhöhe wie Vertrag")
-
-    appendLine("0"); appendLine("ENDSEC"); appendLine("0"); appendLine("EOF")
   }
 
   @Test
@@ -115,37 +111,5 @@ class FloorPlanVerticalSpaceExtractionTest {
       assertThat(footprint.anchor.x).isEqualTo(2.0)
       assertThat(footprint.anchor.y).isEqualTo(3.0)
     }
-  }
-
-  private fun StringBuilder.appendRoomOutline(layer: String, minX: Double, minY: Double, maxX: Double, maxY: Double) {
-    appendLine("0"); appendLine("LWPOLYLINE")
-    appendLine("8"); appendLine(layer)
-    appendLine("90"); appendLine("4")
-    appendLine("70"); appendLine("1")
-    appendVertex(minX, minY)
-    appendVertex(maxX, minY)
-    appendVertex(maxX, maxY)
-    appendVertex(minX, maxY)
-  }
-
-  private fun StringBuilder.appendVertex(x: Double, y: Double) {
-    appendLine("10"); appendLine(x.toString())
-    appendLine("20"); appendLine(y.toString())
-  }
-
-  private fun StringBuilder.appendMText(x: Double, y: Double, text: String) {
-    appendLine("0"); appendLine("MTEXT")
-    appendLine("8"); appendLine("00_Text")
-    appendLine("10"); appendLine(x.toString())
-    appendLine("20"); appendLine(y.toString())
-    appendLine("1"); appendLine(text)
-  }
-
-  private fun StringBuilder.appendText(x: Double, y: Double, text: String) {
-    appendLine("0"); appendLine("TEXT")
-    appendLine("8"); appendLine("00_Text")
-    appendLine("10"); appendLine(x.toString())
-    appendLine("20"); appendLine(y.toString())
-    appendLine("1"); appendLine(text)
   }
 }

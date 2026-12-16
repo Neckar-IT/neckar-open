@@ -29,53 +29,35 @@ package it.neckar.open.io
 
 import assertk.*
 import assertk.assertions.*
-import com.google.common.io.Files
-import it.neckar.open.test.utils.doesNotExist
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
-import java.nio.charset.StandardCharsets
 
-/**
- */
 class FileOutputStreamWithMoveTest {
   @Test
-  fun basics(@TempDir directory: File) {
-    val targetOut = directory.resolve("asdf")
-    assertThat(targetOut).doesNotExist()
-
-    val out = FileOutputStreamWithMove(targetOut)
-    assertThat(targetOut).doesNotExist()
-
-    out.write("asdf".toByteArray(StandardCharsets.UTF_8))
-    assertThat(targetOut).doesNotExist()
-
-    out.close()
-    assertThat(targetOut).exists()
+  fun `the target file appears on close, a second close does nothing`(@TempDir directory: File) {
+    val target = directory.resolve("target")
+    val out = FileOutputStreamWithMove(target)
+    out.write("new".toByteArray())
+    assertThat(target.exists()).isFalse()
 
     out.close()
     out.close()
-    out.close()
-    out.close()
+
+    assertThat(target.readText()).isEqualTo("new")
   }
 
   @Test
-  fun exception(@TempDir directory: File) {
-    val targetOut = directory.resolve("asdf")
-    Files.write("daContent".toByteArray(StandardCharsets.UTF_8), targetOut)
-    assertThat(targetOut).exists()
+  fun `an existing target keeps its content until close`(@TempDir directory: File) {
+    val target = directory.resolve("target").apply { writeText("old") }
+    val out = FileOutputStreamWithMove(target)
+    out.write("new".toByteArray())
+    out.flush()
+    assertThat(target.readText()).isEqualTo("old")
 
-    val out = FileOutputStreamWithMove(targetOut)
-    out.write("asdf".toByteArray(StandardCharsets.UTF_8))
-
-    assertThat(targetOut).exists()
-    assertThat(out.tmpFile).exists()
-
-    //old content
-    assertThat(Files.asCharSource(targetOut, StandardCharsets.UTF_8).read()).isEqualTo("daContent")
     out.close()
 
-    assertThat(targetOut).exists()
-    assertThat(Files.asCharSource(targetOut, StandardCharsets.UTF_8).read()).isEqualTo("asdf")
+    assertThat(target.readText()).isEqualTo("new")
+    assertThat(out.tmpFile.exists()).isFalse()
   }
 }

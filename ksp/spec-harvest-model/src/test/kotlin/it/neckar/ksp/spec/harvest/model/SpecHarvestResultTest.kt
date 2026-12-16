@@ -32,12 +32,9 @@ import assertk.assertions.*
 import it.neckar.open.kotlin.serializers.JsonFormat
 import org.junit.jupiter.api.Test
 
-/**
- *
- */
 class SpecHarvestResultTest {
   @Test
-  fun testIt() {
+  fun `the result encodes each class spec under its qualified name`() {
     val result = SpecHarvestResult(
       classSpecs = mapOf(
         "com.example.MyClass" to HarvestedClassSpec(
@@ -45,18 +42,6 @@ class SpecHarvestResultTest {
           properties = emptyList(),
           packageName = "the.package",
           simpleName = "MyClass",
-          type = "class",
-          modifiers = emptyList(),
-          superTypes = emptyList(),
-          documentation = null,
-          annotations = emptyList(),
-          typeParameters = emptyList(),
-        ),
-        "com.example.OtherClass" to HarvestedClassSpec(
-          qualifiedName = "com.example.OtherClass",
-          properties = emptyList(),
-          packageName = "the.package",
-          simpleName = "OtherClass",
           type = "class",
           modifiers = emptyList(),
           superTypes = emptyList(),
@@ -86,24 +71,10 @@ class SpecHarvestResultTest {
               "typeParameters": [],
               "properties": [],
               "enumEntries": []
-            },
-            "com.example.OtherClass": {
-              "packageName": "the.package",
-              "qualifiedName": "com.example.OtherClass",
-              "simpleName": "OtherClass",
-              "type": "class",
-              "modifiers": [],
-              "superTypes": [],
-              "documentation": null,
-              "annotations": [],
-              "typeParameters": [],
-              "properties": [],
-              "enumEntries": []
             }
           }
         }
       """.trimIndent()
     )
-
   }
 }

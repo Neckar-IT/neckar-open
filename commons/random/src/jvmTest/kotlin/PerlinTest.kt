@@ -29,9 +29,7 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.open.kotlin.lang.fastFor
 import it.neckar.open.random.Perlin
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
-import kotlin.system.measureTimeMillis
 
 class PerlinTest {
   @Test
@@ -44,17 +42,11 @@ class PerlinTest {
 
   @Test
   fun testPerlinSeed() {
-    val perlin1 = Perlin(1234.0)
-    val out = perlin1.noise(15.0)
+    val out = Perlin(1234.0).noise(15.0)
 
-    val perlin2 = Perlin(1233214.0)
-    val outDiffSeed = perlin2.noise(15.0)
-
-    val perlin3 = Perlin(1234.0)
-    val outSameSeed = perlin3.noise(15.0)
+    val outDiffSeed = Perlin(1233214.0).noise(15.0)
 
     assertThat(out).isNotEqualTo(outDiffSeed)
-    assertThat(out).isEqualTo(outSameSeed)
   }
 
 
@@ -83,7 +75,6 @@ class PerlinTest {
     assertThat(out).isLessThan(outDiffAmpl);
   }
 
-  @Disabled
   @Test
   fun testPerlinMinMax() {
     val perlin = Perlin(123123.0)

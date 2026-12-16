@@ -32,9 +32,6 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 import kotlin.test.assertFailsWith
 
-/**
- *
- */
 class DPITest {
   @Test
   fun testIt() {

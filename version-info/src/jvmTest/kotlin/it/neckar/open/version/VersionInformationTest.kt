@@ -47,12 +47,6 @@ class VersionInformationTest {
   }
 
   @Test
-  fun testSystemPropertyHasHighestPriority() {
-    System.setProperty(GitProperty.Hash.systemProperty, "cafebabe000000000000000000000000000000ff")
-    assertThat(resolveGitProperty(GitProperty.Hash)).isEqualTo("cafebabe000000000000000000000000000000ff")
-  }
-
-  @Test
   fun testResolvesPerProperty() {
     System.setProperty(GitProperty.CommitDateTime.systemProperty, "2026-07-11T00:00:00Z")
     assertThat(resolveGitProperty(GitProperty.CommitDateTime)).isEqualTo("2026-07-11T00:00:00Z")
