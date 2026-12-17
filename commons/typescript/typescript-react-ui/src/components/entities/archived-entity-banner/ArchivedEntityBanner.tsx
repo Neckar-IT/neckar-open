@@ -1,4 +1,5 @@
 import { ArchiveState } from "@neckar-hub/typescript-utils/openapi-types";
+import { cn } from "cn";
 import { ArchiveIcon } from "lucide-react";
 import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
 import { type Action, ActionButton } from "../../actions";
@@ -12,6 +13,8 @@ interface ArchivedEntityBannerProps {
    * and mutation wiring as the dropdown entry.
    */
   unarchiveAction: Action;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -25,7 +28,12 @@ interface ArchivedEntityBannerProps {
  * The banner text is entity-agnostic and lives in a single central translation key, so
  * new entity types inherit the same wording automatically.
  */
-export function ArchivedEntityBanner({ archiveState, unarchiveAction }: ArchivedEntityBannerProps): React.ReactElement | null {
+export function ArchivedEntityBanner({
+  archiveState,
+  unarchiveAction,
+  className,
+  "data-slot": dataSlot = "archived-entity-banner",
+}: ArchivedEntityBannerProps): React.ReactElement | null {
   const { t } = useEmbeddedTranslation();
 
   switch (archiveState) {
@@ -33,7 +41,7 @@ export function ArchivedEntityBanner({ archiveState, unarchiveAction }: Archived
       return null;
     case ArchiveState.Archived:
       return (
-        <Alert variant="muted" className="flex items-start justify-between">
+        <Alert data-slot={dataSlot} variant="muted" className={cn("flex items-start justify-between", className)}>
           <ArchiveIcon className="size-4" />
           <div>
             <AlertTitle>{t("archivedBanner.title")}</AlertTitle>

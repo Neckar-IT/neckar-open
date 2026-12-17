@@ -13,14 +13,21 @@ interface EntityDetailsListProps {
   rows: readonly EntityDetailsRow[];
   /** `DescriptionListRow`s rendered after `rows`, for rows a component of their own derives, such as `CustomDataDetailsRows`. */
   children?: ReactNode;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * The fields of one entity as label and value, in a card on its details page.
  */
-export function EntityDetailsList({ rows, children }: EntityDetailsListProps): ReactElement {
+export function EntityDetailsList({
+  rows,
+  children,
+  className,
+  "data-slot": dataSlot = "entity-details-list",
+}: EntityDetailsListProps): ReactElement {
   return (
-    <DoNotTruncateTextContent>
+    <DoNotTruncateTextContent data-slot={dataSlot} className={className}>
       <Card>
         <CardContent>
           <DescriptionList>

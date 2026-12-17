@@ -123,6 +123,7 @@ export function AdjustableValueTextInput({
 
   return (
     <TextInput
+      data-slot="adjustable-value-text-input"
       {...rest}
       value={isInherited ? (value?.value ?? null) : tempValue}
       onChange={handleValueChange}

@@ -15,7 +15,7 @@ const unit = "s";
  * @prop value - the duration in seconds
  */
 export function SecondsOutput(props: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...props} unit={unit} />;
+  return <NumberOutput data-slot="seconds-output" {...props} unit={unit} />;
 }
 
 /**
@@ -25,7 +25,7 @@ export function SecondsOutput(props: StripUnitProps<NumberOutputProps>): React.R
  * @prop onChange - callback when the value changes
  */
 export function SecondsInput({ fractionDigits = 3, ...rest }: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...rest} unit={unit} fractionDigits={fractionDigits} />;
+  return <NumberInput data-slot="seconds-input" {...rest} unit={unit} fractionDigits={fractionDigits} />;
 }
 
 /**
@@ -35,5 +35,5 @@ export function SecondsInputFormField<T extends ZodObject>({
   fractionDigits = 3,
   ...rest
 }: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...rest} unit={unit} fractionDigits={fractionDigits} />;
+  return <NumberInputFormField data-slot="seconds-input-form-field" {...rest} unit={unit} fractionDigits={fractionDigits} />;
 }

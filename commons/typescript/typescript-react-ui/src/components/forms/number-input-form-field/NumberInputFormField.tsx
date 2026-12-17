@@ -63,6 +63,7 @@ export function NumberInputFormField<T extends ZodObject>({
 }: NumberInputFormFieldProps<T>) {
   return (
     <FormFieldBase
+      data-slot="number-input-form-field"
       {...rest}
       render={({ field, fieldState }) => {
         const value = field.value as number | null | undefined;

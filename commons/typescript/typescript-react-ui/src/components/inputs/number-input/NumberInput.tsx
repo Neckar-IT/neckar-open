@@ -33,6 +33,7 @@ export interface NumberInputProps {
   max?: number | undefined;
   disabled?: boolean | undefined;
   className?: string | undefined;
+  "data-slot"?: string;
   fractionDigits?: number | undefined;
   unit?: string;
   unitPosition?: "prefix" | "suffix";
@@ -79,6 +80,7 @@ export function NumberInput({
   useGrouping,
   ariaLabel,
   placeholder,
+  "data-slot": dataSlot = "number-input",
 }: NumberInputProps) {
   const format = useNumberFormatter(fractionDigits, useGrouping);
   const formatQuantity = useQuantityFormatter({ fractionDigits, conversionFactor, useGrouping });
@@ -168,6 +170,7 @@ export function NumberInput({
 
   return (
     <div
+      data-slot={dataSlot}
       className={cn(
         "border-input bg-background flex h-10 w-full items-center overflow-hidden rounded-md border",
         "focus-within:ring-ring focus-within:ring-2",

@@ -12,4 +12,4 @@ export { TimelineSummaryStacked } from "./TimelineSummaryStacked";
 export { type TimelineStatEmphasis, TimelineSummaryStats } from "./TimelineSummaryStats";
 export { ValidFromDate } from "./ValidFromDate";
 export { useTimelineEntryFormResolver } from "./useTimelineEntryFormResolver";
-export { ValueTimelineTable } from "./ValueTimelineTable";
+export { ValueTimelineTable, type ValueTimelineTableResponse } from "./ValueTimelineTable";

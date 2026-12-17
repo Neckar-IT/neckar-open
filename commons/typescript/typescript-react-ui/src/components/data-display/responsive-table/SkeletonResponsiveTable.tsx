@@ -12,6 +12,7 @@ export interface SkeletonResponsiveTableProps<ItemType, SortCriteria> {
    */
   rowCount: number;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -23,9 +24,11 @@ export function SkeletonResponsiveTable<ItemType, SortCriteria>({
   config,
   rowCount,
   className,
+  "data-slot": dataSlot = "skeleton-responsive-table",
 }: SkeletonResponsiveTableProps<ItemType, SortCriteria>): ReactElement {
   return (
     <ContainerViewSwitch
+      data-slot={dataSlot}
       className={className}
       narrowView={<SkeletonCardView config={config} rowCount={rowCount} />}
       wideView={<SkeletonTable config={config} rowCount={rowCount} />}

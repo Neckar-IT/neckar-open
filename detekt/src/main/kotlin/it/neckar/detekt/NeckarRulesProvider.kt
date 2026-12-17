@@ -70,6 +70,7 @@ class NeckarRulesProvider : RuleSetProvider {
       ::PolymorphicSerializationCallRequiresExplicitType,
       ::RawCorsInstall,
       ::RealTimeDelayInTest,
+      ::RedundantCrossLayer,
       ::RepositoryReadInTest,
       ::RequireCheckWithoutMessage,
       ::RespondWithSealedSubclass,
@@ -84,6 +85,7 @@ class NeckarRulesProvider : RuleSetProvider {
       ::UnknownKeysOnlyFromForeignSender,
       ::UntypedValueSafeCast,
       ::WhenInitializerRequiresExplicitType,
+      ::YamlFromYamlFormat,
     ),
   )
 }

@@ -22,6 +22,7 @@ export interface PhoneNumberInputFormFieldProps<T extends ZodObject> extends For
 export function PhoneNumberInputFormField<T extends ZodObject>({ countryCode, ...rest }: PhoneNumberInputFormFieldProps<T>) {
   return (
     <FormFieldBase
+      data-slot="phone-number-input-form-field"
       {...rest}
       render={({ field, fieldState }) => <PhoneNumberInput {...field} countryCode={countryCode} isInvalid={fieldState.invalid} />}
     />

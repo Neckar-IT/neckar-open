@@ -10,15 +10,22 @@ import { cn } from "cn";
 
 interface Props {
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
  * Diagonal SVG chevron used as a visual separator between steps in a step bar.
  */
 
-export function StepDivider({ className }: Props) {
+export function StepDivider({ className, "data-slot": dataSlot = "step-divider" }: Props) {
   return (
-    <svg className={cn("text-border h-12 w-4", className)} fill="none" viewBox="0 0 16 52" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      data-slot={dataSlot}
+      className={cn("text-border h-12 w-4", className)}
+      fill="none"
+      viewBox="0 0 16 52"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       <g clipPath="url(#step-divider-clip-path)" stroke="currentColor">
         <path d="m.563 52.757 15-27M15.563 26.243l-15-27" />
       </g>

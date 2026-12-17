@@ -8,18 +8,25 @@ interface ConfirmationStatusBadgeProps {
   status: ConfirmationStatus;
   variant?: StatusBadgeVariant;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * Badge showing an entity's draft/confirmed confirmation status.
  */
-export function ConfirmationStatusBadge({ status, variant, className }: ConfirmationStatusBadgeProps): React.ReactElement {
+export function ConfirmationStatusBadge({
+  status,
+  variant,
+  className,
+  "data-slot": dataSlot = "confirmation-status-badge",
+}: ConfirmationStatusBadgeProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
   switch (status) {
     case ConfirmationStatus.Draft:
       return (
         <StatusBadge
+          data-slot={dataSlot}
           tone="muted"
           icon={<ClipboardPenIcon />}
           label={t(`confirmationStatus.${status}`)}
@@ -30,6 +37,7 @@ export function ConfirmationStatusBadge({ status, variant, className }: Confirma
     case ConfirmationStatus.Confirmed:
       return (
         <StatusBadge
+          data-slot={dataSlot}
           tone="success"
           icon={<ClipboardCheckIcon />}
           label={t(`confirmationStatus.${status}`)}

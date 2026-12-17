@@ -105,6 +105,7 @@ export interface AdjustableValueAddressFormFieldsProps<T extends ZodObject> {
    */
   schemaKey: FieldPath<z.infer<T>>;
   className?: string;
+  "data-slot"?: string;
   disabled?: boolean;
   /**
    * When true, every address field renders a blue soft-required asterisk - see {@link AddressFormFields}.
@@ -135,6 +136,7 @@ export function AdjustableValueAddressFormFields<T extends ZodObject>({
   formSchema,
   schemaKey,
   className,
+  "data-slot": dataSlot = "adjustable-value-address-form-fields",
   disabled,
   softRequired,
   textKeys,
@@ -171,7 +173,7 @@ export function AdjustableValueAddressFormFields<T extends ZodObject>({
   };
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
+    <div data-slot={dataSlot} className={cn("flex flex-col gap-4", className)}>
       <div className="flex min-h-9 items-center justify-between gap-2">
         <Label>{t(textKeysWithDefaults.heading)}</Label>
 

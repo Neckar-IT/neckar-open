@@ -25,6 +25,7 @@ import { EuroOutput } from "../quantities/money/euros";
  */
 export const PriceSurcharge = entityPropertyRenderer("price")<PriceWithProfit>({
   displayName: "PriceSurcharge",
+  dataSlot: "price-surcharge",
   render: ({ entity }) => {
     const { profit, surchargeRate } = calculateSurcharge(entity);
 
@@ -37,15 +38,22 @@ interface SurchargeOutputProps {
   surcharge: number;
   /** Fraction of the purchase price, `null` where the purchase price is 0. */
   surchargeRate: number | null;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * Renders a surcharge that is already calculated — `+18,00 € (+36,0 %)` — in the way {@link PriceSurcharge}
  * describes.
  */
-export function SurchargeOutput({ surcharge, surchargeRate }: SurchargeOutputProps): React.ReactElement {
+export function SurchargeOutput({
+  surcharge,
+  surchargeRate,
+  className,
+  "data-slot": dataSlot = "surcharge-output",
+}: SurchargeOutputProps): React.ReactElement {
   return (
-    <span className={cn(surcharge < 0 && "text-destructive")}>
+    <span data-slot={dataSlot} className={cn(surcharge < 0 && "text-destructive", className)}>
       {explicitPlusFor(surcharge)}
       <EuroOutput value={surcharge} />
       {surchargeRate !== null ? (
@@ -65,12 +73,16 @@ export function SurchargeOutput({ surcharge, surchargeRate }: SurchargeOutputPro
 export function SurchargeRateOutput({
   surchargeRate,
   fractionDigits = 1,
+  className,
+  "data-slot": dataSlot = "surcharge-rate-output",
 }: {
   surchargeRate: number;
   fractionDigits?: number;
+  className?: string;
+  "data-slot"?: string;
 }): React.ReactElement {
   return (
-    <>
+    <span data-slot={dataSlot} className={className}>
       {explicitPlusFor(surchargeRate)}
       <NumberOutput
         value={surchargeRate}
@@ -78,7 +90,7 @@ export function SurchargeRateOutput({
         conversionFactor={conversionFactors.fraction.toPercent}
         fractionDigits={fractionDigits}
       />
-    </>
+    </span>
   );
 }
 

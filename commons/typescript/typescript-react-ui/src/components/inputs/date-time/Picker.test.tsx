@@ -211,6 +211,16 @@ describe("DateTimePicker", () => {
     expect(screen.queryByText("Pick a Date")).toBeNull();
   });
 
+  it("puts its data-slot and className on a supplied trigger element", () => {
+    render(
+      <DateTimePicker value={undefined} onChange={vi.fn()} className="w-40" trigger={<button type="button">custom-trigger</button>} />,
+    );
+
+    const trigger = screen.getByText("custom-trigger");
+    expect(trigger).toHaveAttribute("data-slot", "date-time-picker");
+    expect(trigger).toHaveClass("w-40");
+  });
+
   it("clears the value when the in-popover Clear button is clicked", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

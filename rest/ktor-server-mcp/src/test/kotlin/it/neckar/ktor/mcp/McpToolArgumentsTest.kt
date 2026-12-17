@@ -130,6 +130,33 @@ class McpToolArgumentsTest {
     assertFailure { JsonObject(emptyMap()).requiredEnum("unit", DurationUnit.entries) }.hasMessage("unit is required")
   }
 
+  @Test
+  fun `a value is read under its name and refused under a given path`() {
+    val edition = JsonObject(
+      mapOf("title" to JsonPrimitive("Erstausgabe"), "copies" to JsonPrimitive(3000), "announced" to JsonPrimitive(true), "unit" to JsonPrimitive("SECONDS")),
+    )
+    assertThat(edition.requiredNonBlankString("title", path = "editions.title")).isEqualTo("Erstausgabe")
+    assertThat(edition.requiredInt("copies", 0..5000, path = "editions.copies")).isEqualTo(3000)
+    assertThat(edition.requiredBoolean("announced", path = "editions.announced")).isEqualTo(true)
+    assertThat(edition.requiredEnum("unit", DurationUnit.entries, path = "editions.unit")).isEqualTo(DurationUnit.SECONDS)
+
+    assertFailure { edition.requiredNonBlankString("copies", path = "editions.copies") }.hasMessage("editions.copies must be a non-blank string, found a number")
+    assertFailure { edition.requiredInt("title", 0..5000, path = "editions.title") }.hasMessage("editions.title must be a whole number between 0 and 5000, found a string")
+    assertFailure { edition.requiredBoolean("title", path = "editions.title") }.hasMessage("editions.title must be true or false, found a string")
+    assertFailure { edition.requiredEnum("title", listOf(DurationUnit.SECONDS, DurationUnit.MINUTES), path = "editions.title") }
+      .hasMessage("editions.title must be one of SECONDS, MINUTES, found \"Erstausgabe\"")
+    assertFailure { edition.requiredEnum("copies", DurationUnit.entries, path = "editions.copies") }.hasMessage("editions.copies must be a non-blank string, found a number")
+  }
+
+  @Test
+  fun `a missing required value is refused under a given path`() {
+    val edition = JsonObject(emptyMap())
+    assertFailure { edition.requiredNonBlankString("title", path = "editions.title") }.hasMessage("editions.title is required")
+    assertFailure { edition.requiredInt("copies", 0..5000, path = "editions.copies") }.hasMessage("editions.copies is required")
+    assertFailure { edition.requiredBoolean("announced", path = "editions.announced") }.hasMessage("editions.announced is required")
+    assertFailure { edition.requiredEnum("unit", DurationUnit.entries, path = "editions.unit") }.hasMessage("editions.unit is required")
+  }
+
   private fun request(arguments: JsonObject?): CallToolRequest {
     return CallToolRequest(CallToolRequestParams(name = "search", arguments = arguments))
   }

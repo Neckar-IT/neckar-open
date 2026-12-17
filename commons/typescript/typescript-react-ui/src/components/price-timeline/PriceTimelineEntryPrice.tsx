@@ -4,5 +4,6 @@ import { EuroOutput } from "../quantities/money/euros";
 
 export const PriceTimelineEntryPrice = entityPropertyRenderer("priceTimelineEntry")<PriceTimelineEntryView>({
   displayName: "PriceTimelineEntryPrice",
+  dataSlot: "price-timeline-entry-price",
   render: ({ entity }) => <EuroOutput value={entity.price} />,
 });

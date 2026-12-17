@@ -40,6 +40,7 @@ export interface DateRangePickerProps {
   trigger?: React.ReactNode | undefined;
   /** The accessible name of the default trigger where no visible label names it. */
   ariaLabel?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -64,6 +65,7 @@ export function DateRangePicker({
   textKeys,
   trigger,
   ariaLabel,
+  "data-slot": dataSlot = "date-range-picker",
 }: DateRangePickerProps) {
   const dateFormatter = useDateTimeFormatter("date");
   const { t } = useEmbeddedTranslation();
@@ -90,6 +92,7 @@ export function DateRangePicker({
 
   return (
     <PickerShell
+      data-slot={dataSlot}
       ariaLabel={ariaLabel}
       className={className}
       clearSelectionLabel={t(textKeysWithDefaults.clearSelection)}

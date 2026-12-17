@@ -37,7 +37,7 @@ export function SelectFromEnum<T extends Readonly<Record<string, string | number
   const { t } = useTranslation();
 
   return (
-    <Select {...rest}>
+    <Select data-slot="select-from-enum" {...rest}>
       {Object.values(enumObject).map((value) => (
         <SelectItem key={value} value={value.toString()} disabled={selectableValues !== undefined && !selectableValues.includes(value)}>
           {t(enumTranslationKeys(value, enumName))}

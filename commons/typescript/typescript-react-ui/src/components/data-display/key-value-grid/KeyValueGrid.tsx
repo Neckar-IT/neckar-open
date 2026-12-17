@@ -8,5 +8,11 @@ import { cn } from "cn";
  * label/value list on detail pages use [DescriptionList] instead.
  */
 export function KeyValueGrid({ className, ...props }: React.ComponentProps<"dl">): React.ReactElement {
-  return <dl className={cn("text-muted-foreground grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm", className)} {...props} />;
+  return (
+    <dl
+      data-slot="key-value-grid"
+      className={cn("text-muted-foreground grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm", className)}
+      {...props}
+    />
+  );
 }

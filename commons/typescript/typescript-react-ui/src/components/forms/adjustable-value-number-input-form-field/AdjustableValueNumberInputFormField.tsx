@@ -63,10 +63,12 @@ export interface AdjustableValueNumberInputFormFieldProps<T extends ZodObject>
 export function AdjustableValueNumberInputFormField<T extends ZodObject>({
   className,
   disabled,
+  "data-slot": dataSlot = "adjustable-value-number-input-form-field",
   ...rest
 }: AdjustableValueNumberInputFormFieldProps<T>): React.ReactElement {
   return (
     <FormFieldBase
+      data-slot={dataSlot}
       {...rest}
       className={className}
       disabled={disabled}

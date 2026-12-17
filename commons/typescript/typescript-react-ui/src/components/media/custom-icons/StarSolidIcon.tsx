@@ -10,7 +10,15 @@ import type { CustomIconProps } from "./CustomIconProps";
 
 export function StarSolidIcon(props: React.ComponentProps<"svg"> & CustomIconProps) {
   return (
-    <svg fill="none" height={props.size ?? 24} viewBox="0 0 24 24" width={props.size ?? 24} xmlns="http://www.w3.org/2000/svg" {...props}>
+    <svg
+      data-slot="star-solid-icon"
+      fill="none"
+      height={props.size ?? 24}
+      viewBox="0 0 24 24"
+      width={props.size ?? 24}
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
       <path
         fill={props.color ?? "currentColor"}
         stroke={props.color ?? "currentColor"}

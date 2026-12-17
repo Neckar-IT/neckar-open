@@ -12,6 +12,7 @@ interface SingleLineListProps {
    * Additional class name for the entries in the line and in the tooltip, such as a font.
    */
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -20,7 +21,11 @@ interface SingleLineListProps {
  * Hovering or focusing the line opens one tooltip listing every entry in full, one per line. A table cell holding the list keeps the
  * height of one line whatever the number of entries. No entry renders nothing.
  */
-export function SingleLineList({ items, className }: SingleLineListProps): React.ReactElement | null {
+export function SingleLineList({
+  items,
+  className,
+  "data-slot": dataSlot = "single-line-list",
+}: SingleLineListProps): React.ReactElement | null {
   const { t } = useEmbeddedTranslation();
   if (items == null || items.length === 0) {
     return null;
@@ -30,7 +35,7 @@ export function SingleLineList({ items, className }: SingleLineListProps): React
   return (
     <Tooltip>
       <TooltipTrigger asChild tabIndex={0}>
-        <span className={cn("flex max-w-full min-w-0 items-center gap-1", className)}>
+        <span data-slot={dataSlot} className={cn("flex max-w-full min-w-0 items-center gap-1", className)}>
           <span data-text-content>
             <span>{items[0]}</span>
           </span>

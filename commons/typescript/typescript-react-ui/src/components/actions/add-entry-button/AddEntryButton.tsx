@@ -16,15 +16,23 @@ interface AddEntryButtonProps {
   onAdd: () => void;
   disabled?: boolean;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * Small ghost + beside the heading of a list that opens the input for a new entry, the counterpart of `RemoveButton`.
  */
 
-export function AddEntryButton({ label, onAdd, disabled, className }: AddEntryButtonProps): React.ReactElement {
+export function AddEntryButton({
+  label,
+  onAdd,
+  disabled,
+  className,
+  "data-slot": dataSlot = "add-entry-button",
+}: AddEntryButtonProps): React.ReactElement {
   return (
     <Button
+      data-slot={dataSlot}
       aria-label={label}
       className={cn("text-muted-foreground size-5 shrink-0", className)}
       disabled={disabled}

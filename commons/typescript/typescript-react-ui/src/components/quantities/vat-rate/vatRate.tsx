@@ -31,13 +31,17 @@ export const vatRateOptions: number[] = [0.19, 0.07, 0.0];
  * @prop value - the VAT rate as a fraction
  */
 export function VatRateOutput({ fractionDigits = 0, ...rest }: StripUnitProps<NumberOutputProps>): ReactElement {
-  return <NumberOutput {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
+  return (
+    <NumberOutput data-slot="vat-rate-output" {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />
+  );
 }
 
 /**
  * Props for SelectVatRate component.
  */
 interface SelectVatRateProps {
+  className?: string;
+  "data-slot"?: string;
   value?: number | null;
   onChange?: (value: number | null) => void;
   placeholder?: string;
@@ -51,17 +55,26 @@ interface SelectVatRateProps {
  * @prop value - The current VAT rate as a fraction
  * @prop onChange - Callback when the value changes
  */
-export function SelectVatRate({ value, onChange, placeholder, isInvalid }: SelectVatRateProps): ReactElement {
+export function SelectVatRate({
+  value,
+  onChange,
+  placeholder,
+  isInvalid,
+  className,
+  "data-slot": dataSlot = "select-vat-rate",
+}: SelectVatRateProps): ReactElement {
   const formatPercentage = usePercentageFormatter(0);
 
   return (
     <SelectFromList
+      data-slot={dataSlot}
       options={vatRateOptions}
       itemRenderer={(option) => formatPercentage(option)}
       value={value}
       onChange={(newValue) => onChange?.(newValue)}
       placeholder={placeholder}
       isInvalid={isInvalid}
+      className={className}
     />
   );
 }
@@ -80,6 +93,7 @@ export type SelectVatRateFormFieldProps<T extends ZodObject> = FormFieldBaseProp
 export function SelectVatRateFormField<T extends ZodObject>({ placeholder, ...rest }: SelectVatRateFormFieldProps<T>): ReactElement {
   return (
     <FormFieldBase
+      data-slot="select-vat-rate-form-field"
       {...rest}
       render={({ field, fieldState }) => {
         return <SelectVatRate {...field} placeholder={placeholder} isInvalid={fieldState.invalid} />;

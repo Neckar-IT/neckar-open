@@ -14,7 +14,7 @@ const conversionFactor = conversionFactors.length.toKilometers;
  * @prop value - the length in meters
  */
 export function KilometerOutput(props: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberOutput data-slot="kilometer-output" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
@@ -24,12 +24,12 @@ export function KilometerOutput(props: StripUnitProps<NumberOutputProps>): React
  * @prop onChange - callback when the value changes
  */
 export function KilometerInput(props: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInput data-slot="kilometer-input" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
  * Form Field to input a length in Kilometers
  */
 export function KilometerInputFormField<T extends ZodObject>(props: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInputFormField data-slot="kilometer-input-form-field" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }

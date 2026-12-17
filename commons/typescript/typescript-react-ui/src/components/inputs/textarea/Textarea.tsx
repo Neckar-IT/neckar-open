@@ -15,6 +15,7 @@ interface TextareaProps extends Omit<React.ComponentProps<"textarea">, "value" |
   value: string | null | undefined;
   isInvalid?: boolean;
   resizable?: boolean;
+  "data-slot"?: string;
 }
 
 /**
@@ -29,6 +30,7 @@ export function Textarea({
   className,
   resizable = false,
   disabled,
+  "data-slot": dataSlot = "textarea",
   ...rest
 }: TextareaProps): React.ReactElement {
   const frame = useRef<HTMLDivElement>(null);
@@ -48,6 +50,7 @@ export function Textarea({
 
   return (
     <div
+      data-slot={dataSlot}
       ref={frame}
       className={cn(
         "border-input bg-background ring-offset-background focus-within:ring-ring flex min-h-20 w-full items-start overflow-hidden rounded-md border text-sm focus-within:ring-2",

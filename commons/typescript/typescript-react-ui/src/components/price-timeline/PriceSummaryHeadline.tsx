@@ -6,6 +6,7 @@ import { TimelineSummaryStats } from "../value-timeline";
 interface PriceSummaryHeadlineProps {
   summary: PriceTimelineSummary | null;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -16,11 +17,16 @@ interface PriceSummaryHeadlineProps {
  * Card-less by design: it sits in the table toolbar's `filters` slot, opposite the add-entry action,
  * so the summary and the primary action share one row.
  */
-export function PriceSummaryHeadline({ summary, className }: PriceSummaryHeadlineProps): React.ReactElement {
+export function PriceSummaryHeadline({
+  summary,
+  className,
+  "data-slot": dataSlot = "price-summary-headline",
+}: PriceSummaryHeadlineProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
   return (
     <TimelineSummaryStats
+      data-slot={dataSlot}
       summary={summary}
       currentLabel={t("priceSummary.current")}
       nextChangeLabel={t("priceSummary.nextChange")}

@@ -3,7 +3,7 @@
  */
 
 import { I18nProvider } from "@neckar-hub/typescript-react-i18n";
-import { createQueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-query";
+import { QueryClientForTest } from "@neckar-hub/typescript-react-query";
 import type { UserDetails } from "@neckar-hub/typescript-utils/openapi-types";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -27,7 +27,7 @@ const registeredUser: UserDetails = {
 function renderRegistered(): void {
   render(
     <I18nProvider>
-      <QueryClientProvider client={createQueryClient()}>
+      <QueryClientForTest>
         <MeSessionScreens
           logoutPending={false}
           session={{ type: "registered", user: registeredUser, accountConsoleUrl: null }}
@@ -36,7 +36,7 @@ function renderRegistered(): void {
         >
           <div>Application</div>
         </MeSessionScreens>
-      </QueryClientProvider>
+      </QueryClientForTest>
     </I18nProvider>,
   );
 }

@@ -11,6 +11,7 @@ import { type TimelineNavData } from "./TimelineNavTypes";
 
 export interface TimelineNavProps {
   className: string | undefined;
+  "data-slot"?: string;
   data: TimelineNavData;
 }
 
@@ -19,8 +20,9 @@ export interface TimelineNavProps {
  */
 
 export function TimelineNav(props: TimelineNavProps): React.ReactElement {
+  const { "data-slot": dataSlot = "timeline-nav" } = props;
   return (
-    <div className={props.className}>
+    <div data-slot={dataSlot} className={props.className}>
       {props.data.map((parent, index) => (
         <TimelineNavParent
           key={index}

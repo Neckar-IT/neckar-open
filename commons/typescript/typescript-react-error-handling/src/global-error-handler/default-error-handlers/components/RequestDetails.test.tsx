@@ -2,9 +2,9 @@
  * Imports
  */
 
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import { render, screen } from "@test/test-utils";
 import { describe, expect, it } from "vitest";
-import { makeAxiosError } from "../../axiosErrorFixture";
 import { RequestDetails } from "./RequestDetails";
 
 /**
@@ -20,7 +20,7 @@ describe("RequestDetails", () => {
   it("shows method, URL and status for an axios error", () => {
     render(
       <RequestDetails
-        error={makeAxiosError({ status: 500, statusText: "Internal Server Error", method: "post", url: "/api/patterns/books" })}
+        error={httpFailure({ status: 500, statusText: "Internal Server Error", method: "post", url: "/api/patterns/books" })}
         initiallyOpen={true}
       />,
     );
@@ -29,15 +29,13 @@ describe("RequestDetails", () => {
   });
 
   it("pretty-prints a JSON response body", () => {
-    render(
-      <RequestDetails error={makeAxiosError({ status: 500, url: "/api/x", responseData: { message: "boom" } })} initiallyOpen={true} />,
-    );
+    render(<RequestDetails error={httpFailure({ status: 500, url: "/api/x", data: { message: "boom" } })} initiallyOpen={true} />);
     expect(screen.getByText(/"message": "boom"/)).toBeInTheDocument();
   });
 
   it("truncates an oversized request body", () => {
     const bigBody = { blob: "x".repeat(3000) };
-    render(<RequestDetails error={makeAxiosError({ status: 500, url: "/api/x", requestData: bigBody })} initiallyOpen={true} />);
+    render(<RequestDetails error={httpFailure({ status: 500, url: "/api/x", requestData: bigBody })} initiallyOpen={true} />);
     expect(screen.getByText(/truncated/)).toBeInTheDocument();
   });
 });

@@ -53,7 +53,7 @@ export function SelectFromList<T>({ options, itemRenderer, value, onChange, ...r
   };
 
   return (
-    <Select {...rest} value={selectedIndex} onChange={handleChange}>
+    <Select data-slot="select-from-list" {...rest} value={selectedIndex} onChange={handleChange}>
       {options.map((option, index) => (
         <SelectItem key={index} value={index.toString()}>
           {itemRenderer(option)}

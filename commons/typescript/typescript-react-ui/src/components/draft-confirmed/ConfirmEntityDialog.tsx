@@ -34,6 +34,9 @@ interface ConfirmEntityDialogProps {
     /** Shown when the stored entity is on another version than the one the dialog confirms; an embedded text stands in when absent. */
     versionConflict?: string;
   };
+  /** Classes of the dialog content. */
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -41,7 +44,14 @@ interface ConfirmEntityDialogProps {
  *
  * A `bad/VersionConflict` reloads every query, so the details show the stored version.
  */
-export function ConfirmEntityDialog({ onOpenChange, onConfirm, isPending, messages }: ConfirmEntityDialogProps): React.ReactElement {
+export function ConfirmEntityDialog({
+  onOpenChange,
+  onConfirm,
+  isPending,
+  messages,
+  className,
+  "data-slot": dataSlot = "confirm-entity-dialog",
+}: ConfirmEntityDialogProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const [errorMessage, setErrorMessage] = useState<string | undefined>(undefined);
   const [validationErrors, setValidationErrors] = useState<FieldValidationError[]>([]);
@@ -75,7 +85,7 @@ export function ConfirmEntityDialog({ onOpenChange, onConfirm, isPending, messag
 
   return (
     <AlertDialog open={true} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent data-slot={dataSlot} className={className}>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("confirmation.title")}</AlertDialogTitle>
           <AlertDialogDescription>

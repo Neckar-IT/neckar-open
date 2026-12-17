@@ -11,5 +11,13 @@ const conversionFactor = conversionFactors.money.toEuro;
  * @prop value - the rate per hour in cents
  */
 export function EuroPerHourOutput({ fractionDigits = 2, ...rest }: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
+  return (
+    <NumberOutput
+      data-slot="euro-per-hour-output"
+      {...rest}
+      unit={unit}
+      conversionFactor={conversionFactor}
+      fractionDigits={fractionDigits}
+    />
+  );
 }

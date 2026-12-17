@@ -20,6 +20,9 @@ interface CascadingDraftResetWarningDialogProps {
   usedByCounts: UsedByCount[];
   onOpenChange: (open: boolean) => void;
   onSubmit: () => void;
+  /** Classes of the dialog content. */
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -39,6 +42,8 @@ export function CascadingDraftResetWarningDialog({
   usedByCounts,
   onOpenChange,
   onSubmit,
+  className,
+  "data-slot": dataSlot = "cascading-draft-reset-warning-dialog",
 }: CascadingDraftResetWarningDialogProps): React.ReactElement {
   const { t } = useTranslation();
   const { t: tEmbedded } = useEmbeddedTranslation();
@@ -47,7 +52,7 @@ export function CascadingDraftResetWarningDialog({
 
   return (
     <AlertDialog open onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent data-slot={dataSlot} className={className}>
         <AlertDialogHeader>
           <AlertDialogTitle>{tEmbedded("confirmation.cascadingReset.title")}</AlertDialogTitle>
           <AlertDialogDescription>{tEmbedded("confirmation.cascadingReset.description")}</AlertDialogDescription>

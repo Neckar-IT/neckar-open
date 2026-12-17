@@ -12,6 +12,7 @@ interface ArticleConditionsLineProps {
    */
   priceClassName?: string;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -27,9 +28,14 @@ interface ArticleConditionsLineProps {
  * part an article type has and skips the ones it does not, so it takes
  * {@link ArticleConditionsToDisplay} rather than one shape.
  */
-export function ArticleConditionsLine({ articleConditions, priceClassName, className }: ArticleConditionsLineProps): React.ReactElement {
+export function ArticleConditionsLine({
+  articleConditions,
+  priceClassName,
+  className,
+  "data-slot": dataSlot = "article-conditions-line",
+}: ArticleConditionsLineProps): React.ReactElement {
   return (
-    <span className={cn("flex min-w-0 flex-wrap items-baseline gap-x-2", className)}>
+    <span data-slot={dataSlot} className={cn("flex min-w-0 flex-wrap items-baseline gap-x-2", className)}>
       <ArticleConditionsSellingPrice articleConditions={articleConditions} className={priceClassName} />
 
       {articleConditions.accessory != null ? (

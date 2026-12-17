@@ -30,7 +30,7 @@ afterAll(() => {
 /**
  * Tests
  *
- * EntityUnarchiveDialog heads the confirmation with the translated title and the entity, runs `unarchive` on confirm and
+ * EntityUnarchiveDialog heads the confirmation with the label of its own bundle and the entity, runs `unarchive` on confirm and
  * closes and toasts only after `unarchive` resolved; it reports the unarchive only for a `good` answer and shows the error toast for
  * every `bad/*` answer.
  */
@@ -39,7 +39,7 @@ const translations = {
   en: {
     translation: {
       authors: {
-        unarchive: { title: "Reactivate:", description: "The author becomes active again.", confirm: "Reactivate author" },
+        unarchive: { description: "The author becomes active again.", confirm: "Reactivate author" },
         messages: { unarchived: "Author reactivated", unarchiveFailed: "The author could not be reactivated" },
       },
     },
@@ -54,7 +54,6 @@ function renderEntityUnarchiveDialog(): void {
   render(
     <I18nProvider languageResources={translations}>
       <EntityUnarchiveDialog
-        title="authors.unarchive.title"
         display={<span>Jane Austen</span>}
         description="authors.unarchive.description"
         confirmLabel="authors.unarchive.confirm"
@@ -72,7 +71,7 @@ describe("EntityUnarchiveDialog", () => {
     vi.clearAllMocks();
   });
 
-  it("renders the translated title with the entity, the description and the confirm label", () => {
+  it("renders the label of its own bundle with the entity, the description and the confirm label", () => {
     renderEntityUnarchiveDialog();
 
     const heading = screen.getByRole("heading");

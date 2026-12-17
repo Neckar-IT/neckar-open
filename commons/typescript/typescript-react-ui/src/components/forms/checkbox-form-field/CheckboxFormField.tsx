@@ -8,6 +8,7 @@ import { CheckboxRow } from "./CheckboxRow";
  */
 export function CheckboxFormField<T extends ZodObject>(props: FormFieldBaseProps<T>): React.ReactElement {
   const { control, trigger } = useFormContext();
+  const { "data-slot": dataSlot = "checkbox-form-field" } = props;
   const { isSubmitting } = useFormState();
 
   const disabledOrSubmitting = props.disabled || isSubmitting;
@@ -25,7 +26,7 @@ export function CheckboxFormField<T extends ZodObject>(props: FormFieldBaseProps
         };
 
         return (
-          <FormItem className={props.className}>
+          <FormItem data-slot={dataSlot} className={props.className}>
             <CheckboxRow
               checked={field.value ?? undefined}
               description={props.description}

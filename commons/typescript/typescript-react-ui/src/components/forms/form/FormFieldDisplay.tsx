@@ -1,6 +1,5 @@
 import type { TextKey } from "@neckar-hub/typescript-react-i18n";
 import { useTranslation } from "@neckar-hub/typescript-react-i18n";
-import { cn } from "cn";
 import { Label } from "../../primitives/label";
 import { FormItem } from "./Form";
 
@@ -19,6 +18,7 @@ interface FormFieldDisplayProps {
   descriptionComponent?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -40,10 +40,11 @@ export function FormFieldDisplay({
   descriptionComponent,
   children,
   className,
+  "data-slot": dataSlot = "form-field-display",
 }: FormFieldDisplayProps): React.ReactElement {
   const { t } = useTranslation();
   return (
-    <FormItem className={cn(className)}>
+    <FormItem data-slot={dataSlot} className={className}>
       {label !== undefined ? <Label>{t(label)}</Label> : labelComponent}
       <div>{children}</div>
       {description !== undefined ? <p className="text-muted-foreground text-sm">{t(description)}</p> : descriptionComponent}

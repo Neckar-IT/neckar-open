@@ -1,20 +1,20 @@
 import { ValueTimelineEntryStatus } from "@neckar-hub/typescript-utils/openapi-types";
-import type { TimelineEntryLike, TimelineSummaryLike } from "./timeline.types";
+import type { TimelineEntryLike } from "./timeline.types";
 
 /**
- * `Future` if `validFrom > now`, `Current` if `validFrom` equals that of the summary's `currentEntry`, else `Past`.
- * The summary decides `Current` because the table holds only one page of entries.
+ * Classifies against the server's [currentValidFrom] alone, so the badge agrees with the status filter whatever the browser
+ * clock says. `null` while no entry has taken effect: every entry is `Future`.
  */
-export function classifyTimelineEntry(
-  entry: TimelineEntryLike,
-  summary: TimelineSummaryLike<TimelineEntryLike>,
-  now: Date,
-): ValueTimelineEntryStatus {
-  const entryMs = new Date(entry.validFrom).getTime();
-  if (entryMs > now.getTime()) {
+export function classifyTimelineEntry(entry: TimelineEntryLike, currentValidFrom: string | null): ValueTimelineEntryStatus {
+  if (currentValidFrom === null) {
     return ValueTimelineEntryStatus.Future;
   }
-  if (summary.currentEntry !== null && summary.currentEntry.validFrom === entry.validFrom) {
+  const entryMs = new Date(entry.validFrom).getTime();
+  const currentMs = new Date(currentValidFrom).getTime();
+  if (entryMs > currentMs) {
+    return ValueTimelineEntryStatus.Future;
+  }
+  if (entryMs === currentMs) {
     return ValueTimelineEntryStatus.Current;
   }
   return ValueTimelineEntryStatus.Past;

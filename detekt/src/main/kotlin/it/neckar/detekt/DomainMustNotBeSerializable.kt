@@ -32,7 +32,8 @@ import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.session.analyze
+import org.jetbrains.kotlin.analysis.api.symbols.classSymbol
 import org.jetbrains.kotlin.psi.KtClassOrObject
 
 /**
@@ -52,10 +53,10 @@ import org.jetbrains.kotlin.psi.KtClassOrObject
  * once Domain is never `@Serializable`, those rules can apply to all `@Serializable` classes
  * without accidentally reaching into Domain.
  *
- * "Domain class" is identified via [LayerConventions.isDomainClass]: a class under `it.neckar.`
+ * "Domain class" is identified via [isDomainClass]: a class under `it.neckar.`
  * that is not Entity, not DataView, not messaging (`*Event` / `*Payload` or a `messaging`
- * package), not infrastructure (`*Support` / `*Access` / `*Client` / …), not value class, not
- * enum, not `*Like` marker, not `@CrossLayer`-annotated.
+ * package), not infrastructure (`*Support` / `*Access` / `*Client` / …), not exempt by
+ * [isCrossLayerExempt].
  */
 class DomainMustNotBeSerializable(config: Config) : Rule(
   config,

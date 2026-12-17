@@ -19,6 +19,7 @@ interface HighlightTextProps {
    * Additional class name for the wrapper span element
    */
   className?: string | undefined;
+  "data-slot"?: string;
   /**
    * How the highlighted text is styled - yellow background by default
    */
@@ -56,11 +57,12 @@ export function HighlightText({
   fallback,
   highlightTokenLimit = 2,
   multiline = false,
+  "data-slot": dataSlot = "highlight-text",
 }: HighlightTextProps): React.ReactElement {
   const sourceTokens = useHighlightSource();
 
   if (isNotDefined(text)) {
-    return <OrNoValue className={className} fallback={fallback} />;
+    return <OrNoValue data-slot={dataSlot} className={className} fallback={fallback} />;
   }
 
   const effective = search ?? sourceTokens;
@@ -69,6 +71,7 @@ export function HighlightText({
 
   return (
     <Highlighter
+      data-slot={dataSlot}
       autoEscape={true}
       className={cn(multiline && "whitespace-pre-wrap", className)}
       data-multiline-text={multiline ? "" : undefined}

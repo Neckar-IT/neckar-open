@@ -25,7 +25,6 @@ const languageResources = {
     translation: {
       authors: {
         archive: {
-          title: "Archive:",
           description: "The author is hidden from new books.",
           confirm: "Archive author",
           activeUsage_Book_one: "One active book refers to this author.",
@@ -41,7 +40,6 @@ const languageResources = {
     translation: {
       authors: {
         archive: {
-          title: "Archivieren:",
           description: "Der Autor wird für neue Bücher ausgeblendet.",
           confirm: "Autor archivieren",
           activeUsage_Book_one: "Ein aktives Buch verweist auf diesen Autor.",
@@ -68,7 +66,6 @@ function EntityArchiveDialogStoryBody({ usage }: { usage?: React.ReactNode }): R
 
       {open ? (
         <EntityArchiveDialog
-          title="authors.archive.title"
           display={<span>Jane Austen</span>}
           description="authors.archive.description"
           usage={usage}

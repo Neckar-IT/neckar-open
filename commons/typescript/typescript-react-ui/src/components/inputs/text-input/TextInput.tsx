@@ -32,6 +32,7 @@ export function TextInput({
   addOnLeft,
   addOnRight,
   size = "default",
+  "data-slot": dataSlot = "text-input",
   ...rest
 }: TextInputProps): React.ReactElement {
   const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
@@ -45,6 +46,7 @@ export function TextInput({
 
   return (
     <InputWrapper
+      data-slot={dataSlot}
       disabled={disabled}
       className={className}
       onClear={handleClear}

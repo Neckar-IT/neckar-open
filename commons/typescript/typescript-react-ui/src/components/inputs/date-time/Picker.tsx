@@ -37,6 +37,7 @@ export interface DateTimePickerProps {
   readOnly?: boolean | undefined;
   /** The accessible name of the default trigger where no visible label names it. */
   ariaLabel?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -70,6 +71,7 @@ export function DateTimePicker({
   isInvalid,
   readOnly,
   ariaLabel,
+  "data-slot": dataSlot = "date-time-picker",
 }: DateTimePickerProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const dateTimeFormatter = useDateTimeFormatter("date-and-time");
@@ -105,6 +107,7 @@ export function DateTimePicker({
 
   return (
     <PickerShell
+      data-slot={dataSlot}
       ariaLabel={ariaLabel}
       className={className}
       clearSelectionLabel={t(clearSelectionKey)}

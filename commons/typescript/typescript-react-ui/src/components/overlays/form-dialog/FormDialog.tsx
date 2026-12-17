@@ -65,6 +65,7 @@ export function FormDialog<T extends ZodObject>(props: FormDialogProps<T>): Reac
 
   return (
     <SaveDialog
+      data-slot="form-dialog"
       {...rest}
       isPending={isPending || form.formState.isSubmitting}
       onClose={handleClose}

@@ -8,6 +8,7 @@
  * Imports
  */
 
+import { cn } from "cn";
 import { AlertCircleIcon } from "lucide-react";
 import { Toaster } from "sonner";
 
@@ -19,7 +20,7 @@ type ToasterProps = React.ComponentProps<typeof Toaster>;
 
 /**
  * Sonner draws a toast from its own variables; its unlayered stylesheet beats Tailwind utilities, so the colors of the theme reach
- * the toast only through these variables.
+ * a normal toast through these variables.
  */
 const themeColors = {
   "--normal-bg": "var(--popover)",
@@ -27,12 +28,11 @@ const themeColors = {
   "--normal-border": "var(--border)",
 } as React.CSSProperties;
 
-const ToastProvider = ({ style, ...props }: ToasterProps) => {
+const ToastProvider = ({ className, style, ...props }: ToasterProps) => {
   return (
     <Toaster
-      className="toaster group"
+      className={cn("toaster group", className)}
       style={{ ...themeColors, ...style }}
-      theme={props.theme}
       icons={{
         error: <AlertCircleIcon className="size-5" />,
       }}

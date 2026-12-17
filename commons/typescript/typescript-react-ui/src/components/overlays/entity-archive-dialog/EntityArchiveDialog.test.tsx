@@ -32,7 +32,7 @@ afterAll(() => {
 /**
  * Tests
  *
- * EntityArchiveDialog heads the confirmation with the translated title and the entity, shows the usage below the
+ * EntityArchiveDialog heads the confirmation with the label of its own bundle and the entity, shows the usage below the
  * description, runs `archive` on confirm and closes, then toasts per answer; only a `good` answer warns about active usage
  * and reports the archive.
  */
@@ -42,7 +42,6 @@ const translations = {
     translation: {
       authors: {
         archive: {
-          title: "Archive:",
           description: "The author is hidden from new books.",
           confirm: "Archive author",
           refused: "The author still writes an active book",
@@ -67,7 +66,6 @@ function renderEntityArchiveDialog(dialogMessages: EntityArchiveMessages = messa
   render(
     <I18nProvider languageResources={translations}>
       <EntityArchiveDialog
-        title="authors.archive.title"
         display={<span>Jane Austen</span>}
         description="authors.archive.description"
         usage={<div>Used by 3 active books</div>}
@@ -86,7 +84,7 @@ describe("EntityArchiveDialog", () => {
     vi.clearAllMocks();
   });
 
-  it("renders the translated title with the entity, the description, the usage outside the description and the confirm label", () => {
+  it("renders the label of its own bundle with the entity, the description, the usage outside the description and the confirm label", () => {
     renderEntityArchiveDialog();
 
     const heading = screen.getByRole("heading");

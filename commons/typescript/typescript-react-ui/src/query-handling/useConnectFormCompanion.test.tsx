@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-query";
+import { QueryClientForTest } from "@neckar-hub/typescript-react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useForm } from "react-hook-form";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,8 +12,6 @@ interface TestSchema {
 }
 
 function renderFormCompanion() {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
-
   return renderHook(
     () => {
       const form = useForm<TestSchema>({ defaultValues: { name: "initial" } });
@@ -27,7 +25,7 @@ function renderFormCompanion() {
       });
       return form;
     },
-    { wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider> },
+    { wrapper: QueryClientForTest },
   );
 }
 

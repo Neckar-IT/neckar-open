@@ -14,7 +14,7 @@ const conversionFactor = conversionFactors.power.toWatt;
  * @prop value - the power in Wp
  */
 export function WattPeakOutput(props: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberOutput data-slot="watt-peak-output" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
@@ -24,12 +24,12 @@ export function WattPeakOutput(props: StripUnitProps<NumberOutputProps>): React.
  * @prop onChange - callback when the value changes
  */
 export function WattPeakInput(props: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInput data-slot="watt-peak-input" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
  * Form Field to input a peak power value in Watt Peak [Wp]
  */
 export function WattPeakInputFormField<T extends ZodObject>(props: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInputFormField data-slot="watt-peak-input-form-field" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }

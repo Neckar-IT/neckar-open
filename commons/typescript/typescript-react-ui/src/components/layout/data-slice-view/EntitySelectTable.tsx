@@ -21,6 +21,8 @@ export interface EntitySelectTableProps<ItemType extends { id: Uuid }, SortCrite
   onSelect: (value: ItemType) => void;
   /** The actions at the end of the toolbar, e.g. the button that creates an entity from the typed free text. */
   actions?: ReactNode;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /** The list inside an entity select dialog: the passed columns, a select button per row and a toolbar with the passed filters. */
@@ -32,6 +34,8 @@ export function EntitySelectTable<ItemType extends { id: Uuid }, SortCriteria, F
   selectedIds,
   onSelect,
   actions,
+  className,
+  "data-slot": dataSlot = "entity-select-table",
 }: EntitySelectTableProps<ItemType, SortCriteria, FilterState>): ReactElement {
   const { t } = useEmbeddedTranslation();
 
@@ -49,7 +53,14 @@ export function EntitySelectTable<ItemType extends { id: Uuid }, SortCriteria, F
 
   return (
     <HighlightSource tokens={dataSliceController.freeTextTokens}>
-      <DataSliceTable query={query} dataSliceController={dataSliceController} config={config} pageSizeOptions={[10]} />
+      <DataSliceTable
+        data-slot={dataSlot}
+        className={className}
+        query={query}
+        dataSliceController={dataSliceController}
+        config={config}
+        pageSizeOptions={[10]}
+      />
     </HighlightSource>
   );
 }

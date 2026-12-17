@@ -3,7 +3,7 @@
  */
 
 import { I18nProvider } from "@neckar-hub/typescript-react-i18n";
-import { createQueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-query";
+import { createQueryClient, QueryClientForTest, QueryClientProvider } from "@neckar-hub/typescript-react-query";
 import { useAutoPageTitle } from "@neckar-hub/typescript-react-ui/layout";
 import { clearTokenPair, setTokenPair } from "@neckar-hub/typescript-react-utils/custom-axios-instance";
 import { JotaiProvider, jotaiStore } from "@neckar-hub/typescript-react-utils/jotai";
@@ -136,15 +136,13 @@ describe("CredentialsAuthProvider", () => {
       },
     };
 
-    const queryClient = createQueryClient();
-
     render(
       <I18nProvider>
-        <QueryClientProvider client={queryClient}>
+        <QueryClientForTest>
           <CredentialsAuthProvider config={authConfig}>
             <div>Application</div>
           </CredentialsAuthProvider>
-        </QueryClientProvider>
+        </QueryClientForTest>
       </I18nProvider>,
     );
 
@@ -160,15 +158,13 @@ describe("CredentialsAuthProvider", () => {
       },
     };
 
-    const queryClient = createQueryClient();
-
     render(
       <I18nProvider>
-        <QueryClientProvider client={queryClient}>
+        <QueryClientForTest>
           <CredentialsAuthProvider config={config}>
             <div>Application</div>
           </CredentialsAuthProvider>
-        </QueryClientProvider>
+        </QueryClientForTest>
       </I18nProvider>,
     );
 
@@ -302,17 +298,14 @@ describe("CredentialsAuthProvider", () => {
       },
     };
 
-    const queryClient = createQueryClient();
-    queryClient.setDefaultOptions({ queries: { retry: false } });
-
     render(
       <I18nProvider>
         <JotaiProvider store={jotaiStore}>
-          <QueryClientProvider client={queryClient}>
+          <QueryClientForTest>
             <CredentialsAuthProvider config={config}>
               <ApplicationPage />
             </CredentialsAuthProvider>
-          </QueryClientProvider>
+          </QueryClientForTest>
         </JotaiProvider>
       </I18nProvider>,
     );

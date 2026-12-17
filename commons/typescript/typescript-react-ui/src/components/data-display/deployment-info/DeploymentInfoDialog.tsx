@@ -29,6 +29,7 @@ export interface DeploymentInfoDialogProps {
    * deployment other than the running one, as the stories and the screenshot tests do.
    */
   deploymentInfo?: DeploymentInfo;
+  className?: string;
 }
 
 /**
@@ -47,7 +48,7 @@ export function DeploymentInfoDialog(props: DeploymentInfoDialogProps): React.Re
 
   return (
     <Dialog open={props.open ?? true} onOpenChange={props.onOpenChange}>
-      <DialogContent>
+      <DialogContent data-slot="deployment-info-dialog" className={props.className}>
         <DialogHeader>
           <DialogTitle>{t("deploymentInfo.title")}</DialogTitle>
           <DialogDescription>{t("deploymentInfo.description")}</DialogDescription>

@@ -23,6 +23,7 @@ export type PaginationProps = {
   pageCount: number;
   onChange: OnPaginationChange;
   className?: string;
+  "data-slot"?: string;
   disabled?: boolean | undefined;
   textKeys?: Partial<PaginationTextKeys>;
 };
@@ -39,6 +40,7 @@ export function Pagination({
   pageCount,
   onChange,
   className,
+  "data-slot": dataSlot = "pagination",
   disabled = false,
   textKeys,
 }: PaginationProps) {
@@ -60,7 +62,10 @@ export function Pagination({
   };
 
   return (
-    <div className={cn("flex flex-col items-end space-y-2 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-6 lg:space-x-8", className)}>
+    <div
+      data-slot={dataSlot}
+      className={cn("flex flex-col items-end space-y-2 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-6 lg:space-x-8", className)}
+    >
       <div className="flex items-center space-x-2">
         <p className={cn("text-sm font-medium", { "text-muted-foreground": disabled })}>{t(textKeysWithDefaults.itemsPerPage)}</p>
         <Select disabled={disabled} value={pageSize.toString()} onValueChange={handleChangePageSize}>

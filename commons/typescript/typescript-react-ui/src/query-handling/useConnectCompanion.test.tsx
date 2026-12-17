@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-query";
+import { QueryClientForTest } from "@neckar-hub/typescript-react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,8 +8,6 @@ const fetchSpy = vi.fn();
 const applySpy = vi.fn();
 
 function renderPreview(initialInput: string, enabled = true) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
-
   return renderHook(
     () => {
       const [input, setInput] = useState(initialInput);
@@ -24,7 +22,7 @@ function renderPreview(initialInput: string, enabled = true) {
       });
       return { setInput };
     },
-    { wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider> },
+    { wrapper: QueryClientForTest },
   );
 }
 

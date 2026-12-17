@@ -9,7 +9,6 @@ import { afterAll, afterEach, vi } from "vitest";
 
 afterEach(() => {
   cleanup();
-  resetFocusAfterRemovedElement();
 });
 
 // `isolate: false` in `sharedVitestTestOptions` lets the test files of a package share one worker, which keeps
@@ -18,22 +17,10 @@ afterAll(() => {
   vi.resetModules();
 });
 
-// workaround: dependency=pnpm:jsdom:30.1.2 observed-on=2026-10-07 upstream=https://github.com/jsdom/jsdom/issues/4342
-// After a focused element is removed, the next `focus()` fires `blur` at the window, which closes Radix Select and DropdownMenu.
-function resetFocusAfterRemovedElement(): void {
-  const placeholder = document.createElement("button");
-  document.body.append(placeholder);
-  placeholder.focus();
-  placeholder.blur();
-  placeholder.remove();
-}
-
 /**
- * jsdom lacks `scrollIntoView` and the pointer capture the shadcn select calls.
+ * jsdom lacks `scrollIntoView`, which the shadcn select and cmdk call.
  */
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
-window.HTMLElement.prototype.releasePointerCapture = vi.fn();
-window.HTMLElement.prototype.hasPointerCapture = vi.fn();
 
 /**
  * jsdom lacks `ResizeObserver`, which Radix-based fields (date picker, popovers) and `ResponsiveTable` observe on mount.

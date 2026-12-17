@@ -13,6 +13,7 @@ export interface SkeletonTableProps<ItemType, SortCriteria = never> {
    */
   rowCount: number;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -27,13 +28,14 @@ export function SkeletonTable<ItemType, SortCriteria>({
   config,
   rowCount,
   className,
+  "data-slot": dataSlot = "skeleton-table",
 }: SkeletonTableProps<ItemType, SortCriteria>): React.ReactElement {
   const hasHeaders = config.columns.some((column) => column.header !== undefined);
   const totalRelative = config.columns.reduce((sum, col) => (col.fixedWidth === undefined ? sum + (col.relativeWidth ?? 1) : sum), 0);
   const rowStyle = isDefined(config.estimatedRowHeight) ? { height: `${config.estimatedRowHeight}px` } : undefined;
 
   return (
-    <div className={cn("overflow-x-auto", className)}>
+    <div data-slot={dataSlot} className={cn("overflow-x-auto", className)}>
       <TableRoot className="table-fixed">
         <colgroup>
           {config.columns.map((column) => {

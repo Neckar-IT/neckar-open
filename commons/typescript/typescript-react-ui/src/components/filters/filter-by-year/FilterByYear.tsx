@@ -9,11 +9,13 @@ interface FilterByYearProps {
   form?: "Inline" | "Panel";
   /** Defaults to `Both`. */
   bounds?: RangeBounds;
+  className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
  * Filter control for an inclusive range of years.
  */
 export function FilterByYear(props: FilterByYearProps): React.ReactElement {
-  return <FilterByNumberRange {...props} numberKind="Year" />;
+  return <FilterByNumberRange data-slot="filter-by-year" {...props} numberKind="Year" />;
 }

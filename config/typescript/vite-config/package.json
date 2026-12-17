@@ -50,5 +50,10 @@
   "peerDependencies": {
     "@testing-library/react": "catalog:",
     "vite": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@testing-library/react": {
+      "optional": true
+    }
   }
 }

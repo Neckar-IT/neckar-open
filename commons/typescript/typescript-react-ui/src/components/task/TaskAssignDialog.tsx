@@ -16,10 +16,19 @@ interface TaskAssignDialogProps {
   currentAssignee: string | null;
   /** `false` keeps the dialog open, see `useRunTaskAction`. */
   onAssign: (assignee: string) => Promise<boolean>;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /** Asks for the employee a task goes to, preselecting the current assignee when the options hold them. */
-export function TaskAssignDialog({ onOpenChange, assigneeOptions, currentAssignee, onAssign }: TaskAssignDialogProps): React.ReactElement {
+export function TaskAssignDialog({
+  onOpenChange,
+  assigneeOptions,
+  currentAssignee,
+  onAssign,
+  className,
+  "data-slot": dataSlot = "task-assign-dialog",
+}: TaskAssignDialogProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   // Taken at opening like the version; an assignee outside the options would stay invisible and be sent again unseen.
   const [assigneeAtOpening] = useState(currentAssignee);
@@ -27,6 +36,8 @@ export function TaskAssignDialog({ onOpenChange, assigneeOptions, currentAssigne
 
   return (
     <FormDialog
+      data-slot={dataSlot}
+      className={className}
       // The form reads its default values once; options that arrive later bring the preselection with a new form.
       key={preselected ?? "none"}
       onOpenChange={onOpenChange}

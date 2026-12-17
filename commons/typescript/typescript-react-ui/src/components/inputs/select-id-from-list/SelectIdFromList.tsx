@@ -23,7 +23,7 @@ export function SelectIdFromList<T extends { id: string }>({
   ...rest
 }: SelectIdFromListProps<T>): React.ReactElement {
   return (
-    <Select {...rest}>
+    <Select data-slot="select-id-from-list" {...rest}>
       {options.map((option) => (
         <SelectItem key={option.id} value={option.id}>
           {itemRenderer(option)}

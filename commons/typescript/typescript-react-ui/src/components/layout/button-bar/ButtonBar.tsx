@@ -16,11 +16,16 @@ const buttonBarVariants = cva("flex items-center gap-2", {
 
 interface ButtonBarProps extends React.PropsWithChildren, VariantProps<typeof buttonBarVariants> {
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * Horizontal bar laying out buttons with configurable alignment.
  */
-export function ButtonBar({ children, className, alignment }: ButtonBarProps): React.ReactElement {
-  return <div className={cn(buttonBarVariants({ alignment }), className)}>{children}</div>;
+export function ButtonBar({ children, className, alignment, "data-slot": dataSlot = "button-bar" }: ButtonBarProps): React.ReactElement {
+  return (
+    <div data-slot={dataSlot} className={cn(buttonBarVariants({ alignment }), className)}>
+      {children}
+    </div>
+  );
 }

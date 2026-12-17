@@ -18,7 +18,15 @@ const conversionFactor = conversionFactors.money.toCent;
  * @prop value - the price in cents
  */
 export function CentsPerKWhOutput({ fractionDigits = 2, ...rest }: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
+  return (
+    <NumberOutput
+      data-slot="cents-per-k-wh-output"
+      {...rest}
+      unit={unit}
+      conversionFactor={conversionFactor}
+      fractionDigits={fractionDigits}
+    />
+  );
 }
 
 /**
@@ -28,7 +36,15 @@ export function CentsPerKWhOutput({ fractionDigits = 2, ...rest }: StripUnitProp
  * @prop onChange - callback when the value changes
  */
 export function CentsPerKWhInput({ fractionDigits = 2, ...rest }: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
+  return (
+    <NumberInput
+      data-slot="cents-per-k-wh-input"
+      {...rest}
+      unit={unit}
+      conversionFactor={conversionFactor}
+      fractionDigits={fractionDigits}
+    />
+  );
 }
 
 /**
@@ -38,7 +54,15 @@ export function CentsPerKWhInputFormField<T extends ZodObject>({
   fractionDigits = 2,
   ...rest
 }: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
+  return (
+    <NumberInputFormField
+      data-slot="cents-per-k-wh-input-form-field"
+      {...rest}
+      unit={unit}
+      conversionFactor={conversionFactor}
+      fractionDigits={fractionDigits}
+    />
+  );
 }
 
 /**
@@ -47,5 +71,12 @@ export function CentsPerKWhInputFormField<T extends ZodObject>({
 export function AdjustableValueCentsPerKWhInputFormField<T extends ZodObject>(
   props: StripUnitProps<AdjustableValueNumberInputFormFieldProps<T>>,
 ): React.ReactElement {
-  return <AdjustableValueNumberInputFormField {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return (
+    <AdjustableValueNumberInputFormField
+      data-slot="adjustable-value-cents-per-k-wh-input-form-field"
+      {...props}
+      unit={unit}
+      conversionFactor={conversionFactor}
+    />
+  );
 }

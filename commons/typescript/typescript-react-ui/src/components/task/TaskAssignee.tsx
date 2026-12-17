@@ -6,6 +6,7 @@ import { TaskUserDisplayName } from "./TaskUserDisplayName";
 /** The assignee of a task, such as `Anna Planer`, or "Nicht zugewiesen" for a task nobody took yet. */
 export const TaskAssignee = entityPropertyRenderer("task")<TaskView>({
   displayName: "TaskAssignee",
+  dataSlot: "task-assignee",
   render: ({ entity }) =>
     entity.assignment === null ? (
       <span className="text-muted-foreground">

@@ -25,6 +25,17 @@ TypeScript projects.
     `throwOnError` means errors reach the surrounding error boundary instead of the result object. A same-origin
     401 under `unauthorizedEndsSession` keeps the last state while the auth provider replaces the page.
 
+## Failed request in a test
+
+`httpFailure` from `@neckar-hub/typescript-react-query/test-support` builds the `AxiosError` of a failed request:
+
+```ts
+httpFailure({ status: 403, url: "/api/tenant/members", data: { errorCode: "AUTHZ-1" } });
+httpFailure(); // network error without response
+```
+
+A relative `url` is same-origin.
+
 ## Utilities
 
 ### QueryClientProviderWithDevtools

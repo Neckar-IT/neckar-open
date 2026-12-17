@@ -22,6 +22,7 @@ import { ScrollArea } from "../../primitives/scroll-area";
 export interface ComboboxProps<T> {
   variant?: "flat" | "popover";
   className?: string | undefined;
+  "data-slot"?: string;
   items: T[];
   filter: string | undefined;
   onFilterChange: (filter: string) => void;
@@ -57,6 +58,7 @@ export function Combobox<T extends string | Record<string, any>>(props: Combobox
   };
 
   const [popoverIsOpen, setPopoverIsOpen] = useState(false);
+  const { "data-slot": dataSlot = "combobox" } = props;
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -77,7 +79,7 @@ export function Combobox<T extends string | Record<string, any>>(props: Combobox
   switch (props.variant) {
     case "flat":
       return (
-        <Command className={cn("relative rounded-lg border", props.className)} shouldFilter={false}>
+        <Command data-slot={dataSlot} className={cn("relative rounded-lg border", props.className)} shouldFilter={false}>
           <CommandInput
             ref={inputRef}
             disabled={props.disabled}
@@ -120,7 +122,7 @@ export function Combobox<T extends string | Record<string, any>>(props: Combobox
         <Popover open={props.disabled ? false : popoverIsOpen} onOpenChange={setPopoverIsOpen}>
           <PopoverTrigger asChild>
             {props.selectedItem !== undefined ? (
-              <div className={cn("flex h-10 items-center rounded-lg border pr-2.5 pl-1", props.className)}>
+              <div data-slot={dataSlot} className={cn("flex h-10 items-center rounded-lg border pr-2.5 pl-1", props.className)}>
                 <div className="mr-2 w-full py-1.5">
                   <div className="bg-accent flex w-full items-center rounded-sm px-3 py-1.5 text-sm">
                     <div className="flex-1 font-semibold">{props.itemRenderer(props.selectedItem)}</div>
@@ -146,7 +148,13 @@ export function Combobox<T extends string | Record<string, any>>(props: Combobox
                 </Button>
               </div>
             ) : (
-              <Button className={cn("justify-between", props.className)} disabled={props.disabled} role="combobox" variant="outline">
+              <Button
+                data-slot={dataSlot}
+                className={cn("justify-between", props.className)}
+                disabled={props.disabled}
+                role="combobox"
+                variant="outline"
+              >
                 <span className="text-muted-foreground font-normal">{t(textKeysWithDefaults.placeholder)}</span>
                 <ChevronsUpDownIcon className="ml-4 h-4 w-4 shrink-0" />
               </Button>

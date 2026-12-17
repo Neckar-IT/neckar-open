@@ -10,7 +10,15 @@ import type { CustomIconProps } from "./CustomIconProps";
 
 export function ApartmentIcon(props: React.ComponentProps<"svg"> & CustomIconProps) {
   return (
-    <svg fill="none" height={props.size ?? 24} viewBox="0 0 24 24" width={props.size ?? 24} xmlns="http://www.w3.org/2000/svg" {...props}>
+    <svg
+      data-slot="apartment-icon"
+      fill="none"
+      height={props.size ?? 24}
+      viewBox="0 0 24 24"
+      width={props.size ?? 24}
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
       <path d="M10.66 18.508v-8h-4v8a1 1 0 1 1-2 0v-8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v8a1 1 0 1 1-2 0Z" fill="currentColor" />
       <path
         clipRule="evenodd"

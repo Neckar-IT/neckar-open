@@ -15,11 +15,17 @@ interface MultiStepListProps {
   steps: Step[];
   currentStepIndex: number;
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
-export function MultiStepList({ steps, currentStepIndex, className }: MultiStepListProps): React.ReactElement {
+export function MultiStepList({
+  steps,
+  currentStepIndex,
+  className,
+  "data-slot": dataSlot = "multi-step-list",
+}: MultiStepListProps): React.ReactElement {
   return (
-    <div className={cn("flex items-center gap-4", className)}>
+    <div data-slot={dataSlot} className={cn("flex items-center gap-4", className)}>
       {steps.map((step, index) => (
         <Fragment key={index}>
           {index > 0 && <MultiStepSeparator index={index} currentStepIndex={currentStepIndex} />}

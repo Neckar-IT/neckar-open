@@ -19,12 +19,14 @@ import type { TimelineNavParentType, TimelineNavStatus } from "./TimelineNavType
 
 export interface TimelineNavParentProps extends TimelineNavParentType {
   className?: string | undefined;
+  "data-slot"?: string;
   firstElement?: boolean | undefined;
   lastElement?: boolean | undefined;
 }
 
 export function TimelineNavParent(props: TimelineNavParentProps): React.ReactElement {
   const { pathname } = useLocation();
+  const { "data-slot": dataSlot = "timeline-nav-parent" } = props;
   const [collapsed, setCollapsed] = useState(() => {
     // expand initially if any leaf inside is active
     return props.leafs.every((leaf) => {
@@ -38,15 +40,14 @@ export function TimelineNavParent(props: TimelineNavParentProps): React.ReactEle
           return leftNotActive && rightNotActive;
         }
         default:
-          throw new Error(`Unexpected value in Switch Statement: leaf.type`);
+          throw new Error(`Unexpected value in Switch Statement: ${JSON.stringify(leaf)}`);
       }
     });
   });
 
   return (
-    <div>
+    <div data-slot={dataSlot} className={props.className}>
       <SectionToggleButton
-        className={props.className}
         collapsed={collapsed}
         isFirstElement={props.firstElement ?? false}
         isLastElement={props.lastElement ?? false}
@@ -104,7 +105,6 @@ export function TimelineNavParent(props: TimelineNavParentProps): React.ReactEle
 
 interface SectionToggleButtonProps {
   onClick: () => void;
-  className?: string | undefined;
   isFirstElement: boolean;
   isLastElement: boolean;
   status: TimelineNavStatus;
@@ -114,12 +114,7 @@ interface SectionToggleButtonProps {
 
 function SectionToggleButton(props: SectionToggleButtonProps): React.ReactElement {
   return (
-    <Button
-      className={cn("relative gap-1.5 rounded-full pr-6 pl-3", props.className)}
-      customIconSize={true}
-      variant="ghost"
-      onClick={props.onClick}
-    >
+    <Button className="relative gap-1.5 rounded-full pr-6 pl-3" customIconSize={true} variant="ghost" onClick={props.onClick}>
       <div>
         {!props.isFirstElement ? <div className="bg-border absolute top-0 left-[23px] h-2 w-0.5" /> : null}
         <TimelineNavStatusIcon status={props.status} />

@@ -21,5 +21,12 @@ export function DestructiveConfirmationDialog({ variant = "destructive", textKey
     confirm: textKeys?.confirm ?? "destructiveConfirmationDialog.confirm",
     description: textKeys?.description ?? "destructiveConfirmationDialog.description",
   };
-  return <ConfirmationDialog variant={variant} textKeys={textKeysWithDestructiveDefaults} {...rest} />;
+  return (
+    <ConfirmationDialog
+      data-slot="destructive-confirmation-dialog"
+      variant={variant}
+      textKeys={textKeysWithDestructiveDefaults}
+      {...rest}
+    />
+  );
 }

@@ -12,6 +12,7 @@ interface PriceWithProfitLineProps {
    */
   renderAmount: (value: number) => React.ReactNode;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -31,11 +32,16 @@ interface PriceWithProfitLineProps {
  * line, and repeating it would state the same thing twice. A zero purchase price leaves the
  * percentage undefined and the line then shows the two amounts alone.
  */
-export function PriceWithProfitLine({ price, renderAmount, className }: PriceWithProfitLineProps): React.ReactElement {
+export function PriceWithProfitLine({
+  price,
+  renderAmount,
+  className,
+  "data-slot": dataSlot = "price-with-profit-line",
+}: PriceWithProfitLineProps): React.ReactElement {
   const { surchargeRate } = calculateSurcharge(price);
 
   return (
-    <span className={cn("flex min-w-0 flex-wrap items-baseline gap-x-2", className)}>
+    <span data-slot={dataSlot} className={cn("flex min-w-0 flex-wrap items-baseline gap-x-2", className)}>
       {renderAmount(price.inputPrice)}
       <span className="text-muted-foreground">→</span>
       {renderAmount(price.sellingPrice)}

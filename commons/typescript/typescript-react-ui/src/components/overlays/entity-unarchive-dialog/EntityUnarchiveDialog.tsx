@@ -1,5 +1,6 @@
 import { type ParseKeys, useTranslation } from "@neckar-hub/typescript-react-i18n";
 import type { ReactElement, ReactNode } from "react";
+import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
 import { toast } from "../../feedback";
 import { TitleWithEntity } from "../../text/title-with-entity";
 import { ConfirmationDialog } from "../confirmation-dialog";
@@ -22,10 +23,6 @@ export interface EntityUnarchiveMessages {
 
 export interface EntityUnarchiveDialogProps {
   /**
-   * Translation key of the label in front of `display` in the heading.
-   */
-  title: ParseKeys;
-  /**
    * The entity to unarchive, rendered in the heading.
    */
   display: ReactNode;
@@ -41,6 +38,9 @@ export interface EntityUnarchiveDialogProps {
    * Called after a `good` answer; a rejected `unarchive` keeps the dialog open and shows the action-failed toast instead.
    */
   onUnarchived?: () => void;
+  /** Classes of the dialog content. */
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -48,7 +48,6 @@ export interface EntityUnarchiveDialogProps {
  * `onOpenChange(false)`. Every answer closes the dialog and shows the toast `messages` names for it.
  */
 export function EntityUnarchiveDialog({
-  title,
   display,
   description,
   confirmLabel,
@@ -56,8 +55,11 @@ export function EntityUnarchiveDialog({
   unarchive,
   onOpenChange,
   onUnarchived,
+  className,
+  "data-slot": dataSlot = "entity-unarchive-dialog",
 }: EntityUnarchiveDialogProps): ReactElement {
   const { t } = useTranslation();
+  const { t: tEmbedded } = useEmbeddedTranslation();
 
   const handleUnarchive = async () => {
     const outcome = await unarchive();
@@ -73,9 +75,11 @@ export function EntityUnarchiveDialog({
 
   return (
     <ConfirmationDialog
+      data-slot={dataSlot}
+      className={className}
       description={t(description)}
       textKeys={{ confirm: t(confirmLabel) }}
-      title={<TitleWithEntity label={t(title)}>{display}</TitleWithEntity>}
+      title={<TitleWithEntity label={tEmbedded("entityUnarchiveDialog.title")}>{display}</TitleWithEntity>}
       onConfirm={handleUnarchive}
       onOpenChange={onOpenChange}
     />

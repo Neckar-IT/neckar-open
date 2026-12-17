@@ -19,19 +19,27 @@ interface InjectedProps {
 type AddButtonProps<T extends React.ElementType> = {
   dialog: T;
   textKey?: TextKey;
-} & Omit<React.ComponentPropsWithoutRef<T>, keyof InjectedProps>;
+  className?: string;
+  "data-slot"?: string;
+} & Omit<React.ComponentPropsWithoutRef<T>, keyof InjectedProps | "className" | "data-slot">;
 
 /**
  * Button that can be used to open a dialog to add a new item to an entity
  */
 
-export function AddButton<T extends React.ElementType>({ textKey, dialog: Dialog, ...dialogProps }: AddButtonProps<T>): React.ReactElement {
+export function AddButton<T extends React.ElementType>({
+  textKey,
+  dialog: Dialog,
+  className,
+  "data-slot": dataSlot = "add-button",
+  ...dialogProps
+}: AddButtonProps<T>): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
+      <Button data-slot={dataSlot} className={className} onClick={() => setOpen(true)}>
         <PlusIcon />
         <span>{t(textKey ?? "addButton.label")}</span>
       </Button>

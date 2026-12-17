@@ -45,12 +45,14 @@ export type FilterByItemsProps = (Single | Multiple) & {
   icon?: LucideIcon;
   className?: string | undefined;
   disabled?: boolean | undefined;
+  "data-slot"?: string;
 };
 
 /**
  * Filter control for one or several items of a fixed option list.
  */
 export function FilterByItems(props: FilterByItemsProps): React.ReactElement {
+  const { "data-slot": dataSlot = "filter-by-items" } = props;
   const selected: readonly string[] = selectedValuesOf(props);
 
   const toggle = (value: string) => {
@@ -70,7 +72,7 @@ export function FilterByItems(props: FilterByItemsProps): React.ReactElement {
 
   switch (props.form ?? "Inline") {
     case "Inline":
-      return <InlineItems {...props} selected={selected} onToggle={toggle} />;
+      return <InlineItems {...props} data-slot={dataSlot} selected={selected} onToggle={toggle} />;
     case "Panel":
       return (
         <ItemList
@@ -86,6 +88,7 @@ export function FilterByItems(props: FilterByItemsProps): React.ReactElement {
           label={props.placeholder}
           disabled={props.disabled === true}
           className={props.className}
+          data-slot={dataSlot}
         />
       );
     default:
@@ -132,6 +135,7 @@ function InlineItems(props: FilterByItemsProps & { selected: readonly string[]; 
     <Popover open={isOpen} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <FilterTrigger
+          data-slot={props["data-slot"]}
           icon={props.icon ?? ListFilterIcon}
           label={placeholder}
           valueText={selectedText(options.filter((option) => selected.includes(option.value)).map((option) => option.label))}
@@ -222,6 +226,7 @@ function ItemList({
   label,
   disabled,
   className,
+  "data-slot": dataSlot,
 }: {
   mode: "single" | "multiple";
   options: Option[];
@@ -233,6 +238,7 @@ function ItemList({
   label: string;
   disabled: boolean;
   className?: string | undefined;
+  "data-slot": string;
 }): React.ReactElement {
   const rowClassName =
     "flex max-w-full min-w-[calc(50%-0.5rem)] grow cursor-pointer items-center gap-3 text-sm has-disabled:cursor-not-allowed has-disabled:opacity-50";
@@ -241,6 +247,7 @@ function ItemList({
     case "single":
       return (
         <RadioGroup
+          data-slot={dataSlot}
           aria-label={label}
           disabled={disabled}
           value={selected[0] ?? ""}
@@ -257,7 +264,7 @@ function ItemList({
       );
     case "multiple":
       return (
-        <div role="group" aria-label={label} className={cn("flex flex-wrap gap-x-4 gap-y-2", className)}>
+        <div data-slot={dataSlot} role="group" aria-label={label} className={cn("flex flex-wrap gap-x-4 gap-y-2", className)}>
           {options.map((option) => (
             <label key={option.value} className={rowClassName}>
               <CheckboxPrimitive

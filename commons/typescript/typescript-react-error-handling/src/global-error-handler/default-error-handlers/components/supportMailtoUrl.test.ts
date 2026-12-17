@@ -2,9 +2,9 @@
  * Imports
  */
 
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import { TraceIdPlaceholder } from "@neckar-hub/typescript-utils/observability";
 import { describe, expect, it } from "vitest";
-import { makeAxiosError } from "../../axiosErrorFixture";
 import { buildTraceLinkUrl } from "../../ObservabilityContext";
 import type { VersionInfoData } from "../../VersionInfoContext";
 import { buildErrorInfoText } from "./errorInfoText";
@@ -32,7 +32,7 @@ function errorInfo(options: { errorMessage?: string; stackTrace?: string; respon
   return buildErrorInfoText({
     errorMessage: options.errorMessage,
     errorCaughtBy: "global-error-boundary",
-    error: makeAxiosError({ status: 400, traceId: TRACE_ID, responseData: options.responseData }),
+    error: httpFailure({ status: 400, traceId: TRACE_ID, data: options.responseData }),
     stackTrace: options.stackTrace,
     occurredAt: OCCURRED_AT,
     serviceHost: SERVICE_HOST,
@@ -129,7 +129,7 @@ describe("buildSupportMailtoUrl", () => {
     const info = buildErrorInfoText({
       errorMessage: "Unexpected Application Error",
       errorCaughtBy: "global-error-boundary",
-      error: makeAxiosError({ status: 400, traceId: TRACE_ID, responseData: { fallbackMessage: longStackTrace } }),
+      error: httpFailure({ status: 400, traceId: TRACE_ID, data: { fallbackMessage: longStackTrace } }),
       stackTrace: longStackTrace,
       occurredAt: OCCURRED_AT,
       serviceHost: SERVICE_HOST,

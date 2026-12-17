@@ -10,6 +10,7 @@ Der Job `👑 deliver main` deployt die Stories jedes `main`-Commits, der `inter
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `@neckar-hub/typescript-react-error-handling/global-error-handler` | `GlobalErrorHandler`, `RouterErrorElement`, `ErrorHandler`: [src/global-error-handler/README.md](src/global-error-handler/README.md) |
 | `@neckar-hub/typescript-react-error-handling/app-connectivity`     | `AppConnectivityProvider`, `ServiceAvailability`, `useDeviceIsOnline`, `useServiceAvailability`                                      |
+| `@neckar-hub/typescript-react-error-handling/test-support`         | `renderUnderGlobalErrorHandler`: rendert ein Element im Test unter dem `GlobalErrorHandler` mit dem Query-Client der App             |
 | `@neckar-hub/typescript-react-error-handling/tailwind-sources.css` | Tailwind Source Manifest für das Stylesheet des Consumers                                                                            |
 
 Die Reaktion auf jeden HTTP-Status beschreibt `docs/react/http-status-handling.html` im Monorepo.

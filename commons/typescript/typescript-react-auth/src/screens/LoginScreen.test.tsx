@@ -3,7 +3,7 @@
  */
 
 import { I18nProvider } from "@neckar-hub/typescript-react-i18n";
-import { createQueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-query";
+import { QueryClientForTest } from "@neckar-hub/typescript-react-query";
 import type { LoginResponse } from "@neckar-hub/typescript-utils/openapi-types";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -17,9 +17,9 @@ import { LoginScreen } from "./LoginScreen";
 async function submitLoginAnswering(response: LoginResponse): Promise<void> {
   render(
     <I18nProvider>
-      <QueryClientProvider client={createQueryClient()}>
+      <QueryClientForTest>
         <LoginScreen onLogin={vi.fn().mockResolvedValue(response)} />
-      </QueryClientProvider>
+      </QueryClientForTest>
     </I18nProvider>,
   );
 

@@ -42,6 +42,7 @@ export interface FileSlotProps {
   isRemoving?: boolean | undefined;
   disabled?: boolean | undefined;
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -61,6 +62,7 @@ export function FileSlot({
   isRemoving,
   disabled,
   className,
+  "data-slot": dataSlot = "file-slot",
 }: FileSlotProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -80,7 +82,7 @@ export function FileSlot({
   };
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-3", className)}>
+    <div data-slot={dataSlot} className={cn("flex flex-wrap items-center gap-3", className)}>
       {hasFile ? (
         <>
           <a

@@ -13,6 +13,14 @@ describe("WattOutput", () => {
     render(<WattOutput data-testid="watt-peak-output" value={440} />);
     expect(screen.getByTestId("watt-peak-output")).toHaveTextContent("440 W");
   });
+
+  it("carries its own data-slot over the one of NumberOutput, and a caller can override both", () => {
+    const { rerender } = render(<WattOutput data-testid="watt-output" value={440} />);
+    expect(screen.getByTestId("watt-output")).toHaveAttribute("data-slot", "watt-output");
+
+    rerender(<WattOutput data-testid="watt-output" data-slot="nominal-power" value={440} />);
+    expect(screen.getByTestId("watt-output")).toHaveAttribute("data-slot", "nominal-power");
+  });
 });
 
 describe("WattInput", () => {

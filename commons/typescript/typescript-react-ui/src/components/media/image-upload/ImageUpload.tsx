@@ -31,6 +31,7 @@ export type ImageUploadProps = PropsWithChildren<{
   value: File | undefined;
   onChange: (file?: File) => void;
   className?: string | undefined;
+  "data-slot"?: string;
   disabled?: boolean | undefined;
   accept?: string;
 }>;
@@ -38,14 +39,16 @@ export type ImageUploadProps = PropsWithChildren<{
 /**
  * Image upload field with drag-and-drop and preview.
  */
-export function ImageUpload(props: ImageUploadProps): ReactElement {
+export function ImageUpload({ "data-slot": dataSlot = "image-upload", ...props }: ImageUploadProps): ReactElement {
   const contextValue = useMemo(
     () => ({ value: props.value, onChange: props.onChange, disabled: props.disabled, accept: props.accept }),
     [props.value, props.onChange, props.disabled, props.accept],
   );
   return (
     <ImageUploadContext.Provider value={contextValue}>
-      <div className={props.className}>{props.children}</div>
+      <div data-slot={dataSlot} className={props.className}>
+        {props.children}
+      </div>
     </ImageUploadContext.Provider>
   );
 }
@@ -89,6 +92,7 @@ export const ImageUploadInput = ({ textKeys, ...props }: ImageUploadInputProps) 
 
   return (
     <FileInput
+      data-slot="image-upload-input"
       {...props}
       accept={accept}
       value={value}
@@ -131,5 +135,5 @@ export function ImageUploadPreview({ className, ...props }: ImageUploadPreviewPr
 
   const imageUrl = objectUrl ?? props.preview ?? undefined;
 
-  return <Image className={cn({ "opacity-50": disabled }, className)} src={imageUrl} {...props} />;
+  return <Image data-slot="image-upload-preview" className={cn({ "opacity-50": disabled }, className)} src={imageUrl} {...props} />;
 }

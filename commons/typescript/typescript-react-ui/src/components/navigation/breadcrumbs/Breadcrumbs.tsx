@@ -1,8 +1,12 @@
+import { cn } from "cn";
 import { Children, Fragment } from "react";
 import { BreadcrumbItem, BreadcrumbList, Breadcrumb as BreadcrumbRoot, BreadcrumbSeparator } from "../../primitives/breadcrumb";
 import { truncateTextContentClass } from "../../text/text-overflow";
 
-interface BreadcrumbsProps extends React.PropsWithChildren {}
+interface BreadcrumbsProps extends React.PropsWithChildren {
+  className?: string;
+  "data-slot"?: string;
+}
 
 /**
  * Breadcrumb navigation trail, at most as wide as the row it grows into. A trail too wide gives every item an equal share,
@@ -12,11 +16,11 @@ interface BreadcrumbsProps extends React.PropsWithChildren {}
  * The trail is a truncation zone of its own: an item that is a `data-text-content` renderer ends with an ellipsis at the
  * item's width, also where the app installs no zone on the body.
  */
-export function Breadcrumbs({ children }: BreadcrumbsProps): React.ReactElement {
+export function Breadcrumbs({ children, className, "data-slot": dataSlot = "breadcrumbs" }: BreadcrumbsProps): React.ReactElement {
   const items = Children.toArray(children);
 
   return (
-    <BreadcrumbRoot className="min-w-0 grow">
+    <BreadcrumbRoot data-slot={dataSlot} className={cn("min-w-0 grow", className)}>
       <BreadcrumbList className={truncateTextContentClass.join(" ")}>
         {items.map((child, index) => (
           <Fragment key={index}>

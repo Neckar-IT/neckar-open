@@ -16,6 +16,7 @@ import type { TimelineNavLeafType } from "./TimelineNavTypes";
 
 export interface TimelineNavLeafProps extends Omit<TimelineNavLeafType, "type"> {
   className?: string | undefined;
+  "data-slot"?: string;
   collapsed?: boolean | undefined;
   title: string;
   previousLeaf: "none" | "regular" | "parallel";
@@ -50,10 +51,11 @@ const timelineNavLeafVariants = cva(
 export function TimelineNavLeaf(props: TimelineNavLeafProps): React.ReactElement {
   const { pathname } = useLocation();
   const active = props.href === pathname;
+  const { "data-slot": dataSlot = "timeline-nav-leaf" } = props;
 
   if (props.collapsed) {
     return (
-      <div className={cn("shrink-0", props.className)}>
+      <div data-slot={dataSlot} className={cn("shrink-0", props.className)}>
         <TimelineNavLineBefore previousLeaf={props.previousLeaf} thisLeaf={props.thisLeaf} />
         <Tooltip delayDuration={100}>
           <TooltipTrigger className="block">
@@ -77,7 +79,7 @@ export function TimelineNavLeaf(props: TimelineNavLeafProps): React.ReactElement
   }
 
   return (
-    <div className={cn("shrink-0 overflow-x-hidden", props.className)}>
+    <div data-slot={dataSlot} className={cn("shrink-0 overflow-x-hidden", props.className)}>
       <TimelineNavLineBefore previousLeaf={props.previousLeaf} thisLeaf={props.thisLeaf} />
       <div className="flex">
         <Link

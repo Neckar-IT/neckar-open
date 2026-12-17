@@ -33,7 +33,7 @@ function pageStubThatNeverBecomesReady(): Page {
 }
 
 afterEach(() => {
-  // Vitest runs without globals, so Testing Library does not unmount the rendered hooks by itself.
+  // The mounted hook keeps writing the window flags, so it goes before they are reset.
   cleanup();
   window.document.body.innerHTML = "";
   window.document.body.className = "";

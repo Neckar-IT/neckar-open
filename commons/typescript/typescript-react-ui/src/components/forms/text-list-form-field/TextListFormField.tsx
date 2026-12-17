@@ -30,6 +30,7 @@ export function TextListFormField<T extends ZodObject>({
 }: TextListFormFieldProps<T>): React.ReactElement {
   return (
     <FormFieldBase
+      data-slot="text-list-form-field"
       {...rest}
       render={({ field }) => (
         <TextList

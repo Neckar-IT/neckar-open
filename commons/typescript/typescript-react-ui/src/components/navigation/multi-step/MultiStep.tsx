@@ -15,6 +15,7 @@ interface MultiStepProps {
   steps: Step[];
   currentStepIndex: number;
   className?: string;
+  "data-slot"?: string;
   textKeys?: MultiStepButtonsProps["textKeys"];
   onNext: (newStepIndex: number) => void;
   onPrevious: (newStepIndex: number) => void;
@@ -29,6 +30,7 @@ export function MultiStep({
   steps,
   currentStepIndex,
   className,
+  "data-slot": dataSlot = "multi-step",
   textKeys,
   onNext,
   onPrevious,
@@ -42,7 +44,7 @@ export function MultiStep({
       onPrevious={onPrevious}
       isSubmitting={isSubmitting}
     >
-      <div className={cn("flex flex-col gap-4", className)}>
+      <div data-slot={dataSlot} className={cn("flex flex-col gap-4", className)}>
         <MultiStepList steps={steps} currentStepIndex={currentStepIndex} />
 
         {steps[currentStepIndex]?.component}

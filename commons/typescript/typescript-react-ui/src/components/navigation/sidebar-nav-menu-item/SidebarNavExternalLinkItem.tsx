@@ -8,6 +8,8 @@ export type SidebarNavExternalLinkItemProps = {
   /** Absolute URL of the target, e.g. `https://admin.patterns.neckar.it/`. */
   href: string;
   icon?: ComponentType<CustomIconProps>;
+  className?: string;
+  "data-slot"?: string;
 };
 
 /**
@@ -20,9 +22,15 @@ export type SidebarNavExternalLinkItemProps = {
  * Opens in a new tab, so the user does not lose the state of the app they came from. Like the
  * router-typed items it is i18n-agnostic — callers pass a pre-translated `title`.
  */
-export function SidebarNavExternalLinkItem({ title, href, icon: Icon }: SidebarNavExternalLinkItemProps): ReactElement {
+export function SidebarNavExternalLinkItem({
+  title,
+  href,
+  icon: Icon,
+  className,
+  "data-slot": dataSlot = "sidebar-nav-external-link-item",
+}: SidebarNavExternalLinkItemProps): ReactElement {
   return (
-    <SidebarMenuItem>
+    <SidebarMenuItem data-slot={dataSlot} className={className}>
       <SidebarMenuButton asChild className={SidebarNavMenuButtonClasses}>
         <a href={href} rel="noopener noreferrer" target="_blank">
           {Icon !== undefined && <Icon className={SidebarNavMenuIconClasses} />}

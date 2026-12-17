@@ -2,10 +2,10 @@
  * Imports
  */
 
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import type { ObservabilityConfig } from "@neckar-hub/typescript-utils/observability";
 import { render, screen } from "@test/test-utils";
 import { describe, expect, it } from "vitest";
-import { makeAxiosError } from "../../axiosErrorFixture";
 import { ObservabilityProvider } from "../../ObservabilityContext";
 import { TraceLink } from "./TraceLink";
 
@@ -29,18 +29,18 @@ function renderTraceLink(error: unknown, observability?: ObservabilityConfig) {
 
 describe("TraceLink", () => {
   it("renders nothing when the error carries no trace ID", () => {
-    const { container } = renderTraceLink(makeAxiosError({ status: 500 }));
+    const { container } = renderTraceLink(httpFailure({ status: 500 }));
     expect(container).toBeEmptyDOMElement();
   });
 
   it("renders the trace ID as plain text when no link template is configured", () => {
-    renderTraceLink(makeAxiosError({ status: 500, traceId: TRACE_ID }));
+    renderTraceLink(httpFailure({ status: 500, traceId: TRACE_ID }));
     expect(screen.getByText(TRACE_ID)).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("renders a deep link into the Tempo trace when a template is configured", () => {
-    renderTraceLink(makeAxiosError({ status: 500, traceId: TRACE_ID }), {
+    renderTraceLink(httpFailure({ status: 500, traceId: TRACE_ID }), {
       traceLinkTemplate: "https://grafana.example/explore?trace=__TRACE_ID__",
     });
 

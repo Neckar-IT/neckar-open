@@ -19,7 +19,11 @@ interface SharedVitestTestOptions {
  *
  * ```ts
  * export default defineConfig({
- *   test: { ...sharedVitestTestOptions, environment: "jsdom" },
+ *   test: {
+ *     ...sharedVitestTestOptions,
+ *     environment: "jsdom",
+ *     setupFiles: ["@neckar-hub/vite-config/vitest-jsdom-setup"],
+ *   },
  * })
  * ```
  *

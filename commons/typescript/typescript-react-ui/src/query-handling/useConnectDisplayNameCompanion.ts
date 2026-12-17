@@ -26,7 +26,7 @@ export interface UseConnectDisplayNameCompanionOptions<InputType extends Record<
    */
   queryKey: (input: InputType) => QueryKey;
   /**
-   * The generated client call of `…/{id}/companion/display-name`
+   * The generated client call of `…/companion/display-name`
    */
   fetch: (input: InputType) => Promise<DisplayNameCompanionResponse>;
 }

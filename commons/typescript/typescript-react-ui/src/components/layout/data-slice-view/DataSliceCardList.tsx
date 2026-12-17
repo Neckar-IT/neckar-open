@@ -22,6 +22,7 @@ export interface DataSliceCardListProps<ItemType, FilterState = unknown> {
   /** Shown while the slice holds no record at all. */
   empty?: ReactNode;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -35,11 +36,12 @@ export function DataSliceCardList<ItemType, FilterState = unknown>({
   itemKey,
   empty,
   className,
+  "data-slot": dataSlot = "data-slice-card-list",
 }: DataSliceCardListProps<ItemType, FilterState>): ReactElement {
   switch (query.status) {
     case QueryStatus.Pending:
       return (
-        <DataSliceView className={className} hideBorder pending>
+        <DataSliceView data-slot={dataSlot} className={className} hideBorder pending>
           <SkeletonCards count={dataSliceController.params.pageSize ?? DEFAULT_PAGE_SIZE} />
         </DataSliceView>
       );
@@ -49,6 +51,7 @@ export function DataSliceCardList<ItemType, FilterState = unknown>({
       if (response.type === "good") {
         return (
           <DataSliceView
+            data-slot={dataSlot}
             className={className}
             hideBorder
             paginationInfo={response.paginationInfo}

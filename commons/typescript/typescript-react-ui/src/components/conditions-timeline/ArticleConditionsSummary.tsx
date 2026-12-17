@@ -10,6 +10,7 @@ interface ArticleConditionsSummaryProps {
   summary: ArticleConditionsTimelineSummary<ArticleConditionsToDisplay> | null;
   variant: "full" | "compact";
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -21,9 +22,15 @@ interface ArticleConditionsSummaryProps {
  * wide, so the two entries need separate rows to stay readable. `compact` shows only the current
  * conditions. Missing data anywhere in the chain renders as `NoValue`.
  */
-export function ArticleConditionsSummary({ summary, variant, className }: ArticleConditionsSummaryProps): React.ReactElement {
+export function ArticleConditionsSummary({
+  summary,
+  variant,
+  className,
+  "data-slot": dataSlot = "article-conditions-summary",
+}: ArticleConditionsSummaryProps): React.ReactElement {
   return (
     <TimelineSummaryStacked
+      data-slot={dataSlot}
       summary={summary}
       variant={variant}
       className={className}

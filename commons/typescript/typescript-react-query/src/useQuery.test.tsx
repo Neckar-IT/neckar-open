@@ -7,6 +7,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import { AxiosError, AxiosHeaders } from "axios";
 import { describe, expect, it, vi } from "vitest";
 import { createQueryClient } from "./createQueryClient";
+import { QueryClientForTest } from "./QueryClientForTest";
 import { QueryStatus, useQuery } from "./useQuery";
 
 function unauthorized(): AxiosError {
@@ -37,9 +38,9 @@ function BookStatus(props: { queryFn: () => Promise<string> }) {
 describe("useQuery", () => {
   it("is pending first and then succeeds with the good response of the query function", async () => {
     render(
-      <QueryClientProvider client={createQueryClient()}>
+      <QueryClientForTest>
         <BookStatus queryFn={async () => "book 42"} />
-      </QueryClientProvider>,
+      </QueryClientForTest>,
     );
 
     expect(screen.getByTestId("book").textContent).toBe("pending");

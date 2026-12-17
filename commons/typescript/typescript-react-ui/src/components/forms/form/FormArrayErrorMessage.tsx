@@ -45,7 +45,7 @@ export function FormArrayErrorMessage<T extends ZodObject>({
   }
 
   return (
-    <FormErrorText className={className} role="alert">
+    <FormErrorText data-slot="form-array-error-message" className={className} role="alert">
       {message}
     </FormErrorText>
   );

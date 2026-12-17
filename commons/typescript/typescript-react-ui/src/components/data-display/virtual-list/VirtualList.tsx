@@ -17,6 +17,7 @@ export function VirtualList({
   className,
   renderRow,
   reveal,
+  "data-slot": dataSlot = "virtual-list",
 }: {
   count: number;
   /** The height of every row in pixels. */
@@ -25,6 +26,7 @@ export function VirtualList({
   overscan?: number;
   label: string;
   className?: string;
+  "data-slot"?: string;
   renderRow: (position: number) => ReactNode;
   /** The row to scroll into view whenever its key changes, such as the selected objective after its path opened. */
   reveal: { readonly key: string; readonly position: number } | null;
@@ -73,6 +75,7 @@ export function VirtualList({
   const positions = Array.from({ length: last - first }, (_, offset) => first + offset);
   return (
     <ul
+      data-slot={dataSlot}
       aria-label={label}
       className={cn("overflow-y-auto", className)}
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}

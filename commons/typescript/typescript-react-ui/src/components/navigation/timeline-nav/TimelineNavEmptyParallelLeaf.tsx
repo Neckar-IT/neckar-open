@@ -2,6 +2,7 @@
  * Imports
  */
 
+import { cn } from "cn";
 import { TimelineNavLineAfter } from "./TimelineNavLines";
 
 /**
@@ -11,6 +12,8 @@ import { TimelineNavLineAfter } from "./TimelineNavLines";
 interface TimelineNavEmptyParallelLeafProps {
   thisLeaf: "parallel-left" | "parallel-right";
   nextLeaf: "none" | "regular" | "parallel-left" | "parallel-right";
+  className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -18,8 +21,9 @@ interface TimelineNavEmptyParallelLeafProps {
  */
 
 export function TimelineNavEmptyParallelLeaf(props: TimelineNavEmptyParallelLeafProps): React.ReactElement {
+  const { className, "data-slot": dataSlot = "timeline-nav-empty-parallel-leaf" } = props;
   return (
-    <div className="shrink-0">
+    <div data-slot={dataSlot} className={cn("shrink-0", className)}>
       <div className="bg-border ml-[15px] h-[30px] w-px" />
       <TimelineNavLineAfter nextLeaf={props.nextLeaf} thisLeaf={props.thisLeaf} />
     </div>

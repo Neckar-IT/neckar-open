@@ -2,10 +2,10 @@
  * Imports
  */
 
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import { act, render, screen } from "@test/test-utils";
 import { CanceledError } from "axios";
 import { describe, expect, it, vi } from "vitest";
-import { makeAxiosError } from "./axiosErrorFixture";
 import { GlobalErrorListener } from "./GlobalErrorListener";
 
 /**
@@ -25,9 +25,9 @@ function dispatchUnhandledRejection(reason: unknown): void {
 
 describe("GlobalErrorListener", () => {
   it.each<[string, unknown]>([
-    ["HTTP 503", makeAxiosError({ status: 503 })],
-    ["a network error", makeAxiosError()],
-    ["a same-origin HTTP 401", makeAxiosError({ status: 401 })],
+    ["HTTP 503", httpFailure({ status: 503 })],
+    ["a network error", httpFailure()],
+    ["a same-origin HTTP 401", httpFailure({ status: 401 })],
     ["a cancelled request", new CanceledError()],
   ])("leaves the children mounted for an unhandled rejection with %s", (_name, reason) => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -51,7 +51,7 @@ describe("GlobalErrorListener", () => {
       </GlobalErrorListener>,
     );
 
-    dispatchUnhandledRejection(makeAxiosError({ status: 500 }));
+    dispatchUnhandledRejection(httpFailure({ status: 500 }));
 
     expect(await screen.findByText("error page")).toBeInTheDocument();
   });
@@ -65,7 +65,7 @@ describe("GlobalErrorListener", () => {
     );
     unmount();
 
-    dispatchUnhandledRejection(makeAxiosError({ status: 500 }));
+    dispatchUnhandledRejection(httpFailure({ status: 500 }));
 
     expect(consoleError).not.toHaveBeenCalledWith("[GlobalErrorListener] unhandled promise rejection:", expect.anything());
   });

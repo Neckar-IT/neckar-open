@@ -1,27 +1,33 @@
 import type { QueryResult } from "@neckar-hub/typescript-react-query";
-import { useNow } from "@neckar-hub/typescript-react-utils/providers";
 import { type PriceTimelineEntriesFilterCriteriaState, ValueTimelineEntryStatus } from "@neckar-hub/typescript-utils/openapi-types";
 import type { ReactNode } from "react";
 import { ActionButton, type Action } from "../actions";
 import type { ResponsiveColumnDefinition } from "../data-display/responsive-table";
 import { dateTimeRangeFilter, enumFilter, Filters } from "../filters/table-filters";
 import { DataSliceTable, type DataSliceTableConfig, DataSliceToolbar, type TableResponse } from "../layout/data-slice-view";
-import type { TimelineEntryLike, TimelineSummaryLike } from "./timeline.types";
+import type { TimelineEntryLike } from "./timeline.types";
 import type { TimelineDataSliceController, TimelineDataSliceParams } from "./timelineDataSliceController";
 import { TimelineEntryBadge } from "./TimelineEntryBadge";
 import { rowActionsColumn, statusColumn, type TimelineSortKey, validFromColumn } from "./timelineEntryTableColumns";
 
+/**
+ * The answer of a timeline's entries endpoint: in the good case the page of entries and `currentValidFrom`, the `validFrom`
+ * of the entry in effect, which decides the status badge of each row and whether the row offers its actions.
+ */
+export type ValueTimelineTableResponse<TEntry extends TimelineEntryLike> =
+  | (Extract<TableResponse<TEntry, PriceTimelineEntriesFilterCriteriaState>, { type: "good" }> & { currentValidFrom: string | null })
+  | Exclude<TableResponse<TEntry, PriceTimelineEntriesFilterCriteriaState>, { type: "good" }>;
+
 type ValueTimelineTableProps<TEntry extends TimelineEntryLike> = {
   className?: string;
-  /** Its entries may carry less than a row: they only mark which row is in effect. */
-  summary: TimelineSummaryLike<TimelineEntryLike>;
+  "data-slot"?: string;
   /**
    * Rendered at the start of the table toolbar, opposite the add-entry action.
    * The timeline pages pass their summary headline here so the current-value summary shares the
    * toolbar row with the add button.
    */
   toolbarStart?: ReactNode;
-  query: QueryResult<TableResponse<TEntry, PriceTimelineEntriesFilterCriteriaState>>;
+  query: QueryResult<ValueTimelineTableResponse<TEntry>>;
   /**
    * The columns that render the entry's value, inserted between the `validFrom` and the
    * row-actions column. This is the only part of the table that depends on the value type — a
@@ -35,12 +41,12 @@ type ValueTimelineTableProps<TEntry extends TimelineEntryLike> = {
 };
 
 /**
- * Status, `validFrom`, the future-only row-actions column and the filters `validFromAfter` and `status` come from this
+ * Status, `validFrom`, the future-only row-actions column and the filters `minValidFrom` and `status` come from this
  * component; the value columns and the actions of a row are passed in by the instantiation.
  */
 export function ValueTimelineTable<TEntry extends TimelineEntryLike>({
   className,
-  summary,
+  "data-slot": dataSlot = "value-timeline-table",
   toolbarStart,
   query,
   valueColumns,
@@ -48,10 +54,10 @@ export function ValueTimelineTable<TEntry extends TimelineEntryLike>({
   dataSliceController,
   rowActions,
 }: ValueTimelineTableProps<TEntry>): React.ReactElement {
-  const now = useNow();
+  const currentValidFrom: string | null = query.response?.type === "good" ? query.response.currentValidFrom : null;
 
   const config: DataSliceTableConfig<TEntry, TimelineSortKey, PriceTimelineEntriesFilterCriteriaState> = {
-    columns: [statusColumn({ summary, now }), validFromColumn(), ...valueColumns, rowActionsColumn({ summary, now, rowActions })],
+    columns: [statusColumn({ currentValidFrom }), validFromColumn(), ...valueColumns, rowActionsColumn({ currentValidFrom, rowActions })],
     toolbar: () => (
       <DataSliceToolbar
         filters={
@@ -59,7 +65,7 @@ export function ValueTimelineTable<TEntry extends TimelineEntryLike>({
             {toolbarStart}
             <Filters
               primary={[
-                dateTimeRangeFilter(dataSliceController, { from: "validFromAfter", label: "timeline.fields.validFrom" }),
+                dateTimeRangeFilter(dataSliceController, { from: "minValidFrom", label: "timeline.fields.validFrom" }),
                 enumFilter(dataSliceController, {
                   param: "status",
                   label: "timeline.fields.status",
@@ -79,5 +85,7 @@ export function ValueTimelineTable<TEntry extends TimelineEntryLike>({
     ),
   };
 
-  return <DataSliceTable query={query} dataSliceController={dataSliceController} config={config} className={className} />;
+  return (
+    <DataSliceTable data-slot={dataSlot} query={query} dataSliceController={dataSliceController} config={config} className={className} />
+  );
 }

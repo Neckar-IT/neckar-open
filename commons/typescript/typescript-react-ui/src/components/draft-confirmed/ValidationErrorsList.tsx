@@ -1,17 +1,24 @@
+import { cn } from "cn";
 import { LinkIcon } from "lucide-react";
 import { Link } from "react-router";
 import type { FieldValidationError } from "./validation";
 
 interface ValidationErrorsListProps {
   errors: FieldValidationError[];
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * Renders a list of validation errors with optional links.
  */
-export function ValidationErrorsList({ errors }: ValidationErrorsListProps): React.ReactElement {
+export function ValidationErrorsList({
+  errors,
+  className,
+  "data-slot": dataSlot = "validation-errors-list",
+}: ValidationErrorsListProps): React.ReactElement {
   return (
-    <ul className="mt-1 pl-6">
+    <ul data-slot={dataSlot} className={cn("mt-1 pl-6", className)}>
       {errors.map((validationError, index) => (
         <li key={index} className="list-disc text-sm">
           <span>{validationError.message}</span>

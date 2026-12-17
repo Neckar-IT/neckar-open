@@ -14,6 +14,7 @@ interface PhoneNumberProps {
   value: string | null | undefined;
   countryCode?: CountryCode;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -25,11 +26,20 @@ interface PhoneNumberProps {
  * @prop placeholder - Placeholder text if the phone number is null or undefined. Returns null if not provided.
  */
 
-export function PhoneNumber({ value, countryCode = "DE", className }: PhoneNumberProps): React.ReactNode {
+export function PhoneNumber({
+  value,
+  countryCode = "DE",
+  className,
+  "data-slot": dataSlot = "phone-number",
+}: PhoneNumberProps): React.ReactNode {
   if (!isDefined(value)) {
     return null;
   }
 
   const { value: formattedPhoneNumber } = formatPhoneNumber(value, countryCode);
-  return <span className={cn("whitespace-nowrap", className)}>{formattedPhoneNumber}</span>;
+  return (
+    <span data-slot={dataSlot} className={cn("whitespace-nowrap", className)}>
+      {formattedPhoneNumber}
+    </span>
+  );
 }

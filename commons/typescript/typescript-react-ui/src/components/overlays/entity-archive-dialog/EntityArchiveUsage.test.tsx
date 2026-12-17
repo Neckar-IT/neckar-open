@@ -67,7 +67,7 @@ describe("EntityArchiveUsage", () => {
       ],
       false,
     );
-    expect(container).toBeEmptyDOMElement();
+    expect(container.querySelector("[data-slot=entity-archive-usage]")).toBeEmptyDOMElement();
   });
 
   it("renders the lines of two types in the order of the counts", () => {
@@ -78,7 +78,7 @@ describe("EntityArchiveUsage", () => {
       ],
       false,
     );
-    expect(Array.from(container.querySelectorAll("div")).map((line) => line.textContent)).toEqual([
+    expect(Array.from(container.querySelectorAll("[data-slot=entity-archive-usage] > div")).map((line) => line.textContent)).toEqual([
       "2 active reviews",
       "5 archived reviews",
       "4 active orders",

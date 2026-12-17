@@ -17,6 +17,8 @@ export interface AddressSectionProps {
   confirmAction: Action;
   /** What the confirmation of the owner still misses at the address, shown at the heading. */
   validationErrors?: FieldValidationError[];
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -30,9 +32,11 @@ export function AddressSection({
   editAction,
   confirmAction,
   validationErrors,
+  className,
+  "data-slot": dataSlot = "address-section",
 }: AddressSectionProps): React.ReactElement {
   return (
-    <PageSection>
+    <PageSection data-slot={dataSlot} className={className}>
       <PageSectionHeader>
         <PageSectionHeading level="secondary">
           <HasValidationErrors validationErrors={validationErrors}>{title}</HasValidationErrors>

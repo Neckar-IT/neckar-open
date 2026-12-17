@@ -37,6 +37,7 @@ export function ToggleGroupFromEnumFormField<T extends ZodObject>({
 
   return (
     <FormFieldBase
+      data-slot="toggle-group-from-enum-form-field"
       {...rest}
       className={cn("gap-2", className)}
       render={({ field: { onChange, value, ...fieldRest } }) => (

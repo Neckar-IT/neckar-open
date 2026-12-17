@@ -41,8 +41,8 @@ import org.jetbrains.kotlin.psi.KtValueArgument
 
 /**
  * Reports a decoder that drops unknown keys — `strictMode = false` (kaml), `ignoreUnknownKeys = true`,
- * `@JsonIgnoreUnknownKeys` or `JsonFormat.Foreign` (kotlinx.serialization JSON) — unless the format comes from a sender
- * outside this repository.
+ * `@JsonIgnoreUnknownKeys` or `JsonFormat.Foreign` (kotlinx.serialization JSON), `YamlFormat.Foreign` (kaml) — unless the
+ * format comes from a sender outside this repository.
  *
  * A format this repository defines parses strictly: a misspelt key fails with file and key instead of vanishing.
  * Two ways out, both explicit:
@@ -55,7 +55,7 @@ import org.jetbrains.kotlin.psi.KtValueArgument
  *
  * PSI-based, so it fires without type resolution. Reported is each setting with a literal value as named argument or as
  * assignment, also through `this.`, as in `Json { ignoreUnknownKeys = true }`; a value from a variable stays unseen.
- * `JsonFormat.Foreign` is recognised as written or fully qualified; its own declaration is exempt.
+ * `JsonFormat.Foreign` and `YamlFormat.Foreign` are recognised as written or fully qualified; their own declarations are exempt.
  */
 class UnknownKeysOnlyFromForeignSender(config: Config) : Rule(
   config,
@@ -85,10 +85,14 @@ class UnknownKeysOnlyFromForeignSender(config: Config) : Rule(
   override fun visitDotQualifiedExpression(expression: KtDotQualifiedExpression) {
     super.visitDotQualifiedExpression(expression)
 
-    if (expression.jsonFormatProperty() != ForeignPropertyName) return
+    val formatName: String = when {
+      expression.jsonFormatProperty() == ForeignPropertyName -> JsonFormatName
+      expression.yamlFormatProperty() == ForeignPropertyName -> YamlFormatName
+      else -> return
+    }
     if (expression.insideImportOrPackage()) return
 
-    reportUnlessExempt(expression, "`$JsonFormatName.$ForeignPropertyName`")
+    reportUnlessExempt(expression, "`$formatName.$ForeignPropertyName`")
   }
 
   override fun visitAnnotationEntry(annotationEntry: KtAnnotationEntry) {
@@ -120,8 +124,11 @@ class UnknownKeysOnlyFromForeignSender(config: Config) : Rule(
   companion object {
     private const val JsonIgnoreUnknownKeysName: String = "JsonIgnoreUnknownKeys"
 
-    /** [OwnFormatAllowlist] and `JsonFormat.Foreign`, which sets `ignoreUnknownKeys = true` for every foreign sender. */
-    private val ExemptDeclarations: Set<String> = OwnFormatAllowlist.map { it.declaration }.toSet() + "$JsonFormatFqName.$ForeignPropertyName"
+    /**
+     * [OwnFormatAllowlist], `JsonFormat.Foreign` and `YamlFormat.Foreign`, which drop unknown keys for every foreign sender.
+     */
+    private val ExemptDeclarations: Set<String> = OwnFormatAllowlist.map { it.declaration }.toSet() +
+      "$JsonFormatFqName.$ForeignPropertyName" + "$YamlFormatFqName.$ForeignPropertyName"
 
     private val LenientSettings: List<LenientSetting> = listOf(
       LenientSetting(name = "strictMode", value = false),

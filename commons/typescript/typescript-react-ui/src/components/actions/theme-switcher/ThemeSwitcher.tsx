@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { MonitorIcon, MoonIcon, SunIcon, SwatchBookIcon } from "lucide-react";
 import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
 import { type ColorMode, useTheme } from "../../../providers/theme";
@@ -20,6 +21,9 @@ interface ThemeSwitcherProps {
    * - "sidebar": full-width [SidebarMenuButton] showing the active theme label — requires a SidebarProvider
    */
   variant?: "icon-button" | "sidebar";
+  /** Classes of the trigger button. */
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -31,7 +35,11 @@ interface ThemeSwitcherProps {
  *
  * Must be used inside a [ThemeProvider].
  */
-export function ThemeSwitcher({ variant = "icon-button" }: ThemeSwitcherProps): React.ReactElement | undefined {
+export function ThemeSwitcher({
+  variant = "icon-button",
+  className,
+  "data-slot": dataSlot = "theme-switcher",
+}: ThemeSwitcherProps): React.ReactElement | undefined {
   const { t } = useEmbeddedTranslation();
   const { themes, theme, setThemeId, colorMode, setColorMode } = useTheme();
 
@@ -45,12 +53,12 @@ export function ThemeSwitcher({ variant = "icon-button" }: ThemeSwitcherProps): 
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {variant === "sidebar" ? (
-          <SidebarMenuButton className="w-full">
+          <SidebarMenuButton data-slot={dataSlot} className={cn("w-full", className)}>
             <SwatchBookIcon className="h-4 w-4" />
             <span>{theme.label}</span>
           </SidebarMenuButton>
         ) : (
-          <Button size="icon" variant="ghost">
+          <Button data-slot={dataSlot} className={className} size="icon" variant="ghost">
             <SwatchBookIcon className="h-4 w-4" />
             <span className="sr-only">{t("themeSwitcher.openMenu")}</span>
           </Button>

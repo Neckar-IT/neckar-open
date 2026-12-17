@@ -32,6 +32,8 @@ interface InlineTextEditProps {
   rows?: number;
   /** Shows [display] without starting an edit, such as while the value loads. */
   disabled?: boolean;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /** Elements in the display whose click keeps its own meaning and starts no edit. */
@@ -51,6 +53,8 @@ export function InlineTextEdit({
   hint,
   rows = 3,
   disabled = false,
+  className,
+  "data-slot": dataSlot = "inline-text-edit",
 }: InlineTextEditProps): ReactElement {
   const { t } = useEmbeddedTranslation();
   const [draft, setDraft] = useState<string | null | undefined>(undefined);
@@ -91,9 +95,11 @@ export function InlineTextEdit({
     };
     return (
       <div
+        data-slot={dataSlot}
         className={cn(
           "group/inline-text-edit -mx-1 flex w-[calc(100%+0.5rem)] items-start gap-1 rounded px-1",
           !disabled && "hover:bg-accent",
+          className,
         )}
       >
         <div className={cn("min-w-0 flex-1", !disabled && "cursor-text")} onClick={startUnlessInteractive}>
@@ -131,7 +137,7 @@ export function InlineTextEdit({
     }
   };
   return (
-    <div className="flex flex-col gap-1" onBlur={leave} ref={editor}>
+    <div data-slot={dataSlot} className={cn("flex flex-col gap-1", className)} onBlur={leave} ref={editor}>
       {singleLine ? (
         <TextInput
           aria-label={label}

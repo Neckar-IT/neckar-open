@@ -41,12 +41,16 @@ class RestAssertionsStatusTest {
   private val assertionsByStatus: Map<HttpStatusCode, Assert<HttpResponse>.() -> Unit> = mapOf(
     HttpStatusCode.OK to { isOk() },
     HttpStatusCode.Created to { isCreated() },
+    HttpStatusCode.Accepted to { isAccepted() },
+    HttpStatusCode.NotModified to { isNotModified() },
     HttpStatusCode.BadRequest to { isBadRequest() },
     HttpStatusCode.Unauthorized to { isUnauthorized() },
     HttpStatusCode.Forbidden to { isForbidden() },
     HttpStatusCode.NotFound to { isNotFound() },
     HttpStatusCode.Conflict to { isConflict() },
+    HttpStatusCode.PayloadTooLarge to { isPayloadTooLarge() },
     HttpStatusCode.InternalServerError to { isInternalServerError() },
+    HttpStatusCode.ServiceUnavailable to { isServiceUnavailable() },
   )
 
   private suspend fun responseWith(status: HttpStatusCode): HttpResponse {
@@ -65,8 +69,24 @@ class RestAssertionsStatusTest {
       responses.filterKeys { it != expected }.forEach { (other, response) ->
         assertFailure {
           assertThat(response).assertion()
-        }.messageContains("Expected $expected, but got $other")
+        }.messageContains("expected:<$expected> but was:<$other>")
       }
     }
+  }
+
+  @Test
+  suspend fun testTheFailureNamesTheSubject() {
+    assertFailure {
+      assertThat(responseWith(HttpStatusCode.InternalServerError), "status of the reset").isAccepted()
+    }.messageContains("expected [status of the reset]:<${HttpStatusCode.Accepted}> but was:<${HttpStatusCode.InternalServerError}>")
+  }
+
+  @Test
+  suspend fun testSuccessAccepts204AndNamesTheSubjectOfA404() {
+    assertThat(responseWith(HttpStatusCode.NoContent)).isHttpStatusSuccess()
+
+    assertFailure {
+      assertThat(responseWith(HttpStatusCode.NotFound), "status of the lookup").isHttpStatusSuccess()
+    }.messageContains("expected [status of the lookup] a success status but was:<${HttpStatusCode.NotFound}>")
   }
 }

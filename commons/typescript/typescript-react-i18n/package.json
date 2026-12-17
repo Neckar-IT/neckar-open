@@ -13,6 +13,10 @@
       "types": "./dist/src/index.d.ts",
       "import": "./dist/src/index.js"
     },
+    "./test-support": {
+      "types": "./dist/src/testSupport.d.ts",
+      "import": "./dist/src/testSupport.js"
+    },
     "./type-safe-keys": {
       "types": "./type-safe-keys.d.ts"
     },

@@ -5,6 +5,7 @@
 import { Button } from "@neckar-hub/typescript-react-ui/actions";
 import type { OnSortingParamsChange, SortingParams } from "@neckar-hub/typescript-react-utils/search-params";
 import { SortOrder } from "@neckar-hub/typescript-utils/openapi-types";
+import { cn } from "cn";
 import { ArrowDown01Icon, ArrowDown10Icon, ArrowDownAZIcon, ArrowDownZAIcon, ArrowUpDownIcon } from "lucide-react";
 
 /**
@@ -18,6 +19,8 @@ interface SortingToggleProps<T> {
   sortingParams: SortingParams<T> | undefined;
   onSortingParamsChange: OnSortingParamsChange<T>;
   iconVariant?: SortingIconVariant;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -31,6 +34,8 @@ interface SortingToggleProps<T> {
 
 export function SortingToggle<T>(props: SortingToggleProps<T>): React.ReactElement {
   const iconVariant = props.iconVariant ?? "alphabetical";
+  const { "data-slot": dataSlot = "sorting-toggle" } = props;
+  const className = cn("h-8 w-8", props.className);
 
   const handleClick = () => {
     // We cycle through the sort orders: undefined (no sorting) -> Asc -> Desc
@@ -54,7 +59,7 @@ export function SortingToggle<T>(props: SortingToggleProps<T>): React.ReactEleme
   // Sort is active for this column => show the sorting icon based on the current sort order
   if (props.sortingParams?.sortBy === props.sortBy) {
     return (
-      <Button className="h-8 w-8" size="icon" variant="ghost" onClick={handleClick}>
+      <Button data-slot={dataSlot} className={className} size="icon" variant="ghost" onClick={handleClick}>
         <SortToggleIcon sortOrder={props.sortingParams.sortOrder} iconVariant={iconVariant} />
       </Button>
     );
@@ -62,7 +67,7 @@ export function SortingToggle<T>(props: SortingToggleProps<T>): React.ReactEleme
 
   // Sort is not active for this column => show a default icon
   return (
-    <Button className="h-8 w-8" size="icon" variant="ghost" onClick={handleClick}>
+    <Button data-slot={dataSlot} className={className} size="icon" variant="ghost" onClick={handleClick}>
       <ArrowUpDownIcon />
     </Button>
   );

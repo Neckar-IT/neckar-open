@@ -20,6 +20,7 @@ interface ToggleGroupFormFieldItemProps extends PropsWithChildren {
    */
   value: string;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -29,6 +30,7 @@ interface ToggleGroupFormFieldItemProps extends PropsWithChildren {
 export function ToggleGroupFormField<T extends ZodObject>({ children, className, ...rest }: ToggleGroupFormFieldProps<T>) {
   return (
     <FormFieldBase
+      data-slot="toggle-group-form-field"
       {...rest}
       className={cn("gap-2", className)}
       render={({ field: { onChange, value, ...rest } }) => (
@@ -57,8 +59,9 @@ export function ToggleGroupFormField<T extends ZodObject>({ children, className,
  */
 
 export function ToggleGroupFormFieldItem(props: ToggleGroupFormFieldItemProps): React.ReactElement {
+  const { "data-slot": dataSlot = "toggle-group-form-field-item" } = props;
   return (
-    <ToggleGroupItem value={props.value} className={cn("px-4", props.className)}>
+    <ToggleGroupItem data-slot={dataSlot} value={props.value} className={cn("px-4", props.className)}>
       {props.children}
     </ToggleGroupItem>
   );

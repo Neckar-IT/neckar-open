@@ -52,35 +52,39 @@ fun CallToolRequest.strictArguments(toolName: String, schema: ToolSchema): JsonO
 }
 
 /**
- * The argument [name] as text, or `null` without it; any other JSON value or blank text throws naming the found type.
+ * The argument [name] as text, or `null` without it; any other JSON value or blank text throws naming [path] and the found type.
  */
-fun JsonObject.optionalNonBlankString(name: String): String? {
+fun JsonObject.optionalNonBlankString(
+  name: String,
+  /** The name in every message; for a field of an object in an array argument the argument and the field, e.g. `editions.title`. */
+  path: String = name,
+): String? {
   val argument = this[name] ?: return null
-  require(argument is JsonPrimitive && argument.isString && argument.content.isNotBlank()) { "$name must be a non-blank string, found ${argument.jsonTypeName()}" }
+  require(argument is JsonPrimitive && argument.isString && argument.content.isNotBlank()) { "$path must be a non-blank string, found ${argument.jsonTypeName()}" }
   return argument.content
 }
 
 /**
- * Reads [name] like [optionalNonBlankString]; a missing argument throws `<name> is required`.
+ * Reads [name] like [optionalNonBlankString]; a missing argument throws `<path> is required`.
  */
-fun JsonObject.requiredNonBlankString(name: String): String {
-  return optionalNonBlankString(name) ?: throw missingArgument(name)
+fun JsonObject.requiredNonBlankString(name: String, path: String = name): String {
+  return optionalNonBlankString(name, path) ?: throw missingArgument(path)
 }
 
 /**
- * The argument [name] as a whole number within [range], or `null` without it; anything else throws naming the found type.
+ * The argument [name] as a whole number within [range], or `null` without it; anything else throws naming [path] and the found type.
  */
-fun JsonObject.optionalInt(name: String, range: IntRange): Int? {
+fun JsonObject.optionalInt(name: String, range: IntRange, path: String = name): Int? {
   val argument = this[name] ?: return null
   return (argument as? JsonPrimitive)?.takeIf { it.isString.not() }?.intOrNull?.takeIf { it in range }
-    ?: throw IllegalArgumentException("$name must be a whole number between ${range.first} and ${range.last}, found ${argument.numberKindOrTypeName()}")
+    ?: throw IllegalArgumentException("$path must be a whole number between ${range.first} and ${range.last}, found ${argument.numberKindOrTypeName()}")
 }
 
 /**
- * Reads [name] like [optionalInt]; a missing argument throws `<name> is required`.
+ * Reads [name] like [optionalInt]; a missing argument throws `<path> is required`.
  */
-fun JsonObject.requiredInt(name: String, range: IntRange): Int {
-  return optionalInt(name, range) ?: throw missingArgument(name)
+fun JsonObject.requiredInt(name: String, range: IntRange, path: String = name): Int {
+  return optionalInt(name, range, path) ?: throw missingArgument(path)
 }
 
 private fun JsonElement.numberKindOrTypeName(): String {
@@ -103,35 +107,35 @@ fun JsonElement.jsonTypeName(): String = when (this) {
 }
 
 /**
- * The argument [name] as `true` or `false`, or `null` without it; any other JSON value throws naming the found type.
+ * The argument [name] as `true` or `false`, or `null` without it; any other JSON value throws naming [path] and the found type.
  */
-fun JsonObject.optionalBoolean(name: String): Boolean? {
+fun JsonObject.optionalBoolean(name: String, path: String = name): Boolean? {
   val argument = this[name] ?: return null
   return (argument as? JsonPrimitive)?.takeIf { it.isString.not() }?.booleanOrNull
-    ?: throw IllegalArgumentException("$name must be true or false, found ${argument.jsonTypeName()}")
+    ?: throw IllegalArgumentException("$path must be true or false, found ${argument.jsonTypeName()}")
 }
 
 /**
- * Reads [name] like [optionalBoolean]; a missing argument throws `<name> is required`.
+ * Reads [name] like [optionalBoolean]; a missing argument throws `<path> is required`.
  */
-fun JsonObject.requiredBoolean(name: String): Boolean {
-  return optionalBoolean(name) ?: throw missingArgument(name)
+fun JsonObject.requiredBoolean(name: String, path: String = name): Boolean {
+  return optionalBoolean(name, path) ?: throw missingArgument(path)
 }
 
 /**
- * The argument [name] as one of [values] by its name, or `null` without it; another name throws listing [values], any other JSON value naming the found type.
+ * The argument [name] as one of [values] by its name, or `null` without it; another name throws naming [path] and listing [values], any other JSON value naming [path] and the found type.
  */
-fun <E : Enum<E>> JsonObject.optionalEnum(name: String, values: List<E>, nameOf: (E) -> String = { it.name }): E? {
-  val text = optionalNonBlankString(name) ?: return null
+fun <E : Enum<E>> JsonObject.optionalEnum(name: String, values: List<E>, path: String = name, nameOf: (E) -> String = { it.name }): E? {
+  val text = optionalNonBlankString(name, path) ?: return null
   return values.firstOrNull { nameOf(it) == text }
-    ?: throw IllegalArgumentException("$name must be one of ${values.joinToString(", ") { nameOf(it) }}, found \"$text\"")
+    ?: throw IllegalArgumentException("$path must be one of ${values.joinToString(", ") { nameOf(it) }}, found \"$text\"")
 }
 
 /**
- * Reads [name] like [optionalEnum]; a missing argument throws `<name> is required`.
+ * Reads [name] like [optionalEnum]; a missing argument throws `<path> is required`.
  */
-fun <E : Enum<E>> JsonObject.requiredEnum(name: String, values: List<E>, nameOf: (E) -> String = { it.name }): E {
-  return optionalEnum(name, values, nameOf) ?: throw missingArgument(name)
+fun <E : Enum<E>> JsonObject.requiredEnum(name: String, values: List<E>, path: String = name, nameOf: (E) -> String = { it.name }): E {
+  return optionalEnum(name, values, path, nameOf) ?: throw missingArgument(path)
 }
 
-private fun missingArgument(name: String): IllegalArgumentException = IllegalArgumentException("$name is required")
+private fun missingArgument(path: String): IllegalArgumentException = IllegalArgumentException("$path is required")

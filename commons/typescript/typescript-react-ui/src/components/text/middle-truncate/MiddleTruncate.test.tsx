@@ -69,7 +69,7 @@ function resizeLine(width: number): void {
   lineWidth = width;
   act(() =>
     observed.forEach((target, callback) => {
-      if (target.matches("[data-slot=overflow-tooltip] > span")) {
+      if (target.matches("[data-slot=middle-truncate] > span")) {
         callback();
       }
     }),
@@ -77,7 +77,7 @@ function resizeLine(width: number): void {
 }
 
 function tooltipTriggerOf(shown: string): HTMLElement {
-  const trigger = screen.getByText(shown).closest<HTMLElement>("[data-slot=overflow-tooltip]");
+  const trigger = screen.getByText(shown).closest<HTMLElement>("[data-slot=middle-truncate]");
   if (trigger === null) {
     throw new Error(`the line "${shown}" has no tooltip trigger`);
   }

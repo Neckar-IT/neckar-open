@@ -8,5 +8,5 @@ import { cn } from "cn";
  * [FormRootErrorMessage] (the error under `formState.errors.root`, which belongs to the whole form).
  */
 export function FormErrorText({ className, ...props }: React.ComponentProps<"p">): React.ReactElement {
-  return <p className={cn("text-destructive text-sm font-medium", className)} {...props} />;
+  return <p data-slot="form-error-text" className={cn("text-destructive text-sm font-medium", className)} {...props} />;
 }

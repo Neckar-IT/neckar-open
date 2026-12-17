@@ -44,11 +44,15 @@ data class PaymentTerms(
   val text: String,
 ) {
   init {
-    require(downPaymentPercent in 0.0..1.0) { "Down payment must be within 0.0..1.0, but was $downPaymentPercent" }
-    require(dueDays >= 0) { "Due days must not be negative, but was $dueDays" }
+    require(downPaymentPercent in MinDownPaymentPercent..MaxDownPaymentPercent) { "Down payment must be within 0.0..1.0, but was $downPaymentPercent" }
+    require(dueDays >= MinDueDays) { "Due days must not be negative, but was $dueDays" }
   }
 
   companion object {
+    const val MinDownPaymentPercent: Double = 0.0
+    const val MaxDownPaymentPercent: Double = 1.0
+    const val MinDueDays: Int = 0
+
     val Default: PaymentTerms = PaymentTerms(downPaymentPercent = 0.0, dueDays = 14, text = "Zahlbar innerhalb von 14 Tagen ohne Abzug")
   }
 }

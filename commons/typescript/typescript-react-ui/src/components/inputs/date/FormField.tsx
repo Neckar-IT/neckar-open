@@ -27,6 +27,7 @@ export function DatePickerFormField<T extends ZodObject>({
 }: DatePickerFormFieldProps<T>) {
   return (
     <FormFieldBase
+      data-slot="date-picker-form-field"
       {...rest}
       render={({ field: { value, onChange, ...fieldRest }, fieldState }) => {
         // The empty text is no calendar day — it is the state a required date field starts in, and

@@ -20,6 +20,7 @@ interface AddEntryInputProps {
   onCancel?: () => void;
   autoFocus?: boolean;
   className?: string;
+  "data-slot"?: string;
   /** The texts the input completes, the most used first; the list below the input shows those that contain the typed text. */
   suggestions?: readonly string[];
 }
@@ -49,6 +50,7 @@ export function AddEntryInput({
   autoFocus = false,
   className = "",
   suggestions = [],
+  "data-slot": dataSlot = "add-entry-input",
 }: AddEntryInputProps): ReactElement {
   const { t } = useEmbeddedTranslation();
   const [text, setText] = useState<string | null>(null);
@@ -89,6 +91,7 @@ export function AddEntryInput({
   };
   return (
     <div
+      data-slot={dataSlot}
       className={cn("relative flex min-w-0 items-center gap-1", className)}
       onBlur={(event) => {
         if (trimmed === "" && !event.currentTarget.contains(event.relatedTarget)) {

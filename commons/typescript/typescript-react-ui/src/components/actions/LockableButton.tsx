@@ -11,7 +11,7 @@ export function LockableButton({ disabled, ...rest }: ButtonProps): React.ReactE
 
   return (
     <DisabledReasonTooltip reason={lockReason}>
-      <Button disabled={(disabled ?? false) || isDefined(lockReason)} {...rest} />
+      <Button data-slot="lockable-button" disabled={(disabled ?? false) || isDefined(lockReason)} {...rest} />
     </DisabledReasonTooltip>
   );
 }

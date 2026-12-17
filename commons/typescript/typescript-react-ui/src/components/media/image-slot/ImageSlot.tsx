@@ -38,6 +38,7 @@ export interface ImageSlotProps {
   disabledDeletion?: boolean | undefined;
   /** The slot has no size of its own: it fills what this class names, e.g. `size-64`. */
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -64,6 +65,7 @@ export function ImageSlot({
   disabled,
   disabledDeletion,
   className,
+  "data-slot": dataSlot = "image-slot",
 }: ImageSlotProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const [overlayOpen, setOverlayOpen] = useState(false);
@@ -80,7 +82,7 @@ export function ImageSlot({
   };
 
   return (
-    <div>
+    <div data-slot={dataSlot}>
       <div className={className}>
         <FileUploadSlot
           accept={accept.join(",")}

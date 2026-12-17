@@ -34,6 +34,7 @@ export const tagsSchema = z.array(
 export function TagPickerFormField<T extends ZodObject>({ options, textKeys, ...rest }: TagPickerFormFieldProps<T>): React.ReactElement {
   return (
     <FormFieldBase
+      data-slot="tag-picker-form-field"
       {...rest}
       render={({ field, fieldState }) => (
         <TagPicker

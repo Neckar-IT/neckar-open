@@ -1,5 +1,6 @@
 import { type ParseKeys, useTranslation } from "@neckar-hub/typescript-react-i18n";
 import type { ReactElement, ReactNode } from "react";
+import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
 import { type ActiveUsageCounts, toast, warnAboutActiveUsage } from "../../feedback";
 import { TitleWithEntity } from "../../text/title-with-entity";
 import { DestructiveConfirmationDialog } from "../confirmation-dialog";
@@ -29,10 +30,6 @@ export interface EntityArchiveMessages {
 
 export interface EntityArchiveDialogProps {
   /**
-   * Translation key of the label in front of `display` in the heading.
-   */
-  title: ParseKeys;
-  /**
    * The entity to archive, rendered in the heading.
    */
   display: ReactNode;
@@ -52,6 +49,9 @@ export interface EntityArchiveDialogProps {
    * Called after a `good` answer; a rejected `archive` keeps the dialog open and shows the action-failed toast instead.
    */
   onArchived?: () => void;
+  /** Classes of the dialog content. */
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -60,7 +60,6 @@ export interface EntityArchiveDialogProps {
  * dependent records adds the `actionFeedback.activeUsage` warning toast.
  */
 export function EntityArchiveDialog({
-  title,
   display,
   description,
   usage,
@@ -69,8 +68,11 @@ export function EntityArchiveDialog({
   archive,
   onOpenChange,
   onArchived,
+  className,
+  "data-slot": dataSlot = "entity-archive-dialog",
 }: EntityArchiveDialogProps): ReactElement {
   const { t } = useTranslation();
+  const { t: tEmbedded } = useEmbeddedTranslation();
 
   const handleArchive = async () => {
     const outcome = await archive();
@@ -93,9 +95,11 @@ export function EntityArchiveDialog({
 
   return (
     <DestructiveConfirmationDialog
+      data-slot={dataSlot}
+      className={className}
       description={t(description)}
       textKeys={{ confirm: t(confirmLabel) }}
-      title={<TitleWithEntity label={t(title)}>{display}</TitleWithEntity>}
+      title={<TitleWithEntity label={tEmbedded("entityArchiveDialog.title")}>{display}</TitleWithEntity>}
       onConfirm={handleArchive}
       onOpenChange={onOpenChange}
     >

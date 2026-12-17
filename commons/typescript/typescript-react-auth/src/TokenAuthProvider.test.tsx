@@ -3,7 +3,7 @@
  */
 
 import { I18nProvider } from "@neckar-hub/typescript-react-i18n";
-import { createQueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-query";
+import { createQueryClient, QueryClientForTest, QueryClientProvider } from "@neckar-hub/typescript-react-query";
 import type { LoginResponseGoodWithType, MeResponseGoodWithType } from "@neckar-hub/typescript-utils/openapi-types";
 import { render, screen } from "@testing-library/react";
 import { AxiosError, AxiosHeaders } from "axios";
@@ -73,15 +73,13 @@ describe("TokenAuthProvider", () => {
       },
     };
 
-    const queryClient = createQueryClient();
-
     render(
       <I18nProvider>
-        <QueryClientProvider client={queryClient}>
+        <QueryClientForTest>
           <TokenAuthProvider config={authConfig}>
             <div>Application</div>
           </TokenAuthProvider>
-        </QueryClientProvider>
+        </QueryClientForTest>
       </I18nProvider>,
     );
 

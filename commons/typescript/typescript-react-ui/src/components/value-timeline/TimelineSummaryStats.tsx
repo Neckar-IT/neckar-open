@@ -31,6 +31,7 @@ interface TimelineSummaryStatsProps<TEntry extends TimelineEntryLike> {
    */
   valueClassName?: string;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -49,6 +50,7 @@ export function TimelineSummaryStats<TEntry extends TimelineEntryLike>({
   renderValue,
   valueClassName = "text-2xl",
   className,
+  "data-slot": dataSlot = "timeline-summary-stats",
 }: TimelineSummaryStatsProps<TEntry>): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
@@ -56,7 +58,7 @@ export function TimelineSummaryStats<TEntry extends TimelineEntryLike>({
   const nextFutureEntry = summary?.nextFutureEntry ?? null;
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:gap-6", className)}>
+    <div data-slot={dataSlot} className={cn("flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:gap-6", className)}>
       <TimelineStat
         emphasis="leading"
         label={currentLabel}

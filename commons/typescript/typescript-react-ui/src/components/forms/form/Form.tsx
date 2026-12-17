@@ -32,6 +32,7 @@ interface FormProps<TFieldValues extends FieldValues, TContext, TTransformedValu
 > {
   onSubmit?: (e?: React.BaseSyntheticEvent) => void | Promise<void>;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -42,11 +43,13 @@ export function Form<TFieldValues extends FieldValues, TContext, TTransformedVal
   children,
   onSubmit,
   className,
+  "data-slot": dataSlot = "form",
   ...props
 }: FormProps<TFieldValues, TContext, TTransformedValues>): React.ReactElement {
   return (
     <FormProvider {...props}>
       <form
+        data-slot={dataSlot}
         className={className}
         onSubmit={
           onSubmit ??
@@ -78,7 +81,7 @@ export function FormItem({ className, ...props }: React.ComponentProps<"div">): 
 
   return (
     <FormItemContext.Provider value={contextValue}>
-      <div className={cn("flex flex-col gap-1", className)} {...props} />
+      <div data-slot="form-item" className={cn("flex flex-col gap-1", className)} {...props} />
     </FormItemContext.Provider>
   );
 }
@@ -151,7 +154,7 @@ export function useFormFieldName(): FieldPath<FieldValues> {
 export function FormLabel({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>): React.ReactElement {
   const { formItemId } = useFormField();
 
-  return <Label className={className} htmlFor={formItemId} {...props} />;
+  return <Label data-slot="form-label" className={className} htmlFor={formItemId} {...props} />;
 }
 
 /**
@@ -177,7 +180,7 @@ export function FormControl({ ...props }: React.ComponentProps<typeof Slot.Root>
 export function FormDescription({ className, ...props }: React.ComponentProps<"p">): React.ReactElement {
   const { formDescriptionId } = useFormField();
 
-  return <p className={cn("text-muted-foreground text-sm", className)} id={formDescriptionId} {...props} />;
+  return <p data-slot="form-description" className={cn("text-muted-foreground text-sm", className)} id={formDescriptionId} {...props} />;
 }
 
 export function FormMessage({ className, children, ...props }: React.ComponentProps<"p">): React.ReactElement | null {
@@ -192,7 +195,7 @@ export function FormMessage({ className, children, ...props }: React.ComponentPr
   }
 
   return (
-    <FormErrorText className={className} id={formMessageId} {...props}>
+    <FormErrorText data-slot="form-message" className={className} id={formMessageId} {...props}>
       {body}
     </FormErrorText>
   );

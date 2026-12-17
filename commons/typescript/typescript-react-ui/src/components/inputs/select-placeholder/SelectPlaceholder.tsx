@@ -30,7 +30,7 @@ export type SelectPlaceholderProps =
 
 export function SelectPlaceholder(props: SelectPlaceholderProps): React.ReactElement {
   return (
-    <div className={cn("flex items-center gap-2", props.className)}>
+    <div data-slot="select-placeholder" className={cn("flex items-center gap-2", props.className)}>
       <Select disabled={true}>
         <SelectTrigger className="flex-1">
           <SelectValue placeholder={props.placeholder} />
@@ -41,7 +41,7 @@ export function SelectPlaceholder(props: SelectPlaceholderProps): React.ReactEle
         <Tooltip delayDuration={250}>
           <TooltipTrigger>
             {props.variant === "error" ? <XCircleIcon className="text-destructive h-5 w-5" /> : null}
-            {props.variant === "warning" ? <AlertCircleIcon className="h-5 w-5 text-orange-500" /> : null}
+            {props.variant === "warning" ? <AlertCircleIcon className="text-state-warning h-5 w-5" /> : null}
           </TooltipTrigger>
           <TooltipContent className="max-w-56">{props.message}</TooltipContent>
         </Tooltip>

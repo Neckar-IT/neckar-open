@@ -148,6 +148,7 @@ export function AdjustableValueNumberInput({
 
   return (
     <NumberInput
+      data-slot="adjustable-value-number-input"
       {...rest}
       value={(isInherited ? value?.value : tempValue) ?? undefined}
       onChange={handleValueChange}

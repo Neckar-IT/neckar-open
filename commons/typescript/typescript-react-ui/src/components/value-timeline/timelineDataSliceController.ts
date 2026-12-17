@@ -8,12 +8,12 @@ import { PriceTimelineEntriesSortCriteria, ValueTimelineEntryStatus } from "@nec
 import type { DataSliceController, DataSliceParams } from "../layout/data-slice-view";
 
 /**
- * The request parameters every value-timeline overview shares: pagination, sorting and the filters `validFromAfter`
+ * The request parameters every value-timeline overview shares: pagination, sorting and the filters `minValidFrom`
  * and `status`. The generated `Get*TimelineFor*Params` of each parent extend them.
  */
 export interface TimelineDataSliceParams extends DataSliceParams<PriceTimelineEntriesSortCriteria> {
-  /** ISO-8601 instant; keeps the entries with a later `validFrom`. */
-  validFromAfter?: string;
+  /** ISO-8601 instant; keeps the entries with `validFrom` at or after it. */
+  minValidFrom?: string;
   /** One value of `ValueTimelineEntryStatus`. */
   status?: string;
 }
@@ -28,7 +28,7 @@ export type TimelineDataSliceController<TParams extends TimelineDataSliceParams>
 >;
 
 export const timelineParamDefinition: ParamDefinition<TimelineDataSliceParams> = {
-  validFromAfter: instantParam(),
+  minValidFrom: instantParam(),
   status: enumParam(ValueTimelineEntryStatus),
 };
 

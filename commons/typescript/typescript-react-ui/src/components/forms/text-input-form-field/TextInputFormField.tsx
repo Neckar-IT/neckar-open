@@ -39,6 +39,7 @@ export function TextInputFormField<T extends ZodObject>({
 }: TextInputFormFieldProps<T>): React.ReactElement {
   return (
     <FormFieldBase
+      data-slot="text-input-form-field"
       {...rest}
       render={({ field, fieldState }) => (
         <TextInput

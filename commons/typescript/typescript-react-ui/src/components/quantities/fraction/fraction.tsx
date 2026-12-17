@@ -12,7 +12,9 @@ const onePercentagePoint = 1 / conversionFactor;
 
 /** Displays a fraction in percent: `0.05` renders as "5.00 %". */
 export function FractionOutput({ fractionDigits = 2, ...rest }: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
+  return (
+    <NumberOutput data-slot="fraction-output" {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />
+  );
 }
 
 /** Form field that takes percent and holds the fraction. */
@@ -21,5 +23,14 @@ export function FractionInputFormField<T extends ZodObject>({
   step = onePercentagePoint,
   ...rest
 }: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...rest} step={step} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
+  return (
+    <NumberInputFormField
+      data-slot="fraction-input-form-field"
+      {...rest}
+      step={step}
+      unit={unit}
+      conversionFactor={conversionFactor}
+      fractionDigits={fractionDigits}
+    />
+  );
 }

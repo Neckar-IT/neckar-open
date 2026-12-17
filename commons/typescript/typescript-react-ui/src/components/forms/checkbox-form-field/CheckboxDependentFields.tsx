@@ -4,6 +4,7 @@ import { FormBody } from "../form";
 
 interface CheckboxDependentFieldsProps extends PropsWithChildren {
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -16,6 +17,14 @@ interface CheckboxDependentFieldsProps extends PropsWithChildren {
  * Renders nothing about visibility; the caller decides whether the group is mounted at all, since
  * an unchecked box means the values are not sent rather than merely hidden.
  */
-export function CheckboxDependentFields({ children, className }: CheckboxDependentFieldsProps): React.ReactElement {
-  return <FormBody className={cn("pl-6", className)}>{children}</FormBody>;
+export function CheckboxDependentFields({
+  children,
+  className,
+  "data-slot": dataSlot = "checkbox-dependent-fields",
+}: CheckboxDependentFieldsProps): React.ReactElement {
+  return (
+    <FormBody data-slot={dataSlot} className={cn("pl-6", className)}>
+      {children}
+    </FormBody>
+  );
 }

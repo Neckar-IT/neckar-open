@@ -23,6 +23,7 @@ export interface DurationInputProps {
   max?: number | undefined;
   disabled?: boolean | undefined;
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -37,7 +38,16 @@ export interface DurationInputProps {
  * @prop {number} [max] - The maximum value the input can have (in milliseconds)
  */
 
-export function DurationInput({ value, onChange, step = 1000, min = 0, max, disabled = false, className }: DurationInputProps) {
+export function DurationInput({
+  value,
+  onChange,
+  step = 1000,
+  min = 0,
+  max,
+  disabled = false,
+  className,
+  "data-slot": dataSlot = "duration-input",
+}: DurationInputProps) {
   const minutes = Math.floor(value / 60000);
   const seconds = Math.round((value % 60000) / 1000);
 
@@ -87,6 +97,7 @@ export function DurationInput({ value, onChange, step = 1000, min = 0, max, disa
 
   return (
     <div
+      data-slot={dataSlot}
       className={cn(
         "border-input focus-within:ring-ring flex h-10 items-center overflow-hidden rounded-md border focus-within:ring-2 focus-within:outline-hidden disabled:opacity-50",
         className,

@@ -14,7 +14,7 @@ const conversionFactor = conversionFactors.current.toAmpere;
  * @prop value - the current in A
  */
 export function AmpereOutput(props: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberOutput data-slot="ampere-output" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
@@ -24,12 +24,12 @@ export function AmpereOutput(props: StripUnitProps<NumberOutputProps>): React.Re
  * @prop onChange - callback when the value changes
  */
 export function AmpereInput(props: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInput data-slot="ampere-input" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
  * Form Field to input an electrical current in Ampere [A]
  */
 export function AmpereInputFormField<T extends ZodObject>(props: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInputFormField data-slot="ampere-input-form-field" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }

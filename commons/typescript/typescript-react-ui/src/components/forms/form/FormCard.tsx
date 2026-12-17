@@ -9,21 +9,31 @@ interface FormCardProps<T extends FieldValues> {
   form: UseFormReturn<T>;
   onSubmit?: (e?: React.BaseSyntheticEvent) => void | Promise<void>;
   children: React.ReactNode;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
- * Card with an embedded Form. Wraps children in `<Card><Form>...</Form></Card>`.
+ * Card with an embedded Form: `<Form><Card>...</Card></Form>`. `className` and `data-slot` go on the card.
  */
-export function FormCard<T extends FieldValues>({ form, onSubmit, children }: FormCardProps<T>): React.ReactElement {
+export function FormCard<T extends FieldValues>({
+  form,
+  onSubmit,
+  children,
+  className,
+  "data-slot": dataSlot = "form-card",
+}: FormCardProps<T>): React.ReactElement {
   return (
     <Form {...form} onSubmit={onSubmit}>
-      <Card>{children}</Card>
+      <Card data-slot={dataSlot} className={className}>
+        {children}
+      </Card>
     </Form>
   );
 }
 
 /**
- * CardContent with default form layout (vertical stack with gap and top padding).
+ * CardContent with default form layout (vertical stack with gap).
  *
  * Sets `text-sm` so inline read-only values (e.g. a {@link BookLink} shown in update mode
  * for an immutable field) match the visual rhythm of the surrounding Labels and Inputs,
@@ -33,13 +43,15 @@ export function FormCard<T extends FieldValues>({ form, onSubmit, children }: Fo
 export function FormCardContent({ children, className }: { children: React.ReactNode; className?: string }): React.ReactElement {
   return (
     <CardContent>
-      <FormBody className={className}>{children}</FormBody>
+      <FormBody data-slot="form-card-content" className={className}>
+        {children}
+      </FormBody>
     </CardContent>
   );
 }
 
 /**
- * CardFooter with default form layout (vertical stack with gap and top padding).
+ * CardFooter with default form layout (vertical stack with gap).
  *
  * Renders {@link FormRootErrorMessage} above its children, so the form's root error stands above the `ButtonBar`.
  *
@@ -50,7 +62,7 @@ export function FormCardContent({ children, className }: { children: React.React
  */
 export function FormCardFooter({ children, className }: { children: React.ReactNode; className?: string }): React.ReactElement {
   return (
-    <CardFooter className={cn("flex flex-col items-stretch gap-4", className)}>
+    <CardFooter data-slot="form-card-footer" className={cn("flex flex-col items-stretch gap-4", className)}>
       <FormRootErrorMessage />
       {children}
     </CardFooter>

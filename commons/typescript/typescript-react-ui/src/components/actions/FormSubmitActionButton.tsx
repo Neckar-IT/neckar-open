@@ -73,7 +73,15 @@ export function FormSubmitActionButton({ action, loading, disabled, ...rest }: F
 
   return (
     <>
-      <ActionButton ref={buttonRef} action={action} type="submit" loading={effectiveLoading} disabled={disabled} {...rest} />
+      <ActionButton
+        data-slot="form-submit-action-button"
+        ref={buttonRef}
+        action={action}
+        type="submit"
+        loading={effectiveLoading}
+        disabled={disabled}
+        {...rest}
+      />
       {!hidden && (
         <UnknownOutcomeAlert shellId={shellId} onSendAgain={action.onTrigger} sendAgainDisabled={blocked} onCloseForm={leaveFormPage} />
       )}

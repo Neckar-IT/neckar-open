@@ -2,9 +2,9 @@
  * Imports
  */
 
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import type { ObservabilityConfig } from "@neckar-hub/typescript-utils/observability";
 import { describe, expect, it } from "vitest";
-import { makeAxiosError } from "../../axiosErrorFixture";
 import type { VersionInfoData } from "../../VersionInfoContext";
 import { buildErrorInfoText } from "./errorInfoText";
 
@@ -29,12 +29,12 @@ describe("buildErrorInfoText", () => {
     const observability: ObservabilityConfig = { traceLinkTemplate: "https://grafana.example/explore?trace=__TRACE_ID__" };
     const text = buildErrorInfoText({
       errorCaughtBy: "global-error-boundary",
-      error: makeAxiosError({
+      error: httpFailure({
         status: 500,
         statusText: "Internal Server Error",
         method: "post",
         url: "/api/patterns/books",
-        responseData: { message: "boom" },
+        data: { message: "boom" },
         traceId: TRACE_ID,
       }),
       occurredAt: OCCURRED_AT,
@@ -55,7 +55,7 @@ describe("buildErrorInfoText", () => {
   it("omits the Grafana URL when no template is configured but keeps the trace ID", () => {
     const text = buildErrorInfoText({
       errorCaughtBy: "global-error-boundary",
-      error: makeAxiosError({ status: 500, traceId: TRACE_ID }),
+      error: httpFailure({ status: 500, traceId: TRACE_ID }),
       occurredAt: OCCURRED_AT,
       serviceHost: SERVICE_HOST,
       versionInfo,
@@ -70,7 +70,7 @@ describe("buildErrorInfoText", () => {
     const text = buildErrorInfoText({
       errorCaughtBy: "global-error-boundary",
       exceptionType: "java.lang.IllegalStateException",
-      error: makeAxiosError({ status: 500, traceId: TRACE_ID }),
+      error: httpFailure({ status: 500, traceId: TRACE_ID }),
       occurredAt: OCCURRED_AT,
       serviceHost: SERVICE_HOST,
       versionInfo,
@@ -99,7 +99,7 @@ describe("buildErrorInfoText", () => {
   it("puts time, trace ID and version ahead of response body and stack trace", () => {
     const text = buildErrorInfoText({
       errorCaughtBy: "global-error-boundary",
-      error: makeAxiosError({ status: 500, traceId: TRACE_ID, responseData: { message: "boom" } }),
+      error: httpFailure({ status: 500, traceId: TRACE_ID, data: { message: "boom" } }),
       stackTrace: "at frame0",
       occurredAt: OCCURRED_AT,
       serviceHost: SERVICE_HOST,

@@ -33,12 +33,17 @@ export interface FilterByNumberRangeProps {
   /** `Inline` is a filter button with both fields in a popover, `Panel` the two fields. Defaults to `Inline`. */
   form?: "Inline" | "Panel";
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
  * Filter control for an inclusive numeric range (`min`–`max`); an open end stays empty.
  */
-export function FilterByNumberRange({ form = "Inline", ...props }: FilterByNumberRangeProps): React.ReactElement {
+export function FilterByNumberRange({
+  form = "Inline",
+  "data-slot": dataSlot = "filter-by-number-range",
+  ...props
+}: FilterByNumberRangeProps): React.ReactElement {
   const valueText = useNumberRangeText()(props.value, props.numberKind, props.unit);
 
   switch (form) {
@@ -47,6 +52,7 @@ export function FilterByNumberRange({ form = "Inline", ...props }: FilterByNumbe
         <Popover>
           <PopoverTrigger asChild>
             <FilterTrigger
+              data-slot={dataSlot}
               icon={iconOf(props.numberKind)}
               label={props.label}
               valueText={valueText}
@@ -61,7 +67,7 @@ export function FilterByNumberRange({ form = "Inline", ...props }: FilterByNumbe
         </Popover>
       );
     case "Panel":
-      return <RangeFields {...props} marked />;
+      return <RangeFields {...props} data-slot={dataSlot} marked />;
     default:
       throw new Error(`Unexpected value in Switch Statement: form`);
   }
@@ -76,6 +82,7 @@ function RangeFields({
   bounds = "Both",
   className,
   marked,
+  "data-slot": dataSlot,
 }: FilterByNumberRangeProps & {
   /**
    * The form `Panel`: the fields share the full width, and a set bound shows in the surface of an active filter button
@@ -108,7 +115,7 @@ function RangeFields({
   );
 
   return (
-    <div className={cn("flex items-center gap-2", marked ? "w-full" : null, className)}>
+    <div data-slot={dataSlot} className={cn("flex items-center gap-2", marked ? "w-full" : null, className)}>
       {bounds === "Upper" ? null : lower}
       {bounds === "Both" ? <span aria-hidden>–</span> : null}
       {bounds === "Lower" ? null : upper}

@@ -38,6 +38,7 @@ export function FileInput({
   addOnLeft,
   addOnRight,
   textKeys,
+  "data-slot": dataSlot = "file-input",
   ...rest
 }: FileInputProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
@@ -67,6 +68,7 @@ export function FileInput({
   return (
     <>
       <InputWrapper
+        data-slot={dataSlot}
         disabled={disabled}
         className={className}
         onClear={handleClear}

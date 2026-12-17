@@ -1,3 +1,10 @@
+import { cn } from "cn";
+
+interface TextContentZoneProps {
+  className?: string;
+  "data-slot"?: string;
+}
+
 /**
  * Tailwind classes that activate text truncation for all descendant
  * components marked with `data-text-content`.
@@ -12,9 +19,11 @@
  *   `:where()` rule has zero specificity, so a `grid` in the `baseClassName` of a two-line renderer wins.
  * - `[data-text-content] > span` targets the text elements (HighlightText renders a `<span>`).
  *   Badges (EntityStatusBadge) render as `<div>` and are intentionally not truncated; a `[data-slot=badge]` span and a
- *   link holding one keep their width too. A date (`[data-slot=date]` of `FormattedDate`, `FormattedDateTime`) and the marker holding
- *   it never shrink: a date is short and of fixed width, and an ellipsis would destroy its meaning; its column makes room for it.
- *   The span/div distinction plus the `badge` and `date` slots is the contract between text components and this truncation zone.
+ *   link holding one keep their width too. An element marked `data-keep-width` (`FormattedDate`, `FormattedDateTime`,
+ *   `StatusBadge`, every wrapper that overrides the slot of the primitive `Badge`), the marker holding it and a link holding
+ *   it never shrink: a date or status is short and of fixed width, and an ellipsis would destroy its meaning.
+ *   The span/div distinction plus the `badge` slot and the `data-keep-width` mark is the contract between text components and this
+ *   truncation zone.
  * - `[data-text-content] > a` and `[data-text-content] > a > span` extend the contract through
  *   a single `<a>` wrapper between the marker and the text span, as inserted by entity links
  *   (`BookLink`, `AuthorLink`, `PublisherLink`, plain `Link`). The `<a>` itself is constrained
@@ -32,7 +41,7 @@
  *
  * Exposed as a tuple of individual class tokens so consumers that need them as
  * tokens (e.g. `installTruncateTextContentOnBody` for `body.classList.add`) can
- * use them directly. The React components join them on application.
+ * use them directly. The React components apply them through `cn`.
  */
 export const truncateTextContentClass: readonly string[] = [
   "[&_[data-text-content]]:max-w-full",
@@ -56,11 +65,13 @@ export const truncateTextContentClass: readonly string[] = [
   "[&_[data-text-content]>a>span]:[overflow-clip-margin:0.25em]",
   "[&_[data-text-content]>a>span]:min-w-0",
   "[&_[data-text-content]_[data-slot=badge]]:shrink-0",
-  "[&_[data-text-content]:has(>[data-slot=date])]:!shrink-0",
-  "[&_[data-text-content]:has(>[data-slot=date])]:!min-w-fit",
-  "[&_[data-text-content]>[data-slot=date]]:!shrink-0",
-  "[&_[data-text-content]>[data-slot=date]]:!min-w-fit",
+  "[&_[data-text-content]_[data-keep-width]]:shrink-0",
+  "[&_[data-text-content]:has(>[data-keep-width])]:!shrink-0",
+  "[&_[data-text-content]:has(>[data-keep-width])]:!min-w-fit",
+  "[&_[data-text-content]>[data-keep-width]]:!shrink-0",
+  "[&_[data-text-content]>[data-keep-width]]:!min-w-fit",
   "[&_[data-text-content]>a:has(>[data-slot=badge])]:shrink-0",
+  "[&_[data-text-content]>a:has(>[data-keep-width])]:shrink-0",
 ];
 
 /**
@@ -81,7 +92,7 @@ export const truncateTextContentClass: readonly string[] = [
  * A multiline text (`HighlightText` with `multiline`, marked `data-multiline-text`) keeps its line breaks here: the attribute
  * selector outranks `[data-text-content] > span`. `truncateTextContentClass` has no such rule, so the same text stays on one line there.
  *
- * Same array shape as `truncateTextContentClass`; the React component joins on application.
+ * Same array shape as `truncateTextContentClass`; the React component applies it through `cn`.
  */
 export const doNotTruncateTextContentClass: readonly string[] = [
   "[&_[data-text-content]]:!max-w-none",
@@ -110,8 +121,16 @@ export const doNotTruncateTextContentClass: readonly string[] = [
  * We want to truncate text marked with `data-text-content` by default, so we wrap the
  * entire app with this component.
  */
-export function TruncateTextContent({ children }: React.PropsWithChildren): React.ReactElement {
-  return <div className={truncateTextContentClass.join(" ")}>{children}</div>;
+export function TruncateTextContent({
+  className,
+  children,
+  "data-slot": dataSlot = "truncate-text-content",
+}: React.PropsWithChildren<TextContentZoneProps>): React.ReactElement {
+  return (
+    <div data-slot={dataSlot} className={cn(...truncateTextContentClass, className)}>
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -135,6 +154,14 @@ export function installTruncateTextContentOnBody(): void {
  * Wrap specific sections of the app (e.g. a details list) with this
  * component to disable truncation of data-text-content within that section.
  */
-export function DoNotTruncateTextContent({ children }: React.PropsWithChildren): React.ReactElement {
-  return <div className={doNotTruncateTextContentClass.join(" ")}>{children}</div>;
+export function DoNotTruncateTextContent({
+  className,
+  children,
+  "data-slot": dataSlot = "do-not-truncate-text-content",
+}: React.PropsWithChildren<TextContentZoneProps>): React.ReactElement {
+  return (
+    <div data-slot={dataSlot} className={cn(...doNotTruncateTextContentClass, className)}>
+      {children}
+    </div>
+  );
 }

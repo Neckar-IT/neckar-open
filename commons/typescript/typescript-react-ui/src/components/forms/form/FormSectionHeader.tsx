@@ -6,6 +6,7 @@ interface FormSectionHeaderProps extends React.PropsWithChildren {
    * The element the heading renders as: `legend` inside a [FormFieldset], `div` everywhere else.
    */
   as?: "div" | "legend";
+  "data-slot"?: string;
 }
 
 /**
@@ -15,6 +16,15 @@ interface FormSectionHeaderProps extends React.PropsWithChildren {
  * vs. `text-sm`) — used to break a long form into named sections without adding
  * separator lines.
  */
-export function FormSectionHeader({ children, className, as: Component = "div" }: FormSectionHeaderProps): React.ReactElement {
-  return <Component className={cn("text-base font-bold", className)}>{children}</Component>;
+export function FormSectionHeader({
+  children,
+  className,
+  as: Component = "div",
+  "data-slot": dataSlot = "form-section-header",
+}: FormSectionHeaderProps): React.ReactElement {
+  return (
+    <Component data-slot={dataSlot} className={cn("text-base font-bold", className)}>
+      {children}
+    </Component>
+  );
 }

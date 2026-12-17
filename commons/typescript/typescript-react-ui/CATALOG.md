@@ -137,7 +137,7 @@ Import: `@neckar-hub/typescript-react-ui/data-display`
 | `EntityDetailsList` | The fields of one entity as label and value, in a card on its details page. |
 | `entityPropertyRenderer` | Factory for **Entity Property Renderer** components. |
 | `FileSizeOutput` | Component to display a file size in the unit that fits it, e.g. `2,5 MB` |
-| `FormattedDate` | Renders a date in the user's locale format, as a `<span data-slot="date">`; a truncation zone never shrinks it, its column makes room. |
+| `FormattedDate` | Renders a date in the user's locale format, as a `<span data-keep-width>`; a truncation zone never shrinks it, its column makes room. |
 | `FormattedDateTime` | Renders a date and time in the user's locale format, as a `<span>` like `FormattedDate`; a truncation zone never shrinks it. |
 | `KeyValueGrid` | Compact two-column key/value grid (`<dl>`) — labels sized to their content, values fill the rest. |
 | `Marker` | Inline status or section label; the `separator` variant centres the label between two dividing lines. |
@@ -241,7 +241,7 @@ Import: `@neckar-hub/typescript-react-ui/overlays`
 | `EntityUnarchiveDialog` | Dialog to confirm reactivating (unarchiving) an entity. |
 | `FormDialog` | Dialog that wraps a form with a cancel and submit button. |
 | `HoverCard` | Popover card that appears when the user hovers over a trigger element, used to show preview details. |
-| `OverflowTooltip` | Tooltip with the full text of a line that truncates: it opens only while the line or an element in it is cut, so a list of short lines stays quiet; `showsMore` opens it for a fitting line too. |
+| `OverflowTooltip` | Tooltip with the full text of lines that truncate: it opens only while one of them is cut or hides an element, such as a key that a container query drops; a list of short lines stays quiet. `showsMore` opens it for fitting lines too. |
 | `Popover` | Floating popover anchored to a trigger element, with optional lock-open behavior. |
 | `SaveDialog` | Base Dialog with preconfigured Header and Footer |
 | `Sheet` | Side-drawer dialog that slides in from any edge of the viewport over existing content. |

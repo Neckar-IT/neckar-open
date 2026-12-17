@@ -33,14 +33,16 @@ import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.components.resolveToCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaFunctionCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaVariableAccessCall
 import org.jetbrains.kotlin.analysis.api.resolution.successfulCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaLocalVariableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.psi.KtCallExpression
@@ -102,7 +104,8 @@ class HotFunctionMustNotAllocateCapturingLambda(config: Config) : Rule(
     }
   }
 
-  private fun KaSession.reportIfAllocatingCapturingLambda(lambda: KtLambdaExpression) {
+  context(_: KaSession)
+  private fun reportIfAllocatingCapturingLambda(lambda: KtLambdaExpression) {
     if (isInlinedFunctionTypeArgument(lambda)) return
 
     val capturedName = findCapturedSymbolName(lambda) ?: return
@@ -126,7 +129,8 @@ class HotFunctionMustNotAllocateCapturingLambda(config: Config) : Rule(
    * the compiler inlines the body, no instance is created. A `fun interface` parameter does NOT
    * qualify: SAM conversion materializes an instance even on inline callees.
    */
-  private fun KaSession.isInlinedFunctionTypeArgument(lambda: KtLambdaExpression): Boolean {
+  context(_: KaSession)
+  private fun isInlinedFunctionTypeArgument(lambda: KtLambdaExpression): Boolean {
     val callExpression = findEnclosingCallFor(lambda) ?: return false
     val call = callExpression.resolveToCall()?.successfulCallOrNull<KaFunctionCall<*>>() ?: return false
     val calleeSymbol = call.symbol as? KaNamedFunctionSymbol ?: return false
@@ -134,7 +138,7 @@ class HotFunctionMustNotAllocateCapturingLambda(config: Config) : Rule(
 
     // With a labeled lambda (`foo label@{ }`) the mapping key is the wrapping KtLabeledExpression
     val argumentExpression = (lambda.parent as? KtLabeledExpression) ?: lambda
-    val parameterSymbol: KaValueParameterSymbol = call.argumentMapping.entries
+    val parameterSymbol: KaValueParameterSymbol = call.valueArgumentMapping.entries
       .firstOrNull { it.key === argumentExpression || it.key.textRange == argumentExpression.textRange }
       ?.value?.symbol
       ?: return false
@@ -166,7 +170,8 @@ class HotFunctionMustNotAllocateCapturingLambda(config: Config) : Rule(
    * non-capturing lambda. Captures detected: local variables and value parameters declared outside
    * the lambda, and explicit `this`. Implicit `this` (bare member access) is a known blind spot.
    */
-  private fun KaSession.findCapturedSymbolName(lambda: KtLambdaExpression): String? {
+  context(_: KaSession)
+  private fun findCapturedSymbolName(lambda: KtLambdaExpression): String? {
     val literal = lambda.functionLiteral
     val lambdaBody = literal.bodyExpression ?: return null
 

@@ -13,5 +13,5 @@ import { cn } from "cn";
  * it (e.g. `md:grid-cols-3`). Never write the grid classes inline.
  */
 export function FormFieldGrid({ className, ...props }: React.ComponentProps<"div">): React.ReactElement {
-  return <div className={cn("grid grid-cols-2 gap-3", className)} {...props} />;
+  return <div data-slot="form-field-grid" className={cn("grid grid-cols-2 gap-3", className)} {...props} />;
 }

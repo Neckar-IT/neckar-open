@@ -85,6 +85,9 @@ value class VatRate private constructor(
     val SevenPercent: VatRate = VatRate(7.0.percent)
     val NineteenPercent: VatRate = VatRate(19.0.percent)
 
+    const val MinValue: Double = 0.0
+    const val MaxValue: Double = 1.0
+
     const val BasisPointsPerUnit: Int = 10_000
 
     /** `vat * BasisPointsPerUnit` of a whole-basis-point rate misses the integer by the binary error of rate and product, far below this. */
@@ -95,7 +98,7 @@ value class VatRate private constructor(
      */
     operator fun invoke(vat: @pct Double): VatRate {
       require(vat.isFinite()) { "VAT rate must be finite: $vat" }
-      require(vat in 0.0..1.0) { "VAT rate must lie between 0 and 1: $vat" }
+      require(vat in MinValue..MaxValue) { "VAT rate must lie between 0 and 1: $vat" }
       val basisPoints: Int = (vat * BasisPointsPerUnit).roundToInt()
       require(abs(vat * BasisPointsPerUnit - basisPoints) < BasisPointTolerance) { "VAT rate $vat is not a whole number of basis points" }
       return VatRate(basisPoints)

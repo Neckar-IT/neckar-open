@@ -29,6 +29,7 @@ package it.neckar.rest.test
 
 import assertk.*
 import assertk.assertions.*
+import assertk.assertions.support.expected
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.statement.*
 import io.ktor.http.*
@@ -45,20 +46,24 @@ fun Assert<HttpResponse>.isHttpStatusSuccess(): Unit = given { current ->
     return@given
   }
 
-  fail("Expected success response, but got ${current.status}")
+  expected("a success status but was:<${current.status}>")
 }
 
-private fun Assert<HttpResponse>.hasStatus(expected: HttpStatusCode): Unit = given { current ->
-  if (current.status == expected) {
+private fun Assert<HttpResponse>.hasStatus(status: HttpStatusCode): Unit = given { current ->
+  if (current.status == status) {
     return@given
   }
 
-  fail("Expected $expected, but got ${current.status}")
+  expected(":<$status> but was:<${current.status}>", status, current.status)
 }
 
 fun Assert<HttpResponse>.isOk(): Unit = hasStatus(HttpStatusCode.OK)
 
 fun Assert<HttpResponse>.isCreated(): Unit = hasStatus(HttpStatusCode.Created)
+
+fun Assert<HttpResponse>.isAccepted(): Unit = hasStatus(HttpStatusCode.Accepted)
+
+fun Assert<HttpResponse>.isNotModified(): Unit = hasStatus(HttpStatusCode.NotModified)
 
 fun Assert<HttpResponse>.isForbidden(): Unit = hasStatus(HttpStatusCode.Forbidden)
 
@@ -71,6 +76,10 @@ fun Assert<HttpResponse>.isBadRequest(): Unit = hasStatus(HttpStatusCode.BadRequ
 fun Assert<HttpResponse>.isConflict(): Unit = hasStatus(HttpStatusCode.Conflict)
 
 fun Assert<HttpResponse>.isUnauthorized(): Unit = hasStatus(HttpStatusCode.Unauthorized)
+
+fun Assert<HttpResponse>.isPayloadTooLarge(): Unit = hasStatus(HttpStatusCode.PayloadTooLarge)
+
+fun Assert<HttpResponse>.isServiceUnavailable(): Unit = hasStatus(HttpStatusCode.ServiceUnavailable)
 
 /**
  * Asserts that [request] is turned away with 401, for a client that throws on a failed status —

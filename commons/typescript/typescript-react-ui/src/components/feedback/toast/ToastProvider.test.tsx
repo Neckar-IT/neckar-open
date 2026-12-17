@@ -27,8 +27,8 @@ describe("ToastProvider", () => {
     expect(within(ownToast).getByRole("button", { name: "Close toast" })).toBeInTheDocument();
   });
 
-  it("draws the toast in the colors of the theme tokens", async () => {
-    render(<ToastProvider style={{ zIndex: 7 }} />);
+  it("draws the toast in the colors of the theme tokens, and a style of the caller wins", async () => {
+    render(<ToastProvider style={{ zIndex: 7, "--normal-border": "var(--ring)" } as React.CSSProperties} />);
 
     act(() => {
       toast("Saved");
@@ -38,7 +38,18 @@ describe("ToastProvider", () => {
     const toaster = document.querySelector<HTMLElement>("[data-sonner-toaster]");
     expect(toaster?.style.getPropertyValue("--normal-bg")).toBe("var(--popover)");
     expect(toaster?.style.getPropertyValue("--normal-text")).toBe("var(--popover-foreground)");
-    expect(toaster?.style.getPropertyValue("--normal-border")).toBe("var(--border)");
+    expect(toaster?.style.getPropertyValue("--normal-border")).toBe("var(--ring)");
     expect(toaster?.style.zIndex).toBe("7");
+  });
+
+  it("keeps the toaster classes beside the className of the caller", async () => {
+    render(<ToastProvider className="bottom-24" />);
+
+    act(() => {
+      toast("Archived");
+    });
+
+    await screen.findByText("Archived");
+    expect(document.querySelector("[data-sonner-toaster]")).toHaveClass("toaster", "group", "bottom-24");
   });
 });

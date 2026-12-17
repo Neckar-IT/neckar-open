@@ -34,6 +34,9 @@ interface VersionConflictDialogProps {
   resolutions?: readonly VersionConflictResolution[];
   /** Shown between the description and the buttons, for example the fields the other save changed. */
   children?: React.ReactNode;
+  /** Classes of the dialog content. */
+  className?: string;
+  "data-slot"?: string;
 }
 
 const ALL_RESOLUTIONS: readonly VersionConflictResolution[] = ["Reload", "SaveAnyway"];
@@ -47,6 +50,8 @@ export function VersionConflictDialog({
   messages,
   resolutions = ALL_RESOLUTIONS,
   children,
+  className,
+  "data-slot": dataSlot = "version-conflict-dialog",
 }: VersionConflictDialogProps): React.ReactElement {
   const { t: tEmbedded } = useEmbeddedTranslation();
 
@@ -57,7 +62,7 @@ export function VersionConflictDialog({
         if (!isOpen) onDecision("Cancel");
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent data-slot={dataSlot} className={className}>
         <AlertDialogHeader>
           <AlertDialogTitle>{messages?.title ?? tEmbedded("versionConflict.title")}</AlertDialogTitle>
         </AlertDialogHeader>

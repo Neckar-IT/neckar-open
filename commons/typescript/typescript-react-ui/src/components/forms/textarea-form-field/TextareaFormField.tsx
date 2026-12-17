@@ -24,6 +24,7 @@ export interface TextareaFormFieldProps<T extends ZodObject> extends FormFieldBa
 export function TextareaFormField<T extends ZodObject>({ maxLength, rows, resizable, placeholder, ...rest }: TextareaFormFieldProps<T>) {
   return (
     <FormFieldBase
+      data-slot="textarea-form-field"
       {...rest}
       render={({ field, fieldState }) => (
         <Textarea

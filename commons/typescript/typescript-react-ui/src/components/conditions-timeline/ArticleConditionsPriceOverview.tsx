@@ -16,6 +16,8 @@ import { ArticleConditionsRowSurcharge } from "./ArticleConditionsRowSurcharge";
 interface ArticleConditionsPriceOverviewProps {
   /** `undefined` until the companion first answered. */
   summary: ArticleConditionsPriceSummary | undefined;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -23,11 +25,15 @@ interface ArticleConditionsPriceOverviewProps {
  * Collapsed until opened.
  * Lays out server-calculated figures only — see {@link useConnectArticleConditionsPriceSummaryCompanion}.
  */
-export function ArticleConditionsPriceOverview({ summary }: ArticleConditionsPriceOverviewProps): React.ReactElement {
+export function ArticleConditionsPriceOverview({
+  summary,
+  className,
+  "data-slot": dataSlot = "article-conditions-price-overview",
+}: ArticleConditionsPriceOverviewProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
   return (
-    <Collapsible>
+    <Collapsible data-slot={dataSlot} className={className}>
       <CollapsibleTrigger className="group flex items-center gap-1.5 hover:cursor-pointer">
         <ChevronRightIcon className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-90" />
         <FormSectionHeader>{t("conditionsTimeline.priceOverview.title")}</FormSectionHeader>

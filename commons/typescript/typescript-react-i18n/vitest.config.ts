@@ -7,6 +7,6 @@ export default defineConfig({
     ...sharedVitestTestOptions,
     environment: "jsdom",
     include: ["./src/**/*.{test,spec}.{ts,tsx}"],
-    setupFiles: ["tests/vitest/setup.ts"],
+    setupFiles: ["@neckar-hub/vite-config/vitest-jsdom-setup", "tests/vitest/setup.ts"],
   },
 });

@@ -10,6 +10,7 @@ import { ArticleConditionsLine } from "./ArticleConditionsLine";
 interface ArticleConditionsSummaryHeadlineProps {
   summary: ArticleConditionsTimelineSummary<ArticleConditionsToDisplay> | null;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -20,11 +21,16 @@ interface ArticleConditionsSummaryHeadlineProps {
  * Card-less by design: it sits in the table toolbar's `filters` slot, opposite the add-entry action,
  * so the summary and the primary action share one row.
  */
-export function ArticleConditionsSummaryHeadline({ summary, className }: ArticleConditionsSummaryHeadlineProps): React.ReactElement {
+export function ArticleConditionsSummaryHeadline({
+  summary,
+  className,
+  "data-slot": dataSlot = "article-conditions-summary-headline",
+}: ArticleConditionsSummaryHeadlineProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
   return (
     <TimelineSummaryStats
+      data-slot={dataSlot}
       summary={summary}
       currentLabel={t("conditionsSummary.current")}
       nextChangeLabel={t("conditionsSummary.nextChange")}

@@ -58,6 +58,7 @@ export interface FormFieldBaseProps<T extends ZodObject, TFieldValue = unknown> 
   disabled?: boolean;
 
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -82,6 +83,7 @@ export function FormFieldBase<T extends ZodObject>(
   },
 ): React.ReactElement {
   const { control, trigger, formState } = useFormContext();
+  const { "data-slot": dataSlot = "form-field-base" } = props;
 
   const disabledOrSubmitting = props.disabled || formState.isSubmitting || formState.disabled;
   const isRequired = isFieldRequiredInFormSchema(props.formSchema, props.fieldName);
@@ -100,7 +102,7 @@ export function FormFieldBase<T extends ZodObject>(
         };
 
         return (
-          <FormItem className={props.className}>
+          <FormItem data-slot={dataSlot} className={props.className}>
             <FormFieldLabel
               label={props.label}
               labelComponent={props.labelComponent}

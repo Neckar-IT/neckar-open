@@ -37,6 +37,7 @@ export function SelectFromEnumFormField<T extends ZodObject>({
 
   return (
     <FormFieldBase
+      data-slot="select-from-enum-form-field"
       {...rest}
       render={({ field, fieldState }) => (
         <SelectFromEnum

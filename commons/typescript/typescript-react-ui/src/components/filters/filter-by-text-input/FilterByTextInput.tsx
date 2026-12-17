@@ -27,6 +27,7 @@ interface FilterByTextInputProps extends Omit<InputProps, "type" | "value" | "de
   form?: "Search" | "Inline" | "Panel";
   /** The label of the filter; the accessible name of the field and the text of the `Inline` button. */
   label?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -34,33 +35,39 @@ interface FilterByTextInputProps extends Omit<InputProps, "type" | "value" | "de
  *
  * @prop {number} [delay=300] - Debounce delay in milliseconds.
  */
-export function FilterByTextInput({ form = "Search", ...props }: FilterByTextInputProps): React.ReactElement {
+export function FilterByTextInput({
+  form = "Search",
+  "data-slot": dataSlot = "filter-by-text-input",
+  ...props
+}: FilterByTextInputProps): React.ReactElement {
   switch (form) {
     case "Search":
       return (
         <TextField
           deliverPendingOnUnmount={false}
           {...props}
+          data-slot={dataSlot}
           className={cn("min-w-0 flex-1 @3xl:w-72 @3xl:flex-none", props.className)}
           inputClassName="h-11 text-base @3xl:h-9 @3xl:text-sm"
         />
       );
     case "Inline":
-      return <InlineTextField {...props} />;
+      return <InlineTextField {...props} data-slot={dataSlot} />;
     case "Panel":
-      return <TextField {...props} inputClassName="h-11 text-base" deliverPendingOnUnmount />;
+      return <TextField {...props} data-slot={dataSlot} inputClassName="h-11 text-base" deliverPendingOnUnmount />;
     default:
       throw new Error(`Unexpected value in Switch Statement: form`);
   }
 }
 
-function InlineTextField(props: Omit<FilterByTextInputProps, "form">): React.ReactElement {
+function InlineTextField({ "data-slot": dataSlot, ...props }: Omit<FilterByTextInputProps, "form">): React.ReactElement {
   const label = props.label ?? "";
   const active = props.value !== undefined && props.value !== "";
   return (
     <Popover>
       <PopoverTrigger asChild>
         <FilterTrigger
+          data-slot={dataSlot}
           icon={TextCursorInputIcon}
           label={label}
           valueText={props.value}
@@ -87,6 +94,7 @@ function TextField({
   className,
   inputClassName,
   deliverPendingOnUnmount,
+  "data-slot": dataSlot,
   ...inputProps
 }: Omit<FilterByTextInputProps, "form"> & { inputClassName?: string; deliverPendingOnUnmount: boolean }): React.ReactElement {
   const { t } = useEmbeddedTranslation();
@@ -133,7 +141,7 @@ function TextField({
   };
 
   return (
-    <div className={cn("relative", className)}>
+    <div data-slot={dataSlot} className={cn("relative", className)}>
       <SearchIcon aria-hidden className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
       <Input
         aria-label={label}

@@ -12,5 +12,5 @@ interface FormCancelButtonProps extends CancelButtonProps {}
 export function FormCancelButton({ disabled, ...rest }: FormCancelButtonProps): React.ReactElement {
   const { isSubmitting } = useFormState();
 
-  return <CancelButton disabled={isSubmitting || disabled} {...rest} />;
+  return <CancelButton data-slot="form-cancel-button" disabled={isSubmitting || disabled} {...rest} />;
 }

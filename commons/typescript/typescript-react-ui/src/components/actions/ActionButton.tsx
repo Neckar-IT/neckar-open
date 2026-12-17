@@ -24,6 +24,7 @@ export function ActionButton({ action, variant, disabled, loading, ...buttonProp
 
   const button = (
     <Button
+      data-slot="action-button"
       onClick={action.onTrigger}
       variant={variant ?? action.variant}
       disabled={state.blocked}

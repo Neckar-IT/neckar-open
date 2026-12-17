@@ -3,7 +3,7 @@
  */
 
 import { I18nProvider } from "@neckar-hub/typescript-react-i18n";
-import { createQueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-query";
+import { QueryClientForTest } from "@neckar-hub/typescript-react-query";
 import type { ImpersonationCandidate, ImpersonationCandidatesResponse } from "@neckar-hub/typescript-utils/openapi-types";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -36,9 +36,9 @@ function candidatesResponse(candidates: ImpersonationCandidate[], totalElementsC
 function renderDialog(onSearchCandidates: () => Promise<ImpersonationCandidatesResponse>): void {
   render(
     <I18nProvider>
-      <QueryClientProvider client={createQueryClient()}>
+      <QueryClientForTest>
         <ImpersonationDialog open onOpenChange={() => {}} onSearchCandidates={onSearchCandidates} />
-      </QueryClientProvider>
+      </QueryClientForTest>
     </I18nProvider>,
   );
 }

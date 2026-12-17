@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Checkbox } from "../../primitives/checkbox";
 import { FormControl, FormFieldAnnotation, type FormFieldAnnotationProps, FormFieldLabel, type FormFieldLabelProps } from "../form";
 
@@ -11,6 +12,8 @@ interface CheckboxRowProps {
   labelComponent?: FormFieldLabelProps["labelComponent"];
   description?: FormFieldAnnotationProps["description"];
   descriptionComponent?: FormFieldAnnotationProps["descriptionComponent"];
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -29,9 +32,11 @@ export function CheckboxRow({
   labelComponent,
   description,
   descriptionComponent,
+  className,
+  "data-slot": dataSlot = "checkbox-row",
 }: CheckboxRowProps): React.ReactElement {
   return (
-    <div className="flex items-start gap-2">
+    <div data-slot={dataSlot} className={cn("flex items-start gap-2", className)}>
       <FormControl>
         <Checkbox
           checked={checked}

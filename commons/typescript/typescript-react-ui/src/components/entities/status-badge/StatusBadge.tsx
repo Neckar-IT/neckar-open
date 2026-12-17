@@ -42,6 +42,7 @@ interface StatusBadgeProps {
   variant?: StatusBadgeVariant;
   loading?: boolean;
   className?: string | undefined;
+  "data-slot"?: string;
   "data-testid"?: string;
 }
 
@@ -60,12 +61,14 @@ export function StatusBadge({
   variant = "icon",
   loading = false,
   className,
+  "data-slot": dataSlot = "status-badge",
   "data-testid": dataTestId,
 }: StatusBadgeProps): React.ReactElement {
   const explained = hint != null || href != null;
   const badge = (
     <div
-      data-slot="badge"
+      data-slot={dataSlot}
+      data-keep-width
       className={cn(statusBadgeVariants({ tone, variant, loading }), className)}
       title={explained ? undefined : label}
       data-testid={dataTestId}
@@ -81,7 +84,7 @@ export function StatusBadge({
 
   return (
     <Tooltip>
-      {/* The trigger is an element of its own: as the trigger, the badge would lose its data-slot, which the truncation zone reads. */}
+      {/* The trigger is an element of its own: as the trigger, the badge would lose its data-keep-width, which the truncation zone reads. */}
       <TooltipTrigger asChild tabIndex={0}>
         {href == null ? (
           <span className="inline-flex shrink-0">{badge}</span>

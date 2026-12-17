@@ -40,10 +40,14 @@ value class Slug(
 ) {
   init {
     require(value.isNotBlank()) { "Slug must not be blank" }
-    require(value.length <= 100) { "Slug must not be longer than 100 characters" }
+    require(value.length <= MaxLength) { "Slug must not be longer than $MaxLength characters" }
     require(value.all { it.isLetterOrDigit() || it == '-' }) { "Slug must only contain letters, digits, or hyphens" }
     require(value[0].isLetter()) { "Slug must start with a letter" }
   }
 
   override fun toString(): String = value
+
+  companion object {
+    const val MaxLength: Int = 100
+  }
 }

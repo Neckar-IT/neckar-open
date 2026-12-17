@@ -9,17 +9,21 @@ import { NoValue } from "../text/no-value";
 export function ArticleConditionsLabourBreakdown({
   labour,
   rateClassName,
+  className,
+  "data-slot": dataSlot = "article-conditions-labour-breakdown",
 }: {
   labour: ArticleConditionsLabourPriceRow;
   rateClassName?: string;
+  className?: string;
+  "data-slot"?: string;
 }): React.ReactElement {
   const hours = parseIsoDurationHours(labour.installationTime);
 
   return (
-    <>
+    <span data-slot={dataSlot} className={className}>
       {hours === null ? <NoValue /> : <HoursOutput value={hours} />}
       {" × "}
       <EuroPerHourOutput value={labour.hourlyRate} className={rateClassName} />
-    </>
+    </span>
   );
 }

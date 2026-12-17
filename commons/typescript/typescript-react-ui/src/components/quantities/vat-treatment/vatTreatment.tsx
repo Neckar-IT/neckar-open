@@ -62,13 +62,15 @@ export function VatTreatmentOutput({ value, className, ...rest }: VatTreatmentOu
   const formatVatTreatment = useVatTreatmentFormatter();
 
   return (
-    <span {...rest} className={cn("text-nowrap whitespace-nowrap", className)}>
+    <span data-slot="vat-treatment-output" {...rest} className={cn("text-nowrap whitespace-nowrap", className)}>
       {isNotDefined(value) ? <NoValue /> : formatVatTreatment(value)}
     </span>
   );
 }
 
 interface SelectVatTreatmentProps {
+  className?: string;
+  "data-slot"?: string;
   value?: VatTreatmentValue | null;
   onChange?: (value: VatTreatmentValue | null) => void;
   placeholder?: string;
@@ -78,17 +80,26 @@ interface SelectVatTreatmentProps {
 /**
  * Component to select a VAT treatment out of [vatTreatmentOptions], labelled the way [VatTreatmentOutput] shows it.
  */
-export function SelectVatTreatment({ value, onChange, placeholder, isInvalid }: SelectVatTreatmentProps): ReactElement {
+export function SelectVatTreatment({
+  value,
+  onChange,
+  placeholder,
+  isInvalid,
+  className,
+  "data-slot": dataSlot = "select-vat-treatment",
+}: SelectVatTreatmentProps): ReactElement {
   const formatVatTreatment = useVatTreatmentFormatter();
 
   return (
     <SelectFromList
+      data-slot={dataSlot}
       options={vatTreatmentOptions}
       itemRenderer={formatVatTreatment}
       value={value}
       onChange={(newValue) => onChange?.(newValue)}
       placeholder={placeholder}
       isInvalid={isInvalid}
+      className={className}
     />
   );
 }
@@ -106,6 +117,7 @@ export function SelectVatTreatmentFormField<T extends ZodObject>({
 }: SelectVatTreatmentFormFieldProps<T>): ReactElement {
   return (
     <FormFieldBase
+      data-slot="select-vat-treatment-form-field"
       {...rest}
       render={({ field, fieldState }) => {
         return <SelectVatTreatment {...field} placeholder={placeholder} isInvalid={fieldState.invalid} />;

@@ -26,6 +26,7 @@ export interface TextListProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  "data-slot"?: string;
   textKeys?: Partial<TextListTextKeys>;
 }
 
@@ -39,6 +40,7 @@ export interface TextListProps {
 export function TextList(props: TextListProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const entries = props.value ?? [];
+  const { "data-slot": dataSlot = "text-list" } = props;
   const textKeys: TextListTextKeys = {
     add: props.textKeys?.add ?? "textList.add",
     remove: props.textKeys?.remove ?? "textList.remove",
@@ -53,7 +55,7 @@ export function TextList(props: TextListProps): React.ReactElement {
   };
 
   return (
-    <FieldArray className={props.className}>
+    <FieldArray data-slot={dataSlot} className={props.className}>
       {entries.map((entry, index) => (
         // Keyed by position: two entries may hold the same text, so nothing else identifies one.
         <div key={index} className="flex items-start gap-2">

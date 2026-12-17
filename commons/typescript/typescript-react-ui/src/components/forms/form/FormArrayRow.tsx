@@ -21,7 +21,7 @@ export interface FormArrayRowProps {
  */
 export function FormArrayRow({ children, action, className }: FormArrayRowProps): React.ReactElement {
   return (
-    <div className={cn("flex items-start gap-2", className)}>
+    <div data-slot="form-array-row" className={cn("flex items-start gap-2", className)}>
       {children}
       <div className="mt-6">{action}</div>
     </div>

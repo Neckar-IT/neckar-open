@@ -27,7 +27,6 @@
  */
 package it.neckar.financial.currency
 
-import it.neckar.open.annotations.CrossLayer
 import it.neckar.open.annotations.GermanTerm
 import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
@@ -42,7 +41,6 @@ import kotlin.time.DurationUnit
  * contribution margin — unlike [PricePerHour.times], which has no purchase side and reports the full
  * amount as profit.
  */
-@CrossLayer("PricePerHourWithProfit — identical shape in Domain, Entity and REST")
 @GermanTerm("Preis pro Stunde mit Gewinn")
 @Serializable
 @JvmInline

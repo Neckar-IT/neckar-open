@@ -33,11 +33,14 @@ import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.components.resolveToCall
+import org.jetbrains.kotlin.analysis.api.expressions.expressionType
 import org.jetbrains.kotlin.analysis.api.resolution.KaFunctionCall
 import org.jetbrains.kotlin.analysis.api.resolution.successfulCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaTypeParameterType
 import org.jetbrains.kotlin.psi.KtArrayAccessExpression
@@ -90,7 +93,8 @@ class HotFunctionMustNotBoxValueClass(config: Config) : Rule(
     }
   }
 
-  private fun KaSession.reportIfBoxesValueClass(expression: KtExpression) {
+  context(_: KaSession)
+  private fun reportIfBoxesValueClass(expression: KtExpression) {
     val call = expression.resolveToCall()?.successfulCallOrNull<KaFunctionCall<*>>() ?: return
     if (call.symbol.returnType !is KaTypeParameterType) return
 

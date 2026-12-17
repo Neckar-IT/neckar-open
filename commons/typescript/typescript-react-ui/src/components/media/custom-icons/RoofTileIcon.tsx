@@ -10,7 +10,15 @@ import type { CustomIconProps } from "./CustomIconProps";
 
 export function RoofTileIcon(props: React.ComponentProps<"svg"> & CustomIconProps): React.ReactElement {
   return (
-    <svg fill="none" height={props.size ?? 24} viewBox="0 0 24 24" width={props.size ?? 24} xmlns="http://www.w3.org/2000/svg" {...props}>
+    <svg
+      data-slot="roof-tile-icon"
+      fill="none"
+      height={props.size ?? 24}
+      viewBox="0 0 24 24"
+      width={props.size ?? 24}
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
       <path stroke={props.color ?? "currentColor"} strokeWidth="2" d="M18.5 20.645c0-2.485-1.79-4.5-4-4.5-2.209 0-4 2.015-4 4.5" />
       <path
         fill={props.color ?? "currentColor"}

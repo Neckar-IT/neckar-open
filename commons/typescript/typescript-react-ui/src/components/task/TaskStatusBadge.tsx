@@ -7,13 +7,21 @@ interface TaskStatusBadgeProps {
   status: TaskStatus;
   variant?: StatusBadgeVariant;
   className?: string;
+  "data-slot"?: string;
 }
 
 /** Badge showing the status of a task as a toned Lucide icon; the `with-text` variant adds its text, such as "Zugewiesen". */
-export function TaskStatusBadge({ status, variant, className }: TaskStatusBadgeProps): React.ReactElement {
+export function TaskStatusBadge({
+  status,
+  variant,
+  className,
+  "data-slot": dataSlot = "task-status-badge",
+}: TaskStatusBadgeProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const { tone, icon } = taskStatusLook(status);
-  return <StatusBadge tone={tone} icon={icon} label={t(`task.status.${status}`)} variant={variant} className={className} />;
+  return (
+    <StatusBadge data-slot={dataSlot} tone={tone} icon={icon} label={t(`task.status.${status}`)} variant={variant} className={className} />
+  );
 }
 
 function taskStatusLook(status: TaskStatus): { tone: StatusBadgeTone; icon: React.ReactNode } {

@@ -21,6 +21,7 @@ export interface TimeInputFormFieldProps<T extends ZodObject> extends FormFieldB
 export function TimeInputFormField<T extends ZodObject>({ includeSeconds, ...rest }: TimeInputFormFieldProps<T>) {
   return (
     <FormFieldBase
+      data-slot="time-input-form-field"
       {...rest}
       render={({ field, fieldState, formState }) => (
         <TimeInput

@@ -9,6 +9,7 @@ import { ArticleConditionsLabourBreakdown } from "./ArticleConditionsLabourBreak
  */
 export const ArticleConditionsLabourPosition = entityPropertyRenderer("labour")<ArticleConditionsLabourPriceRow>({
   displayName: "ArticleConditionsLabourPosition",
+  dataSlot: "article-conditions-labour-position",
   render: ({ entity }) => (
     // One inline child: a truncation zone makes the marker a flex container, whose items drop the spaces and the baseline.
     <span className="whitespace-nowrap">

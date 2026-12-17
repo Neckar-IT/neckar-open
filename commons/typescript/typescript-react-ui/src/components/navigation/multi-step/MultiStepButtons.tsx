@@ -16,6 +16,7 @@ export interface MultiStepButtonsProps {
   currentStepIndex: number;
   stepsCount: number;
   className?: string;
+  "data-slot"?: string;
   textKeys?: Partial<MultiStepButtonNextTextKeys & MultiStepButtonPreviousTextKeys>;
 }
 
@@ -28,6 +29,8 @@ interface MultiStepButtonNextProps {
   currentStepIndex: number;
   stepsCount: number;
   textKeys?: Partial<MultiStepButtonNextTextKeys>;
+  className?: string;
+  "data-slot"?: string;
 }
 
 interface MultiStepButtonPreviousTextKeys {
@@ -38,15 +41,23 @@ interface MultiStepButtonPreviousTextKeys {
 interface MultiStepButtonPreviousProps {
   currentStepIndex: number;
   textKeys?: Partial<MultiStepButtonPreviousTextKeys>;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * Buttons to control the Multi Step Component
  */
 
-export function MultiStepButtons({ currentStepIndex, stepsCount, className, textKeys }: MultiStepButtonsProps): React.ReactElement {
+export function MultiStepButtons({
+  currentStepIndex,
+  stepsCount,
+  className,
+  "data-slot": dataSlot = "multi-step-buttons",
+  textKeys,
+}: MultiStepButtonsProps): React.ReactElement {
   return (
-    <div className={cn("flex justify-end gap-2", className)}>
+    <div data-slot={dataSlot} className={cn("flex justify-end gap-2", className)}>
       <MultiStepButtonPrevious currentStepIndex={currentStepIndex} textKeys={textKeys} />
       <MultiStepButtonNext currentStepIndex={currentStepIndex} stepsCount={stepsCount} textKeys={textKeys} />
     </div>
@@ -57,7 +68,13 @@ export function MultiStepButtons({ currentStepIndex, stepsCount, className, text
  * Button to go to the next step
  */
 
-export function MultiStepButtonNext({ currentStepIndex, stepsCount, textKeys }: MultiStepButtonNextProps): React.ReactElement {
+export function MultiStepButtonNext({
+  currentStepIndex,
+  stepsCount,
+  textKeys,
+  className,
+  "data-slot": dataSlot = "multi-step-button-next",
+}: MultiStepButtonNextProps): React.ReactElement {
   const { handleNext, isSubmitting } = useMultiStepControl();
 
   const { t } = useEmbeddedTranslation();
@@ -65,7 +82,7 @@ export function MultiStepButtonNext({ currentStepIndex, stepsCount, textKeys }: 
     currentStepIndex === stepsCount - 1 ? t(textKeys?.finish ?? "multiStep.finish") : t(textKeys?.next ?? "multiStep.next");
 
   return (
-    <Button onClick={handleNext} loading={isSubmitting}>
+    <Button data-slot={dataSlot} className={className} onClick={handleNext} loading={isSubmitting}>
       {defaultText}
     </Button>
   );
@@ -75,14 +92,19 @@ export function MultiStepButtonNext({ currentStepIndex, stepsCount, textKeys }: 
  * Button to go to the previous step
  */
 
-export function MultiStepButtonPrevious({ currentStepIndex, textKeys }: MultiStepButtonPreviousProps): React.ReactElement {
+export function MultiStepButtonPrevious({
+  currentStepIndex,
+  textKeys,
+  className,
+  "data-slot": dataSlot = "multi-step-button-previous",
+}: MultiStepButtonPreviousProps): React.ReactElement {
   const { handlePrevious, isSubmitting } = useMultiStepControl();
 
   const { t } = useEmbeddedTranslation();
   const defaultText = currentStepIndex === 0 ? t(textKeys?.cancel ?? "multiStep.cancel") : t(textKeys?.previous ?? "multiStep.previous");
 
   return (
-    <Button onClick={handlePrevious} disabled={isSubmitting} variant="outline">
+    <Button data-slot={dataSlot} className={className} onClick={handlePrevious} disabled={isSubmitting} variant="outline">
       {defaultText}
     </Button>
   );

@@ -47,6 +47,7 @@ export interface FileUploadSlotProps {
   /** Locks picking and dropping. */
   disabled?: boolean | undefined;
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -68,6 +69,7 @@ export function FileUploadSlot({
   isRemoving,
   disabled,
   className,
+  "data-slot": dataSlot = "file-upload-slot",
 }: FileUploadSlotProps): React.ReactElement {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -136,6 +138,7 @@ export function FileUploadSlot({
         onDragOver={handleDragOver}
         onDrop={handleDrop}
         className={className}
+        data-slot={dataSlot}
       />
     );
   }
@@ -158,12 +161,14 @@ export function FileUploadSlot({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={className}
+        data-slot={dataSlot}
       />
     );
   }
 
   return (
     <div
+      data-slot={dataSlot}
       className={cn("rounded-lg", dragging && "outline-primary outline-2 outline-dashed", className)}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -203,6 +208,7 @@ interface EmptyDropZoneProps {
   onDragLeave: DragEventHandler<HTMLDivElement>;
   onDrop: DragEventHandler<HTMLDivElement>;
   className: string | undefined;
+  "data-slot": string;
 }
 
 /**
@@ -222,12 +228,14 @@ function EmptyDropZone({
   onDragLeave,
   onDrop,
   className,
+  "data-slot": dataSlot,
 }: EmptyDropZoneProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const formatFileSize = useFileSizeFormatter();
 
   return (
     <div
+      data-slot={dataSlot}
       className={cn(
         "bg-muted/30 flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-10 text-center",
         dragging && "border-primary bg-primary/5",
@@ -265,6 +273,7 @@ interface UploadProgressCardProps {
   onDragOver: DragEventHandler<HTMLDivElement>;
   onDrop: DragEventHandler<HTMLDivElement>;
   className: string | undefined;
+  "data-slot": string;
 }
 
 /**
@@ -279,6 +288,7 @@ function UploadProgressCard({
   onDragOver,
   onDrop,
   className,
+  "data-slot": dataSlot,
 }: UploadProgressCardProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const formatFileSize = useFileSizeFormatter();
@@ -289,6 +299,7 @@ function UploadProgressCard({
 
   return (
     <div
+      data-slot={dataSlot}
       className={cn("bg-muted/30 flex flex-col justify-center gap-3 rounded-lg border p-4", className)}
       onDragOver={onDragOver}
       onDrop={onDrop}
@@ -326,9 +337,20 @@ function UploadProgressCard({
 /**
  * The tile with the abbreviation of the file type, shown on the upload progress card and in a stored state.
  */
-export function FileKindTile({ kindLabel }: { kindLabel: string }): React.ReactElement {
+export function FileKindTile({
+  kindLabel,
+  className,
+  "data-slot": dataSlot = "file-kind-tile",
+}: {
+  kindLabel: string;
+  className?: string | undefined;
+  "data-slot"?: string;
+}): React.ReactElement {
   return (
-    <div className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-md text-xs font-bold">
+    <div
+      data-slot={dataSlot}
+      className={cn("bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-md text-xs font-bold", className)}
+    >
       {kindLabel}
     </div>
   );

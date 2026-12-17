@@ -14,7 +14,7 @@ const conversionFactor = conversionFactors.power.toKiloWatt;
  * @prop value - the power in W
  */
 export function KiloWattOutput(props: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberOutput data-slot="kilo-watt-output" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
@@ -24,12 +24,12 @@ export function KiloWattOutput(props: StripUnitProps<NumberOutputProps>): React.
  * @prop onChange - callback when the value changes
  */
 export function KiloWattInput(props: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInput data-slot="kilo-watt-input" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
  * Form Field to input a power value in KiloWatt [kW]
  */
 export function KiloWattInputFormField<T extends ZodObject>(props: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInputFormField data-slot="kilo-watt-input-form-field" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }

@@ -10,7 +10,15 @@ import type { CustomIconProps } from "./CustomIconProps";
 
 export function BeakerFullIcon(props: React.ComponentProps<"svg"> & CustomIconProps) {
   return (
-    <svg fill="none" height={props.size ?? 24} viewBox="0 0 24 24" width={props.size ?? 24} xmlns="http://www.w3.org/2000/svg" {...props}>
+    <svg
+      data-slot="beaker-full-icon"
+      fill="none"
+      height={props.size ?? 24}
+      viewBox="0 0 24 24"
+      width={props.size ?? 24}
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
       <path
         d="M4.5 3h15M6 3v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3"
         stroke={props.color ?? "currentColor"}

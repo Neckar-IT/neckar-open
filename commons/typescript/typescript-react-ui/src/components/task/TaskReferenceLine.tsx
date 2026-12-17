@@ -6,5 +6,6 @@ import { formatTaskReference } from "./formatTaskReference";
 /** A reference of a task in its line form, such as `PvProject/4f1c…/workflowSteps[Statics]`. */
 export const TaskReferenceLine = entityPropertyRenderer("taskReference")<TaskReference>({
   displayName: "TaskReferenceLine",
+  dataSlot: "task-reference-line",
   render: ({ entity }) => <IdentifierText value={formatTaskReference(entity)} />,
 });

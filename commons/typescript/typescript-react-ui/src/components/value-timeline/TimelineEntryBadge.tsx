@@ -4,6 +4,8 @@ import { Badge } from "../primitives/badge";
 
 interface TimelineEntryBadgeProps {
   status: ValueTimelineEntryStatus;
+  className?: string;
+  "data-slot"?: string;
 }
 
 const variantByStatus: Record<ValueTimelineEntryStatus, "secondary" | "default" | "outline"> = {
@@ -12,7 +14,15 @@ const variantByStatus: Record<ValueTimelineEntryStatus, "secondary" | "default" 
   [ValueTimelineEntryStatus.Future]: "outline",
 };
 
-export function TimelineEntryBadge({ status }: TimelineEntryBadgeProps): React.ReactElement {
+export function TimelineEntryBadge({
+  status,
+  className,
+  "data-slot": dataSlot = "timeline-entry-badge",
+}: TimelineEntryBadgeProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
-  return <Badge variant={variantByStatus[status]}>{t(`enums.ValueTimelineEntryStatus.${status}`)}</Badge>;
+  return (
+    <Badge data-slot={dataSlot} data-keep-width variant={variantByStatus[status]} className={className}>
+      {t(`enums.ValueTimelineEntryStatus.${status}`)}
+    </Badge>
+  );
 }

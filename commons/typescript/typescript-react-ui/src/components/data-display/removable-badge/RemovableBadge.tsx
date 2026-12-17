@@ -34,7 +34,13 @@ export function RemovableBadge({
   ...rest
 }: RemovableBadgeProps): React.ReactElement {
   return (
-    <Badge className={cn("h-auto max-w-full min-w-0 gap-1 rounded pr-0.5", className)} variant={variant} {...rest}>
+    <Badge
+      data-slot="removable-badge"
+      data-keep-width
+      className={cn("h-auto max-w-full min-w-0 gap-1 rounded pr-0.5", className)}
+      variant={variant}
+      {...rest}
+    >
       <span className="flex min-w-0 items-center gap-1 truncate">{children}</span>
       {onRemove === undefined ? null : <RemoveButton disabled={disabled} label={removeLabel} onRemove={onRemove} />}
     </Badge>

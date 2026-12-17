@@ -35,6 +35,7 @@ export interface FilterByDateRangeProps {
   /** Defaults to `last7Days`, `last30Days` and `thisMonth`; `[]` shows none. */
   presets?: DateRangePresets | undefined;
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -43,7 +44,12 @@ export interface FilterByDateRangeProps {
  *
  * Use it for `LocalDate` columns; `FilterByDateTimeRange` is the variant for `Instant` columns.
  */
-export function FilterByDateRange({ form = "Inline", resolution = "Date", ...props }: FilterByDateRangeProps): React.ReactElement {
+export function FilterByDateRange({
+  form = "Inline",
+  resolution = "Date",
+  "data-slot": dataSlot = "filter-by-date-range",
+  ...props
+}: FilterByDateRangeProps): React.ReactElement {
   const valueText = useDateRangeText()(props.value);
 
   switch (form) {
@@ -52,6 +58,7 @@ export function FilterByDateRange({ form = "Inline", resolution = "Date", ...pro
         <Popover>
           <PopoverTrigger asChild>
             <FilterTrigger
+              data-slot={dataSlot}
               icon={CalendarIcon}
               label={props.label}
               valueText={valueText}
@@ -66,7 +73,7 @@ export function FilterByDateRange({ form = "Inline", resolution = "Date", ...pro
         </Popover>
       );
     case "Panel":
-      return <DateRangeFields {...props} resolution={resolution} />;
+      return <DateRangeFields {...props} data-slot={dataSlot} resolution={resolution} />;
     default:
       throw new Error(`Unexpected value in Switch Statement: form`);
   }
@@ -80,6 +87,7 @@ function DateRangeFields({
   bounds = "Both",
   presets = [last7Days, last30Days, thisMonth],
   className,
+  "data-slot": dataSlot,
 }: Omit<FilterByDateRangeProps, "form"> & { resolution: DateRangeResolution }): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const today = startOfDay(useNow());
@@ -98,7 +106,7 @@ function DateRangeFields({
   };
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div data-slot={dataSlot} className={cn("flex flex-col gap-3", className)}>
       {bounds !== "Both" || presets.length === 0 ? null : (
         <div className="flex flex-wrap gap-2">
           {presets.map((preset) => (

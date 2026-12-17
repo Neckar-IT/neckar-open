@@ -7,5 +7,6 @@ import { ValidFromDate } from "./ValidFromDate";
  */
 export const TimelineEntryValidFrom = entityPropertyRenderer("timelineEntry")<TimelineEntryLike>({
   displayName: "TimelineEntryValidFrom",
+  dataSlot: "timeline-entry-valid-from",
   render: ({ entity }) => <ValidFromDate isoInstant={entity.validFrom} />,
 });

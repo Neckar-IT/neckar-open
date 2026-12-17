@@ -135,6 +135,7 @@ class OpenProjects(
     val version: ConfiguredProject = multiplatform("version", ProjectRole.Library, Jvm, Js, WasmJs, LinuxX64)
     val workflow: ConfiguredProject = multiplatform("workflow", ProjectRole.Library, Jvm, Js)
     val xmlCommons: ConfiguredProject = jvm("xml-commons", ProjectRole.Library)
+    val yamlFormat: ConfiguredProject = jvm("yaml-format", ProjectRole.Library)
     val zip: ConfiguredProject = jvm("zip", ProjectRole.Library)
 
     class Typescript(parent: ConfiguredProject) : ConfiguredProject(parent, GradleProjectPath(":typescript"), ProjectType.Intermediate, ProjectRole.Container) {

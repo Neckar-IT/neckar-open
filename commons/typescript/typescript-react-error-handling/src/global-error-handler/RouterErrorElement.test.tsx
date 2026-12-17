@@ -2,13 +2,13 @@
  * Imports
  */
 
-import { createQueryClient, QueryClientProvider, useQuery } from "@neckar-hub/typescript-react-query";
+import { QueryClientForTest, useQuery } from "@neckar-hub/typescript-react-query";
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import { render, screen } from "@test/test-utils";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "jotai";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import { makeAxiosError } from "./axiosErrorFixture";
 import { RouterErrorElement } from "./RouterErrorElement";
 
 /**
@@ -20,7 +20,7 @@ describe("RouterErrorElement", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const queryFn = vi
       .fn<() => Promise<string>>()
-      .mockRejectedValueOnce(makeAxiosError({ status: 503 }))
+      .mockRejectedValueOnce(httpFailure({ status: 503 }))
       .mockResolvedValue("Book 42");
     function BookPage() {
       const book = useQuery({ queryKey: ["book"], queryFn, retry: false });
@@ -30,9 +30,9 @@ describe("RouterErrorElement", () => {
 
     render(
       <Provider>
-        <QueryClientProvider client={createQueryClient()}>
+        <QueryClientForTest>
           <RouterProvider router={router} />
-        </QueryClientProvider>
+        </QueryClientForTest>
       </Provider>,
     );
     await userEvent.setup().click(await screen.findByRole("button", { name: "Try again" }));

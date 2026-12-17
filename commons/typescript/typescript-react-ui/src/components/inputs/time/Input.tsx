@@ -20,6 +20,7 @@ export interface TimeInputProps extends Omit<React.ComponentProps<"input">, "val
    * Default: clear is shown whenever a value is set.
    */
   hideClearButton?: boolean;
+  "data-slot"?: string;
 }
 
 /**
@@ -35,6 +36,7 @@ export function TimeInput({
   disabled,
   readOnly,
   hideClearButton,
+  "data-slot": dataSlot = "time-input",
   ...props
 }: TimeInputProps) {
   const thisValue = includeSeconds ? value : value?.slice(0, 5);
@@ -54,6 +56,7 @@ export function TimeInput({
 
   return (
     <InputWrapper
+      data-slot={dataSlot}
       hideClearButton={hideClearButton ?? !value}
       onClear={handleClear}
       isInvalid={isInvalid}

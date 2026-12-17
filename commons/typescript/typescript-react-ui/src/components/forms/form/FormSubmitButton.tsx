@@ -13,7 +13,7 @@ export function FormSubmitButton({ children, ...rest }: FormSubmitButtonProps): 
   const { isValid, isSubmitting } = useFormState();
 
   return (
-    <LockableButton type="submit" loading={isSubmitting} aria-invalid={!isValid} {...rest}>
+    <LockableButton data-slot="form-submit-button" type="submit" loading={isSubmitting} aria-invalid={!isValid} {...rest}>
       {children ?? t("submitButton.label")}
     </LockableButton>
   );

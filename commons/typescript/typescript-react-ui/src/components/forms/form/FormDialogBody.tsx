@@ -10,7 +10,7 @@ import { FormBody } from "./FormBody";
 export function FormDialogBody({ className, ...props }: React.ComponentProps<"div">): React.ReactElement {
   return (
     <DialogBody>
-      <FormBody className={className} {...props} />
+      <FormBody data-slot="form-dialog-body" className={className} {...props} />
     </DialogBody>
   );
 }

@@ -12,6 +12,7 @@ import { HoursOutput } from "../quantities";
  */
 export const ArticleConditionsInstallationTime = entityPropertyRenderer("articleConditions")<ArticleConditionsToDisplay>({
   displayName: "ArticleConditionsInstallationTime",
+  dataSlot: "article-conditions-installation-time",
   render: ({ entity }) => {
     const hours = parseIsoDurationHours(entity.installationTime);
     if (hours === null) return null;

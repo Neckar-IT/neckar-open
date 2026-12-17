@@ -38,6 +38,7 @@ import { TableFrame } from "../table-frame";
 
 type DataSliceViewCommonProps = {
   className?: string;
+  "data-slot"?: string;
   hideBorder?: boolean;
   /** Above the content, typically a `DataSliceToolbar`. */
   toolbar?: ReactNode;
@@ -72,8 +73,9 @@ export type DataSliceViewProps = DataSliceViewPendingProps | DataSliceViewResolv
  */
 
 export function DataSliceView(props: DataSliceViewProps): ReactElement {
+  const { "data-slot": dataSlot = "data-slice-view" } = props;
   return (
-    <div className={cn("@container flex flex-col space-y-2", props.className)}>
+    <div data-slot={dataSlot} className={cn("@container flex flex-col space-y-2", props.className)}>
       {props.toolbar}
 
       <OptionalTableFrame hideBorder={props.hideBorder}>

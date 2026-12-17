@@ -50,8 +50,9 @@ import org.jetbrains.kotlin.psi.psiUtil.parents
 data class AllowlistedFormat(val declaration: String, val reason: String)
 
 /**
- * Every own format that deviates from the strict defaults, shared by `UnknownKeysOnlyFromForeignSender` and
- * `JsonFromJsonFormat`. A reason says why the format cannot be a constant of `JsonFormat` or a plain derivation of one.
+ * Every own format that deviates from the strict defaults, shared by `UnknownKeysOnlyFromForeignSender`,
+ * `JsonFromJsonFormat` and `YamlFromYamlFormat`. A reason says why the format cannot be a constant of `JsonFormat` or
+ * `YamlFormat` or a plain derivation of one.
  */
 val OwnFormatAllowlist: List<AllowlistedFormat> = listOf(
   AllowlistedFormat(
@@ -79,6 +80,10 @@ val OwnFormatAllowlist: List<AllowlistedFormat> = listOf(
     reason = "A KSP processor depends on `annotations` and `units` alone, so `JsonFormat` is out of reach.",
   ),
   AllowlistedFormat(
+    declaration = "it.neckar.monitoring.dashboards.HostFile",
+    reason = "Reads `hostname` and `availability` of an `expected-containers.yaml`, whose containers `ExpectedContainersParser` of deploy-check reads strictly.",
+  ),
+  AllowlistedFormat(
     declaration = "it.neckar.worktreehud.state.stateJson",
     reason = "A worktree-hud state file is read by every version of its major; a newer minor adds a field.",
   ),
@@ -92,13 +97,20 @@ internal const val SerializersPackage: String = "it.neckar.open.kotlin.serialize
 
 internal const val JsonFormatFqName: String = "$SerializersPackage.$JsonFormatName"
 
-/** The property of `JsonFormat` that drops unknown keys, for a format a foreign sender defines. */
+/** The property of `JsonFormat` and of `YamlFormat` that drops unknown keys, for a format a foreign sender defines. */
 internal const val ForeignPropertyName: String = "Foreign"
 
 internal const val IgnoreUnknownKeysName: String = "ignoreUnknownKeys"
 
 /** The properties of `JsonFormat` by name: the rules run without type resolution and see only the source text. */
 internal val JsonFormatPropertyNames: List<String> = listOf("Wire", "WirePretty", "WithDefaults", "WithDefaultsPretty", ForeignPropertyName)
+
+internal const val YamlFormatName: String = "YamlFormat"
+
+internal const val YamlFormatFqName: String = "$SerializersPackage.$YamlFormatName"
+
+/** The properties of `YamlFormat` by name: the rules run without type resolution and see only the source text. */
+internal val YamlFormatPropertyNames: List<String> = listOf("Strict", "RepositoryFile", "RepositoryFileDoubleQuoted", ForeignPropertyName)
 
 /**
  * Whether an enclosing declaration carries `@ForeignFormat` with a sender: a non-blank literal or any constant.
@@ -119,10 +131,18 @@ internal fun KtElement.insideAllowlisted(declarations: Set<String>): Boolean {
  * The `JsonFormat` property this expression reads, `Wire` for `JsonFormat.Wire` and its fully qualified form; `null`
  * for any other expression.
  */
-internal fun KtExpression.jsonFormatProperty(): String? {
+internal fun KtExpression.jsonFormatProperty(): String? = formatProperty(JsonFormatName, JsonFormatFqName)
+
+/**
+ * The `YamlFormat` property this expression reads, `Strict` for `YamlFormat.Strict` and its fully qualified form; `null`
+ * for any other expression.
+ */
+internal fun KtExpression.yamlFormatProperty(): String? = formatProperty(YamlFormatName, YamlFormatFqName)
+
+private fun KtExpression.formatProperty(formatName: String, formatFqName: String): String? {
   val qualified = this as? KtDotQualifiedExpression ?: return null
   val receiver = qualified.receiverExpression.text
-  if (receiver != JsonFormatName && receiver != JsonFormatFqName) return null
+  if (receiver != formatName && receiver != formatFqName) return null
   return (qualified.selectorExpression as? KtNameReferenceExpression)?.getReferencedName()
 }
 

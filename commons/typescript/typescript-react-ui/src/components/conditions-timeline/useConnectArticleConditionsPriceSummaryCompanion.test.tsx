@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-query";
+import { QueryClientForTest, useQueryClient } from "@neckar-hub/typescript-react-query";
 import type { ArticleConditionsPriceSummary } from "@neckar-hub/typescript-utils/openapi-types";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useForm } from "react-hook-form";
@@ -24,17 +24,15 @@ function renderHarness(
   fetchPriceSummary: FetchArticleConditionsPriceSummary,
   template: Parameters<typeof articleConditionsTimelineEntryUpsertDefaultValues>[1] = { conditions: null },
 ) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
-
   return renderHook(
     () => {
       const form = useForm<ArticleConditionsTimelineEntryUpsertRequestSchema>({
         defaultValues: articleConditionsTimelineEntryUpsertDefaultValues({ withAccessory: false, withInstallationTime: false }, template),
       });
-      const summary = useConnectArticleConditionsPriceSummaryCompanion(form, fetchPriceSummary);
-      return { form, summary };
+      const summary = useConnectArticleConditionsPriceSummaryCompanion(form, fetchPriceSummary, "books");
+      return { form, summary, queryClient: useQueryClient() };
     },
-    { wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider> },
+    { wrapper: QueryClientForTest },
   );
 }
 
@@ -90,5 +88,25 @@ describe("useConnectArticleConditionsPriceSummaryCompanion", () => {
     await waitFor(() => {
       expect(result.current.summary).toEqual(partOnlySummary);
     });
+  });
+
+  it("caches the overview under a key that starts with the collection of its endpoint", async () => {
+    const fetchPriceSummary = vi.fn<FetchArticleConditionsPriceSummary>().mockResolvedValue({ type: "good", data: partOnlySummary });
+    const { result } = renderHarness(fetchPriceSummary, { conditions: { part: { inputPrice: 2000, sellingPrice: 2500 } } });
+
+    await waitFor(() => {
+      expect(result.current.summary).toEqual(partOnlySummary);
+    });
+    const queryKeys = result.current.queryClient
+      .getQueryCache()
+      .getAll()
+      .map((query) => query.queryKey);
+    expect(queryKeys).toContainEqual([
+      "books",
+      "conditions-timeline",
+      "companion",
+      "price-summary",
+      { part: { inputPrice: 2000, sellingPrice: 2500 }, unit: null, accessory: null, installation: null },
+    ]);
   });
 });

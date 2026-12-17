@@ -28,7 +28,6 @@
 package it.neckar.financial.currency
 
 import it.neckar.financial.currency.io.MoneyFractionAsCentsSerializer
-import it.neckar.open.annotations.CrossLayer
 import it.neckar.open.decimal.Decimal
 import it.neckar.open.decimal.RoundingStrategy
 import it.neckar.open.formatting.formatCents
@@ -51,7 +50,6 @@ import kotlin.jvm.JvmInline
  *
  * Serialized as cents by [MoneyFractionAsCentsSerializer]: JSON `0.941`, BSON the `Decimal128` `0.941`.
  */
-@CrossLayer("Money value object — identical shape across Domain, Mongo entity, and REST layers")
 @Serializable(with = MoneyFractionAsCentsSerializer::class)
 @JvmInline
 value class MoneyFraction internal constructor(

@@ -30,6 +30,7 @@ export function SelectFormField<T extends ZodObject>({
 }: SelectFormFieldProps<T>): ReactElement {
   return (
     <FormFieldBase
+      data-slot="select-form-field"
       {...rest}
       render={({ field, fieldState }) => (
         <Select placeholder={placeholder} isInvalid={fieldState.invalid} hideClearButton={hideClearButton} {...field}>

@@ -3,6 +3,7 @@
  */
 
 import { imageDigestUrl, shortImageDigest } from "@neckar-hub/typescript-utils/deploy-metadata";
+import { cn } from "cn";
 import type { PropsWithChildren } from "react";
 import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
 import { NoValue } from "../../text/no-value";
@@ -13,8 +14,16 @@ import { KeyValueGrid } from "../key-value-grid";
  *
  * Children are `<dt>`/`<dd>` pairs, so a caller lists a value of its own alongside.
  */
-export function DeploymentInfoBox({ children }: PropsWithChildren): React.ReactElement {
-  return <KeyValueGrid className="bg-muted rounded-md border px-4 py-2 font-mono text-xs">{children}</KeyValueGrid>;
+export function DeploymentInfoBox({
+  className,
+  children,
+  "data-slot": dataSlot = "deployment-info-box",
+}: PropsWithChildren<{ className?: string; "data-slot"?: string }>): React.ReactElement {
+  return (
+    <KeyValueGrid data-slot={dataSlot} className={cn("bg-muted rounded-md border px-4 py-2 font-mono text-xs", className)}>
+      {children}
+    </KeyValueGrid>
+  );
 }
 
 /**

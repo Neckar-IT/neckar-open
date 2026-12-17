@@ -62,6 +62,7 @@ export function EntitySelectFormField<T extends ZodObject, TEntity extends Ident
 
   return (
     <FormFieldBase
+      data-slot="entity-select-form-field"
       {...rest}
       render={({ field }) => {
         const handleEntitySelect = (entity: TEntity | TInitialEntity | undefined) => {

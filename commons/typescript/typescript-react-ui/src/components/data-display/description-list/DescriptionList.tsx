@@ -91,15 +91,17 @@ export function DescriptionListItem({
   fallback,
   className,
   children,
+  "data-slot": dataSlot = "description-list-item",
 }: {
   label: React.ReactNode;
   action?: React.ReactNode;
   fallback?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
+  "data-slot"?: string;
 }): React.ReactElement {
   return (
-    <DescriptionListRow className={className}>
+    <DescriptionListRow data-slot={dataSlot} className={className}>
       <DescriptionListLabel action={action}>{label}</DescriptionListLabel>
       <DescriptionListValue fallback={fallback}>{children}</DescriptionListValue>
     </DescriptionListRow>

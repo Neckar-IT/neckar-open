@@ -68,7 +68,6 @@ type HarnessOptions = Partial<UseUpsertActionOptions<PublisherValues, PublisherR
 function Harness(options: HarnessOptions): React.ReactElement {
   const form = useForm<PublisherValues>({ defaultValues: { name: "Penguin Books" } });
   const action = useUpsertAction<PublisherValues, PublisherRequest, PublisherResponse>({
-    mode: "update",
     form,
     currentVersion: 3,
     mutation,
@@ -141,25 +140,15 @@ describe("useUpsertAction", () => {
     expect(mutation.mock.calls.map(([request]) => request.baseVersion)).toEqual([3, 4]);
   });
 
-  it("sends no version on a creation, and toasts an id a creation took meanwhile", async () => {
+  it("sends no version without a loaded one, and toasts an id a creation took meanwhile", async () => {
     mutation.mockResolvedValue(conflict(null, 1));
-    renderAction({ mode: "new" });
+    renderAction({ currentVersion: undefined });
 
     await save();
 
     await waitFor(() => expect(toastErrorMock).toHaveBeenCalledWith("Publisher already created"));
     expect(mutation.mock.calls[0]?.[0]).toEqual({ name: "Penguin Books", baseVersion: null });
     expect(screen.queryByRole("alertdialog")).toBeNull();
-  });
-
-  it("sends no version for an entity without one", async () => {
-    mutation.mockResolvedValue({ type: "good", data: { id: "p-1", currentVersion: 4 } });
-    renderAction({ mode: undefined, currentVersion: undefined });
-
-    await save();
-
-    await waitFor(() => expect(mutation).toHaveBeenCalledTimes(1));
-    expect(mutation.mock.calls[0]?.[0].baseVersion).toBeNull();
   });
 
   it("keeps the version the form was loaded at when a refetch hands a newer one", async () => {

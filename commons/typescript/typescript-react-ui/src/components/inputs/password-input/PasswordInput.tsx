@@ -16,13 +16,21 @@ type PasswordInputProps = Omit<React.ComponentProps<"input">, "value" | "default
   value: string | null | undefined;
   onChange: (value: string | null) => void;
   autoComplete?: "current-password" | "new-password";
+  "data-slot"?: string;
 };
 
 /**
  * Password input with show/hide toggle and clear button.
  */
 
-export function PasswordInput({ value, onChange, isInvalid, className, ...rest }: PasswordInputProps): React.ReactElement {
+export function PasswordInput({
+  value,
+  onChange,
+  isInvalid,
+  className,
+  "data-slot": dataSlot = "password-input",
+  ...rest
+}: PasswordInputProps): React.ReactElement {
   const [showPassword, setShowPassword] = useState(false);
 
   const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
@@ -35,7 +43,14 @@ export function PasswordInput({ value, onChange, isInvalid, className, ...rest }
   };
 
   return (
-    <InputWrapper disabled={rest.disabled} className={className} onClear={handleClear} hideClearButton={!value} isInvalid={isInvalid}>
+    <InputWrapper
+      data-slot={dataSlot}
+      disabled={rest.disabled}
+      className={className}
+      onClear={handleClear}
+      hideClearButton={!value}
+      isInvalid={isInvalid}
+    >
       <div className="flex flex-1 items-center">
         <input
           {...rest}

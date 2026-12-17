@@ -59,7 +59,7 @@ describe("StatusBadge", () => {
 
     expect(await screen.findByRole("tooltip")).toHaveTextContent("The run has no finished event.");
     expect(screen.getByTestId("badge")).not.toHaveAttribute("title");
-    expect(screen.getByTestId("badge")).toHaveAttribute("data-slot", "badge");
+    expect(screen.getByTestId("badge")).toHaveAttribute("data-keep-width");
   });
 
   it("links the address in a new tab and shows the label as tooltip without hint", async () => {

@@ -1,4 +1,12 @@
-import { createQueryClient, type QueryClient, QueryClientProvider, useQuery } from "@neckar-hub/typescript-react-query";
+import {
+  createQueryClient,
+  createQueryClientWithoutGcTimer,
+  type QueryClient,
+  QueryClientForTest,
+  QueryClientProvider,
+  useQuery,
+} from "@neckar-hub/typescript-react-query";
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import { ActionButton } from "@neckar-hub/typescript-react-ui/actions";
 import { mutationFailedToastId, toast } from "@neckar-hub/typescript-react-ui/feedback";
 import type { HealthResponse, ServiceStateDto } from "@neckar-hub/typescript-utils/openapi-types";
@@ -6,7 +14,6 @@ import { act, render, renderHook, screen, waitFor } from "@test/test-utils";
 import { Provider } from "jotai";
 import { ErrorBoundary } from "react-error-boundary";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { makeAxiosError } from "../global-error-handler/axiosErrorFixture";
 import { AppConnectivityProvider } from "./AppConnectivityProvider";
 import {
   failureToServiceAvailability,
@@ -84,15 +91,15 @@ describe("toServiceAvailability", () => {
 
 describe("pollStateToServiceAvailability", () => {
   it("ends the outage on a same-origin 401 of the poll, also over the state of an earlier answer", () => {
-    expect(pollStateToServiceAvailability({ data: healthResponse("migrating"), error: makeAxiosError({ status: 401 }) })).toEqual({
+    expect(pollStateToServiceAvailability({ data: healthResponse("migrating"), error: httpFailure({ status: 401 }) })).toEqual({
       type: "available",
       state: "ready",
     });
   });
 
   it.each<[string, unknown]>([
-    ["a foreign-origin 401", makeAxiosError({ status: 401, url: "https://auth.example.com/token" })],
-    ["a 403", makeAxiosError({ status: 403 })],
+    ["a foreign-origin 401", httpFailure({ status: 401, url: "https://auth.example.com/token" })],
+    ["a 403", httpFailure({ status: 403 })],
   ])("takes %s of the poll for a defect", (_name, error) => {
     expect(pollStateToServiceAvailability({ data: healthResponse("migrating"), error })).toBeUndefined();
   });
@@ -100,13 +107,13 @@ describe("pollStateToServiceAvailability", () => {
 
 describe("failureToServiceAvailability", () => {
   it.each<[string, unknown, ServiceAvailability | undefined]>([
-    ["502", makeAxiosError({ status: 502 }), { type: "unreachable" }],
-    ["503", makeAxiosError({ status: 503 }), { type: "unreachable" }],
-    ["504", makeAxiosError({ status: 504 }), { type: "unreachable" }],
-    ["no status", makeAxiosError(), { type: "noConnection" }],
-    ["301", makeAxiosError({ status: 301 }), undefined],
-    ["404", makeAxiosError({ status: 404 }), undefined],
-    ["500", makeAxiosError({ status: 500 }), undefined],
+    ["502", httpFailure({ status: 502 }), { type: "unreachable" }],
+    ["503", httpFailure({ status: 503 }), { type: "unreachable" }],
+    ["504", httpFailure({ status: 504 }), { type: "unreachable" }],
+    ["no status", httpFailure(), { type: "noConnection" }],
+    ["301", httpFailure({ status: 301 }), undefined],
+    ["404", httpFailure({ status: 404 }), undefined],
+    ["500", httpFailure({ status: 500 }), undefined],
   ])("maps a request failing with %s", (_name, error, expected) => {
     expect(failureToServiceAvailability(error)).toEqual(expected);
   });
@@ -114,12 +121,12 @@ describe("failureToServiceAvailability", () => {
 
 describe("pollFailureToServiceAvailability", () => {
   it.each<[string, unknown, ServiceAvailability | undefined]>([
-    ["500", makeAxiosError({ status: 500 }), { type: "unreachable" }],
-    ["505", makeAxiosError({ status: 505 }), { type: "unreachable" }],
-    ["599", makeAxiosError({ status: 599 }), { type: "unreachable" }],
-    ["no status", makeAxiosError(), { type: "noConnection" }],
-    ["403", makeAxiosError({ status: 403 }), undefined],
-    ["499", makeAxiosError({ status: 499 }), undefined],
+    ["500", httpFailure({ status: 500 }), { type: "unreachable" }],
+    ["505", httpFailure({ status: 505 }), { type: "unreachable" }],
+    ["599", httpFailure({ status: 599 }), { type: "unreachable" }],
+    ["no status", httpFailure(), { type: "noConnection" }],
+    ["403", httpFailure({ status: 403 }), undefined],
+    ["499", httpFailure({ status: 499 }), undefined],
   ])("maps a poll failing with %s", (_name, error, expected) => {
     expect(pollFailureToServiceAvailability(error)).toEqual(expected);
   });
@@ -132,7 +139,7 @@ function healthResponse(state: ServiceStateDto): HealthResponse {
 function renderProvider(
   healthCheckFn: () => Promise<HealthResponse>,
   children: React.ReactNode,
-  queryClient: QueryClient = createQueryClient(),
+  queryClient: QueryClient = createQueryClientWithoutGcTimer(),
 ) {
   return render(
     <Provider>
@@ -164,7 +171,7 @@ describe("AppConnectivityProvider", () => {
 
   it("should show the banner for a poll failing with a network error", async () => {
     setOnlineStatus(true);
-    renderProvider(() => Promise.reject(makeAxiosError()), "App");
+    renderProvider(() => Promise.reject(httpFailure()), "App");
     expect(await screen.findByText("No connection to the application.")).toBeInTheDocument();
   });
 
@@ -180,7 +187,7 @@ describe("AppConnectivityProvider", () => {
   it("should leave a same-origin 401 of the poll to the auth provider under unauthorizedEndsSession", async () => {
     setOnlineStatus(true);
     const queryClient = createQueryClient({ unauthorizedEndsSession: true });
-    renderProvider(() => Promise.reject(makeAxiosError({ status: 401 })), "App", queryClient);
+    renderProvider(() => Promise.reject(httpFailure({ status: 401 })), "App", queryClient);
 
     await waitFor(() => expect(queryClient.getQueryState(HealthCheckQueryKey)?.status).toBe("error"));
     expect(screen.queryByText("error boundary")).not.toBeInTheDocument();
@@ -189,13 +196,13 @@ describe("AppConnectivityProvider", () => {
 
   it.each([401, 403])("should hand a poll failing with %i to the error boundary", async (status) => {
     setOnlineStatus(true);
-    renderProvider(() => Promise.reject(makeAxiosError({ status })), "App");
+    renderProvider(() => Promise.reject(httpFailure({ status })), "App");
     expect(await screen.findByText("error boundary")).toBeInTheDocument();
   });
 
   it("should show the service as unreachable for a poll failing with 500, as from a login gateway", async () => {
     setOnlineStatus(true);
-    renderProvider(() => Promise.reject(makeAxiosError({ status: 500 })), "App");
+    renderProvider(() => Promise.reject(httpFailure({ status: 500 })), "App");
     expect(await screen.findByText("The application cannot be reached right now.")).toBeInTheDocument();
     expect(screen.queryByText("error boundary")).not.toBeInTheDocument();
   });
@@ -239,7 +246,7 @@ describe("AppConnectivityProvider", () => {
     const queryClient = createQueryClient();
     renderProvider(() => Promise.resolve(healthResponse("migrating")), null, queryClient);
 
-    const mutation = queryClient.getMutationCache().build(queryClient, { mutationFn: () => Promise.reject(makeAxiosError({ status })) });
+    const mutation = queryClient.getMutationCache().build(queryClient, { mutationFn: () => Promise.reject(httpFailure({ status })) });
     await mutation.execute(undefined).catch(() => undefined);
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("Not saved. Maintenance is in progress.", { id: mutationFailedToastId }));
@@ -260,7 +267,7 @@ describe("AppConnectivityProvider", () => {
     const fail = (status: number) =>
       queryClient
         .getMutationCache()
-        .build(queryClient, { mutationFn: () => Promise.reject(makeAxiosError({ status })) })
+        .build(queryClient, { mutationFn: () => Promise.reject(httpFailure({ status })) })
         .execute(undefined)
         .catch(() => undefined);
     await fail(503);
@@ -278,9 +285,7 @@ describe("AppConnectivityProvider", () => {
     renderProvider(healthCheckFn, null, queryClient);
     await waitFor(() => expect(healthCheckFn).toHaveBeenCalledOnce());
 
-    const mutation = queryClient
-      .getMutationCache()
-      .build(queryClient, { mutationFn: () => Promise.reject(makeAxiosError({ status: 504 })) });
+    const mutation = queryClient.getMutationCache().build(queryClient, { mutationFn: () => Promise.reject(httpFailure({ status: 504 })) });
     await mutation.execute(undefined).catch(() => undefined);
 
     await waitFor(() => expect(healthCheckFn).toHaveBeenCalledTimes(2));
@@ -292,9 +297,7 @@ describe("AppConnectivityProvider", () => {
     const queryClient = createQueryClient();
     renderProvider(() => Promise.resolve(healthResponse("degraded")), null, queryClient);
 
-    const mutation = queryClient
-      .getMutationCache()
-      .build(queryClient, { mutationFn: () => Promise.reject(makeAxiosError({ status: 503 })) });
+    const mutation = queryClient.getMutationCache().build(queryClient, { mutationFn: () => Promise.reject(httpFailure({ status: 503 })) });
     await mutation.execute(undefined).catch(() => undefined);
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("Not saved.", { id: mutationFailedToastId }));
@@ -304,7 +307,7 @@ describe("AppConnectivityProvider", () => {
     setOnlineStatus(true);
     const healthCheckFn = vi.fn(() => Promise.resolve(healthResponse("ready")));
     function FailingQuery() {
-      useQuery({ queryKey: ["books"], queryFn: () => Promise.reject(makeAxiosError({ status: 503 })), retry: false });
+      useQuery({ queryKey: ["books"], queryFn: () => Promise.reject(httpFailure({ status: 503 })), retry: false });
       return null;
     }
 
@@ -316,7 +319,7 @@ describe("AppConnectivityProvider", () => {
   it("should fetch a query that keeps failing with 503 again at most once per half poll interval while the poll answers ready", async () => {
     setOnlineStatus(true);
     const healthCheckFn = vi.fn(() => Promise.resolve(healthResponse("ready")));
-    const queryFn = vi.fn(() => Promise.reject(makeAxiosError({ status: 503 })));
+    const queryFn = vi.fn(() => Promise.reject(httpFailure({ status: 503 })));
     const queryClient = createQueryClient();
     queryClient.setQueryData(["books"], "cached books");
     function Books() {
@@ -337,11 +340,10 @@ describe("AppConnectivityProvider", () => {
     setOnlineStatus(true);
     let state: ServiceStateDto = "migrating";
     let failing = true;
-    const queryClient = createQueryClient();
     function Books() {
       const result = useQuery({
         queryKey: ["books"],
-        queryFn: () => (failing ? Promise.reject(makeAxiosError({ status: 503 })) : Promise.resolve("books loaded")),
+        queryFn: () => (failing ? Promise.reject(httpFailure({ status: 503 })) : Promise.resolve("books loaded")),
         retry: false,
       });
       return <div>{result.response}</div>;
@@ -349,11 +351,11 @@ describe("AppConnectivityProvider", () => {
 
     render(
       <Provider>
-        <QueryClientProvider client={queryClient}>
+        <QueryClientForTest>
           <AppConnectivityProvider healthCheckFn={() => Promise.resolve(healthResponse(state))} refetchInterval={50}>
             <Books />
           </AppConnectivityProvider>
-        </QueryClientProvider>
+        </QueryClientForTest>
       </Provider>,
     );
 
@@ -371,7 +373,7 @@ describe("AppConnectivityProvider", () => {
     setOnlineStatus(true);
     const queryFn = vi
       .fn<() => Promise<string>>()
-      .mockRejectedValueOnce(makeAxiosError({ status: 503 }))
+      .mockRejectedValueOnce(httpFailure({ status: 503 }))
       .mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve("fresh books"), 300)));
     const queryClient = createQueryClient();
     queryClient.setQueryData(["books"], "cached books");
@@ -402,7 +404,7 @@ describe("AppConnectivityProvider", () => {
     function Books() {
       const result = useQuery({
         queryKey: ["books"],
-        queryFn: () => (failing ? Promise.reject(makeAxiosError({ status: 503 })) : Promise.resolve("books loaded")),
+        queryFn: () => (failing ? Promise.reject(httpFailure({ status: 503 })) : Promise.resolve("books loaded")),
         retry: false,
       });
       return <div>{result.response}</div>;
@@ -420,7 +422,7 @@ describe("AppConnectivityProvider", () => {
     expect(await screen.findByRole("button", { name: "Back" })).toBeInTheDocument();
 
     failing = false;
-    pollAnswer = () => Promise.reject(makeAxiosError({ status: 401 }));
+    pollAnswer = () => Promise.reject(httpFailure({ status: 401 }));
 
     // The children mount again, so an auth provider among them can show the sign-in-again screen.
     expect(await screen.findByText("books loaded")).toBeInTheDocument();
@@ -431,11 +433,11 @@ describe("AppConnectivityProvider", () => {
     const queryClient = createQueryClient();
     queryClient.setQueryData(["books"], "cached books");
     function Books() {
-      const result = useQuery({ queryKey: ["books"], queryFn: () => Promise.reject(makeAxiosError({ status: 502 })), retry: false });
+      const result = useQuery({ queryKey: ["books"], queryFn: () => Promise.reject(httpFailure({ status: 502 })), retry: false });
       return <div>{result.response}</div>;
     }
 
-    renderProvider(() => Promise.reject(makeAxiosError({ status: 502 })), <Books />, queryClient);
+    renderProvider(() => Promise.reject(httpFailure({ status: 502 })), <Books />, queryClient);
 
     expect(await screen.findByText("The application cannot be reached right now.")).toBeInTheDocument();
     expect(screen.getByText("cached books")).toBeInTheDocument();

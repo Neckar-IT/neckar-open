@@ -20,6 +20,6 @@ describe("TaskStatusBadge", () => {
   it("shows the status as tooltip in the icon variant", () => {
     const { container } = render(<TaskStatusBadge status="Assigned" />);
 
-    expect(container.querySelector("[data-slot=badge]")).toHaveAttribute("title", "Assigned");
+    expect(container.querySelector("[data-keep-width]")).toHaveAttribute("title", "Assigned");
   });
 });

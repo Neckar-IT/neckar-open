@@ -2,10 +2,10 @@
  * Imports
  */
 
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import { act, render, screen, waitFor } from "@test/test-utils";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
-import { makeAxiosError } from "./axiosErrorFixture";
 import { type ErrorHandler, GlobalErrorFallback } from "./GlobalErrorFallback";
 import { VersionInfoProvider } from "./VersionInfoContext";
 
@@ -96,17 +96,14 @@ describe("GlobalErrorFallback handler chain", () => {
   }
 
   it.each([
-    ["301", makeAxiosError({ status: 301 })],
+    ["301", httpFailure({ status: 301 })],
     [
       "404 with payload",
-      makeAxiosError({ status: 404, responseData: { type: "ExpectedError", errorCode: "BOOK-404", fallbackMessage: "Book not found" } }),
+      httpFailure({ status: 404, data: { type: "ExpectedError", errorCode: "BOOK-404", fallbackMessage: "Book not found" } }),
     ],
-    ["409", makeAxiosError({ status: 409 })],
-    [
-      "500 with payload",
-      makeAxiosError({ status: 500, responseData: { type: "UnexpectedError", exceptionType: "java.lang.IllegalStateException" } }),
-    ],
-    ["501", makeAxiosError({ status: 501 })],
+    ["409", httpFailure({ status: 409 })],
+    ["500 with payload", httpFailure({ status: 500, data: { type: "UnexpectedError", exceptionType: "java.lang.IllegalStateException" } })],
+    ["501", httpFailure({ status: 501 })],
   ])("renders `UnexpectedErrorPage` for %s", async (_name, error) => {
     renderFallback(error);
 
@@ -115,7 +112,7 @@ describe("GlobalErrorFallback handler chain", () => {
   });
 
   it.each([502, 503, 504, undefined])("renders `ServiceUnavailablePage` without reload for HTTP %s", async (status) => {
-    renderFallback(makeAxiosError({ status }));
+    renderFallback(httpFailure({ status }));
 
     expect(await screen.findByRole("button", { name: "Back" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reload application" })).not.toBeInTheDocument();
@@ -123,9 +120,9 @@ describe("GlobalErrorFallback handler chain", () => {
 
   it("renders `PermissionDeniedPage` for 403 with AUTHZ-1", async () => {
     renderFallback(
-      makeAxiosError({
+      httpFailure({
         status: 403,
-        responseData: {
+        data: {
           type: "ExpectedError",
           errorCode: "AUTHZ-1",
           fallbackMessage: "missing",
@@ -144,22 +141,20 @@ describe("GlobalErrorFallback handler chain", () => {
       fallbackMessage: "missing",
       attributes: { missingCapability: "patterns:finalize-order" },
     };
-    renderFallback(makeAxiosError({ status: 403, responseData: new Blob([JSON.stringify(payload)], { type: "application/json" }) }));
+    renderFallback(httpFailure({ status: 403, data: new Blob([JSON.stringify(payload)], { type: "application/json" }) }));
 
     expect(await screen.findByText("HTTP 403")).toBeInTheDocument();
   });
 
   it("renders the version mismatch page for an errorCode starting with PVE- in the Blob body of a file request", async () => {
     const payload = { type: "ExpectedError", errorCode: "PVE-101", fallbackMessage: "old client" };
-    renderFallback(makeAxiosError({ status: 400, responseData: new Blob([JSON.stringify(payload)], { type: "application/json" }) }));
+    renderFallback(httpFailure({ status: 400, data: new Blob([JSON.stringify(payload)], { type: "application/json" }) }));
 
     expect(await screen.findByText("New Version Available!")).toBeInTheDocument();
   });
 
   it("renders the version mismatch page for an errorCode starting with PVE-", async () => {
-    renderFallback(
-      makeAxiosError({ status: 400, responseData: { type: "ExpectedError", errorCode: "PVE-101", fallbackMessage: "old client" } }),
-    );
+    renderFallback(httpFailure({ status: 400, data: { type: "ExpectedError", errorCode: "PVE-101", fallbackMessage: "old client" } }));
 
     expect(await screen.findByText("New Version Available!")).toBeInTheDocument();
   });

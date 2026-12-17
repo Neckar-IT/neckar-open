@@ -3,7 +3,7 @@
  */
 
 import { I18nProvider, type TextKey } from "@neckar-hub/typescript-react-i18n";
-import { createQueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-query";
+import { QueryClientForTest } from "@neckar-hub/typescript-react-query";
 import { clearTokenPair, getAccessToken, getRefreshToken, setTokenPair } from "@neckar-hub/typescript-react-utils/custom-axios-instance";
 import { render, screen, waitFor } from "@testing-library/react";
 import { Component, type PropsWithChildren, type ReactNode } from "react";
@@ -58,17 +58,15 @@ class CollectingErrorBoundary extends Component<PropsWithChildren<{ onError: (er
 }
 
 function renderLogoutScreen(onLogout: () => Promise<void>, onError: (error: unknown) => void = () => {}, textKey?: TextKey): void {
-  const queryClient = createQueryClient();
-
   render(
     <I18nProvider>
-      <QueryClientProvider client={queryClient}>
+      <QueryClientForTest>
         <CollectingErrorBoundary onError={onError}>
           <LogoutContextProvider onLogout={onLogout}>
             <LogoutAndReloadScreen textKey={textKey} />
           </LogoutContextProvider>
         </CollectingErrorBoundary>
-      </QueryClientProvider>
+      </QueryClientForTest>
     </I18nProvider>,
   );
 }

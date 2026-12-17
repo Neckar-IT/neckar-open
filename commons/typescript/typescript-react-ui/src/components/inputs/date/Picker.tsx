@@ -33,6 +33,7 @@ export interface DatePickerProps {
   trigger?: React.ReactNode | undefined;
   /** The accessible name of the default trigger where no visible label names it. */
   ariaLabel?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -57,6 +58,7 @@ export function DatePicker({
   textKeys,
   trigger,
   ariaLabel,
+  "data-slot": dataSlot = "date-picker",
 }: DatePickerProps) {
   const dateFormatter = useDateTimeFormatter("date-with-weekday");
   const { t } = useEmbeddedTranslation();
@@ -69,6 +71,7 @@ export function DatePicker({
 
   return (
     <PickerShell
+      data-slot={dataSlot}
       ariaLabel={ariaLabel}
       className={className}
       clearSelectionLabel={t(textKeysWithDefaults.clearSelection)}

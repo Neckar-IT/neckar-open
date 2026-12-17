@@ -33,15 +33,20 @@ import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.components.resolveToCall
+import org.jetbrains.kotlin.analysis.api.components.resolveToSymbol
+import org.jetbrains.kotlin.analysis.api.expressions.expressionType
 import org.jetbrains.kotlin.analysis.api.resolution.KaFunctionCall
 import org.jetbrains.kotlin.analysis.api.resolution.successfulCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaLocalVariableSymbol
-import org.jetbrains.kotlin.idea.references.mainReference
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.analysis.api.types.allSupertypes
+import org.jetbrains.kotlin.idea.references.KtReference
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtArrayAccessExpression
@@ -82,7 +87,9 @@ class TenantDocumentsOnlyThroughTenantScopedCollection(config: Config) : Rule(
     if (call?.calleeExpression == expression) return
     if ((expression.parent as? KtCallableReferenceExpression)?.callableReference == expression) return
     // A local variable carries what its initializer yields, and the initializer is reported already.
-    val isLocalVariable: Boolean = analyze(expression) { expression.mainReference.resolveToSymbol() is KaLocalVariableSymbol }
+    val isLocalVariable: Boolean = analyze(expression) {
+      expression.references.firstNotNullOfOrNull { it as? KtReference }?.resolveToSymbol() is KaLocalVariableSymbol
+    }
     if (isLocalVariable) return
     checkYieldsTenantCollection(expression)
   }
@@ -146,11 +153,11 @@ class TenantDocumentsOnlyThroughTenantScopedCollection(config: Config) : Rule(
       val call = expression.resolveToCall()?.successfulCallOrNull<KaFunctionCall<*>>() ?: return@analyze null
       val callableId = call.symbol.callableId ?: return@analyze null
       // The receiver decides: a call through a subclass resolves to a fake override declared there.
-      val receiverType: KaType = (call.partiallyAppliedSymbol.dispatchReceiver ?: call.partiallyAppliedSymbol.extensionReceiver)?.type ?: return@analyze null
+      val receiverType: KaType = (call.dispatchReceiver ?: call.extensionReceiver)?.type ?: return@analyze null
       val onDatabaseAccess = receiverType.fqString() == MongoDatabaseConnectionFqn || receiverType.allSupertypes.any { it.fqString() == MongoDatabaseConnectionFqn }
       if (onDatabaseAccess.not()) return@analyze null
 
-      val parameterTypes: List<KaType> = call.partiallyAppliedSymbol.signature.valueParameters.map { it.returnType }
+      val parameterTypes: List<KaType> = call.signature.valueParameters.map { it.returnType }
       if (parameterTypes.any { it.fqString() == TenantIdFqn }) return@analyze null
 
       val takesTenantFilter = parameterTypes.any { type ->
@@ -203,7 +210,8 @@ class TenantDocumentsOnlyThroughTenantScopedCollection(config: Config) : Rule(
   /**
    * Returns the document type when [type] is a `MongoCollection` of tenant documents, null otherwise.
    */
-  private fun KaSession.tenantDocumentTypeOfCollection(type: KaType?): String? {
+  context(_: KaSession)
+  private fun tenantDocumentTypeOfCollection(type: KaType?): String? {
     val collectionType = type as? KaClassType ?: return null
     if (collectionType.classId.asFqNameString() != MongoCollectionFqn) return null
 
@@ -214,7 +222,8 @@ class TenantDocumentsOnlyThroughTenantScopedCollection(config: Config) : Rule(
   /**
    * Returns the document type when [type] is a `MongoCollectionDescriptor` of tenant documents, null otherwise.
    */
-  private fun KaSession.tenantDocumentTypeOfDescriptor(type: KaType?): String? {
+  context(_: KaSession)
+  private fun tenantDocumentTypeOfDescriptor(type: KaType?): String? {
     val descriptorType = type as? KaClassType ?: return null
     if (descriptorType.classId.asFqNameString() != MongoCollectionDescriptorFqn) return null
 
@@ -222,7 +231,8 @@ class TenantDocumentsOnlyThroughTenantScopedCollection(config: Config) : Rule(
     return (documentType.fqString() ?: documentType.toString()).takeIf { isBelongsToTenant(documentType) }
   }
 
-  private fun KaSession.isBelongsToTenant(type: KaType): Boolean {
+  context(_: KaSession)
+  private fun isBelongsToTenant(type: KaType): Boolean {
     return type.fqString() == BelongsToTenantFqn || type.allSupertypes.any { it.fqString() == BelongsToTenantFqn }
   }
 

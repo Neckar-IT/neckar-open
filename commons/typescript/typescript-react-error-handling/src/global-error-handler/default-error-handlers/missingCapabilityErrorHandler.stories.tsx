@@ -2,8 +2,8 @@
  * Imports
  */
 
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { makeAxiosError } from "../axiosErrorFixture";
 import { PermissionDeniedPage, type PermissionDeniedPageProps } from "./missingCapabilityErrorHandler";
 
 const meta = {
@@ -29,7 +29,7 @@ export const MissingCapabilityErrorHandler: StoryObj<PermissionDeniedPageProps> 
       fallbackMessage: "Missing capability: core:operate-product",
       attributes: { missingCapability: "core:operate-product" },
     },
-    error: makeAxiosError({
+    error: httpFailure({
       status: 403,
       method: "delete",
       url: "/api/admin/tenants/01937f4c-8a21-7c3e-9f11-2b6d4e8a0c55",

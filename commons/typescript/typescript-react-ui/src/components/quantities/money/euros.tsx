@@ -18,7 +18,7 @@ const conversionFactor = conversionFactors.money.toEuro;
  * @prop value - the amount of money in cents
  */
 export function EuroOutput({ fractionDigits = 2, ...rest }: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
+  return <NumberOutput data-slot="euro-output" {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
 }
 
 /**
@@ -28,7 +28,7 @@ export function EuroOutput({ fractionDigits = 2, ...rest }: StripUnitProps<Numbe
  * @prop onChange - callback when the value changes
  */
 export function EuroInput({ fractionDigits = 2, ...rest }: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
+  return <NumberInput data-slot="euro-input" {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
 }
 
 /**
@@ -38,7 +38,15 @@ export function EuroInputFormField<T extends ZodObject>({
   fractionDigits = 2,
   ...rest
 }: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
+  return (
+    <NumberInputFormField
+      data-slot="euro-input-form-field"
+      {...rest}
+      unit={unit}
+      conversionFactor={conversionFactor}
+      fractionDigits={fractionDigits}
+    />
+  );
 }
 
 /**
@@ -52,5 +60,13 @@ export function AdjustableValueEuroInputFormField<T extends ZodObject>({
   fractionDigits = 2,
   ...rest
 }: StripUnitProps<AdjustableValueNumberInputFormFieldProps<T>>): React.ReactElement {
-  return <AdjustableValueNumberInputFormField {...rest} unit={unit} conversionFactor={conversionFactor} fractionDigits={fractionDigits} />;
+  return (
+    <AdjustableValueNumberInputFormField
+      data-slot="adjustable-value-euro-input-form-field"
+      {...rest}
+      unit={unit}
+      conversionFactor={conversionFactor}
+      fractionDigits={fractionDigits}
+    />
+  );
 }

@@ -10,5 +10,6 @@ import { EuroOutput } from "../quantities/money/euros";
  */
 export const ArticleConditionsAccessoryPrice = entityPropertyRenderer("accessory")<PriceWithProfit>({
   displayName: "ArticleConditionsAccessoryPrice",
+  dataSlot: "article-conditions-accessory-price",
   render: ({ entity }) => <EuroOutput value={entity.sellingPrice} />,
 });

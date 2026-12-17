@@ -55,15 +55,25 @@ interface ArticleConditionsOptionalFormFieldsProps {
   form: UseFormReturn<ArticleConditionsTimelineEntryUpsertRequestSchema>;
 }
 
+interface ArticleConditionsUnitFormFieldProps {
+  className?: string;
+  "data-slot"?: string;
+}
+
 /**
  * The unit text field: the unit one purchase/selling price refers to (e.g. "Meter"). Cleared to `null` for a
  * per-piece article. Rendered only by call sites whose article can be priced per unit.
  */
-export function ArticleConditionsUnitFormField(): React.ReactElement {
+export function ArticleConditionsUnitFormField({
+  className,
+  "data-slot": dataSlot = "article-conditions-unit-form-field",
+}: ArticleConditionsUnitFormFieldProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
   return (
     <TextInputFormField
+      data-slot={dataSlot}
+      className={className}
       formSchema={articleConditionsTimelineEntryUpsertRequestSchema}
       fieldName="partUnit"
       label={t("conditionsTimeline.fields.unit")}
@@ -142,6 +152,8 @@ interface SurchargePreviewProps {
   purchasePrice: number | null | undefined;
   /** Cents, as held by the form. Nullish while the field is empty. */
   sellingPrice: number | null | undefined;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -164,11 +176,17 @@ interface SurchargePreviewProps {
  * the form's base size would render the derived figure a step larger than the amounts it is derived
  * from, and the largest number in the row would be the one nobody typed.
  */
-export function SurchargePreview({ label, purchasePrice, sellingPrice }: SurchargePreviewProps): React.ReactElement {
+export function SurchargePreview({
+  label,
+  purchasePrice,
+  sellingPrice,
+  className,
+  "data-slot": dataSlot = "surcharge-preview",
+}: SurchargePreviewProps): React.ReactElement {
   const bothPricesEntered = purchasePrice != null && sellingPrice != null;
 
   return (
-    <FormFieldDisplay labelComponent={<Label>{label}</Label>}>
+    <FormFieldDisplay data-slot={dataSlot} className={className} labelComponent={<Label>{label}</Label>}>
       <div className="flex h-10 items-center text-sm">
         {bothPricesEntered ? <PriceSurcharge price={{ inputPrice: purchasePrice, sellingPrice }} /> : <NoValue />}
       </div>

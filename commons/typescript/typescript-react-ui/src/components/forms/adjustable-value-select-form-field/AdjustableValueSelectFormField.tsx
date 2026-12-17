@@ -56,6 +56,7 @@ export function AdjustableValueSelectFormField<T extends ZodObject, U>({
 }: AdjustableValueSelectFormFieldProps<T, U>): React.ReactElement {
   return (
     <FormFieldBase
+      data-slot="adjustable-value-select-form-field"
       {...rest}
       render={({ field, fieldState }) => (
         <AdjustableValueSelect

@@ -35,6 +35,7 @@ export function DateTimePickerFormField<T extends ZodObject>({
 }: DateTimePickerFormFieldProps<T>) {
   return (
     <FormFieldBase
+      data-slot="date-time-picker-form-field"
       {...rest}
       render={({ field, fieldState }) => {
         const value = field.value as Date | null | undefined;

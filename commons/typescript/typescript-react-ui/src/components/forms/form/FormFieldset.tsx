@@ -17,7 +17,7 @@ interface FormFieldsetProps extends React.PropsWithChildren {
  */
 export function FormFieldset({ legend, className, children }: FormFieldsetProps): React.ReactElement {
   return (
-    <fieldset className={cn("rounded-md border p-4", className)}>
+    <fieldset data-slot="form-fieldset" className={cn("rounded-md border p-4", className)}>
       <FormSectionHeader as="legend" className="px-1">
         {legend}
       </FormSectionHeader>

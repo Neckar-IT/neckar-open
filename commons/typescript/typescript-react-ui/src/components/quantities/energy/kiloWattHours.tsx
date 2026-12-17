@@ -18,7 +18,7 @@ const conversionFactor = conversionFactors.energy.toKiloWattHours;
  * @prop value - the amount of energy in kiloWattHours
  */
 export function KiloWattHoursOutput(props: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberOutput data-slot="kilo-watt-hours-output" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
@@ -28,14 +28,14 @@ export function KiloWattHoursOutput(props: StripUnitProps<NumberOutputProps>): R
  * @prop onChange - callback when the value changes
  */
 export function KiloWattHoursInput(props: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInput data-slot="kilo-watt-hours-input" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
  * Form Field to input an amount of energy in kiloWattHours [kWh]
  */
 export function KiloWattHoursInputFormField<T extends ZodObject>(props: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInputFormField data-slot="kilo-watt-hours-input-form-field" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
@@ -49,5 +49,12 @@ export function KiloWattHoursInputFormField<T extends ZodObject>(props: StripUni
 export function AdjustableValueKiloWattHoursInputFormField<T extends ZodObject>(
   props: StripUnitProps<AdjustableValueNumberInputFormFieldProps<T>>,
 ): React.ReactElement {
-  return <AdjustableValueNumberInputFormField {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return (
+    <AdjustableValueNumberInputFormField
+      data-slot="adjustable-value-kilo-watt-hours-input-form-field"
+      {...props}
+      unit={unit}
+      conversionFactor={conversionFactor}
+    />
+  );
 }

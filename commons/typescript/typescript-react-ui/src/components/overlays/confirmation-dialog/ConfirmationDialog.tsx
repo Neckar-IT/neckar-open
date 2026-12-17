@@ -69,6 +69,9 @@ export interface ConfirmationDialogProps {
    * the call site.
    */
   variant?: ConfirmationDialogVariant;
+  /** Classes of the dialog content. */
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -90,6 +93,8 @@ export function ConfirmationDialog({
   isPending: externalPending,
   textKeys,
   variant = "confirm",
+  className,
+  "data-slot": dataSlot = "confirmation-dialog",
 }: ConfirmationDialogProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
@@ -109,7 +114,7 @@ export function ConfirmationDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent data-slot={dataSlot} className={className}>
         <AlertDialogHeader>
           <AlertDialogTitle>{resolvedTitle}</AlertDialogTitle>
           {resolvedDescription !== undefined ? <AlertDialogDescription>{resolvedDescription}</AlertDialogDescription> : null}

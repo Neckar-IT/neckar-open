@@ -117,6 +117,7 @@ export function AdjustableValueSelect<T>({
 
   return (
     <SelectFromList
+      data-slot="adjustable-value-select"
       {...rest}
       itemRenderer={itemRenderer}
       value={value?.value ?? null}

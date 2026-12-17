@@ -1,4 +1,4 @@
-import { createQueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-query";
+import { createQueryClient, QueryClientForTest, QueryClientProvider } from "@neckar-hub/typescript-react-query";
 import { NowProvider, nowMockedValue } from "@neckar-hub/typescript-react-utils/providers";
 import { render, screen } from "@test/test-utils";
 import { render as renderWithoutProviders } from "@testing-library/react";
@@ -80,9 +80,9 @@ describe("UnknownOutcomeAlert", () => {
     const user = userEvent.setup();
     render(
       <NowProvider value={nowMockedValue}>
-        <QueryClientProvider client={createQueryClient()}>
+        <QueryClientForTest>
           <PublisherForm save={() => Promise.reject(errorWithStatus(504))} />
-        </QueryClientProvider>
+        </QueryClientForTest>
       </NowProvider>,
     );
 
@@ -112,9 +112,9 @@ describe("UnknownOutcomeAlert", () => {
 
     expect(() =>
       renderWithoutProviders(
-        <QueryClientProvider client={createQueryClient()}>
+        <QueryClientForTest>
           <PublisherForm save={() => Promise.resolve()} />
-        </QueryClientProvider>,
+        </QueryClientForTest>,
       ),
     ).toThrow("useGetNow must be used within a NowProvider");
   });

@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolModality
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.analysis.api.types.allSupertypes
 
 /**
  * Shared type-resolution helpers for the two `RestResponse` discriminator-protection rules
@@ -57,7 +58,8 @@ internal const val RestResponseFqn: String = "it.neckar.rest.RestResponse"
  *
  * Must be called inside a `KaSession` (i.e. inside `analyze(element) { … }`).
  */
-internal fun KaSession.findSealedRestResponseParent(type: KaType): KaClassSymbol? {
+context(_: KaSession)
+internal fun findSealedRestResponseParent(type: KaType): KaClassSymbol? {
   val classSymbol = (type as? KaClassType)?.symbol as? KaClassSymbol ?: return null
   if (classSymbol.modality == KaSymbolModality.SEALED) return null
 
@@ -75,7 +77,8 @@ private fun KaClassSymbol.isAnnotatedSerializable(): Boolean {
   return annotations.any { it.classId?.asFqNameString() == LayerConventions.SerializableFqn }
 }
 
-private fun KaSession.transitivelyExtends(type: KaType, expectedFqn: String): Boolean {
+context(_: KaSession)
+private fun transitivelyExtends(type: KaType, expectedFqn: String): Boolean {
   if (type.classIdFqString() == expectedFqn) return true
   return type.allSupertypes.any { it.classIdFqString() == expectedFqn }
 }

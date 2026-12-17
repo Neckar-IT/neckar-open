@@ -1,5 +1,6 @@
 import { useLanguage, useSetLanguage, useTranslation } from "@neckar-hub/typescript-react-i18n";
 import { isDevelopmentStage } from "@neckar-hub/typescript-utils/runtime-context";
+import { cn } from "cn";
 import { GlobeIcon } from "lucide-react";
 import {
   DropdownMenu,
@@ -21,10 +22,19 @@ function getLanguageLabel(code: string): string {
   return languageLabels[code] ?? code.toUpperCase();
 }
 
+interface LanguageSwitcherProps {
+  /** Classes of the trigger button. */
+  className?: string;
+  "data-slot"?: string;
+}
+
 /**
  * Dropdown to switch the active UI language.
  */
-export function LanguageSwitcher(): React.ReactElement | undefined {
+export function LanguageSwitcher({
+  className,
+  "data-slot": dataSlot = "language-switcher",
+}: LanguageSwitcherProps): React.ReactElement | undefined {
   const { i18n } = useTranslation();
   const currentLanguage = useLanguage();
   const setLanguage = useSetLanguage();
@@ -43,7 +53,7 @@ export function LanguageSwitcher(): React.ReactElement | undefined {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <SidebarMenuButton className="w-full">
+        <SidebarMenuButton data-slot={dataSlot} className={cn("w-full", className)}>
           <GlobeIcon className="h-4 w-4" />
           <span>{getLanguageLabel(currentLanguage)}</span>
         </SidebarMenuButton>

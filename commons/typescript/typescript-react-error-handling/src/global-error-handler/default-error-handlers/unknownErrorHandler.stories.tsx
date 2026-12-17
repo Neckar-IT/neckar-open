@@ -2,8 +2,8 @@
  * Imports
  */
 
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { makeAxiosError } from "../axiosErrorFixture";
 import { unknownErrorHandler } from "./unknownErrorHandler";
 
 interface UnknownErrorProps {
@@ -42,13 +42,13 @@ export const UnknownRejectedString: StoryObj<UnknownErrorProps> = {
  */
 export const UnknownAxiosError: StoryObj<UnknownErrorProps> = {
   args: {
-    error: makeAxiosError({
+    error: httpFailure({
       status: 500,
       statusText: "Internal Server Error",
       method: "post",
       url: "/api/patterns/books",
       requestData: { title: "The Pragmatic Programmer" },
-      responseData: { message: "Unhandled server error" },
+      data: { message: "Unhandled server error" },
       traceId: "0af7651916cd43dd8448eb211c80319c",
     }),
     errorCaughtBy: "global-error-boundary",

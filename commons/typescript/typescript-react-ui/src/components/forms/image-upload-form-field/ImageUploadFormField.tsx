@@ -35,6 +35,7 @@ export function ImageUploadFormField<T extends ZodObject>({
   description,
   descriptionComponent,
   className,
+  "data-slot": dataSlot = "image-upload-form-field",
   fieldName,
   formSchema,
 }: ImageUploadFormFieldProps<T>): React.ReactElement {
@@ -56,7 +57,7 @@ export function ImageUploadFormField<T extends ZodObject>({
         };
 
         return (
-          <FormItem className={className}>
+          <FormItem data-slot={dataSlot} className={className}>
             <FormFieldLabel disabled={disabledOrSubmitting} required={required} label={label} labelComponent={labelComponent} />
 
             <FormControl>

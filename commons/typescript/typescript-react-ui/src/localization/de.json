@@ -185,6 +185,12 @@
     "confirm": "Löschen",
     "description": "Das Löschen kann nicht rückgängig gemacht werden."
   },
+  "entityArchiveDialog": {
+    "title": "Archivieren:"
+  },
+  "entityUnarchiveDialog": {
+    "title": "Reaktivieren:"
+  },
   "simpleDialog": {
     "cancel": "Abbrechen",
     "submit": "Speichern"

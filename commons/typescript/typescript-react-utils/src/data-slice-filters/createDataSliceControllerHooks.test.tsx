@@ -5,15 +5,19 @@ import type { PropsWithChildren, ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createDataSliceControllerHooks } from "./createDataSliceControllerHooks";
 import type { DataSliceParams } from "./DataSliceController";
-import { archiveParam, integerParam, stringParam } from "./paramCodecs";
+import { archiveParam, enumParam, integerParam, stringParam } from "./paramCodecs";
 
 const BookSortCriteria = { Title: "Title", Year: "Year" } as const;
 type BookSortCriteria = (typeof BookSortCriteria)[keyof typeof BookSortCriteria];
+
+const BookScope = { freeText: "freeText", minYear: "minYear" } as const;
+type BookScope = (typeof BookScope)[keyof typeof BookScope];
 
 interface BookParams extends DataSliceParams<BookSortCriteria> {
   archiveFilter?: ArchiveFilter;
   freeText?: string;
   minYear?: number;
+  scope?: BookScope;
 }
 
 const bookDataSliceControllerHooks = createDataSliceControllerHooks<BookParams>(
@@ -21,6 +25,7 @@ const bookDataSliceControllerHooks = createDataSliceControllerHooks<BookParams>(
     archiveFilter: archiveParam(),
     freeText: stringParam(),
     minYear: integerParam(),
+    scope: enumParam(BookScope),
   },
   BookSortCriteria,
 );
@@ -74,5 +79,30 @@ describe("createDataSliceControllerHooks", () => {
 
     expect(result.current.params.minYear).toBe(1970);
     expect(onUrlUpdate).not.toHaveBeenCalled();
+  });
+
+  it("reads every value of the search params back unchanged", () => {
+    const values = { freeText: "Dune", minYear: 1965, scope: BookScope.minYear, archiveFilter: ArchiveFilter.All };
+    const searchParams = bookDataSliceControllerHooks.searchParams(values);
+
+    const { result } = renderHook(() => bookDataSliceControllerHooks.useFromUrl(), {
+      wrapper: makeWrapper(`?${new URLSearchParams(searchParams).toString()}`),
+    });
+
+    expect(searchParams).toEqual({ freeText: "Dune", minYear: "1965", scope: "minYear", archiveFilter: "All" });
+    expect(result.current.params).toMatchObject(values);
+  });
+
+  it("leaves the default value, undefined and an empty text out of the search params", () => {
+    expect(
+      bookDataSliceControllerHooks.searchParams({ archiveFilter: ArchiveFilter.OnlyActive, freeText: undefined, minYear: 1965 }),
+    ).toEqual({ minYear: "1965" });
+    expect(bookDataSliceControllerHooks.searchParams({ freeText: "" })).toEqual({});
+  });
+
+  it("refuses a parameter outside the definition in the search params", () => {
+    expect(() => bookDataSliceControllerHooks.searchParams({ unknownParam: "x" } as Partial<BookParams>)).toThrow(
+      'No codec for the parameter "unknownParam"',
+    );
   });
 });

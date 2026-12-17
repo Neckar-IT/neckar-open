@@ -24,6 +24,7 @@ interface OptionalValueCheckboxFormFieldProps<T extends ZodObject> extends FormF
 export function OptionalValueCheckboxFormField<T extends ZodObject>({
   presentValue,
   children,
+  "data-slot": dataSlot = "optional-value-checkbox-form-field",
   ...props
 }: OptionalValueCheckboxFormFieldProps<T>): React.ReactElement {
   const { control } = useFormContext();
@@ -39,7 +40,7 @@ export function OptionalValueCheckboxFormField<T extends ZodObject>({
         const present = field.value !== null && field.value !== undefined;
 
         return (
-          <FormItem className={props.className}>
+          <FormItem data-slot={dataSlot} className={props.className}>
             <CheckboxRow
               checked={present}
               description={props.description}

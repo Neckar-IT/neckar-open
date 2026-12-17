@@ -5,7 +5,7 @@ import { usePaginationSearchParams } from "../search-params/usePaginationSearchP
 import { useSortingSearchParams } from "../search-params/useSortingSearchParams";
 import type { DataSliceController, DataSliceParams, SortCriteriaOf } from "./DataSliceController";
 import type { ParamCodec, ParamDefinition } from "./paramCodecs";
-import { freeTextTokensOf, requiredCodec } from "./paramValues";
+import { freeTextTokensOf, urlValuesOf } from "./paramValues";
 
 /**
  * The controller of a table page whose filters, pagination and sorting live in the URL, each parameter under
@@ -36,10 +36,7 @@ export function useDataSliceControllerFromUrl<Params extends DataSliceParams<str
 
   const values: Record<string, unknown> = Object.fromEntries(codecs.map(([name, codec]) => [name, codec.fromUrl(urlValues[name])]));
   const setParams = (newValues: Readonly<Record<string, unknown>>) => {
-    const codecOf = new Map(codecs);
-    void setUrlValues(
-      Object.fromEntries(Object.entries(newValues).map(([name, value]) => [name, requiredCodec(codecOf, name).toUrl(value)])),
-    );
+    void setUrlValues(urlValuesOf(new Map(codecs), newValues));
     resetPageIndex();
   };
 

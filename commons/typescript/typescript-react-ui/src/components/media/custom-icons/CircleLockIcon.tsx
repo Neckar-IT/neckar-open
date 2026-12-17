@@ -11,6 +11,7 @@ import type { CustomIconProps } from "./CustomIconProps";
 export function CircleLockIcon(props: React.ComponentProps<"svg"> & CustomIconProps) {
   return (
     <svg
+      data-slot="circle-lock-icon"
       fill="none"
       height={props.size ?? 24}
       stroke={props.color ?? "currentColor"}

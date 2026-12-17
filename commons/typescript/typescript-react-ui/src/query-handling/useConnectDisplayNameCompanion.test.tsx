@@ -22,7 +22,7 @@ function renderDisplayNameCompanion(displayName: AdjustableValueTextExtended | n
       const [firstName, lastName] = useWatch({ control: form.control, name: ["firstName", "lastName"] });
       useConnectDisplayNameCompanion(form, {
         input: { firstName, lastName },
-        queryKey: (input) => ["tests", form.getValues("id"), "companion", "display-name", input],
+        queryKey: (input) => ["tests", "companion", "display-name", input],
         fetch: fetchSpy,
       });
       return form;

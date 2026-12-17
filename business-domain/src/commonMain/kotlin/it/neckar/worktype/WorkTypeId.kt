@@ -27,7 +27,6 @@
  */
 package it.neckar.worktype
 
-import it.neckar.open.annotations.CrossLayer
 import it.neckar.uuid.NativeUuid
 import it.neckar.uuid.ValueClassUuid
 import it.neckar.uuid.randomForEnvironment
@@ -43,7 +42,6 @@ import kotlin.uuid.Uuid
  * trade-neutral code such as [it.neckar.price.ArticleConditions] can reference a work type
  * without knowing the catalog's shape. The product resolves the id to a rate.
  */
-@CrossLayer("WorkTypeId — identical shape in Domain, Entity and REST")
 @Serializable
 @JvmInline
 value class WorkTypeId(override val uuid: NativeUuid) : ValueClassUuid {

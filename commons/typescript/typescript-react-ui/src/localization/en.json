@@ -185,6 +185,12 @@
     "confirm": "Delete",
     "description": "This action cannot be undone."
   },
+  "entityArchiveDialog": {
+    "title": "Archive:"
+  },
+  "entityUnarchiveDialog": {
+    "title": "Reactivate:"
+  },
   "simpleDialog": {
     "cancel": "Cancel",
     "submit": "Submit"

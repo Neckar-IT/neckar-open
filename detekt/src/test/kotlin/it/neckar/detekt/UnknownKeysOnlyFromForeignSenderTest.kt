@@ -145,6 +145,32 @@ class UnknownKeysOnlyFromForeignSenderTest {
   }
 
   @Test
+  fun `flags YamlFormat Foreign without a foreign sender and passes it under one and in its own declaration`() {
+    val findings = rule.lint(
+      """
+      package it.neckar.open.kotlin.serializers
+
+      import com.charleskorn.kaml.Yaml
+      import it.neckar.open.annotations.ForeignFormat
+
+      object YamlFormat {
+        val Foreign: Yaml = Yaml(Strict) {
+          strictMode = false
+        }
+      }
+
+      @ForeignFormat(sender = "pnpm")
+      val PnpmYaml: Yaml = YamlFormat.Foreign
+
+      fun parse(text: String): Workspace = it.neckar.open.kotlin.serializers.YamlFormat.Foreign.decodeFromString(serializer(), text)
+      """.trimIndent(),
+    )
+
+    assertThat(findings).hasSize(1)
+    assertThat(findings[0].message).contains("`YamlFormat.Foreign` drops unknown keys")
+  }
+
+  @Test
   fun `flags a derivation from JsonFormat Foreign without a foreign sender and leaves a member import to JsonFromJsonFormat`() {
     val findings = rule.lint(
       """

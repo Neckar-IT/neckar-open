@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../
 interface FittingLabelActionButtonProps {
   action: Action;
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -20,7 +21,11 @@ interface FittingLabelActionButtonProps {
 // The label wraps onto a second line that the one-line box clips, so it is shown whole or not at all, never truncated.
 // `aria-disabled` in place of `disabled` keeps hover and focus, so the tooltip opens without a wrapper that would leave the
 // button group.
-export function FittingLabelActionButton({ action, className }: FittingLabelActionButtonProps): React.ReactElement | null {
+export function FittingLabelActionButton({
+  action,
+  className,
+  "data-slot": dataSlot = "fitting-label-action-button",
+}: FittingLabelActionButtonProps): React.ReactElement | null {
   const state = useActionState(action);
   const [labelClipped, setLabelClipped] = useState(false);
   const [tooltipOpen, setTooltipOpen] = useState(false);
@@ -48,6 +53,7 @@ export function FittingLabelActionButton({ action, className }: FittingLabelActi
       <Tooltip open={isDefined(tooltip) && tooltipOpen} onOpenChange={setTooltipOpen}>
         <TooltipTrigger asChild tabIndex={0}>
           <Button
+            data-slot={dataSlot}
             variant="outline"
             onClick={state.blocked ? undefined : action.onTrigger}
             aria-disabled={state.disabled || undefined}

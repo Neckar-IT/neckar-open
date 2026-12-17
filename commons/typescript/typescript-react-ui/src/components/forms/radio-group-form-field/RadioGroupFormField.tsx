@@ -21,6 +21,7 @@ interface RadioGroupFormFieldItemProps extends PropsWithChildren {
    */
   value: string;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -30,6 +31,7 @@ interface RadioGroupFormFieldItemProps extends PropsWithChildren {
 export function RadioGroupFormField<T extends ZodObject>({ children, className, ...rest }: RadioGroupFormFieldProps<T>) {
   return (
     <FormFieldBase
+      data-slot="radio-group-form-field"
       {...rest}
       className={cn("gap-2", className)}
       render={({ field: { onChange, ...rest } }) => (
@@ -46,10 +48,11 @@ export function RadioGroupFormField<T extends ZodObject>({ children, className, 
  */
 
 export function RadioGroupFormFieldItem(props: RadioGroupFormFieldItemProps): React.ReactElement {
+  const { "data-slot": dataSlot = "radio-group-form-field-item" } = props;
   const id = useId();
 
   return (
-    <div className={cn("flex items-center gap-2", props.className)}>
+    <div data-slot={dataSlot} className={cn("flex items-center gap-2", props.className)}>
       <RadioGroupItem value={props.value} id={id} />
       <FormLabel htmlFor={id} className="font-normal">
         {props.children}

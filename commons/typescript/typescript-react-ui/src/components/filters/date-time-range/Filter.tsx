@@ -7,5 +7,5 @@ export type FilterByDateTimeRangeProps = Omit<FilterByDateRangeProps, "resolutio
  * its end, so one click covers whole days.
  */
 export function FilterByDateTimeRange(props: FilterByDateTimeRangeProps): React.ReactElement {
-  return <FilterByDateRange {...props} resolution="DateTime" />;
+  return <FilterByDateRange data-slot="filter-by-date-time-range" {...props} resolution="DateTime" />;
 }

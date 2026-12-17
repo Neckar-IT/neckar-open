@@ -19,13 +19,15 @@ import { vatTreatmentKey, vatRateOf } from "./vatTreatment";
 
 interface FlatQuoteTableProps {
   quote: FlatQuoteDetails;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * A quote as the rows of a bill: one row per section and per item, numbered by its place in the tree,
  * the sum block below the table.
  */
-export function FlatQuoteTable({ quote }: FlatQuoteTableProps): React.ReactElement {
+export function FlatQuoteTable({ quote, className, "data-slot": dataSlot = "flat-quote-table" }: FlatQuoteTableProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
   const config = useMemo<ResponsiveTableConfig<FlatQuoteLineDetails, never>>(
@@ -109,7 +111,7 @@ export function FlatQuoteTable({ quote }: FlatQuoteTableProps): React.ReactEleme
 
   return (
     <TooltipProvider>
-      <TableFrame>
+      <TableFrame data-slot={dataSlot} className={className}>
         <ResponsiveTable<FlatQuoteLineDetails, never> data={quote.lines} config={config} />
         <div className="border-t-4 border-double p-4">
           <QuoteSumsBlock sums={quote.sums} />

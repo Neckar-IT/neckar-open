@@ -44,13 +44,17 @@ export function FormFieldAnnotation(props: FormFieldAnnotationProps): React.Reac
 
   // FormMessage reads the error from the form field context.
   if (firstErrorMessage) {
-    return <FormMessage className={props.className}>{firstErrorMessage}</FormMessage>;
+    return (
+      <FormMessage data-slot="form-field-annotation" className={props.className}>
+        {firstErrorMessage}
+      </FormMessage>
+    );
   }
 
   // Render the description if there is no error and the description is defined
   if (isDefined(props.description) || isDefined(props.descriptionComponent)) {
     return (
-      <FormDescription className={cn({ "opacity-50": props.disabled }, props.className)}>
+      <FormDescription data-slot="form-field-annotation" className={cn({ "opacity-50": props.disabled }, props.className)}>
         {props.description ? t(props.description) : props.descriptionComponent}
       </FormDescription>
     );

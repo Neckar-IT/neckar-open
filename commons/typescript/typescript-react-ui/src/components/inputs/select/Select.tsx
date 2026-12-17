@@ -16,6 +16,7 @@ import { InputWrapper } from "../input-wrapper";
 
 export type SelectProps = PropsWithChildren<{
   className?: string;
+  "data-slot"?: string;
   value: string | null;
   onChange: (value: string | null) => void;
   disabled?: boolean;
@@ -52,6 +53,7 @@ export function Select({
   placeholder,
   addOnLeft,
   addOnRight,
+  "data-slot": dataSlot = "select",
 }: SelectProps): ReactElement {
   const { t } = useEmbeddedTranslation();
 
@@ -66,6 +68,7 @@ export function Select({
   return (
     <SelectRoot value={value ?? ""} onValueChange={handleChange} disabled={disabled}>
       <InputWrapper
+        data-slot={dataSlot}
         className={className}
         onClear={handleClear}
         hideClearButton={hideClearButton || !value}

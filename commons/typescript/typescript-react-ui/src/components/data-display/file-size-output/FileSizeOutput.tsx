@@ -28,14 +28,14 @@ export function FileSizeOutput({ bytes, className, ...rest }: FileSizeOutputProp
 
   if (isNotDefined(bytes)) {
     return (
-      <span {...rest} className={cn("text-nowrap whitespace-nowrap", className)}>
+      <span data-slot="file-size-output" {...rest} className={cn("text-nowrap whitespace-nowrap", className)}>
         <NoValue />
       </span>
     );
   }
 
   return (
-    <span {...rest} className={cn("text-nowrap whitespace-nowrap", className)}>
+    <span data-slot="file-size-output" {...rest} className={cn("text-nowrap whitespace-nowrap", className)}>
       {formatFileSize(bytes)}
     </span>
   );

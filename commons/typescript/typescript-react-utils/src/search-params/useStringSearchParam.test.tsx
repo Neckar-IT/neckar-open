@@ -20,6 +20,8 @@ describe("useStringSearchParam", () => {
 
     await act(async () => result.current[1]("lease"));
 
-    await waitFor(() => expect(onUrlUpdate.mock.calls.at(-1)?.[0]).toMatchObject({ queryString: "?query=lease", options: { history: written } }));
+    await waitFor(() =>
+      expect(onUrlUpdate.mock.calls.at(-1)?.[0]).toMatchObject({ queryString: "?query=lease", options: { history: written } }),
+    );
   });
 });

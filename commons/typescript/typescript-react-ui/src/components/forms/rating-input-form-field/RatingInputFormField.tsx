@@ -23,6 +23,7 @@ export function RatingInputFormField<T extends ZodObject>({ maxRating = 5, ...re
 
   return (
     <FormFieldBase
+      data-slot="rating-input-form-field"
       {...rest}
       render={({ field: { onChange, value, disabled, ref, name: _name, onBlur } }) => {
         const currentValue = (value as number | undefined) ?? 0;
@@ -86,8 +87,8 @@ export function RatingInputFormField<T extends ZodObject>({ maxRating = 5, ...re
                   <StarIcon
                     className={cn(
                       "size-6 transition-colors",
-                      isFilled ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30",
-                      hoveredValue !== null && isFilled && "fill-yellow-300 text-yellow-300",
+                      isFilled ? "fill-state-warning text-state-warning" : "text-muted-foreground/30",
+                      hoveredValue !== null && isFilled && "fill-state-warning/80 text-state-warning/80",
                     )}
                   />
                 </button>

@@ -20,7 +20,7 @@ const unit = "%";
  * @prop value - the percentage in percentage points
  */
 export function PercentageOutput({ fractionDigits = 2, ...rest }: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...rest} unit={unit} fractionDigits={fractionDigits} />;
+  return <NumberOutput data-slot="percentage-output" {...rest} unit={unit} fractionDigits={fractionDigits} />;
 }
 
 /**
@@ -30,7 +30,7 @@ export function PercentageOutput({ fractionDigits = 2, ...rest }: StripUnitProps
  * @prop onChange - callback when the value changes
  */
 export function PercentageInput({ fractionDigits = 2, ...rest }: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...rest} unit={unit} fractionDigits={fractionDigits} />;
+  return <NumberInput data-slot="percentage-input" {...rest} unit={unit} fractionDigits={fractionDigits} />;
 }
 
 /**
@@ -40,5 +40,5 @@ export function PercentageInputFormField<T extends ZodObject>({
   fractionDigits = 2,
   ...rest
 }: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...rest} unit={unit} fractionDigits={fractionDigits} />;
+  return <NumberInputFormField data-slot="percentage-input-form-field" {...rest} unit={unit} fractionDigits={fractionDigits} />;
 }

@@ -33,13 +33,15 @@ import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.components.resolveToCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaFunctionCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaVariableAccessCall
 import org.jetbrains.kotlin.analysis.api.resolution.successfulCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySymbol
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
@@ -109,7 +111,8 @@ class HotFunctionMustOnlyCallHotFunctions(config: Config) : Rule(
     }
   }
 
-  private fun KaSession.reportIfCalleeNotHot(callExpression: KtCallExpression) {
+  context(_: KaSession)
+  private fun reportIfCalleeNotHot(callExpression: KtCallExpression) {
     val call = callExpression.resolveToCall()?.successfulCallOrNull<KaFunctionCall<*>>() ?: return
     val calleeSymbol = call.symbol as? KaNamedFunctionSymbol ?: return
 
@@ -156,7 +159,8 @@ class HotFunctionMustOnlyCallHotFunctions(config: Config) : Rule(
    * from a `@Hot` body. Plain property reads are neutral — accessors are assumed allocation-free;
    * the deny marker declares the exception.
    */
-  private fun KaSession.reportIfReadsDenyMarkedProperty(reference: KtNameReferenceExpression) {
+  context(_: KaSession)
+  private fun reportIfReadsDenyMarkedProperty(reference: KtNameReferenceExpression) {
     val variableAccess = reference.resolveToCall()?.successfulCallOrNull<KaVariableAccessCall>() ?: return
     val propertySymbol = variableAccess.symbol as? KaPropertySymbol ?: return
 

@@ -21,11 +21,12 @@ interface OverflowTooltipProps {
   /** Milliseconds the pointer rests on the lines before the tooltip opens. */
   delayDuration?: number;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
- * Tooltip with the full text of lines that truncate: it opens only while one of them is cut, so a list of short lines stays quiet;
- * `showsMore` opens it for fitting lines too.
+ * Tooltip with the full text of lines that truncate: it opens only while one of them is cut or hides an element, such as a
+ * key that a container query drops; a list of short lines stays quiet. `showsMore` opens it for fitting lines too.
  */
 
 export function OverflowTooltip({
@@ -35,13 +36,18 @@ export function OverflowTooltip({
   side = "right",
   delayDuration = 400,
   className,
+  "data-slot": dataSlot = "overflow-tooltip",
 }: OverflowTooltipProps): React.ReactElement {
   const lineRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   return (
-    <Tooltip delayDuration={delayDuration} onOpenChange={(next) => setOpen(next && (showsMore || isCut(lineRef.current)))} open={open}>
+    <Tooltip
+      delayDuration={delayDuration}
+      onOpenChange={(next) => setOpen(next && (showsMore || showsLessThanContent(lineRef.current)))}
+      open={open}
+    >
       <TooltipTrigger asChild>
-        <span className={cn("block min-w-0", className)} data-slot="overflow-tooltip" ref={lineRef}>
+        <span className={cn("block min-w-0", className)} data-slot={dataSlot} ref={lineRef}>
           {children}
         </span>
       </TooltipTrigger>
@@ -52,13 +58,16 @@ export function OverflowTooltip({
   );
 }
 
-/** Whether [line] or one of its elements shows less than its content in width, or a clamped one less in height. */
-function isCut(line: HTMLElement | null): boolean {
+/** Whether [line] or one of its elements is cut or hidden. */
+function showsLessThanContent(line: HTMLElement | null): boolean {
   if (line === null) {
     return false;
   }
   return [line, ...line.querySelectorAll<HTMLElement>("*")].some(
-    (element) => element.scrollWidth > element.clientWidth || (isClamped(element) && element.scrollHeight > element.clientHeight),
+    (element) =>
+      element.scrollWidth > element.clientWidth ||
+      getComputedStyle(element).display === "none" ||
+      (isClamped(element) && element.scrollHeight > element.clientHeight),
   );
 }
 

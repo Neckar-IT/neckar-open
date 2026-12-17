@@ -15,6 +15,7 @@ export interface PhoneNumberInputProps extends Omit<React.ComponentProps<"input"
   onChange: (value: string | null) => void;
   countryCode?: CountryCode | undefined;
   isInvalid?: boolean;
+  "data-slot"?: string;
 }
 
 /**
@@ -23,7 +24,16 @@ export interface PhoneNumberInputProps extends Omit<React.ComponentProps<"input"
  * @prop countryCode - the country code of the user (defaults to "DE")
  */
 
-export function PhoneNumberInput({ value, onChange, onBlur, countryCode, isInvalid, className, ...rest }: PhoneNumberInputProps) {
+export function PhoneNumberInput({
+  value,
+  onChange,
+  onBlur,
+  countryCode,
+  isInvalid,
+  className,
+  "data-slot": dataSlot = "phone-number-input",
+  ...rest
+}: PhoneNumberInputProps) {
   const sanitizedValue = value ?? "";
   const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
     const value = event.target.value;
@@ -52,7 +62,14 @@ export function PhoneNumberInput({ value, onChange, onBlur, countryCode, isInval
   };
 
   return (
-    <InputWrapper disabled={rest.disabled} hideClearButton={!value} onClear={handleClear} isInvalid={isInvalid} className={className}>
+    <InputWrapper
+      data-slot={dataSlot}
+      disabled={rest.disabled}
+      hideClearButton={!value}
+      onClear={handleClear}
+      isInvalid={isInvalid}
+      className={className}
+    >
       <input
         type="tel"
         value={sanitizedValue}

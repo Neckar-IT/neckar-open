@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { SlidersHorizontalIcon, XIcon } from "lucide-react";
 import { Fragment, type ReactElement } from "react";
 import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
@@ -13,18 +14,31 @@ export interface FiltersProps {
   secondary?: readonly TableFilter[];
   /** The archive filter; the popover of the secondary filters shows it last, in a section of its own. */
   archive?: TableFilter;
+  className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
  * The filters of a table: the primary ones side by side, the secondary ones and the archive filter in one popover at every width.
  */
-export function Filters({ primary: allPrimary, secondary: allSecondary = [], archive }: FiltersProps): ReactElement {
+export function Filters({
+  primary: allPrimary,
+  secondary: allSecondary = [],
+  archive,
+  className,
+  "data-slot": dataSlot = "filters",
+}: FiltersProps): ReactElement {
   const { t } = useEmbeddedTranslation();
   const primary = allPrimary.filter(isShown);
   const secondary = allSecondary.filter(isShown);
 
   return (
-    <div role="group" aria-label={t("filterBar.filters")} className="flex w-full flex-wrap items-center gap-2">
+    <div
+      data-slot={dataSlot}
+      role="group"
+      aria-label={t("filterBar.filters")}
+      className={cn("flex w-full flex-wrap items-center gap-2", className)}
+    >
       {primary.map((filter) => (
         <Fragment key={filter.key}>{filter.render({ label: t(filter.label), form: "Inline" })}</Fragment>
       ))}

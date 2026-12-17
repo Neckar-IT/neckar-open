@@ -28,7 +28,8 @@ function UpsertForm({
 async function submitWithTitle(title: string): Promise<void> {
   const titleInput = screen.getByRole("textbox", { name: /Title/ });
   await userEvent.clear(titleInput);
-  await userEvent.type(titleInput, title);
+  // One input event for the whole title: typing 200 characters renders the form 200 times and exceeds the test timeout under load.
+  await userEvent.paste(title);
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 }
 

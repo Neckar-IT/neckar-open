@@ -5,6 +5,7 @@ import type {
   TaskUserView,
   TaskView,
 } from "@neckar-hub/typescript-utils/openapi-types";
+import { cn } from "cn";
 import { CalendarIcon, CheckIcon, PencilIcon, PlayIcon, UserRoundIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { Link } from "react-router";
@@ -30,6 +31,8 @@ import { type TaskActionResponse, useRunTaskAction } from "./useRunTaskAction";
 
 interface TaskDetailsProps {
   task: TaskView;
+  className?: string;
+  "data-slot"?: string;
   /** The route of the form "Aufgabe bearbeiten". */
   editLink: string;
   assigneeOptions: TaskUserView[];
@@ -42,7 +45,16 @@ interface TaskDetailsProps {
  * A task with title, "Bearbeiten" while it is open, the next step, status, assignee as "Zuweisen", due date, description, references and log.
  * Each callback resolves once the page shows the changed task; a version conflict asks through the app's `<DialogRegistry />`.
  */
-export function TaskDetails({ task, editLink, assigneeOptions, onAssign, onStart, onComplete }: TaskDetailsProps): React.ReactElement {
+export function TaskDetails({
+  task,
+  editLink,
+  assigneeOptions,
+  onAssign,
+  onStart,
+  onComplete,
+  className,
+  "data-slot": dataSlot = "task-details",
+}: TaskDetailsProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const runTaskAction = useRunTaskAction();
   // The version of the task when the assign dialog opened; a refetch while it is open must not move the choice onto a newer one.
@@ -88,7 +100,7 @@ export function TaskDetails({ task, editLink, assigneeOptions, onAssign, onStart
     });
 
   return (
-    <PageSection className="gap-6">
+    <PageSection data-slot={dataSlot} className={cn("gap-6", className)}>
       <div className="flex flex-col gap-3">
         <PageSectionHeader>
           <PageSectionHeading level="primary">

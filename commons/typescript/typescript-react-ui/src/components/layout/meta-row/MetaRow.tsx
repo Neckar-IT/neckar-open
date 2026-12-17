@@ -7,5 +7,5 @@ import { cn } from "cn";
  * wrapped lines than between the values themselves.
  */
 export function MetaRow({ className, ...props }: React.ComponentProps<"div">): React.ReactElement {
-  return <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", className)} {...props} />;
+  return <div data-slot="meta-row" className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", className)} {...props} />;
 }

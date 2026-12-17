@@ -7,6 +7,7 @@ import { TaskTitle } from "./TaskTitle";
 /** The status of a task as icon with its text as tooltip, followed by the title. */
 export const TaskDisplay = entityPropertyRenderer("task")<TaskView | TaskTableEntry>({
   displayName: "TaskDisplay",
+  dataSlot: "task-display",
   baseClassName: "inline-flex items-center gap-2",
   render: ({ entity }) => (
     <>

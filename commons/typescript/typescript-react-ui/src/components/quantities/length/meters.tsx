@@ -14,7 +14,7 @@ const conversionFactor = conversionFactors.length.toMeters;
  * @prop value - the length in meters
  */
 export function MeterOutput(props: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberOutput data-slot="meter-output" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
@@ -24,12 +24,12 @@ export function MeterOutput(props: StripUnitProps<NumberOutputProps>): React.Rea
  * @prop onChange - callback when the value changes
  */
 export function MeterInput(props: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInput data-slot="meter-input" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
  * Form Field to input a length in Meters
  */
 export function MeterInputFormField<T extends ZodObject>(props: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInputFormField data-slot="meter-input-form-field" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }

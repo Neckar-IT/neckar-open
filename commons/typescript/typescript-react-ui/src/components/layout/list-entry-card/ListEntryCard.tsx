@@ -21,6 +21,7 @@ export function ListEntryCard({ className, asChild = false, ...props }: ListEntr
 
   return (
     <Component
+      data-slot="list-entry-card"
       className={cn(
         "flex flex-col gap-1 rounded-md border p-4",
         asChild && "hover:bg-muted/50 hover:no-underline hover:**:no-underline",

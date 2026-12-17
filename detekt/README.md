@@ -53,7 +53,7 @@ If you debug a rule that "doesn't fire", check this first.
 
 ## Analysis-API rules are silent right now
 
-Detekt 2.0.0-alpha.6 fails type resolution on this codebase. A `:detektMain` run prints
+Detekt 2.0.0-alpha.8 fails type resolution on this codebase. A `:detektMain` run prints
 
 ```
 There were N compiler errors found during analysis. This affects accuracy of reporting.
@@ -72,7 +72,7 @@ fully-qualified inline reference, is out.
 
 A Detekt release that loads compiler plugins switches type resolution back on, and every rule
 resumes with it: [detekt#7531](https://github.com/detekt/detekt/issues/7531), upstream state and
-repository steps in [`config/detekt/README.md`](../../../config/detekt/README.md#upstream-stand-vom-2026-11-03).
+repository steps in [`config/detekt/README.md`](../../../config/detekt/README.md#upstream-stand-vom-2026-12-16).
 Until then, write a rule so that whatever it can decide from the PSI alone
 is decided there, and reach for `analyze { }` for the part that genuinely needs a resolved type —
 that part will simply start working later. Tracked in

@@ -15,3 +15,11 @@ export function requiredCodec(codecOf: ReadonlyMap<string, ParamCodec<unknown>>,
   }
   return codec;
 }
+
+/** The URL value of each given parameter, encoded by its codec; `null` removes the parameter from the URL. */
+export function urlValuesOf(
+  codecOf: ReadonlyMap<string, ParamCodec<unknown>>,
+  values: Readonly<Record<string, unknown>>,
+): Record<string, string | null> {
+  return Object.fromEntries(Object.entries(values).map(([name, value]) => [name, requiredCodec(codecOf, name).toUrl(value)]));
+}

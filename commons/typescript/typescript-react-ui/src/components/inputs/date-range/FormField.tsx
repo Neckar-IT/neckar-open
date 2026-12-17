@@ -25,6 +25,7 @@ export function DateRangePickerFormField<T extends ZodObject>({
 }: DateRangePickerFormFieldProps<T>) {
   return (
     <FormFieldBase
+      data-slot="date-range-picker-form-field"
       {...rest}
       render={({ field, fieldState }) => {
         const value = field.value as DateRange | null | undefined;

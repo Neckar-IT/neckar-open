@@ -2,7 +2,7 @@
  * Imports
  */
 
-import { QueryStatus, createQueryClient, QueryClientProvider, useQueryForStaticData } from "@neckar-hub/typescript-react-query";
+import { QueryClientForTest, QueryStatus, useQueryForStaticData } from "@neckar-hub/typescript-react-query";
 import { render, screen } from "@test/test-utils";
 import { delay } from "es-toolkit";
 import { describe, expect, it } from "vitest";
@@ -41,31 +41,27 @@ function TestComponent({ queryFn }: { queryFn: () => Promise<{ type: "good"; dat
 
 describe("QueriesRaw", () => {
   it("should call children with the query result when successful", async () => {
-    const queryClient = createQueryClient();
-
     const mockQueryFn = () => Promise.resolve({ type: "good" as const, data: "some-data" });
 
     render(
-      <QueryClientProvider client={queryClient}>
+      <QueryClientForTest>
         <TestComponent queryFn={mockQueryFn} />
-      </QueryClientProvider>,
+      </QueryClientForTest>,
     );
 
     expect(await screen.findByTestId("query-data")).toHaveTextContent("some-data");
   });
 
   it("should call children with PENDING status while loading", async () => {
-    const queryClient = createQueryClient();
-
     const mockQueryFn = async () => {
       await delay(50);
       return { type: "good" as const, data: "some-data" };
     };
 
     render(
-      <QueryClientProvider client={queryClient}>
+      <QueryClientForTest>
         <TestComponent queryFn={mockQueryFn} />
-      </QueryClientProvider>,
+      </QueryClientForTest>,
     );
 
     expect(screen.getByTestId("pending-state")).toHaveTextContent("Loading custom");

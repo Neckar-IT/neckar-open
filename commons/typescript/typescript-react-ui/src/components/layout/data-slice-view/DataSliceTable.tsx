@@ -51,6 +51,7 @@ export interface DataSliceTableProps<ItemType, SortCriteria, FilterState = unkno
   config: DataSliceTableConfig<ItemType, SortCriteria, FilterState>;
   pageSizeOptions?: number[];
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -65,6 +66,7 @@ export function DataSliceTable<ItemType, SortCriteria, FilterState = unknown>({
   config,
   pageSizeOptions,
   className,
+  "data-slot": dataSlot = "data-slice-table",
 }: DataSliceTableProps<ItemType, SortCriteria, FilterState>): ReactElement {
   const rowCount = dataSliceController.params.pageSize ?? DEFAULT_PAGE_SIZE;
   const { toolbar, empty } = config;
@@ -76,7 +78,7 @@ export function DataSliceTable<ItemType, SortCriteria, FilterState = unknown>({
       // transition. Otherwise stateful filter children (open popovers, in-flight combobox edits)
       // would unmount on every URL-driven refetch.
       return (
-        <DataSliceView className={className} pending toolbar={toolbar?.(undefined)}>
+        <DataSliceView data-slot={dataSlot} className={className} pending toolbar={toolbar?.(undefined)}>
           <SkeletonResponsiveTable config={config} rowCount={rowCount} />
         </DataSliceView>
       );
@@ -86,6 +88,7 @@ export function DataSliceTable<ItemType, SortCriteria, FilterState = unknown>({
       if (response.type === "good") {
         return (
           <DataSliceView
+            data-slot={dataSlot}
             className={className}
             paginationInfo={response.paginationInfo}
             onPaginationParamsChange={dataSliceController.setPagination}

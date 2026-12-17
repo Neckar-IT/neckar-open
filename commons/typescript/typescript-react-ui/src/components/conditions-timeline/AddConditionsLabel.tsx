@@ -3,6 +3,7 @@ import { useEmbeddedTranslation } from "../../localization/useEmbeddedTranslatio
 
 interface AddConditionsLabelProps {
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -11,7 +12,14 @@ interface AddConditionsLabelProps {
  * Renders the localized "add conditions now" text. Meant to be wrapped in a routing link that
  * points to the conditions-timeline creation route, replacing the bare NoValue placeholder.
  */
-export function AddConditionsLabel({ className }: AddConditionsLabelProps): React.ReactElement {
+export function AddConditionsLabel({
+  className,
+  "data-slot": dataSlot = "add-conditions-label",
+}: AddConditionsLabelProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
-  return <span className={cn("text-primary", className)}>{t("conditionsSummary.addNow")}</span>;
+  return (
+    <span data-slot={dataSlot} className={cn("text-primary", className)}>
+      {t("conditionsSummary.addNow")}
+    </span>
+  );
 }

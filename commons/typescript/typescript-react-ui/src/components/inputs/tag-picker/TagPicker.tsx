@@ -28,6 +28,7 @@ export interface TagPickerProps {
   value: Tag[] | undefined | null;
   onChange: (value: Tag[] | null) => void;
   className?: string;
+  "data-slot"?: string;
   disabled?: boolean;
   textKeys?: Partial<TagPickerTextKeys>;
 }
@@ -37,6 +38,7 @@ export interface TagPickerProps {
  */
 
 export function TagPicker(props: TagPickerProps): React.ReactElement {
+  const { "data-slot": dataSlot = "tag-picker" } = props;
   const selectedTagIds = new Set<string>(props.value ? props.value.map((tag) => tag.id) : []);
 
   const { t } = useEmbeddedTranslation();
@@ -63,7 +65,10 @@ export function TagPicker(props: TagPickerProps): React.ReactElement {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <div className={cn("inline-flex min-h-10 items-stretch justify-between gap-2 rounded-md border", props.className)}>
+        <div
+          data-slot={dataSlot}
+          className={cn("inline-flex min-h-10 items-stretch justify-between gap-2 rounded-md border", props.className)}
+        >
           {props.value && props.value.length > 0 ? (
             <div className="flex flex-wrap gap-1 py-2 pl-4">
               {props.value.map((tag) => (

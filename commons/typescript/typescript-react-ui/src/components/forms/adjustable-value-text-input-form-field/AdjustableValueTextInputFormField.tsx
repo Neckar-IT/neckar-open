@@ -57,6 +57,7 @@ export function AdjustableValueTextInputFormField<T extends ZodObject>({
 }: AdjustableValueTextInputFormFieldProps<T>): React.ReactElement {
   return (
     <FormFieldBase
+      data-slot="adjustable-value-text-input-form-field"
       {...rest}
       render={({ field, fieldState }) => (
         <AdjustableValueTextInput {...field} isInvalid={fieldState.invalid} textKeys={textKeys} type={type} />

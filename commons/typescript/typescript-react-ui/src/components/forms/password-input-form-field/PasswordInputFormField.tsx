@@ -20,6 +20,7 @@ interface PasswordInputFormFieldProps<T extends ZodObject> extends FormFieldBase
 export function PasswordInputFormField<T extends ZodObject>({ autoComplete, ...rest }: PasswordInputFormFieldProps<T>): React.ReactElement {
   return (
     <FormFieldBase
+      data-slot="password-input-form-field"
       {...rest}
       render={({ field, fieldState }) => <PasswordInput autoComplete={autoComplete} isInvalid={fieldState.invalid} {...field} />}
     />

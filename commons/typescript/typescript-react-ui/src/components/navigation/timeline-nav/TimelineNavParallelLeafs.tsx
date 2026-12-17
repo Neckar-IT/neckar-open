@@ -15,6 +15,7 @@ import { type TimelineNavLeafType, type TimelineNavParallelLeafsType } from "./T
 
 export interface TimelineNavParallelLeafsProps extends Omit<TimelineNavParallelLeafsType, "type"> {
   className?: string | undefined;
+  "data-slot"?: string;
   previousLeaf: "none" | "regular" | "parallel";
   nextLeaf: "none" | "regular";
 }
@@ -22,9 +23,10 @@ export interface TimelineNavParallelLeafsProps extends Omit<TimelineNavParallelL
 export function TimelineNavParallelLeafs(props: TimelineNavParallelLeafsProps): React.ReactElement {
   const collapsedSide = useCollapsedSide(props.leafsOnTheLeft, props.leafsOnTheRight);
   const { leafsOnTheLeft, leafsOnTheRight } = padToEqualLength(props.leafsOnTheLeft, props.leafsOnTheRight);
+  const { "data-slot": dataSlot = "timeline-nav-parallel-leafs" } = props;
 
   return (
-    <div className="flex overflow-x-hidden">
+    <div data-slot={dataSlot} className={cn("flex overflow-x-hidden", props.className)}>
       <div className={cn("overflow-x-hidden", { "shrink-0": collapsedSide === "left" })}>
         {leafsOnTheLeft.map((left, leftIndex) => {
           if (left.type === "leaf") {

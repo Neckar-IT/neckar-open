@@ -23,6 +23,7 @@ export interface FormFieldLabelProps {
   softRequired?: boolean;
   disabled?: boolean;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -35,13 +36,14 @@ export interface FormFieldLabelProps {
 
 export function FormFieldLabel(props: FormFieldLabelProps): React.ReactNode {
   const { formLabelId } = useFormField();
+  const { "data-slot": dataSlot = "form-field-label" } = props;
 
   if (!hasFormFieldLabel(props)) {
     return null;
   }
 
   return (
-    <FormLabel id={formLabelId} className={cn({ "opacity-50": props.disabled }, props.className)}>
+    <FormLabel data-slot={dataSlot} id={formLabelId} className={cn({ "opacity-50": props.disabled }, props.className)}>
       {props.label ? (
         <FormFieldStringLabel label={props.label} required={props.required} softRequired={props.softRequired} />
       ) : (

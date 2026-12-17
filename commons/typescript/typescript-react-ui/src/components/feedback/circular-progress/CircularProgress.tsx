@@ -10,6 +10,7 @@ import { cn } from "cn";
 
 export interface Props {
   className?: string | undefined;
+  "data-slot"?: string;
   value: number;
 }
 
@@ -19,9 +20,9 @@ export interface Props {
  * @prop value - The value of the progress (0 - 100)
  */
 
-export function CircularProgress({ className, value }: Props) {
+export function CircularProgress({ className, value, "data-slot": dataSlot = "circular-progress" }: Props) {
   return (
-    <svg className={cn("h-full w-full", className)} viewBox="0 0 24 24">
+    <svg data-slot={dataSlot} className={cn("h-full w-full", className)} viewBox="0 0 24 24">
       <circle
         className="stroke-current"
         cx="12"

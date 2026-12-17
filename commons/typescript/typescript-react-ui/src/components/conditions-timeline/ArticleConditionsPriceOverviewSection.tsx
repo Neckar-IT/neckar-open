@@ -10,6 +10,13 @@ interface ArticleConditionsPriceOverviewSectionProps {
   form: UseFormReturn<ArticleConditionsTimelineEntryUpsertRequestSchema>;
   /** The product's generated `calculateArticleConditionsPriceSummary`. */
   fetchPriceSummary: FetchArticleConditionsPriceSummary;
+  className?: string;
+  "data-slot"?: string;
+  /**
+   * The first query-key segment: the collection of the endpoint `fetchPriceSummary` calls, the path segment
+   * below `api/` (`"books"` for `/api/books/conditions-timeline/companion/price-summary`).
+   */
+  endpointCollection: string;
 }
 
 /**
@@ -18,6 +25,15 @@ interface ArticleConditionsPriceOverviewSectionProps {
 export function ArticleConditionsPriceOverviewSection({
   form,
   fetchPriceSummary,
+  endpointCollection,
+  className,
+  "data-slot": dataSlot = "article-conditions-price-overview-section",
 }: ArticleConditionsPriceOverviewSectionProps): React.ReactElement {
-  return <ArticleConditionsPriceOverview summary={useConnectArticleConditionsPriceSummaryCompanion(form, fetchPriceSummary)} />;
+  return (
+    <ArticleConditionsPriceOverview
+      data-slot={dataSlot}
+      className={className}
+      summary={useConnectArticleConditionsPriceSummaryCompanion(form, fetchPriceSummary, endpointCollection)}
+    />
+  );
 }

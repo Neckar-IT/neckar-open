@@ -16,7 +16,7 @@ export function FormRootErrorMessage({ className }: { className?: string }): Rea
   }
 
   return (
-    <FormErrorText className={cn("whitespace-pre-line", className)} role="alert">
+    <FormErrorText data-slot="form-root-error-message" className={cn("whitespace-pre-line", className)} role="alert">
       {message}
     </FormErrorText>
   );

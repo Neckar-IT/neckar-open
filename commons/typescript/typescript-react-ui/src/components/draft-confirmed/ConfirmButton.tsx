@@ -8,7 +8,7 @@ export function ConfirmButton({ children, ...rest }: ConfirmButtonProps): React.
   const { t } = useEmbeddedTranslation();
 
   return (
-    <LockableButton variant="confirm" {...rest}>
+    <LockableButton data-slot="confirm-button" variant="confirm" {...rest}>
       {children ?? t("confirmation.buttonLabel")}
     </LockableButton>
   );

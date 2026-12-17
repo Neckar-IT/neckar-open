@@ -14,7 +14,7 @@ interface TitleWithEntityProps extends React.ComponentProps<"span"> {
  */
 export function TitleWithEntity({ label, className, children, ...rest }: TitleWithEntityProps): React.ReactElement {
   return (
-    <span className={cn("inline-flex items-center gap-1.5", className)} {...rest}>
+    <span data-slot="title-with-entity" className={cn("inline-flex items-center gap-1.5", className)} {...rest}>
       <span className="whitespace-nowrap">{label}</span>
       {children}
     </span>

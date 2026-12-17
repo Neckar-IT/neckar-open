@@ -14,6 +14,7 @@ import { FormControl, FormField, FormFieldAnnotation, type FormFieldBaseProps, F
 
 export function SwitchFormField<T extends ZodObject>(props: FormFieldBaseProps<T>): React.ReactElement {
   const { control, trigger } = useFormContext();
+  const { "data-slot": dataSlot = "switch-form-field" } = props;
   const { isSubmitting } = useFormState();
 
   const disabledOrSubmitting = props.disabled || isSubmitting;
@@ -31,7 +32,7 @@ export function SwitchFormField<T extends ZodObject>(props: FormFieldBaseProps<T
         };
 
         return (
-          <FormItem className={props.className}>
+          <FormItem data-slot={dataSlot} className={props.className}>
             <div className="flex items-start gap-2">
               <FormControl>
                 <Switch

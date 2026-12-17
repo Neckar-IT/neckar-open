@@ -14,6 +14,7 @@ import { Button } from "../../primitives/button";
 interface ClearButtonProps {
   onClick: () => void;
   className?: string;
+  "data-slot"?: string;
   disabled?: boolean;
 }
 
@@ -21,10 +22,16 @@ interface ClearButtonProps {
  * Ghost icon button with an X icon for clearing an input or selection.
  */
 
-export function ClearButton({ onClick, className, disabled }: ClearButtonProps): React.ReactElement | null {
+export function ClearButton({
+  onClick,
+  className,
+  disabled,
+  "data-slot": dataSlot = "clear-button",
+}: ClearButtonProps): React.ReactElement | null {
   const { t } = useEmbeddedTranslation();
   return (
     <Button
+      data-slot={dataSlot}
       className={cn("focus-visible:bg-accent focus-visible:text-accent-foreground h-9.5 w-9.5 focus-visible:ring-0", className)}
       variant="ghost"
       size="icon"

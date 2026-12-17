@@ -50,6 +50,7 @@ export function EntityMultiSelectFormField<T extends ZodObject, TEntity extends 
 
   return (
     <FormFieldBase
+      data-slot="entity-multi-select-form-field"
       {...rest}
       render={({ field }) => {
         const commit = (entities: TEntity[]) => {

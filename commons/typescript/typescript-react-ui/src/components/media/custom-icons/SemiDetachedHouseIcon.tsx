@@ -10,7 +10,15 @@ import type { CustomIconProps } from "./CustomIconProps";
 
 export function SemiDetachedHouseIcon(props: React.ComponentProps<"svg"> & CustomIconProps): React.ReactElement {
   return (
-    <svg fill="none" height={props.size ?? 24} viewBox="0 0 24 24" width={props.size ?? 24} xmlns="http://www.w3.org/2000/svg" {...props}>
+    <svg
+      data-slot="semi-detached-house-icon"
+      fill="none"
+      height={props.size ?? 24}
+      viewBox="0 0 24 24"
+      width={props.size ?? 24}
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
       <path
         stroke={props.color ?? "currentColor"}
         strokeLinecap="round"

@@ -22,6 +22,7 @@ export interface LifeCycleWrapperProps<Component extends WrappedComponent> {
    * Optional class name
    */
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -34,6 +35,7 @@ export interface LifeCycleWrapperProps<Component extends WrappedComponent> {
  */
 export function LifeCycleWrapper<Component extends WrappedComponent>({
   className,
+  "data-slot": dataSlot = "life-cycle-wrapper",
   create,
   componentStore,
   style,
@@ -88,6 +90,7 @@ export function LifeCycleWrapper<Component extends WrappedComponent>({
   return (
     <div
       ref={containerRef}
+      data-slot={dataSlot}
       className={cn("relative h-full min-h-[200px] w-full", className)}
       data-testid="life-cycle-wrapper"
       style={style}

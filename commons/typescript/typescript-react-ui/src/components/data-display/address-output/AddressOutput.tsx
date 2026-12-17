@@ -14,24 +14,35 @@ interface AddressOutputProps {
   /** Adds the country as a third line of the block. */
   showCountry?: boolean;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * Formats and displays a postal address, block or inline.
  */
-export function AddressOutput({ address, variant = "block", showCountry = false, className }: AddressOutputProps): React.ReactNode {
+export function AddressOutput({
+  address,
+  variant = "block",
+  showCountry = false,
+  className,
+  "data-slot": dataSlot = "address-output",
+}: AddressOutputProps): React.ReactNode {
   if (isNotDefined(address)) {
-    return <NoValue className={className} />;
+    return <NoValue data-slot={dataSlot} className={className} />;
   }
 
   switch (variant) {
     case "inline": {
-      return <span className={cn("whitespace-nowrap", className)}>{Address.toString(address) ?? <NoValue />}</span>;
+      return (
+        <span data-slot={dataSlot} className={cn("whitespace-nowrap", className)}>
+          {Address.toString(address) ?? <NoValue />}
+        </span>
+      );
     }
 
     case "block":
       return (
-        <div className={className}>
+        <div data-slot={dataSlot} className={className}>
           {Address.toStreetAndHouseNumberString(address) ?? <NoValue />}
           <br />
           {Address.toZipCodeAndCityString(address) ?? <NoValue />}

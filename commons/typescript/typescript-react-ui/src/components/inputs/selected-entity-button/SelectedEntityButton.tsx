@@ -10,6 +10,7 @@ export interface SelectedEntityButtonProps extends ComponentProps<"button"> {
   hideClearButton: boolean;
   /** Shows the selection in the surface of an active filter button: blue text, light blue fill, blue border. */
   marked?: boolean;
+  "data-slot"?: string;
 }
 
 /**
@@ -22,10 +23,16 @@ export function SelectedEntityButton({
   marked = false,
   children,
   className,
+  "data-slot": dataSlot = "selected-entity-button",
   ...buttonProps
 }: SelectedEntityButtonProps): ReactElement {
   return (
-    <InputWrapper onClear={onClear} hideClearButton={hideClearButton} className={marked ? activeFilterSurface : undefined}>
+    <InputWrapper
+      data-slot={dataSlot}
+      onClear={onClear}
+      hideClearButton={hideClearButton}
+      className={marked ? activeFilterSurface : undefined}
+    >
       <Button
         variant="ghost"
         className={cn(

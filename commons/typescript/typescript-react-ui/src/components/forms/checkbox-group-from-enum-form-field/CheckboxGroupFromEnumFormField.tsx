@@ -37,6 +37,7 @@ export function CheckboxGroupFromEnumFormField<T extends ZodObject>({
 
   return (
     <FormFieldBase
+      data-slot="checkbox-group-from-enum-form-field"
       {...rest}
       className={cn("gap-2", className)}
       render={({ field: { onChange, value, disabled, name, onBlur } }) => {

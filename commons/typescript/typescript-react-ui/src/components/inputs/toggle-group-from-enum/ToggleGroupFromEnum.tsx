@@ -36,7 +36,7 @@ export function ToggleGroupFromEnum<T extends Readonly<Record<string, string | n
   const { t } = useTranslation();
 
   return (
-    <ToggleGroup type="single" {...rest}>
+    <ToggleGroup data-slot="toggle-group-from-enum" type="single" {...rest}>
       {Object.values(enumObject).map((value) => (
         <ToggleGroupItem key={value} value={value.toString()} className="px-4 whitespace-nowrap">
           {t(enumTranslationKeys(value, enumName))}

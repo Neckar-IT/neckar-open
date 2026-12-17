@@ -39,6 +39,7 @@ export function NullableBooleanFormField<T extends ZodObject>({
 
   return (
     <FormFieldBase
+      data-slot="nullable-boolean-form-field"
       {...props}
       className={cn("gap-2", className)}
       render={({ field: { onChange, value, ...fieldRest } }) => (

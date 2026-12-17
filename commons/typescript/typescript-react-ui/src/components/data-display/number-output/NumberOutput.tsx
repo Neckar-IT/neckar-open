@@ -43,7 +43,7 @@ export function NumberOutput({
 
   if (isNotDefined(value)) {
     return (
-      <span {...rest} className={cn("text-nowrap whitespace-nowrap", className)}>
+      <span data-slot="number-output" {...rest} className={cn("text-nowrap whitespace-nowrap", className)}>
         <NoValue />
       </span>
     );
@@ -64,7 +64,7 @@ export function NumberOutput({
   }
 
   return (
-    <span {...rest} className={cn("text-nowrap whitespace-nowrap", className)}>
+    <span data-slot="number-output" {...rest} className={cn("text-nowrap whitespace-nowrap", className)}>
       {valueString}
     </span>
   );

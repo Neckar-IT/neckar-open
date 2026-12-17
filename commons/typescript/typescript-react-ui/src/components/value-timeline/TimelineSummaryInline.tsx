@@ -13,6 +13,7 @@ interface TimelineSummaryInlineProps<TEntry extends TimelineEntryLike> {
    */
   renderValue: (entry: TEntry) => React.ReactNode;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -27,28 +28,33 @@ export function TimelineSummaryInline<TEntry extends TimelineEntryLike>({
   variant,
   renderValue,
   className,
+  "data-slot": dataSlot = "timeline-summary-inline",
 }: TimelineSummaryInlineProps<TEntry>): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
   if (summary === null) {
-    return <NoValue className={className} />;
+    return <NoValue data-slot={dataSlot} className={className} />;
   }
 
   const { currentEntry, nextFutureEntry } = summary;
 
   if (variant === "compact") {
     if (currentEntry === null) {
-      return <NoValue className={className} />;
+      return <NoValue data-slot={dataSlot} className={className} />;
     }
-    return <span className={className}>{renderValue(currentEntry)}</span>;
+    return (
+      <span data-slot={dataSlot} className={className}>
+        {renderValue(currentEntry)}
+      </span>
+    );
   }
 
   if (currentEntry === null && nextFutureEntry === null) {
-    return <NoValue className={className} />;
+    return <NoValue data-slot={dataSlot} className={className} />;
   }
 
   return (
-    <span className={cn("flex min-w-0 flex-wrap items-baseline gap-x-2", className)}>
+    <span data-slot={dataSlot} className={cn("flex min-w-0 flex-wrap items-baseline gap-x-2", className)}>
       {currentEntry === null ? <NoValue /> : renderValue(currentEntry)}
 
       {currentEntry !== null ? (

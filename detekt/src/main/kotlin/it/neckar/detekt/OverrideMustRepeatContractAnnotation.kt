@@ -33,7 +33,10 @@ import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.session.analyze
+import org.jetbrains.kotlin.analysis.api.symbols.allOverriddenSymbols
+import org.jetbrains.kotlin.analysis.api.symbols.findClass
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.psi.KtNamedFunction
 
@@ -90,7 +93,8 @@ class OverrideMustRepeatContractAnnotation(config: Config) : Rule(
    * True when the annotation class [annotationClassId] is itself meta-annotated with one of the
    * [contractMetaAnnotationFqns] - i.e. it is a contract annotation whose meaning must be inherited.
    */
-  private fun KaSession.isContractAnnotation(annotationClassId: ClassId): Boolean {
+  context(_: KaSession)
+  private fun isContractAnnotation(annotationClassId: ClassId): Boolean {
     val annotationClassSymbol = findClass(annotationClassId) ?: return false
     return annotationClassSymbol.annotations.any { it.classId?.asFqNameString() in contractMetaAnnotationFqns }
   }

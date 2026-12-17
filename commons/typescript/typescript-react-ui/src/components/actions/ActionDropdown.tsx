@@ -8,6 +8,7 @@ interface ActionsDropdownProps {
   /** The menu items in their order; the menu leaves out a hidden one. */
   actions: readonly Action[];
   className?: string;
+  "data-slot"?: string;
   /** The accessible name of the trigger button. */
   triggerLabel?: string;
   /** The variant of the trigger button. */
@@ -21,6 +22,7 @@ interface ActionsDropdownProps {
 export function ActionsDropdown({
   actions,
   className,
+  "data-slot": dataSlot = "actions-dropdown",
   triggerLabel,
   triggerVariant = "ghost",
 }: ActionsDropdownProps): React.ReactElement | null {
@@ -32,7 +34,7 @@ export function ActionsDropdown({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant={triggerVariant} size="icon" className={className} aria-label={triggerLabel}>
+        <Button data-slot={dataSlot} variant={triggerVariant} size="icon" className={className} aria-label={triggerLabel}>
           <EllipsisVerticalIcon />
         </Button>
       </DropdownMenuTrigger>

@@ -12,7 +12,15 @@ import type { CustomIconProps } from "./CustomIconProps";
 
 export function ConstructionIcon(props: React.ComponentProps<"svg"> & CustomIconProps) {
   return (
-    <svg fill="none" height={props.size ?? 24} viewBox="0 0 24 24" width={props.size ?? 24} xmlns="http://www.w3.org/2000/svg" {...props}>
+    <svg
+      data-slot="construction-icon"
+      fill="none"
+      height={props.size ?? 24}
+      viewBox="0 0 24 24"
+      width={props.size ?? 24}
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
       <path
         d="M10.8916 3.56006C12.0164 4.58638 12.8712 5.57562 13.7234 6.83846C13.8039 6.95802 13.9717 6.99293 14.0935 6.91068C14.2161 6.82842 14.2481 6.66238 14.1659 6.5402C14.0721 6.40188 13.9787 6.26769 13.8849 6.13526C14.4305 5.37729 14.4105 4.31933 13.7729 3.58122C13.1188 2.82391 12.0367 2.65962 11.1971 3.13308C11.0919 3.07569 10.9586 3.09053 10.8742 3.18326C10.7823 3.28406 10.7821 3.43635 10.8692 3.53715C10.8764 3.545 10.8836 3.55264 10.8916 3.56006Z"
         fill={props.color ?? "currentColor"}

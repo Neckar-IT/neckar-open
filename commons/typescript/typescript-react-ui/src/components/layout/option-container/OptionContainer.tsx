@@ -54,11 +54,18 @@ export type OptionContainerProps =
 export function OptionContainer(props: OptionContainerProps): React.ReactElement {
   switch (props.variant) {
     case "default":
-      return <div {...props} className={cn(optionContainerVariants({ variant: props.variant, className: props.className }))} />;
+      return (
+        <div
+          data-slot="option-container"
+          {...props}
+          className={cn(optionContainerVariants({ variant: props.variant, className: props.className }))}
+        />
+      );
 
     case "button":
       return (
         <button
+          data-slot="option-container"
           {...props}
           className={cn(optionContainerVariants({ variant: props.variant, disabled: props.disabled, className: props.className }))}
         />
@@ -67,6 +74,7 @@ export function OptionContainer(props: OptionContainerProps): React.ReactElement
     case "radio":
       return (
         <button
+          data-slot="option-container"
           {...props}
           className={cn(
             optionContainerVariants({

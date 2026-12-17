@@ -1,4 +1,5 @@
 import type { TaskActionView, TaskView } from "@neckar-hub/typescript-utils/openapi-types";
+import { cn } from "cn";
 import { CheckIcon, CirclePlusIcon, PencilIcon, PlayIcon, RotateCcwIcon, UserRoundIcon } from "lucide-react";
 import { useEmbeddedTranslation } from "../../localization/useEmbeddedTranslation";
 import { TaskActionTime } from "./TaskActionTime";
@@ -15,7 +16,15 @@ interface TaskActionLogEntry {
  * The actions on a task as a vertical timeline, oldest first: creation, the current assignment, start, completion, the latest
  * reopening and the latest edit, each with icon, acting user and time.
  */
-export function TaskActionLog({ task }: { task: TaskView }): React.ReactElement {
+export function TaskActionLog({
+  task,
+  className,
+  "data-slot": dataSlot = "task-action-log",
+}: {
+  task: TaskView;
+  className?: string;
+  "data-slot"?: string;
+}): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const entries: TaskActionLogEntry[] = [{ key: "created", icon: <CirclePlusIcon />, label: t("task.log.created"), action: task.created }];
   if (task.assignment !== null) {
@@ -46,7 +55,7 @@ export function TaskActionLog({ task }: { task: TaskView }): React.ReactElement 
   const ordered = entries.toSorted((first, second) => Date.parse(first.action.at) - Date.parse(second.action.at));
 
   return (
-    <ol className="flex flex-col">
+    <ol data-slot={dataSlot} className={cn("flex flex-col", className)}>
       {ordered.map((entry, index) => (
         <li key={entry.key} className="relative flex gap-3 pb-5 last:pb-0">
           {index < ordered.length - 1 ? <span aria-hidden="true" className="bg-border absolute top-8 bottom-1 left-3.75 w-px" /> : null}

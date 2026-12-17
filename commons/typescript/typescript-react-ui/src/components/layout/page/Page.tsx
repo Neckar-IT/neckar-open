@@ -18,6 +18,7 @@ const pageVariants = cva("mx-auto flex w-full flex-col gap-8", {
 
 interface PageProps extends React.PropsWithChildren, VariantProps<typeof pageVariants> {
   className?: string;
+  "data-slot"?: string;
 
   /**
    * Explicit HTML title override (i18n key or pre-translated string).
@@ -30,13 +31,15 @@ interface PageProps extends React.PropsWithChildren, VariantProps<typeof pageVar
 /**
  * Page layout wrapper with max-width, document title, and stacked sections.
  */
-export function Page({ className, children, htmlTitle, width }: PageProps): React.ReactElement {
+export function Page({ className, children, htmlTitle, width, "data-slot": dataSlot = "page" }: PageProps): React.ReactElement {
   const { t } = useTranslation();
 
   return (
     <>
       {htmlTitle !== undefined && <span data-explicit-page-title={t(htmlTitle)} hidden />}
-      <div className={cn(pageVariants({ width }), className)}>{children}</div>
+      <div data-slot={dataSlot} className={cn(pageVariants({ width }), className)}>
+        {children}
+      </div>
     </>
   );
 }

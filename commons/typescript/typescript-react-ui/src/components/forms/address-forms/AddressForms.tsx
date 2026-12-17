@@ -35,6 +35,7 @@ interface AddressFormFieldsProps<T extends ZodObject> {
    */
   schemaKey?: FieldPath<z.infer<T>>;
   className?: string;
+  "data-slot"?: string;
   disabled?: boolean;
   /**
    * When true, every address field renders a blue soft-required asterisk — the fields are optional
@@ -91,6 +92,7 @@ export function AddressFormFields<T extends ZodObject>({
   formSchema,
   schemaKey,
   className,
+  "data-slot": dataSlot = "address-form-fields",
   disabled,
   softRequired,
   textKeys,
@@ -107,7 +109,7 @@ export function AddressFormFields<T extends ZodObject>({
   const fieldName = (name: string) => `${fieldNamePrefix}${name}` as FieldPath<z.infer<T>>;
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
+    <div data-slot={dataSlot} className={cn("flex flex-col gap-4", className)}>
       <div className="flex w-full gap-2">
         <TextInputFormField
           className="w-5/6"
@@ -151,6 +153,7 @@ export function AddressFormFields<T extends ZodObject>({
 
 interface AddressDraftFormProps {
   className?: string;
+  "data-slot"?: string;
   address: Address;
   onSubmit: (address: AddressDraftWithType) => Promise<void>;
   onCancel: () => void;
@@ -160,7 +163,13 @@ interface AddressDraftFormProps {
  * Form to edit an address, returns a draft address
  */
 
-export function AddressDraftForm({ className, address, onSubmit, onCancel }: AddressDraftFormProps): React.ReactElement {
+export function AddressDraftForm({
+  className,
+  "data-slot": dataSlot = "address-draft-form",
+  address,
+  onSubmit,
+  onCancel,
+}: AddressDraftFormProps): React.ReactElement {
   const form = useForm<AddressDraftFormValues>({
     resolver: zodResolver(addressDraftSchema),
     defaultValues: toAddressDraftFormValues(address),
@@ -175,7 +184,7 @@ export function AddressDraftForm({ className, address, onSubmit, onCancel }: Add
   });
 
   return (
-    <Form {...form} className={className} onSubmit={handleSubmit}>
+    <Form {...form} data-slot={dataSlot} className={className} onSubmit={handleSubmit}>
       <AddressFormFields formSchema={addressDraftSchema} />
       <ButtonBar className="mt-4">
         <FormCancelButton onClick={onCancel} />
@@ -191,6 +200,7 @@ interface AddressConfirmedFormTextKeys extends AddressFormFieldsTextKeys {
 
 interface AddressConfirmedFormProps {
   className?: string;
+  "data-slot"?: string;
   address: Address;
   onSubmit: (address: AddressConfirmedWithType) => Promise<void>;
   onCancel: () => void;
@@ -201,7 +211,14 @@ interface AddressConfirmedFormProps {
  * Form to edit and confirm an address, returns a confirmed address
  */
 
-export function AddressConfirmedForm({ className, address, onSubmit, onCancel, textKeys }: AddressConfirmedFormProps): React.ReactElement {
+export function AddressConfirmedForm({
+  className,
+  "data-slot": dataSlot = "address-confirmed-form",
+  address,
+  onSubmit,
+  onCancel,
+  textKeys,
+}: AddressConfirmedFormProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
   // address may be Draft (nullable fields); confirmed schema requires non-empty strings,
@@ -227,7 +244,7 @@ export function AddressConfirmedForm({ className, address, onSubmit, onCancel, t
   });
 
   return (
-    <Form {...form} className={className} onSubmit={handleSubmit}>
+    <Form {...form} data-slot={dataSlot} className={className} onSubmit={handleSubmit}>
       <AddressFormFields formSchema={addressConfirmedSchema} textKeys={textKeys} />
       <ButtonBar className="mt-4">
         <FormCancelButton onClick={onCancel} />

@@ -2,8 +2,8 @@
  * Imports
  */
 
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { makeAxiosError } from "../axiosErrorFixture";
 import { UnexpectedErrorPage, type UnexpectedErrorPageProps } from "./components/UnexpectedErrorPage";
 
 const meta = {
@@ -15,7 +15,7 @@ export default meta;
 
 export const ExpectedApplicationError: StoryObj<UnexpectedErrorPageProps> = {
   args: {
-    error: makeAxiosError({ status: 400, traceId: "0af7651916cd43dd8448eb211c80319c" }),
+    error: httpFailure({ status: 400, traceId: "0af7651916cd43dd8448eb211c80319c" }),
     errorCaughtBy: "global-error-boundary",
     errorCode: "DB-100",
     errorMessage: "Database connection failed due to unforeseen weather conditions. Even more text ",
@@ -25,12 +25,12 @@ export const ExpectedApplicationError: StoryObj<UnexpectedErrorPageProps> = {
 
 export const UnexpectedApplicationError: StoryObj<UnexpectedErrorPageProps> = {
   args: {
-    error: makeAxiosError({
+    error: httpFailure({
       status: 500,
       statusText: "Internal Server Error",
       method: "get",
       url: "/api/patterns/books/42",
-      responseData: { type: "UnexpectedError", exceptionType: "java.lang.IllegalStateException" },
+      data: { type: "UnexpectedError", exceptionType: "java.lang.IllegalStateException" },
       traceId: "0af7651916cd43dd8448eb211c80319c",
     }),
     errorCaughtBy: "global-error-boundary",
@@ -48,12 +48,12 @@ const longFallbackMessage =
  */
 export const UnexpectedApplicationErrorWithLongBody: StoryObj<UnexpectedErrorPageProps> = {
   args: {
-    error: makeAxiosError({
+    error: httpFailure({
       status: 400,
       statusText: "Bad Request",
       method: "get",
       url: "/api/pv/wallbox-types/views/table-entries",
-      responseData: {
+      data: {
         type: "UnexpectedError",
         fallbackMessage: longFallbackMessage,
         exceptionType: "it.neckar.rest.InvalidQueryParameterException",

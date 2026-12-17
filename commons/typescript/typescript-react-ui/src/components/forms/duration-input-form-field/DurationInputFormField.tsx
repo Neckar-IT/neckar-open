@@ -24,6 +24,7 @@ export interface DurationInputFormFieldProps<T extends ZodObject> extends FormFi
 export function DurationInputFormField<T extends ZodObject>({ step, min, max, ...rest }: DurationInputFormFieldProps<T>) {
   return (
     <FormFieldBase
+      data-slot="duration-input-form-field"
       {...rest}
       render={({ field, fieldState }) => (
         <DurationInput

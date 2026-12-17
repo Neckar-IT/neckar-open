@@ -109,7 +109,7 @@ class JsonFromJsonFormat(
 
     val builder = builderArgument?.getArgumentExpression()
     val lambda = builder.unwrapLambda()
-    val otherSettings = when {
+    val otherSettings: List<String> = when {
       builder == null -> emptyList()
       lambda == null -> listOf(builder.text)
       else -> lambda.bodyExpression?.statements.orEmpty().map { it.assignedField() ?: it.text }.filterNot { it in DerivableFields }

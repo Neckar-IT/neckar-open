@@ -19,6 +19,7 @@ export function CancelButton({ children, onMouseDown, ...rest }: CancelButtonPro
 
   return (
     <Button
+      data-slot="cancel-button"
       variant="outline"
       onMouseDown={(event) => {
         event.preventDefault();

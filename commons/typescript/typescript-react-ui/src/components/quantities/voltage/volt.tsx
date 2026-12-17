@@ -14,7 +14,7 @@ const conversionFactor = conversionFactors.voltage.toVolt;
  * @prop value - the power in V
  */
 export function VoltOutput(props: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberOutput data-slot="volt-output" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
@@ -24,12 +24,12 @@ export function VoltOutput(props: StripUnitProps<NumberOutputProps>): React.Reac
  * @prop onChange - callback when the value changes
  */
 export function VoltInput(props: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInput data-slot="volt-input" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
  * Form Field to input a voltage in Volt [V]
  */
 export function VoltInputFormField<T extends ZodObject>(props: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInputFormField data-slot="volt-input-form-field" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }

@@ -15,6 +15,7 @@ export type ContainerViewSwitchBreakpoint = keyof typeof PROBE_CLASS_NAMES;
 
 export interface ContainerViewSwitchProps {
   className?: string;
+  "data-slot"?: string;
   /** Defaults to `3xl`. */
   breakpoint?: ContainerViewSwitchBreakpoint;
   narrowView: ReactElement;
@@ -25,11 +26,17 @@ export interface ContainerViewSwitchProps {
  * Renders `wideView` in a container from `breakpoint` on, `narrowView` in a narrower one, and nothing before the first reading.
  * The browser evaluates the container query on the probe, so the breakpoint exists in CSS only.
  */
-export function ContainerViewSwitch({ className, breakpoint = "3xl", narrowView, wideView }: ContainerViewSwitchProps): ReactElement {
+export function ContainerViewSwitch({
+  className,
+  "data-slot": dataSlot = "container-view-switch",
+  breakpoint = "3xl",
+  narrowView,
+  wideView,
+}: ContainerViewSwitchProps): ReactElement {
   const [probeRef, wide] = useIsDisplayed<HTMLDivElement>();
 
   return (
-    <div className={cn("@container", className)}>
+    <div data-slot={dataSlot} className={cn("@container", className)}>
       <div ref={probeRef} data-slot={CONTAINER_VIEW_SWITCH_PROBE_SLOT} aria-hidden className={PROBE_CLASS_NAMES[breakpoint]} />
       {viewElement(wide, narrowView, wideView)}
     </div>

@@ -11,6 +11,7 @@ import { EuroOutput } from "../quantities/money/euros";
  */
 export const ArticleConditionsSellingPrice = entityPropertyRenderer("articleConditions")<ArticleConditions>({
   displayName: "ArticleConditionsSellingPrice",
+  dataSlot: "article-conditions-selling-price",
   render: ({ entity }) => (
     <>
       <EuroOutput value={entity.part.sellingPrice} />

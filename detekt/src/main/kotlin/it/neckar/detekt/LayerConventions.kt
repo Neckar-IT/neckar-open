@@ -52,8 +52,7 @@ import org.jetbrains.kotlin.analysis.api.types.KaUsualClassType
  *   The wire types of a transport that is not REST over HTTP — WebSocket frames, SSE messages,
  *   webhook bodies.
  *
- * Cross-layer-exempt types (value classes, enums, `*Like` marker interfaces, [CrossLayerFqn]-
- * annotated classes) may be referenced from any layer without violating the separation rules.
+ * A type that [isCrossLayerExempt] accepts may be referenced from any layer.
  *
  * Conversion between Domain and Entity/DataView happens in **top-level extension functions**
  * (`fun BookEntity.toModel(): Book`, `fun Book.toDetails(): BookDetails`, …). The exemption is
@@ -279,50 +278,45 @@ internal fun KaClassSymbol.isInfrastructureClass(): Boolean {
   return hasNameSignature(LayerConventions.InfrastructureSuffixes)
 }
 
-/**
- * True when [this] is exempt from layer-separation rules: value class, enum, `*Like` marker
- * interface, or [LayerConventions.CrossLayerFqn]-annotated class.
- */
-internal fun KaClassSymbol.isCrossLayerExempt(): Boolean {
-  if (hasAnnotationFqn(LayerConventions.CrossLayerFqn)) return true
-  if (inheritsCrossLayerFromEnclosingParent()) return true
-  if (classKind == KaClassKind.ENUM_CLASS) return true
-  if (isValueClass()) return true
-  val name = simpleName()
-  if (name != null && name.endsWith(LayerConventions.LikeSuffix) && classKind == KaClassKind.INTERFACE) return true
-  return false
+internal fun KaClassSymbol.isCrossLayerExempt(): Boolean =
+  hasAnnotationFqn(LayerConventions.CrossLayerFqn) || crossLayerExemptingShape() != null
+
+/** The shape that exempts [this] without an annotation; `null` when only `@CrossLayer` can exempt it. */
+internal fun KaClassSymbol.crossLayerExemptingShape(): String? {
+  if (inheritsCrossLayerFromEnclosingParent()) return "a nested class that inherits the exemption of its enclosing supertype"
+  if (classKind == KaClassKind.ENUM_CLASS) return "an enum class"
+  if (isValueClass()) return "a value class"
+  if (isLikeInterface()) return "a *Like interface"
+  return null
 }
 
 /**
- * True when a `@CrossLayer` type both **encloses** [this] and is one of its **supertypes** — the
- * shape of a sealed hierarchy that declares itself once: `Url.Absolute` is cross-layer because
- * `Url` is, and repeating the annotation on every leaf would only restate the parent.
- *
- * Both conditions are required. A supertype walk alone would over-exempt: `DomainObjectRepresentation`
- * is `@CrossLayer` and implemented across the repository, so inheriting the exemption from any
- * supertype would silence the layer rules for every one of its implementors.
- *
- * Only **direct** supertypes count, unlike the transitive walk in [isMongoEntity]. A leaf declares
- * the parent it belongs to; inheriting across a chain would widen the exemption again.
+ * A `*Like` parent passes no exemption on: [RedundantCrossLayer] deletes its annotation, and a leaf
+ * relying on that annotation would lose its exemption.
  */
 private fun KaClassSymbol.inheritsCrossLayerFromEnclosingParent(): Boolean =
-  inheritsAnnotationFromEnclosingParent(LayerConventions.CrossLayerFqn)
+  enclosingDirectSupertypes().any { parent ->
+    parent.inheritsCrossLayerFromEnclosingParent() ||
+      (parent.hasAnnotationFqn(LayerConventions.CrossLayerFqn) && parent.isLikeInterface().not())
+  }
+
+private fun KaClassSymbol.isLikeInterface(): Boolean =
+  classKind == KaClassKind.INTERFACE && simpleName()?.endsWith(LayerConventions.LikeSuffix) == true
+
+private fun KaClassSymbol.inheritsAnnotationFromEnclosingParent(annotationFqn: String): Boolean =
+  enclosingDirectSupertypes().any { it.hasAnnotationFqn(annotationFqn) }
 
 /**
- * True when a type annotated [annotationFqn] both **encloses** [this] and is one of its **direct
- * supertypes** — the shape of a sealed hierarchy that declares itself once.
- *
- * Both conditions are required, and the supertype must be direct. A supertype walk alone would
- * over-exempt every implementor of a widely implemented annotated interface; a transitive walk would
- * widen the exemption along the chain.
+ * Enclosing and direct, both: `DomainObjectRepresentation` is `@CrossLayer` and implemented across the
+ * repository, and a transitive walk would skip a supertype in between that encloses nothing.
  */
-private fun KaClassSymbol.inheritsAnnotationFromEnclosingParent(annotationFqn: String): Boolean {
+private fun KaClassSymbol.enclosingDirectSupertypes(): List<KaClassSymbol> {
   val enclosingClassIds = generateSequence(classId?.outerClassId) { it.outerClassId }.toSet()
-  if (enclosingClassIds.isEmpty()) return false
-  return superTypes.any { superType ->
-    val classType = superType as? KaClassType ?: return@any false
-    if (classType.classId !in enclosingClassIds) return@any false
-    (classType.symbol as? KaClassSymbol)?.hasAnnotationFqn(annotationFqn) == true
+  if (enclosingClassIds.isEmpty()) return emptyList()
+  return superTypes.mapNotNull { superType ->
+    val classType = superType as? KaClassType ?: return@mapNotNull null
+    if (classType.classId !in enclosingClassIds) return@mapNotNull null
+    classType.symbol as? KaClassSymbol
   }
 }
 
@@ -367,7 +361,7 @@ private fun KaClassSymbol.classFqnString(): String? = classId?.asFqNameString()
 
 private fun KaClassSymbol.simpleName(): String? = (this as? KaNamedClassSymbol)?.name?.asString()
 
-private fun KaClassSymbol.hasAnnotationFqn(annotationFqn: String): Boolean {
+internal fun KaClassSymbol.hasAnnotationFqn(annotationFqn: String): Boolean {
   return annotations.any { it.classId?.asFqNameString() == annotationFqn }
 }
 

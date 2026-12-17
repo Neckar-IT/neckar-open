@@ -36,10 +36,8 @@ export type ServerErrorMapping<TResponse extends UpsertResponse> = [OtherBadResp
   : { mapServerErrors: (response: OtherBadResponse<TResponse>) => void };
 
 export type UseUpsertActionOptions<TValues extends FieldValues, TRequest, TResponse extends UpsertResponse> = {
-  /** A creation sends no version; an entity without a version leaves the mode out. */
-  mode?: "new" | "update";
   form: UseFormReturn<TValues>;
-  /** The version the form was loaded at; absent for an entity without a version. */
+  /** The version the form was loaded at; absent for a creation and for an entity without a version, which send `null`. */
   currentVersion?: number;
   mutation: (request: TRequest) => Promise<TResponse>;
   toRequest: (values: TValues, baseVersion: number | null) => TRequest;
@@ -61,7 +59,7 @@ export type UseUpsertActionOptions<TValues extends FieldValues, TRequest, TRespo
 export function useUpsertAction<TValues extends FieldValues, TRequest, TResponse extends UpsertResponse>(
   options: UseUpsertActionOptions<TValues, TRequest, TResponse>,
 ): Action {
-  const { mode, form, currentVersion, mutation, toRequest, onSaved, confirmBeforeSave, disabled, disabledReason } = options;
+  const { form, currentVersion, mutation, toRequest, onSaved, confirmBeforeSave, disabled, disabledReason } = options;
   // The option types tie each text to the answers of TResponse; read here, they are plain optionals.
   const messages: { saved: string; alreadyCreated?: string; notFound?: string } = options.messages;
   // Without another bad answer the mapping takes `never`, which is OtherBadResponse<TResponse> resolved.
@@ -71,7 +69,7 @@ export function useUpsertAction<TValues extends FieldValues, TRequest, TResponse
   const resolveVersionConflict = useResolveVersionConflict();
   // Taken when the form loads and moved only by this form's own saves: a refetch on window focus
   // would otherwise pair a newer version with values built on the old one.
-  const versionToSend = useRef<number | null>(mode === "new" ? null : (currentVersion ?? null));
+  const versionToSend = useRef<number | null>(currentVersion ?? null);
   const saveLabel = t("submitButton.label");
 
   const handleVersionConflict = async (response: VersionConflictResponse, values: TValues): Promise<void> => {

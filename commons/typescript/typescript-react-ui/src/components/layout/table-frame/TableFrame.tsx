@@ -9,5 +9,5 @@ import { cn } from "cn";
  * comes out looking like the others.
  */
 export function TableFrame({ className, ...props }: React.ComponentProps<"div">): React.ReactElement {
-  return <div className={cn("rounded-md border", className)} {...props} />;
+  return <div data-slot="table-frame" className={cn("rounded-md border", className)} {...props} />;
 }

@@ -45,6 +45,9 @@ export type SaveDialogProps = PropsWithChildren<
     isPending?: boolean | undefined;
     disabledSubmission?: boolean | undefined;
     textKeys: SaveDialogTextKeys;
+    /** Classes of the dialog content. */
+    className?: string | undefined;
+    "data-slot"?: string | undefined;
   }
 >;
 
@@ -100,7 +103,7 @@ export function SaveDialog(props: SaveDialogProps): ReactElement | null {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent {...describedByProps} size={props.size}>
+      <DialogContent {...describedByProps} data-slot={props["data-slot"] ?? "save-dialog"} size={props.size} className={props.className}>
         <DialogHeader>
           <DialogTitle>{t(title)}</DialogTitle>
           {description !== undefined ? <DialogDescription>{t(description)}</DialogDescription> : null}

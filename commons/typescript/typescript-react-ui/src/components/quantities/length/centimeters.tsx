@@ -14,7 +14,7 @@ const conversionFactor = conversionFactors.length.toCentimeters;
  * @prop value - the length in meters
  */
 export function CentimeterOutput(props: StripUnitProps<NumberOutputProps>): React.ReactElement {
-  return <NumberOutput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberOutput data-slot="centimeter-output" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
@@ -24,12 +24,12 @@ export function CentimeterOutput(props: StripUnitProps<NumberOutputProps>): Reac
  * @prop onChange - callback when the value changes
  */
 export function CentimeterInput(props: StripUnitProps<NumberInputProps>): React.ReactElement {
-  return <NumberInput {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInput data-slot="centimeter-input" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }
 
 /**
  * Form Field to input a length in Centimeters
  */
 export function CentimeterInputFormField<T extends ZodObject>(props: StripUnitProps<NumberInputFormFieldProps<T>>): React.ReactElement {
-  return <NumberInputFormField {...props} unit={unit} conversionFactor={conversionFactor} />;
+  return <NumberInputFormField data-slot="centimeter-input-form-field" {...props} unit={unit} conversionFactor={conversionFactor} />;
 }

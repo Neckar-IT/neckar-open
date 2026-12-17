@@ -55,6 +55,7 @@ export interface PdfSlotProps {
   /** Locks the remove button alone; picking, dropping and replacing stay available. */
   disabledDeletion?: boolean | undefined;
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -77,6 +78,7 @@ export function PdfSlot({
   disabled,
   disabledDeletion,
   className,
+  "data-slot": dataSlot = "pdf-slot",
 }: PdfSlotProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
@@ -94,6 +96,7 @@ export function PdfSlot({
       isRemoving={isRemoving}
       disabled={disabled}
       className={className}
+      data-slot={dataSlot}
     >
       {document == null
         ? null

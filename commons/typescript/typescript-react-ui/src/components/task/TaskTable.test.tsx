@@ -26,7 +26,7 @@ describe("TaskTable", () => {
     const row = screen.getAllByRole("row").find((candidate) => within(candidate).queryByText("Statik prüfen") !== null);
     const title = within(row as HTMLElement).getByText("Statik prüfen");
     const display = title.closest(".font-semibold");
-    expect(display?.firstElementChild).toHaveAttribute("data-slot", "badge");
+    expect(display?.firstElementChild).toHaveAttribute("data-keep-width");
     expect(display).toHaveTextContent("Assigned");
     expect(screen.queryByRole("columnheader", { name: "Status" })).not.toBeInTheDocument();
   });

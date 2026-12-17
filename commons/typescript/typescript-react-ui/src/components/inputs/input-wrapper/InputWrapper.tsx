@@ -14,6 +14,7 @@ import { Separator } from "../../primitives/separator";
 
 export interface InputWrapperProps extends PropsWithChildren {
   className?: string;
+  "data-slot"?: string;
   hideClearButton?: boolean;
   onClear: () => void;
   isInvalid?: boolean;
@@ -41,9 +42,11 @@ export function InputWrapper({
   addOnLeft,
   addOnRight,
   size = "default",
+  "data-slot": dataSlot = "input-wrapper",
 }: InputWrapperProps): React.ReactElement {
   return (
     <div
+      data-slot={dataSlot}
       className={cn(
         "border-input bg-background flex w-full items-center overflow-hidden rounded-md border",
         size === "sm" ? "h-8" : "h-10",

@@ -4,6 +4,7 @@ import {
   AdjustableValueAutoStringWithTypeType,
   AdjustableValueManualStringWithTypeType,
 } from "@neckar-hub/typescript-utils/openapi-types";
+import { cn } from "cn";
 import { InfoIcon } from "lucide-react";
 import { useEmbeddedTranslation } from "../../../localization/useEmbeddedTranslation";
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover";
@@ -49,6 +50,7 @@ export interface AdjustableValueDisplayProps<T> {
    * Additional class name for the wrapper span element
    */
   className?: string | undefined;
+  "data-slot"?: string;
   textKeys?: {
     calculatedValueLabel?: TextKey;
   };
@@ -67,23 +69,32 @@ export function AdjustableValueDisplay<T>({
   renderValue = (effective: T) => String(effective),
   fallback,
   className,
+  "data-slot": dataSlot = "adjustable-value-display",
   textKeys,
 }: AdjustableValueDisplayProps<T>): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const calculatedValueLabel = textKeys?.calculatedValueLabel ?? "adjustableValueFormField.calculatedValueLabel";
 
   if (value == null) {
-    return <NoValue className={className}>{fallback}</NoValue>;
+    return (
+      <NoValue data-slot={dataSlot} className={className}>
+        {fallback}
+      </NoValue>
+    );
   }
 
   switch (value.type) {
     case Auto:
     case Manual:
-      return <span className={className}>{renderValue(value.value)}</span>;
+      return (
+        <span data-slot={dataSlot} className={className}>
+          {renderValue(value.value)}
+        </span>
+      );
 
     case Adjusted:
       return (
-        <span className={`inline-flex items-center gap-1 ${className ?? ""}`}>
+        <span data-slot={dataSlot} className={cn("inline-flex items-center gap-1", className)}>
           {renderValue(value.value)}
           <Popover>
             <PopoverTrigger asChild>
@@ -102,6 +113,6 @@ export function AdjustableValueDisplay<T>({
       );
 
     default:
-      throw new Error(`Unexpected value in Switch Statement: value.type`);
+      throw new Error(`Unexpected value in Switch Statement: ${JSON.stringify(value)}`);
   }
 }

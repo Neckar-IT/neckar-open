@@ -10,6 +10,7 @@ interface TextLinesProps {
    * Additional class name for the wrapper.
    */
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -17,13 +18,13 @@ interface TextLinesProps {
  *
  * A list with no entry renders nothing.
  */
-export function TextLines({ texts, className }: TextLinesProps): React.ReactElement | null {
+export function TextLines({ texts, className, "data-slot": dataSlot = "text-lines" }: TextLinesProps): React.ReactElement | null {
   if (texts == null || texts.length === 0) {
     return null;
   }
 
   return (
-    <div className={cn("flex flex-col gap-0.5", className)}>
+    <div data-slot={dataSlot} className={cn("flex flex-col gap-0.5", className)}>
       {texts.map((text, index) => (
         // Keyed by position: two entries may hold the same text, so nothing else identifies one.
         <HighlightText key={index} text={text} />

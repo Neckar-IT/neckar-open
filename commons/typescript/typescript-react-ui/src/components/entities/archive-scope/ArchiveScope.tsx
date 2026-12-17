@@ -9,23 +9,32 @@ interface ArchiveScopeProps {
   onChange: (value: ArchiveFilter) => void;
   /** Translated, e.g. "Archiv"; names the group for assistive technology. */
   label: string;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * The view switch over an entity's archive state, a scope rather than a filter because archiving is a soft delete:
  * a toggle group with the options only active, only archived and all, of which exactly one is selected.
  */
-export function ArchiveScope({ value, onChange, label }: ArchiveScopeProps): React.ReactElement {
+export function ArchiveScope({
+  value,
+  onChange,
+  label,
+  className,
+  "data-slot": dataSlot = "archive-scope",
+}: ArchiveScopeProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const active = value !== ArchiveFilter.OnlyActive;
 
   return (
     <ToggleGroup
+      data-slot={dataSlot}
       type="single"
       variant="outline"
       aria-label={label}
       data-active={active}
-      className="w-full"
+      className={cn("w-full", className)}
       value={value}
       // Radix reports "" when the selected item is pressed again; the scope keeps its value then.
       onValueChange={(newValue) => (newValue === "" ? undefined : onChange(newValue as ArchiveFilter))}

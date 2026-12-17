@@ -28,6 +28,7 @@ export type FetchArticleConditionsPriceSummary = (
 export function useConnectArticleConditionsPriceSummaryCompanion(
   form: UseFormReturn<ArticleConditionsTimelineEntryUpsertRequestSchema>,
   fetchPriceSummary: FetchArticleConditionsPriceSummary,
+  endpointCollection: string,
 ): ArticleConditionsPriceSummary | undefined {
   const [
     partPurchasePrice,
@@ -66,7 +67,7 @@ export function useConnectArticleConditionsPriceSummaryCompanion(
     }),
     inputEquals: (left, right) => JSON.stringify(left) === JSON.stringify(right),
     enabled: true,
-    queryKey: (input) => ["conditions-timeline", "companion", "price-summary", input],
+    queryKey: (input) => [endpointCollection, "conditions-timeline", "companion", "price-summary", input],
     fetchValue: async (input) => {
       const response = await fetchPriceSummary(input);
       // A bad response is ignored: the overview keeps its last answer instead of showing a failure.

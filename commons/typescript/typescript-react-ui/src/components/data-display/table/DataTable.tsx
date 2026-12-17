@@ -88,6 +88,7 @@ export interface TableProps<ItemType, SortCriteria = never> {
    */
   onSortingParamsChange?: OnSortingParamsChange<SortCriteria>;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -100,6 +101,7 @@ export function DataTable<ItemType, SortCriteria>({
   sortOrder,
   onSortingParamsChange,
   className,
+  "data-slot": dataSlot = "data-table",
 }: TableProps<ItemType, SortCriteria>): React.ReactElement {
   const hasHeaders = config.columns.some((column) => column.header !== undefined);
 
@@ -116,7 +118,7 @@ export function DataTable<ItemType, SortCriteria>({
   // The automatic layout lets percentage columns take a fixed column's width down to its content; the zero-width wrapper
   // has no content width, so every cell of a fixed column sets its width as `min-width`.
   return (
-    <TableRoot className={className}>
+    <TableRoot data-slot={dataSlot} className={className}>
       <colgroup>
         {config.columns.map((column) => {
           if (column.fixedWidth !== undefined) {

@@ -13,6 +13,7 @@ interface MarkdownTextProps {
    * Additional class name for the wrapper element; size and colour come from the place that shows the text
    */
   className?: string | undefined;
+  "data-slot"?: string;
   /**
    * The fallback that is rendered for an undefined text
    */
@@ -96,15 +97,22 @@ function prefixFragmentLinks(prefix: string): () => (tree: HastNode) => void {
  * Markdown as elements: CommonMark with GitHub Flavored Markdown and the HTML elements GitHub allows, such as a list in a
  * table cell. Every other tag, attribute and URL protocol is removed, so a text from an agent or an issue runs no script.
  */
-export function MarkdownText({ text, className, fallback, remarkPlugins }: MarkdownTextProps): React.ReactElement {
+export function MarkdownText({
+  text,
+  className,
+  fallback,
+  remarkPlugins,
+  "data-slot": dataSlot = "markdown-text",
+}: MarkdownTextProps): React.ReactElement {
   // rehype-sanitize prefixes every id, so the footnotes of two texts and an id of the HTML match no other id of the page.
   const idPrefix = `${useId()}-`;
   if (isNotDefined(text)) {
-    return <OrNoValue className={className} fallback={fallback} />;
+    return <OrNoValue data-slot={dataSlot} className={className} fallback={fallback} />;
   }
 
   return (
     <div
+      data-slot={dataSlot}
       className={cn(
         "[&_:not(pre)>code]:bg-muted min-w-0 break-words [&_.task-list-item]:list-none [&_:not(pre)>code]:rounded [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:text-[0.9em] [&_code]:font-mono",
         className,

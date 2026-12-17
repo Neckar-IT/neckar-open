@@ -22,13 +22,18 @@ export interface UnknownOutcomeAlertProps {
   sendAgainDisabled?: boolean;
   /** Closes the dialog or leaves the form page. */
   onCloseForm: () => void;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * The outcome of the mutation is unknown (504 or broken connection): reloads the server state once, keeps the entered values.
  * Reads `NowProvider` on its first render, so a missing provider fails at once instead of when the outcome becomes unknown.
  */
-export function UnknownOutcomeAlert(props: UnknownOutcomeAlertProps): React.ReactElement | null {
+export function UnknownOutcomeAlert({
+  "data-slot": dataSlot = "unknown-outcome-alert",
+  ...props
+}: UnknownOutcomeAlertProps): React.ReactElement | null {
   const { shellId } = props;
   const getNow = useGetNow();
   const mutation = useUnknownOutcome(shellId);
@@ -46,6 +51,8 @@ export function UnknownOutcomeAlert(props: UnknownOutcomeAlertProps): React.Reac
       onSendAgain={props.onSendAgain}
       sendAgainDisabled={props.sendAgainDisabled ?? false}
       onCloseForm={props.onCloseForm}
+      className={props.className}
+      dataSlot={dataSlot}
     />
   );
 }
@@ -56,6 +63,8 @@ function UnknownOutcomeDialog(props: {
   onSendAgain: () => void;
   sendAgainDisabled: boolean;
   onCloseForm: () => void;
+  className: string | undefined;
+  dataSlot: string;
 }): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const reloadServerState = useReloadServerState();
@@ -85,7 +94,7 @@ function UnknownOutcomeDialog(props: {
 
   return (
     <AlertDialog open={true}>
-      <AlertDialogContent>
+      <AlertDialogContent data-slot={props.dataSlot} className={props.className}>
         <AlertDialogHeader>
           <AlertDialogTitle>
             {props.action === undefined

@@ -149,3 +149,25 @@ Two things enforce it:
 - `./gradlew checkTranslationKeyParity`, part of `checkMergeRequest`, compares the key sets and
   the placeholder names of every `de`/`en` pair in the repository, including the frontends'
   `locales/` directories.
+
+### Translation in Vitest tests
+
+`@neckar-hub/typescript-react-i18n/test-support` replaces `useTranslation` in a test:
+
+```tsx
+import { useGermanTestTranslation, withTestTranslation } from "@neckar-hub/typescript-react-i18n/test-support";
+
+vi.mock("@neckar-hub/typescript-react-i18n", async (importOriginal) => withTestTranslation(await importOriginal()));
+
+// German text instead of keys, for a test that asserts an interpolated value:
+beforeAll(async () => {
+  await useGermanTestTranslation(languageResources);
+});
+```
+
+- **Key mode**, the default: `t(["enums.Country.DE", "enums.Country"])` renders `enums.Country.DE`,
+  `t("bookOrders.archive.activeUsage", { context: "Book", count: 2 })` renders
+  `bookOrders.archive.activeUsage {"context":"Book","count":2}`; `defaultValue` stays out of the JSON.
+- **German mode**: `useGermanTestTranslation(resources)` translates with the app's `languageResources`.
+
+The Vitest setup file of the app calls `resetTestTranslation()` in `afterAll`.

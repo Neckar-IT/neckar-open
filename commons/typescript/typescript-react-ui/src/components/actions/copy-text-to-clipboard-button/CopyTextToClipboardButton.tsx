@@ -42,7 +42,7 @@ export function CopyTextToClipboardButton(props: CopyTextToClipboardButtonProps)
   };
 
   return (
-    <Button {...rest} onClick={handleCopyTextToClipboard}>
+    <Button data-slot="copy-text-to-clipboard-button" {...rest} onClick={handleCopyTextToClipboard}>
       {isCopied ? <CheckIcon className="h-4 w-4" /> : isError ? <XIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
     </Button>
   );

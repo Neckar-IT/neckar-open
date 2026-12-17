@@ -49,6 +49,15 @@ describe("OverflowTooltip", () => {
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Jeder Dienst läuft aus dem Repository provisioniert");
   });
 
+  it("shows the full text when the fitting line hides an element", async () => {
+    const line = renderLine(100);
+    line.append(Object.assign(document.createElement("span"), { hidden: true }));
+
+    await act(async () => line.focus());
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Jeder Dienst läuft aus dem Repository provisioniert");
+  });
+
   it("stays closed while an element without a clamp overflows in height", async () => {
     const line = renderLine(100, 40);
 

@@ -26,6 +26,7 @@ export type ResponsiveTableConfig<ItemType, SortCriteria = never> = Omit<TableCo
 
 export type ResponsiveTableProps<ItemType, SortCriteria = never> = Omit<TableProps<ItemType, SortCriteria>, "config"> & {
   config: ResponsiveTableConfig<ItemType, SortCriteria>;
+  "data-slot"?: string;
 };
 
 /**
@@ -37,10 +38,12 @@ export type ResponsiveTableProps<ItemType, SortCriteria = never> = Omit<TablePro
 export function ResponsiveTable<ItemType, SortCriteria>({
   className,
   config,
+  "data-slot": dataSlot = "responsive-table",
   ...rest
 }: ResponsiveTableProps<ItemType, SortCriteria>): ReactElement {
   return (
     <ContainerViewSwitch
+      data-slot={dataSlot}
       className={className}
       narrowView={<CardView data={rest.data} config={config} />}
       wideView={<DataTable {...rest} config={config} />}

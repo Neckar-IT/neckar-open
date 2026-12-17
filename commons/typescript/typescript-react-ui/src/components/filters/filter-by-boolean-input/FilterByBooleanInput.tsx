@@ -10,6 +10,7 @@ interface FilterByBooleanInputProps {
   /** `Inline` is a filter button that toggles, `Panel` a toggle chip. Defaults to `Inline`. */
   form?: "Inline" | "Panel";
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -21,11 +22,13 @@ export function FilterByBooleanInput({
   onChange,
   form = "Inline",
   className,
+  "data-slot": dataSlot = "filter-by-boolean-input",
 }: FilterByBooleanInputProps): React.ReactElement {
   switch (form) {
     case "Inline":
       return (
         <FilterTrigger
+          data-slot={dataSlot}
           icon={ToggleLeftIcon}
           label={label}
           active={value}
@@ -37,6 +40,7 @@ export function FilterByBooleanInput({
     case "Panel":
       return (
         <button
+          data-slot={dataSlot}
           type="button"
           aria-pressed={value}
           className={cn(

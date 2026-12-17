@@ -21,6 +21,11 @@ interface EntityPropertyRendererConfig<TEntity, TExtra extends object> {
    */
   baseClassName?: string;
   /**
+   * `data-slot` of the rendered root, the kebab-case `displayName` (e.g. `"book-title"`). The component contract of
+   * `typescript-react-ui` requires it for every renderer of the library.
+   */
+  dataSlot?: string;
+  /**
    * Render the "entity is here" branch. Return `null`/`undefined`/`false`/`""` to
    * fall through to `<NoValue />`; return any non-nil ReactNode to be wrapped in
    * `<span data-text-content className={cn(baseClassName, callerClassName)}>`.
@@ -129,10 +134,10 @@ export function entityPropertyRenderer<const TPropName extends string>(
     function Content(props: { entity: TEntity; extra: TExtra; mergedClassName: string }): React.ReactElement {
       const content = config.render({ entity: props.entity, ...props.extra });
       if (content == null || content === false || content === "") {
-        return <NoValue className={props.mergedClassName} />;
+        return <NoValue data-slot={config.dataSlot} className={props.mergedClassName} />;
       }
       return (
-        <span data-text-content className={props.mergedClassName}>
+        <span data-slot={config.dataSlot} data-text-content className={props.mergedClassName}>
           {content}
         </span>
       );
@@ -146,10 +151,10 @@ export function entityPropertyRenderer<const TPropName extends string>(
       const mergedClassName = cn(config.baseClassName, className);
 
       if (entity === undefined) {
-        return <TextSkeleton className={mergedClassName} />;
+        return <TextSkeleton data-slot={config.dataSlot} className={mergedClassName} />;
       }
       if (entity === null) {
-        return <NoValue className={mergedClassName} />;
+        return <NoValue data-slot={config.dataSlot} className={mergedClassName} />;
       }
 
       return <Content entity={entity} extra={extra} mergedClassName={mergedClassName} />;

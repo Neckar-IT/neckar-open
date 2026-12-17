@@ -52,15 +52,16 @@ interface EmptyStateProps {
   /** `page` for the list a page shows, `section` for a list among other sections of a page, such as the books on the page of an author. */
   size?: VariantProps<typeof emptyStateVariants>["size"];
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * Icon, label and optional action button shown in place of a list that holds no record yet.
  */
 
-export function EmptyState(props: EmptyStateProps): ReactElement {
+export function EmptyState({ "data-slot": dataSlot = "empty-state", ...props }: EmptyStateProps): ReactElement {
   return (
-    <div className={cn(emptyStateVariants({ size: props.size }), props.className)}>
+    <div data-slot={dataSlot} className={cn(emptyStateVariants({ size: props.size }), props.className)}>
       <Empty className={emptyIconVariants({ size: props.size })} />
       <span className="text-muted-foreground max-w-56 text-center text-sm">{props.label}</span>
       {props.action === undefined ? null : <ActionButton action={props.action} />}

@@ -28,6 +28,7 @@ export function SelectFromListFormField<T extends ZodObject, U>({
 }: SelectFromListFormFieldProps<T, U>): React.ReactElement {
   return (
     <FormFieldBase
+      data-slot="select-from-list-form-field"
       {...rest}
       render={({ field, fieldState }) => (
         <SelectFromList {...field} placeholder={placeholder} isInvalid={fieldState.invalid} options={options} itemRenderer={itemRenderer} />

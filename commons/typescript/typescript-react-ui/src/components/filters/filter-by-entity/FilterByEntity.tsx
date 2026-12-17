@@ -17,6 +17,8 @@ export interface FilterByEntityProps {
   renderSelectDialog: (onOpenChange: (open: boolean) => void) => ReactNode;
   /** `Inline` is a filter button that opens the dialog, `Panel` a field-like button that shows the selection. Defaults to `Inline`. */
   form?: "Inline" | "Panel";
+  className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -29,6 +31,8 @@ export function FilterByEntity({
   onClear,
   renderSelectDialog,
   form = "Inline",
+  className,
+  "data-slot": dataSlot = "filter-by-entity",
 }: FilterByEntityProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -49,6 +53,8 @@ export function FilterByEntity({
       case "Inline":
         return (
           <FilterTrigger
+            data-slot={dataSlot}
+            className={className}
             ref={triggerElement}
             icon={SquareMousePointerIcon}
             label={label}
@@ -62,6 +68,8 @@ export function FilterByEntity({
       case "Panel":
         return (
           <SelectedEntityButton
+            data-slot={dataSlot}
+            className={className}
             ref={triggerElement}
             aria-haspopup="dialog"
             // Label and value name the button, also while the value is a React node.

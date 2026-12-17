@@ -38,6 +38,7 @@ export interface PickerShellProps {
   /** The accessible name of the default trigger where no visible label names it. A set value is appended: `Start: 06/28/2024`. */
   ariaLabel?: string | undefined;
   initiallyOpen?: boolean | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -60,6 +61,7 @@ export function PickerShell({
   isInvalid,
   ariaLabel,
   initiallyOpen = false,
+  "data-slot": dataSlot = "picker-shell",
 }: PickerShellProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(initiallyOpen);
   const triggerAriaLabel =
@@ -68,9 +70,12 @@ export function PickerShell({
   return (
     <Popover modal={true} open={isOpen} onOpenChange={setIsOpen}>
       {trigger !== undefined ? (
-        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+        <PopoverTrigger asChild data-slot={dataSlot} className={className}>
+          {trigger}
+        </PopoverTrigger>
       ) : (
         <InputWrapper
+          data-slot={dataSlot}
           className={className}
           disabled={disabled || readOnly}
           hideClearButton={!hasValue}

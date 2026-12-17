@@ -3,13 +3,13 @@
  */
 
 import { I18nProvider } from "@neckar-hub/typescript-react-i18n";
+import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import { ExpectedApplicationErrorWithTypeType } from "@neckar-hub/typescript-utils/openapi-types";
 import { render, screen } from "@test/test-utils";
 import { render as renderWithoutProviders } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeAxiosError } from "../axiosErrorFixture";
 import { missingCapabilityErrorHandler } from "./missingCapabilityErrorHandler";
 
 /**
@@ -40,7 +40,7 @@ function missingCapabilityResponse(capability: string) {
 describe("missingCapabilityErrorHandler", () => {
   it("claims a capability 403", () => {
     const handled = missingCapabilityErrorHandler(
-      makeAxiosError({ status: 403, responseData: missingCapabilityResponse("core:operate-product") }),
+      httpFailure({ status: 403, data: missingCapabilityResponse("core:operate-product") }),
       "global-error-boundary",
     );
 
@@ -49,7 +49,7 @@ describe("missingCapabilityErrorHandler", () => {
 
   it("names the missing capability, so the user can ask for the right permission", async () => {
     const handled = missingCapabilityErrorHandler(
-      makeAxiosError({ status: 403, responseData: missingCapabilityResponse("core:operate-product") }),
+      httpFailure({ status: 403, data: missingCapabilityResponse("core:operate-product") }),
       "global-error-boundary",
     );
 
@@ -68,7 +68,7 @@ describe("missingCapabilityErrorHandler", () => {
     ["de", "Sie benötigen die Berechtigung core:operate-product, um diese Aktion auszuführen."],
   ])("renders the permission message from the error-handling bundle in %s", async (language, message) => {
     const handled = missingCapabilityErrorHandler(
-      makeAxiosError({ status: 403, responseData: missingCapabilityResponse("core:operate-product") }),
+      httpFailure({ status: 403, data: missingCapabilityResponse("core:operate-product") }),
       "global-error-boundary",
     );
 
@@ -84,7 +84,7 @@ describe("missingCapabilityErrorHandler", () => {
 
   it("offers a way back and a way to ask an administrator", async () => {
     const handled = missingCapabilityErrorHandler(
-      makeAxiosError({ status: 403, responseData: missingCapabilityResponse("core:operate-product") }),
+      httpFailure({ status: 403, data: missingCapabilityResponse("core:operate-product") }),
       "global-error-boundary",
     );
 
@@ -102,7 +102,7 @@ describe("missingCapabilityErrorHandler", () => {
 
   it("ignores a status other than 403", () => {
     const handled = missingCapabilityErrorHandler(
-      makeAxiosError({ status: 500, responseData: missingCapabilityResponse("core:operate-product") }),
+      httpFailure({ status: 500, data: missingCapabilityResponse("core:operate-product") }),
       "global-error-boundary",
     );
 
@@ -111,9 +111,9 @@ describe("missingCapabilityErrorHandler", () => {
 
   it("leaves a 403 that carries a different error code to the other handlers", () => {
     const handled = missingCapabilityErrorHandler(
-      makeAxiosError({
+      httpFailure({
         status: 403,
-        responseData: {
+        data: {
           type: ExpectedApplicationErrorWithTypeType.ExpectedError,
           errorCode: "DB-100",
           fallbackMessage: "Something else entirely",
@@ -128,9 +128,9 @@ describe("missingCapabilityErrorHandler", () => {
 
   it("ignores a capability 403 whose payload lacks the capability attribute", () => {
     const handled = missingCapabilityErrorHandler(
-      makeAxiosError({
+      httpFailure({
         status: 403,
-        responseData: {
+        data: {
           type: ExpectedApplicationErrorWithTypeType.ExpectedError,
           errorCode: "AUTHZ-1",
           fallbackMessage: "Missing capability",
@@ -144,7 +144,7 @@ describe("missingCapabilityErrorHandler", () => {
   });
 
   it("ignores a 403 whose body is not an ExpectedApplicationError at all", () => {
-    const handled = missingCapabilityErrorHandler(makeAxiosError({ status: 403, responseData: "Forbidden" }), "global-error-boundary");
+    const handled = missingCapabilityErrorHandler(httpFailure({ status: 403, data: "Forbidden" }), "global-error-boundary");
 
     expect(handled).toBeNull();
   });
@@ -169,7 +169,7 @@ describe("PermissionDeniedPage — going back", () => {
   /** Renders the page the handler builds for a capability 403 and returns its "Back" button. */
   async function renderPermissionDeniedPage(): Promise<HTMLElement> {
     const handled = missingCapabilityErrorHandler(
-      makeAxiosError({ status: 403, responseData: missingCapabilityResponse("core:operate-product") }),
+      httpFailure({ status: 403, data: missingCapabilityResponse("core:operate-product") }),
       "global-error-boundary",
     );
 

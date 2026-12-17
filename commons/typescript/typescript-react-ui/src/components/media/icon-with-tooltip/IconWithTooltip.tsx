@@ -6,15 +6,21 @@ interface IconWithTooltipProps {
   tooltip: React.ReactNode;
   customIconSize?: boolean;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * Renders the icon (in children) with a tooltip
  */
-export function IconWithTooltip({ children, tooltip: title, className }: IconWithTooltipProps): React.ReactElement {
+export function IconWithTooltip({
+  children,
+  tooltip: title,
+  className,
+  "data-slot": dataSlot = "icon-with-tooltip",
+}: IconWithTooltipProps): React.ReactElement {
   return (
     <Tooltip>
-      <TooltipTrigger asChild className={cn("size-4 focus:outline-none", className)}>
+      <TooltipTrigger asChild data-slot={dataSlot} className={cn("size-4 focus:outline-none", className)}>
         {children}
       </TooltipTrigger>
       <TooltipContent>{title}</TooltipContent>

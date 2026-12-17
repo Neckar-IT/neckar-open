@@ -13,5 +13,5 @@ import { cn } from "cn";
  * how the first form dialogs diverged from page forms, see issue #2431).
  */
 export function FormBody({ className, ...props }: React.ComponentProps<"div">): React.ReactElement {
-  return <div className={cn("flex flex-col gap-4 text-sm", className)} {...props} />;
+  return <div data-slot="form-body" className={cn("flex flex-col gap-4 text-sm", className)} {...props} />;
 }

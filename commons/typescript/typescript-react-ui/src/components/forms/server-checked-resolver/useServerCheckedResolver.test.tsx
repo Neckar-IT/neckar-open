@@ -1,6 +1,5 @@
-import { createQueryClient, type QueryClient, QueryClientProvider } from "@neckar-hub/typescript-react-query";
+import { QueryClientForTest } from "@neckar-hub/typescript-react-query";
 import { renderHook } from "@testing-library/react";
-import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { useServerCheckedResolver } from "./useServerCheckedResolver";
@@ -11,17 +10,13 @@ type Answer = "taken" | "free";
 
 const options = { fields: {}, shouldUseNativeValidation: false };
 
-function wrapperWith(queryClient: QueryClient) {
-  return ({ children }: { children: ReactNode }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
-}
-
 function resolveWith(
   ask: (value: string, id: string) => Promise<Answer>,
   verdict: (answer: Answer) => string | null = (answer) => (answer === "taken" ? "taken" : null),
 ) {
   const { result } = renderHook(
     () => useServerCheckedResolver(schema, { field: "name", queryKey: (name, id) => ["things", "check", "name", name, id], ask, verdict }),
-    { wrapper: wrapperWith(createQueryClient()) },
+    { wrapper: QueryClientForTest },
   );
   return (values: Values) => result.current(values, undefined, options);
 }
@@ -104,7 +99,7 @@ describe("useServerCheckedResolver", () => {
           ask,
           verdict: (answer) => answer,
         }),
-      { wrapper: wrapperWith(createQueryClient()) },
+      { wrapper: QueryClientForTest },
     );
     const resolve = (name: string) => result.current({ id: "own", owner: { name } }, undefined, options);
 

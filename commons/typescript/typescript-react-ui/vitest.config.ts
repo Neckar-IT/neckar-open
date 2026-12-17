@@ -20,7 +20,7 @@ export default defineConfig({
     environment: "jsdom",
     include: ["./src/**/*.test.tsx", "./src/**/*.test.ts", "./scripts/**/*.test.ts"],
     exclude: ["./tests/playwright/**"],
-    setupFiles: ["./tests/vitest/setup.ts"],
+    setupFiles: ["@neckar-hub/vite-config/vitest-jsdom-setup", "./tests/vitest/setup.ts"],
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],

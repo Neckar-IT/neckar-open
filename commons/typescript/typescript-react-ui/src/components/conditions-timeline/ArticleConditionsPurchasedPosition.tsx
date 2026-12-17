@@ -11,6 +11,7 @@ import { SurchargeRateOutput } from "./PriceSurcharge";
  */
 export const ArticleConditionsPurchasedPosition = entityPropertyRenderer("position")<ArticleConditionsPriceRow, { unit?: string | null }>({
   displayName: "ArticleConditionsPurchasedPosition",
+  dataSlot: "article-conditions-purchased-position",
   // Flex in every context, because a truncation zone makes the marker flex anyway; the unit is the item that may wrap.
   baseClassName: "inline-flex flex-wrap items-baseline justify-end gap-x-1",
   render: ({ entity, unit }) => (

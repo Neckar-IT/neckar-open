@@ -17,6 +17,10 @@
       "import": "./dist/src/global-error-handler/index.js",
       "types": "./dist/src/global-error-handler/index.d.ts"
     },
+    "./test-support": {
+      "import": "./dist/src/testSupport.js",
+      "types": "./dist/src/testSupport.d.ts"
+    },
     "./tailwind-sources.css": "./src/tailwind-sources.css"
   },
   "scripts": {

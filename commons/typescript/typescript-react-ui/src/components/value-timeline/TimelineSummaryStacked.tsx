@@ -17,6 +17,7 @@ interface TimelineSummaryStackedProps<TEntry extends TimelineEntryLike> {
    */
   currentValueClassName?: string;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -38,6 +39,7 @@ export function TimelineSummaryStacked<TEntry extends TimelineEntryLike>({
   renderValue,
   currentValueClassName = "text-base",
   className,
+  "data-slot": dataSlot = "timeline-summary-stacked",
 }: TimelineSummaryStackedProps<TEntry>): React.ReactElement {
   const { t } = useEmbeddedTranslation();
 
@@ -46,17 +48,21 @@ export function TimelineSummaryStacked<TEntry extends TimelineEntryLike>({
 
   if (variant === "compact") {
     if (currentEntry === null) {
-      return <NoValue className={className} />;
+      return <NoValue data-slot={dataSlot} className={className} />;
     }
-    return <span className={className}>{renderValue(currentEntry, currentValueClassName)}</span>;
+    return (
+      <span data-slot={dataSlot} className={className}>
+        {renderValue(currentEntry, currentValueClassName)}
+      </span>
+    );
   }
 
   if (currentEntry === null && nextFutureEntry === null) {
-    return <NoValue className={className} />;
+    return <NoValue data-slot={dataSlot} className={className} />;
   }
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-0.5", className)}>
+    <div data-slot={dataSlot} className={cn("flex min-w-0 flex-col gap-0.5", className)}>
       {currentEntry === null ? <NoValue className={currentValueClassName} /> : renderValue(currentEntry, currentValueClassName)}
 
       {nextFutureEntry !== null ? (

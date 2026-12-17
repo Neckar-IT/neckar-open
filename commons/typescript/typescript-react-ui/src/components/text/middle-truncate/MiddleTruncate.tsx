@@ -40,7 +40,7 @@ export function MiddleTruncate({ text, className, tooltipSide }: MiddleTruncateP
   const cut = shown !== text;
   return (
     // The class names style the wrapper; padding or a border on the measured line would cut the text without an ellipsis.
-    <OverflowTooltip className={className} content={text} showsMore={cut} side={tooltipSide}>
+    <OverflowTooltip className={className} content={text} data-slot="middle-truncate" showsMore={cut} side={tooltipSide}>
       <span className="block min-w-0 overflow-hidden whitespace-nowrap" ref={lineRef}>
         {/* A screen reader reads the full text of a cut line; ARIA prohibits an aria-label on the generic span. */}
         <span aria-hidden={cut || undefined} className="block">

@@ -6,6 +6,7 @@ interface PriceSummaryProps {
   summary: PriceTimelineSummary | null;
   variant: "full" | "compact";
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -18,9 +19,15 @@ interface PriceSummaryProps {
  *
  * Prices are integer cents on the wire; rendered via {@link EuroOutput}.
  */
-export function PriceSummary({ summary, variant, className }: PriceSummaryProps): React.ReactElement {
+export function PriceSummary({
+  summary,
+  variant,
+  className,
+  "data-slot": dataSlot = "price-summary",
+}: PriceSummaryProps): React.ReactElement {
   return (
     <TimelineSummaryInline
+      data-slot={dataSlot}
       summary={summary}
       variant={variant}
       className={className}

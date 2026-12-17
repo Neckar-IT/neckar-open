@@ -10,14 +10,21 @@ interface FieldArrayAddButtonProps {
   /** Disables the button, e.g. once the domain's row maximum is reached. */
   disabled?: boolean;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * Full-width add button below a [FieldArray] — appends one new row.
  */
-export function FieldArrayAddButton({ onClick, label, disabled = false, className }: FieldArrayAddButtonProps): React.ReactElement {
+export function FieldArrayAddButton({
+  onClick,
+  label,
+  disabled = false,
+  className,
+  "data-slot": dataSlot = "field-array-add-button",
+}: FieldArrayAddButtonProps): React.ReactElement {
   return (
-    <Button variant="secondary" onClick={onClick} disabled={disabled} className={cn("w-full", className)}>
+    <Button data-slot={dataSlot} variant="secondary" onClick={onClick} disabled={disabled} className={cn("w-full", className)}>
       <PlusIcon />
       <span>{label}</span>
     </Button>
@@ -32,14 +39,29 @@ interface FieldArrayRemoveButtonProps {
   /** Disables removal, e.g. when the domain requires at least one row. */
   disabled?: boolean;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
  * Icon-only remove button for a [FieldArrayRowHeader] — removes its row.
  */
-export function FieldArrayRemoveButton({ onClick, label, disabled = false, className }: FieldArrayRemoveButtonProps): React.ReactElement {
+export function FieldArrayRemoveButton({
+  onClick,
+  label,
+  disabled = false,
+  className,
+  "data-slot": dataSlot = "field-array-remove-button",
+}: FieldArrayRemoveButtonProps): React.ReactElement {
   return (
-    <Button variant="secondary" size="icon" onClick={onClick} disabled={disabled} aria-label={label} className={className}>
+    <Button
+      data-slot={dataSlot}
+      variant="secondary"
+      size="icon"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className={className}
+    >
       <TrashIcon />
     </Button>
   );

@@ -42,10 +42,9 @@ enum class PriceTimelineEntriesFilterCriteria(
   override val filterType: TypedFilterKey.FilterType = TypedFilterKey.FilterType.String,
 ) : RestResponseFilters {
   /**
-   * Keeps only entries whose `validFrom` is strictly after the given instant —
-   * e.g. `?validFromAfter=2025-01-01T00:00:00Z` to get upcoming entries.
+   * Keeps only entries whose `validFrom` is at or after the given instant, e.g. `?minValidFrom=2025-01-01T00:00:00Z`.
    */
-  ValidFromAfter(TypedFilterKey.FilterType.Instant),
+  MinValidFrom(TypedFilterKey.FilterType.Instant),
 
   /**
    * Keeps only the entries of one [ValueTimelineEntryStatus], e.g. `?status=Future`.
@@ -55,7 +54,7 @@ enum class PriceTimelineEntriesFilterCriteria(
 
   @Serializable
   data class State(
-    val validFromAfter: String? = null,
+    val minValidFrom: String? = null,
     val status: ValueTimelineEntryStatus? = null,
     val scopeFilters: Set<PriceTimelineEntriesFilterCriteria> = emptySet(),
   ) {
@@ -65,7 +64,7 @@ enum class PriceTimelineEntriesFilterCriteria(
         scopeFilterKeys: Set<FilterKey> = emptySet(),
       ): State {
         return State(
-          validFromAfter = filterDescriptors[ValidFromAfter]?.constraint,
+          minValidFrom = filterDescriptors[MinValidFrom]?.constraint,
           status = filterDescriptors[Status]?.timelineEntryStatusValue(),
           scopeFilters = scopeFiltersOf(entries, scopeFilterKeys),
         )

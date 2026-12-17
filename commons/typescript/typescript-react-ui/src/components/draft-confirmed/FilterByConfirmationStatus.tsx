@@ -12,6 +12,7 @@ interface FilterByConfirmationStatusProps {
   /** Translated; defaults to "Bestätigung". */
   label?: string | undefined;
   className?: string | undefined;
+  "data-slot"?: string;
 }
 
 /**
@@ -23,6 +24,7 @@ export function FilterByConfirmationStatus({
   onChange,
   form,
   label,
+  "data-slot": dataSlot = "filter-by-confirmation-status",
 }: FilterByConfirmationStatusProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   const statuses: readonly ConfirmationStatus[] = Object.values(ConfirmationStatus);
@@ -35,6 +37,7 @@ export function FilterByConfirmationStatus({
 
   return (
     <FilterByItems
+      data-slot={dataSlot}
       mode="single"
       form={form}
       icon={BadgeCheckIcon}

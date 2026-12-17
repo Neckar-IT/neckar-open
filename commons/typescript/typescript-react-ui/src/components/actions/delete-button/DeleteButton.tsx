@@ -21,6 +21,7 @@ interface DeleteButtonProps {
   onAsking: (asking: boolean) => void;
   onDelete: () => void;
   className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -28,11 +29,20 @@ interface DeleteButtonProps {
  * button cancels. [asking] is controlled, so a menu entry can ask as well.
  */
 
-export function DeleteButton({ subject, consequence, asking, onAsking, onDelete, className }: DeleteButtonProps): React.ReactElement {
+export function DeleteButton({
+  subject,
+  consequence,
+  asking,
+  onAsking,
+  onDelete,
+  className,
+  "data-slot": dataSlot = "delete-button",
+}: DeleteButtonProps): React.ReactElement {
   const { t } = useEmbeddedTranslation();
   return asking ? (
     // Its own key mounts the asking button anew, so autoFocus moves the focus also when a menu asked instead of a click.
     <Button
+      data-slot={dataSlot}
       autoFocus={true}
       className={className}
       key="asking"
@@ -47,6 +57,7 @@ export function DeleteButton({ subject, consequence, asking, onAsking, onDelete,
     </Button>
   ) : (
     <Button
+      data-slot={dataSlot}
       aria-label={`${t("deleteButton.label")} ${subject}`}
       className={cn("text-muted-foreground hover:text-destructive", className)}
       key="idle"

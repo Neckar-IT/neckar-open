@@ -20,6 +20,8 @@ interface AddEntryPairInputProps {
   onSubmit: (first: string | null, second: string | null) => string | null;
   onCancel: () => void;
   firstClassName?: string;
+  className?: string;
+  "data-slot"?: string;
 }
 
 /**
@@ -32,6 +34,8 @@ export function AddEntryPairInput({
   onSubmit,
   onCancel,
   firstClassName = "w-28",
+  className,
+  "data-slot": dataSlot = "add-entry-pair-input",
 }: AddEntryPairInputProps): ReactElement {
   const { t } = useEmbeddedTranslation();
   const [first, setFirst] = useState<string | null>(null);
@@ -57,7 +61,8 @@ export function AddEntryPairInput({
   };
   return (
     <div
-      className="flex flex-col gap-1"
+      data-slot={dataSlot}
+      className={cn("flex flex-col gap-1", className)}
       onBlur={(event) => {
         if ((first?.trim() ?? "") === "" && (second?.trim() ?? "") === "" && !event.currentTarget.contains(event.relatedTarget)) {
           onCancel();

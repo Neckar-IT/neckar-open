@@ -30,6 +30,7 @@ export function SelectIdFromListFormField<T extends ZodObject, U extends { id: s
 }: SelectFromListFormFieldProps<T, U>): React.ReactElement {
   return (
     <FormFieldBase
+      data-slot="select-id-from-list-form-field"
       {...rest}
       render={({ field, fieldState }) => (
         <SelectIdFromList
