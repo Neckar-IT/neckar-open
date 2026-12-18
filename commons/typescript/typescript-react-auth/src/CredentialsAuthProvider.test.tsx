@@ -34,7 +34,9 @@ const meResponse: MeResponseGoodWithType = {
     avatarUrl: null,
     tenant: null,
     capabilities: [],
+    modules: [],
     roleLabel: null,
+    fixedUser: false,
   },
   accountConsoleUrl: null,
 };

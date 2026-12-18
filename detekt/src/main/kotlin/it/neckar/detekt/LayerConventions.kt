@@ -111,7 +111,7 @@ internal object LayerConventions {
 
   /**
    * Package segments whose contents are REST or Mongo wire types rather than Domain. Messaging is
-   * absent on purpose: it carries a name signal too, so [isMessagingType] owns both of its halves.
+   * absent on purpose: it carries an annotation signal too, so [isMessagingType] owns both of its halves.
    */
   val RestAndMongoPackageSegments: Set<String> = setOf("rest", "mongo")
 

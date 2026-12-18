@@ -47,6 +47,7 @@ export {
   type QueryWithDataFailureReaction,
   type RequestKind,
 } from "./reactionToFailure";
+export { MissingPermissionError } from "./MissingPermissionError";
 
 /**
  * Test factory: a query client that starts no garbage-collection timer

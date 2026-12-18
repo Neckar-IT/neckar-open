@@ -2,6 +2,7 @@
  * Imports
  */
 
+import { MissingPermissionError } from "@neckar-hub/typescript-react-query";
 import { httpFailure } from "@neckar-hub/typescript-react-query/test-support";
 import { act, render, screen, waitFor } from "@test/test-utils";
 import { useState } from "react";
@@ -132,6 +133,39 @@ describe("GlobalErrorFallback handler chain", () => {
     );
 
     expect(await screen.findByText("HTTP 403")).toBeInTheDocument();
+  });
+
+  it("renders the module variant of `PermissionDeniedPage` for 403 with AUTHZ-2", async () => {
+    renderFallback(
+      httpFailure({
+        status: 403,
+        data: {
+          type: "ExpectedError",
+          errorCode: "AUTHZ-2",
+          fallbackMessage: "missing",
+          attributes: { missingModule: "patterns:book-orders" },
+        },
+      }),
+    );
+
+    expect(await screen.findByText("Module not licensed")).toBeInTheDocument();
+    expect(screen.getByText("Error code: AUTHZ-2 · patterns:book-orders")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Contact owner" })).toBeInTheDocument();
+  });
+
+  it("renders the module variant of `PermissionDeniedPage` for a page whose `useRequireCan` finds the module unlicensed", async () => {
+    renderFallback(new MissingPermissionError({ missingModule: "patterns:book-orders" }));
+
+    expect(await screen.findByText("Module not licensed")).toBeInTheDocument();
+    expect(screen.getByText("Error code: AUTHZ-2 · patterns:book-orders")).toBeInTheDocument();
+  });
+
+  it("renders the capability variant of `PermissionDeniedPage` for a page whose `useRequireCan` finds the capability missing", async () => {
+    renderFallback(new MissingPermissionError({ missingCapability: "core:write-data" }));
+
+    expect(await screen.findByText("Permission required")).toBeInTheDocument();
+    expect(screen.getByText("Error code: AUTHZ-1 · core:write-data")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Contact administrator" })).toBeInTheDocument();
   });
 
   it("renders `PermissionDeniedPage` for 403 with AUTHZ-1 in the Blob body of a file request", async () => {

@@ -42,9 +42,11 @@ export { FormattedDateTime } from "./formatted-date-time";
 export { KeyValueGrid } from "./key-value-grid";
 export { NumberOutput, type NumberOutputProps } from "./number-output";
 export { RatingStars } from "./rating-stars";
+export { RelativeDateTime, type StaleAfter } from "./relative-date-time";
 export {
   dateColumn,
   dateTimeColumn,
+  relativeDateTimeColumn,
   type ResponsiveColumnDefinition,
   ResponsiveTable,
   type ResponsiveTableConfig,
@@ -60,8 +62,10 @@ export {
   resolveRowKey,
   SkeletonTable,
   type SkeletonTableProps,
+  type StateTone,
   type TableConfig,
   type TableProps,
 } from "./table";
 export { RemovableBadge } from "./removable-badge";
+export { TwoLineCell, TwoLineCellPrimary, TwoLineCellSecondary } from "./two-line-cell";
 export { VirtualList } from "./virtual-list";

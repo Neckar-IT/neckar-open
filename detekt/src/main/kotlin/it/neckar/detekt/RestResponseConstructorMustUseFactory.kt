@@ -102,7 +102,7 @@ class RestResponseConstructorMustUseFactory(config: Config) : Rule(
       val sealedParent = findSealedRestResponseParent(constructedType) ?: return@analyze
       if (isInsideSealedParentFile(expression, sealedParent)) return@analyze
 
-      val leafName = constructedType.classIdFqString()?.substringAfterLast('.') ?: "subclass"
+      val leafName = constructedType.fqString()?.substringAfterLast('.') ?: "subclass"
       val parentName = sealedParent.shortName()
 
       report(

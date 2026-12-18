@@ -58,6 +58,7 @@ export function GlobalErrorListener(props: GlobalErrorListenerProps) {
           console.warn("[GlobalErrorListener] unhandled rejection answered elsewhere:", event.reason);
           return;
         case "permissionDenied":
+        case "notLicensed":
         case "versionMismatch":
         case "errorPage":
           break;

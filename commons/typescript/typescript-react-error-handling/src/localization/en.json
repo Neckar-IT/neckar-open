@@ -24,13 +24,21 @@
   },
   "missingCapabilityErrorHandler": {
     "heading": "Permission required",
-    "message": "You need the permission <strong>{{capabilityLabel}}</strong> to perform this action.",
-    "contactAdminHint": "Please contact your administrator if you need this permission.",
-    "contactAdmin": "Contact administrator",
-    "contactAdminMailSubject": "Permission required: {{capabilityLabel}}",
-    "contactAdminMailBody": "Hello,\n\nI need the permission \"{{capabilityLabel}}\" ({{capabilityKey}}) for my work. Please grant me this permission.\n\nThank you",
+    "message": "You need the permission <strong>{{label}}</strong> to perform this action.",
+    "contactHint": "Please contact the administrator of your tenant if you need this permission.",
+    "contact": "Contact administrator",
+    "contactMailSubject": "Permission required: {{label}}",
+    "contactMailBody": "Hello,\n\nI need the permission \"{{label}}\" ({{key}}) for my work. Please grant me this permission.\n\nThank you",
     "goBack": "Back",
     "errorCodeLabel": "Error code:"
+  },
+  "missingModuleErrorHandler": {
+    "heading": "Module not licensed",
+    "message": "Your tenant holds no license for the module <strong>{{label}}</strong>.",
+    "contactHint": "Please contact the owner of your tenant if you need this module.",
+    "contact": "Contact owner",
+    "contactMailSubject": "License required: {{label}}",
+    "contactMailBody": "Hello,\n\nI need the module \"{{label}}\" ({{key}}) for my work. Please add it to the licenses of our tenant.\n\nThank you"
   },
   "requestDetails": {
     "heading": "Request Details",

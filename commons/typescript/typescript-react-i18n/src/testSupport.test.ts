@@ -1,12 +1,6 @@
 import i18next, { type Resource } from "i18next";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  keyT,
-  resetTestTranslation,
-  testTranslation,
-  useGermanTestTranslation,
-  withTestTranslation,
-} from "./testSupport";
+import { keyT, resetTestTranslation, testTranslation, useGermanTestTranslation, withTestTranslation } from "./testSupport";
 
 afterEach(() => {
   resetTestTranslation();

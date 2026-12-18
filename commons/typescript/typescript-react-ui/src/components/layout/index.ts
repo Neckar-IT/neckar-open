@@ -7,6 +7,7 @@ export { VisuallyHidden } from "../primitives/visually-hidden";
 export { AppContentColumn, AppDesktopHeader, AppMain, AppMobileHeader } from "./app-frame";
 export { BadgeBar } from "./badge-bar";
 export { ButtonBar } from "./button-bar";
+export { CollapsibleChevronTrigger } from "./collapsible-chevron-trigger";
 export { ContainerViewSwitch, type ContainerViewSwitchBreakpoint, type ContainerViewSwitchProps } from "./container-view-switch";
 export {
   DataSliceCardList,

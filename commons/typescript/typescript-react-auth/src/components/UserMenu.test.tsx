@@ -31,11 +31,11 @@ const keycloak = { logout: () => Promise.resolve() } as unknown as Keycloak;
 
 const accountConsoleUrl = "https://auth.neckar.it/realms/internal/account";
 
-function renderMenu(menuAccountConsoleUrl: string | null = null) {
+function renderMenu(menuAccountConsoleUrl: string | null = null, menuUser: UserDetails = user) {
   return render(
     <I18nProvider>
       <KeycloakContext value={keycloak}>
-        <UserContextProvider user={user}>
+        <UserContextProvider user={menuUser}>
           <AccountConsoleContextProvider accountConsoleUrl={menuAccountConsoleUrl}>
             <UserMenu />
           </AccountConsoleContextProvider>
@@ -77,6 +77,25 @@ describe("UserMenu", () => {
     await userEvent.click(screen.getByRole("button"));
 
     expect(screen.queryByRole("menuitem", { name: "Manage account" })).not.toBeInTheDocument();
+  });
+
+  it("shows a fixed user the name alone, without logout and without a separator", async () => {
+    renderMenu(null, { ...user, fixedUser: true });
+
+    await userEvent.click(screen.getByRole("button"));
+
+    expect(screen.getByText("Ada Lovelace")).toBeVisible();
+    expect(screen.queryAllByRole("menuitem")).toEqual([]);
+    expect(screen.queryByRole("separator")).not.toBeInTheDocument();
+  });
+
+  it("keeps the account console of a fixed user, behind a separator", async () => {
+    renderMenu(accountConsoleUrl, { ...user, fixedUser: true });
+
+    await userEvent.click(screen.getByRole("button"));
+
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Manage account"]);
+    expect(screen.getByRole("separator")).toBeInTheDocument();
   });
 });
 

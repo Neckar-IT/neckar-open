@@ -14,7 +14,9 @@ const user: UserDetails = {
   environment: [],
   tenant: null,
   capabilities: [],
+  modules: [],
   roleLabel: null,
+  fixedUser: false,
 };
 
 describe("UserAvatar", () => {

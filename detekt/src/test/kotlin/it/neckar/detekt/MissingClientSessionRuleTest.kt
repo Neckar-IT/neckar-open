@@ -130,6 +130,69 @@ class MissingClientSessionRuleTest {
     assertThat(findings).isEmpty()
   }
 
+  @Test
+  fun `reads the session of an unnamed context parameter through contextOf`() {
+    val findings = rule.lintWithContext(
+      environment,
+      """
+      package it.neckar.example
+
+      import com.mongodb.kotlin.client.coroutine.ClientSession
+      import com.mongodb.kotlin.client.coroutine.MongoCollection
+      import it.neckar.open.mongodb.ActiveTransaction
+
+      context(_: ClientSession)
+      fun inSession(books: MongoCollection<String>): Long = books.countDocuments(contextOf<ClientSession>())
+
+      context(_: ActiveTransaction)
+      fun inTransaction(books: MongoCollection<String>): Long = books.countDocuments(contextOf<ActiveTransaction>().clientSession)
+
+      context(_: ClientSession)
+      fun withoutSession(books: MongoCollection<String>): Long = books.countDocuments()
+      """.trimIndent(),
+      *Stubs,
+    )
+
+    assertThat(findings).single().prop(Finding::message).contains("collection.countDocuments(contextOf<ClientSession>(), …)")
+  }
+
+  @Test
+  fun `flags a driver call without the session of an unnamed ActiveTransaction`() {
+    val findings = rule.lintWithContext(
+      environment,
+      """
+      package it.neckar.example
+
+      import com.mongodb.kotlin.client.coroutine.MongoCollection
+      import it.neckar.open.mongodb.ActiveTransaction
+
+      context(_: ActiveTransaction)
+      fun countBooks(books: MongoCollection<String>): Long = books.countDocuments()
+      """.trimIndent(),
+      *Stubs,
+    )
+
+    assertThat(findings).single().prop(Finding::message).contains("collection.countDocuments(contextOf<ActiveTransaction>().clientSession, …)")
+  }
+
+  @Test
+  fun `a KDoc that names a context clause opens no session scope`() {
+    val findings = rule.lintWithContext(
+      environment,
+      """
+      package it.neckar.example
+
+      import com.mongodb.kotlin.client.coroutine.MongoCollection
+
+      /** Unlike `context(clientSession: ClientSession)`, this reads outside a transaction. */
+      fun countBooks(books: MongoCollection<String>): Long = books.countDocuments()
+      """.trimIndent(),
+      *Stubs,
+    )
+
+    assertThat(findings).isEmpty()
+  }
+
   private companion object {
     private val Stubs: Array<String> = arrayOf(
       """

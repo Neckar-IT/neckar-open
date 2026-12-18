@@ -88,7 +88,7 @@ class RespondWithSealedSubclass(config: Config) : Rule(
       val argType = argumentExpression.expressionType ?: return@analyze
       val sealedParent = findSealedRestResponseParent(argType) ?: return@analyze
 
-      val leafName = argType.classIdFqString()?.substringAfterLast('.') ?: "subclass"
+      val leafName = argType.fqString()?.substringAfterLast('.') ?: "subclass"
       val parentName = sealedParent.shortName()
 
       report(

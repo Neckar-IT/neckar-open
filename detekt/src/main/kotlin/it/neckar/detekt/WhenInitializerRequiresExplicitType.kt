@@ -80,7 +80,7 @@ class WhenInitializerRequiresExplicitType(config: Config) : Rule(
     analyze(property) {
       val inferredType = whenExpression.expressionType ?: return@analyze
       if (inferredType is KaTypeParameterType) return@analyze
-      val fqn = inferredType.classIdFqString() ?: return@analyze
+      val fqn = inferredType.fqString() ?: return@analyze
       if (fqn == NothingFqn) return@analyze
       if (fqn in KOTLIN_PRIMITIVE_FQNS) return@analyze
 

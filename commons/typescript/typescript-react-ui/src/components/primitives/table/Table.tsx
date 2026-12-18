@@ -12,10 +12,11 @@ import { cn } from "cn";
 export { Table, TableBody, TableCaption, TableFooter, TableHeader } from "@neckar-hub/typescript-react-ui-primitives/ui/table";
 
 /**
- * Table Head with muted text and the horizontal padding `px-4` of TableCell, so a header aligns with its column.
+ * Table Head in small muted capitals that set the header row apart from the body; `px-4` matches TableCell, so a header
+ * aligns with its column.
  */
 export function TableHead({ className, ...props }: React.ComponentProps<typeof ShadcnTableHead>): React.ReactElement {
-  return <ShadcnTableHead className={cn("text-muted-foreground px-4", className)} {...props} />;
+  return <ShadcnTableHead className={cn("text-muted-foreground px-4 text-xs tracking-wide uppercase", className)} {...props} />;
 }
 
 /**

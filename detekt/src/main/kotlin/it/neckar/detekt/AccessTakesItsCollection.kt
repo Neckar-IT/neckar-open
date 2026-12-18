@@ -129,7 +129,7 @@ class AccessTakesItsCollection(config: Config) : Rule(
  *
  * A resolved handle among the type and its supertypes decides; otherwise the written name decides where the type or
  * one of its supertypes does not resolve, as happens while type resolution fails on this codebase
- * (`internal/open/detekt/README.md`, "Analysis-API rules are silent right now").
+ * (`internal/open/detekt/README.md`, "Analysis-API rules report without blocking").
  */
 internal fun databaseHandleTypeOf(parameter: KtParameter): String? {
   val writtenName: String? = parameter.typeReference?.nameAsWritten()
@@ -147,13 +147,6 @@ internal fun databaseHandleTypeOf(parameter: KtParameter): String? {
     HandleVerdict.NoHandle -> null
     HandleVerdict.Unresolved -> writtenName?.takeIf { AccessTakesItsCollection.isDatabaseHandleName(it) }
   }
-}
-
-/**
- * The fully qualified name of a class type, `null` for every other type.
- */
-internal fun KaType.fqString(): String? {
-  return (this as? KaClassType)?.classId?.asFqNameString()
 }
 
 /**

@@ -21,7 +21,9 @@ const registeredUser: UserDetails = {
   avatarUrl: null,
   tenant: null,
   capabilities: [],
+  modules: [],
   roleLabel: null,
+  fixedUser: false,
 };
 
 function renderRegistered(): void {

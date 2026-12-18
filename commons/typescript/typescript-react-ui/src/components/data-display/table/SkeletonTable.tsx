@@ -3,7 +3,7 @@ import { isDefined } from "@neckar-hub/typescript-utils/lang";
 import { cn } from "cn";
 import { Skeleton } from "../../primitives/skeleton/Skeleton";
 import { Table as TableRoot, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../primitives/table";
-import type { TableConfig } from "./DataTable";
+import { rowToneColumnWidth, type TableConfig } from "./DataTable";
 
 export interface SkeletonTableProps<ItemType, SortCriteria = never> {
   config: TableConfig<ItemType, SortCriteria>;
@@ -17,8 +17,8 @@ export interface SkeletonTableProps<ItemType, SortCriteria = never> {
 }
 
 /**
- * Skeleton placeholder for [DataTable] — same column structure (so column widths line up), animated
- * placeholder blocks instead of cell content. Used by [DataSliceView] in pending mode to keep the
+ * Skeleton placeholder for [DataTable] — same column structure, animated
+ * placeholder blocks instead of cell content. Used by [DataSliceTable] in pending mode to keep the
  * layout stable while the data loads.
  *
  * Row height defaults to [TableCell]'s `h-14` (56px). Set `config.estimatedRowHeight` only when the
@@ -38,6 +38,7 @@ export function SkeletonTable<ItemType, SortCriteria>({
     <div data-slot={dataSlot} className={cn("overflow-x-auto", className)}>
       <TableRoot className="table-fixed">
         <colgroup>
+          {config.rowTone ? <col style={{ width: rowToneColumnWidth }} /> : null}
           {config.columns.map((column) => {
             if (column.fixedWidth !== undefined) {
               return <col key={column.id} style={{ width: column.fixedWidth }} />;
@@ -50,6 +51,7 @@ export function SkeletonTable<ItemType, SortCriteria>({
         {hasHeaders ? (
           <TableHeader>
             <TableRow className="hover:bg-transparent data-[state=selected]:bg-transparent">
+              {config.rowTone ? <TableHead data-slot="row-tone-header" className="px-0" /> : null}
               {config.columns.map((column) => (
                 <TableHead key={column.id}>
                   <div className={cn("flex items-center gap-2", column.headerClassName)}>
@@ -68,6 +70,7 @@ export function SkeletonTable<ItemType, SortCriteria>({
         <TableBody>
           {Array.from({ length: rowCount }, (_, rowIndex) => (
             <TableRow key={rowIndex} className="hover:bg-transparent">
+              {config.rowTone ? <TableCell data-slot="row-tone-cell" className="p-0" style={rowStyle} /> : null}
               {config.columns.map((column) => (
                 <TableCell key={column.id} style={rowStyle}>
                   <Skeleton className="h-4 w-3/4" />

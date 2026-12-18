@@ -6,6 +6,9 @@
     "cancel": "Abbrechen",
     "save": "Speichern"
   },
+  "sidebarBrandHeader": {
+    "closeMenu": "Menü schließen"
+  },
   "sidebarToggleButton": {
     "collapse": "Menü einklappen",
     "expand": "Menü ausklappen"

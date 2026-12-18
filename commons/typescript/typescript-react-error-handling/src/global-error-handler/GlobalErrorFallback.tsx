@@ -7,6 +7,7 @@ import { AxiosError, isAxiosError } from "axios";
 import { Fragment, useEffect, useState } from "react";
 import { applicationErrorHandler } from "./default-error-handlers/applicationErrorHandler";
 import { missingCapabilityErrorHandler } from "./default-error-handlers/missingCapabilityErrorHandler";
+import { missingModuleErrorHandler } from "./default-error-handlers/missingModuleErrorHandler";
 import { serviceUnavailableErrorHandler } from "./default-error-handlers/serviceUnavailableErrorHandler";
 import { unknownErrorHandler } from "./default-error-handlers/unknownErrorHandler";
 import { versionMismatchErrorHandler } from "./default-error-handlers/versionMismatchErrorHandler";
@@ -38,6 +39,7 @@ export function GlobalErrorFallback(props: GlobalErrorFallbackProps): React.Reac
       versionMismatchErrorHandler,
       (error: unknown) => serviceUnavailableErrorHandler(error, props.recover),
       missingCapabilityErrorHandler,
+      missingModuleErrorHandler,
       applicationErrorHandler,
       unknownErrorHandler,
     ];

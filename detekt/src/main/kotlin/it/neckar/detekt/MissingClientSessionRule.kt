@@ -40,25 +40,25 @@ import org.jetbrains.kotlin.analysis.api.resolution.symbol
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.psi.KtCallExpression
-import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFunction
 import org.jetbrains.kotlin.psi.KtFunctionLiteral
 import org.jetbrains.kotlin.psi.KtLambdaArgument
 import org.jetbrains.kotlin.psi.KtLambdaExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
+import org.jetbrains.kotlin.psi.KtParameter
 import org.jetbrains.kotlin.psi.KtValueArgument
 
 /**
  * Flags every call of a MongoDB-coroutine-API `MongoCollection` method that runs inside a
  * `context(ClientSession)` / `context(ActiveTransaction)` / `ClientSession`-parameter /
  * `withTransaction { … }` / `withTransactionRetrying { … }` scope but does not pass the in-scope `ClientSession` as its first
- * argument: the context parameter itself, `<tx>.clientSession` of an `ActiveTransaction`, or
- * `contextOf<ActiveTransaction>().clientSession` inside a transaction block.
+ * argument: the context parameter itself or `<tx>.clientSession` of an `ActiveTransaction`. For an unnamed context parameter that is
+ * `contextOf<ClientSession>()` or `contextOf<ActiveTransaction>().clientSession`, as it is inside a transaction block.
  *
  * The Kotlin MongoDB coroutine driver publishes two overloads per operation — one with an explicit
  * `ClientSession` first parameter and one without. Only the former participates in the surrounding
- * transaction. The compiler does **not** inject the session automatically from the context receiver,
+ * transaction. The compiler does **not** inject the session automatically from the context parameter,
  * so it is easy to pick the wrong overload by omission.
  *
  * The rule uses Detekt's Analysis API ([RequiresAnalysisApi]) to resolve each call to its target
@@ -134,14 +134,10 @@ class MissingClientSessionRule(config: Config) : Rule(
         }
 
         is KtFunction -> {
-          collectContextReceiverNames(current, sessionNames)
+          current.contextParameters.mapNotNullTo(sessionNames) { it.contextSessionExpression() }
           current.valueParameters
             .filter { it.typeReference?.text?.substringAfterLast('.') == ClientSessionSimpleName }
             .mapNotNullTo(sessionNames) { it.name }
-        }
-
-        is KtClassOrObject -> {
-          collectContextReceiverNames(current, sessionNames)
         }
       }
 
@@ -151,34 +147,13 @@ class MissingClientSessionRule(config: Config) : Rule(
     return sessionNames
   }
 
-  /**
-   * PSI-version-agnostic context-parameter/receiver discovery. Scans the text before the
-   * function's body / value-parameter-list for `context(… ClientSession …)` and
-   * `context(… ActiveTransaction …)` declarations. Works
-   * under both the K1 `KtContextReceiverList` (Kotlin 2.3.0, Detekt-bundled) and the K2
-   * `KtContextParameterList` (Kotlin 2.3.20+) without importing a PSI class that exists in only
-   * one of them.
-   */
-  private fun collectContextReceiverNames(host: KtElement, sessionNames: MutableSet<String>) {
-    if (host !is KtFunction && host !is KtClassOrObject) return
-
-    val bodyOffset = when (host) {
-      is KtFunction -> host.valueParameterList?.startOffsetInParent ?: return
-      is KtClassOrObject -> host.getPrimaryConstructorParameterList()?.startOffsetInParent ?: host.body?.startOffsetInParent ?: return
-      else -> return
-    }
-
-    val header = host.text?.substring(0, bodyOffset) ?: return
-    val contextMatch = CONTEXT_CLAUSE_REGEX.find(header) ?: return
-    val inside = contextMatch.groupValues[1]
-
-    CONTEXT_PARAM_REGEX.findAll(inside).forEach { match ->
-      val paramName = match.groupValues[1].ifEmpty { ClientSessionContextDefaultName }
-      sessionNames.add(paramName)
-    }
-    ACTIVE_TRANSACTION_PARAM_REGEX.findAll(inside).forEach { match ->
-      val paramName = match.groupValues[1]
-      sessionNames.add(if (paramName.isEmpty() || paramName == "_") ContextActiveTransactionSession else "$paramName.clientSession")
+  /** The expression that reads the `ClientSession` of this context parameter, `null` for a context parameter without one. */
+  private fun KtParameter.contextSessionExpression(): String? {
+    val parameterName: String? = name?.takeIf { it != "_" }
+    return when (typeReference?.text?.substringAfterLast('.')) {
+      ClientSessionSimpleName -> parameterName ?: ContextClientSession
+      ActiveTransactionSimpleName -> parameterName?.let { "$it.clientSession" } ?: ContextActiveTransactionSession
+      else -> null
     }
   }
 
@@ -216,8 +191,9 @@ class MissingClientSessionRule(config: Config) : Rule(
     private const val MongoCollectionPackage = "com.mongodb.kotlin.client.coroutine"
     private const val MongoCollectionSimpleName = "MongoCollection"
     private const val ClientSessionSimpleName = "ClientSession"
-    private const val ClientSessionContextDefaultName = "clientSession"
+    private const val ActiveTransactionSimpleName = "ActiveTransaction"
     private const val ClientSessionNamedArg = "clientSession"
+    private const val ContextClientSession = "contextOf<ClientSession>()"
     private const val ContextActiveTransactionSession = "contextOf<ActiveTransaction>().clientSession"
 
     private val mongoCollectionMethods = setOf(
@@ -227,14 +203,5 @@ class MissingClientSessionRule(config: Config) : Rule(
     )
 
     private val transactionalLambdaCallees = setOf("withTransaction", "withTransactionRetrying")
-
-    /** Matches a top-level `context(…)` clause before the function body. */
-    private val CONTEXT_CLAUSE_REGEX = Regex("""context\s*\(([^)]*)\)""")
-
-    /** Matches `name: ClientSession` or `_: ClientSession` or bare `ClientSession` inside a context clause. */
-    private val CONTEXT_PARAM_REGEX = Regex("""(?:(\w+)\s*:\s*)?(?:[\w.]*\.)?ClientSession\b""")
-
-    /** Matches `name: ActiveTransaction` or `_: ActiveTransaction` or bare `ActiveTransaction` inside a context clause. */
-    private val ACTIVE_TRANSACTION_PARAM_REGEX = Regex("""(?:(\w+)\s*:\s*)?(?:[\w.]*\.)?ActiveTransaction\b""")
   }
 }

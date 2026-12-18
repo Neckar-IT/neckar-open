@@ -43,6 +43,9 @@ import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
 import it.neckar.ktor.configure
 import it.neckar.open.authorization.Capability
 import it.neckar.open.authorization.CoreCapability
+import it.neckar.open.authorization.Module
+import it.neckar.open.authorization.ModuleKey
+import it.neckar.open.authorization.TenantGrants
 import it.neckar.open.authorization.UserCapabilities
 import it.neckar.open.http.Url
 import it.neckar.open.kotlin.serializers.JsonFormat
@@ -104,6 +107,23 @@ class McpToolInvocationTest {
   }
 
   @Test
+  fun `a tool of a module refuses a caller whose tenant holds no license for it`() = testApplicationWithBuildTimeout {
+    withMcpClient(writer) { mcpClient ->
+      val result = mcpClient.callTool(name = ModuleTool, arguments = emptyMap())
+      assertThat(result.isError).isEqualTo(true)
+      assertThat(result.text()).isEqualTo("No license of the tenant of anna.berger@example.org contains the module example:library")
+    }
+  }
+
+  @Test
+  fun `a tool of a module runs for a caller whose tenant holds a license for it`() = testApplicationWithBuildTimeout {
+    withMcpClient(writer.copy(grants = TenantGrants(setOf(Library.key)))) { mcpClient ->
+      val result = mcpClient.callTool(name = ModuleTool, arguments = emptyMap())
+      assertThat(result.isError, name = result.text()).isNotEqualTo(true)
+    }
+  }
+
+  @Test
   fun `a refused input becomes a tool error with its message`() = testApplicationWithBuildTimeout {
     withMcpClient(writer) { mcpClient ->
       val illegal = mcpClient.callTool(name = FailingTool, arguments = mapOf("failure" to "illegal"))
@@ -139,6 +159,7 @@ class McpToolInvocationTest {
         registrar.tool(ReadTool, "Reads.", access.read, ToolSchema()) { _, _ -> registrar.read(Answer("read"), Answer.serializer()) }
         registrar.tool(CreateTool, "Creates.", access.create, ToolSchema()) { _, _ -> registrar.written(Answer("created"), Answer.serializer(), "id-1") }
         registrar.tool(ChangeTool, "Changes.", access.change, ToolSchema()) { _, _ -> registrar.written(Answer("changed"), Answer.serializer(), "id-1") }
+        registrar.tool(ModuleTool, "Reads the library.", access.read.copy(module = Library), ToolSchema()) { _, _ -> registrar.read(Answer("library"), Answer.serializer()) }
         registrar.tool(FailingTool, "Fails.", access.read, ToolSchema(properties = buildJsonObject { stringProperty("failure", "How to fail.") })) { _, arguments ->
           when (arguments.requiredNonBlankString("failure")) {
             "illegal" -> throw IllegalArgumentException("failure: illegal")
@@ -164,6 +185,7 @@ class McpToolInvocationTest {
   private data class TestCaller(
     override val scopes: McpGrantedScopes,
     val capabilitySet: Set<Capability>,
+    override val grants: TenantGrants = TenantGrants.Empty,
   ) : McpCaller {
     override val loginName: String = "anna.berger@example.org"
     override val tenantId: Tenant.Id = Tenant.NeckarIT.id
@@ -182,5 +204,10 @@ class McpToolInvocationTest {
     const val CreateTool: String = "create_tool"
     const val ChangeTool: String = "change_tool"
     const val FailingTool: String = "failing_tool"
+    const val ModuleTool: String = "module_tool"
+  }
+
+  private data object Library : Module {
+    override val key: ModuleKey = ModuleKey("example:library")
   }
 }

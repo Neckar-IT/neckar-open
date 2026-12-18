@@ -28,6 +28,7 @@
 package it.neckar.ktor.mcp
 
 import io.ktor.server.application.ApplicationCall
+import it.neckar.open.authorization.TenantGrants
 import it.neckar.open.authorization.UserCapabilities
 import it.neckar.open.tenancy.Tenant
 
@@ -43,6 +44,11 @@ interface McpCaller {
   val tenantId: Tenant.Id
 
   val capabilities: UserCapabilities
+
+  /**
+   * The modules the licenses of the caller's tenant grant; [TenantGrants.Empty] in a product without licenses.
+   */
+  val grants: TenantGrants
 
   val scopes: McpGrantedScopes
 
@@ -90,7 +96,7 @@ fun interface McpCallerResolver<C : McpCaller> {
 }
 
 /**
- * Thrown when a tool refuses the caller: no matching user, a missing scope or capability.
+ * Thrown when a tool refuses the caller: no matching user, a missing scope, capability or licensed module.
  * [McpToolInvocation] answers it as a tool error with [message].
  */
 class McpCallerRefusedException(override val message: String) : RuntimeException(message)

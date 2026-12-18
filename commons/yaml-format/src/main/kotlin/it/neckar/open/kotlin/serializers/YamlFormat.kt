@@ -27,43 +27,34 @@
  */
 package it.neckar.open.kotlin.serializers
 
+import com.charleskorn.kaml.AmbiguousQuoteStyle
+import com.charleskorn.kaml.MultiLineStringStyle
+import com.charleskorn.kaml.PolymorphismStyle
 import com.charleskorn.kaml.SingleLineStringStyle
 import com.charleskorn.kaml.Yaml
 
 /**
- * The YAML formats this repository defines, plus [Foreign] for a file whose format a sender outside it defines.
- * A format with a further setting derives from one of them: `Yaml(YamlFormat.RepositoryFile) { polymorphismStyle = … }`.
+ * The two YAML formats of this repository. Only a foreign format with a further setting derives from [Foreign]; the Detekt
+ * rule `YamlFromYamlFormat` enforces it.
  */
 object YamlFormat {
-  /**
-   * A format this repository defines, read and written: an unknown key fails, naming file and key; defaults are written.
-   */
-  val Strict: Yaml = Yaml
+  /** The longest document in characters either format reads; a longer one fails the read. */
+  const val MaximumDocumentLength: Int = 4 * 1024 * 1024
 
-  /**
-   * [Strict] dropping unknown keys: a file whose format a sender outside this repository defines and extends.
-   * The declaration using it names that sender with `@ForeignFormat(sender = "…")`.
-   */
-  val Foreign: Yaml = Yaml(Strict) {
-    strictMode = false
-  }
-
-  /**
-   * A file under version control: defaults omitted, every scalar on one line and quoted only where a reader would take it for
-   * another type, list items indented under their key.
-   */
-  val RepositoryFile: Yaml = Yaml(Strict) {
+  /** A format this repository defines, read and written: an unknown key fails, naming file and key. */
+  val Strict: Yaml = Yaml {
+    codePointLimit = MaximumDocumentLength
     encodeDefaults = false
+    polymorphismStyle = PolymorphismStyle.Property
     breakScalarsAt = Int.MAX_VALUE
     singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous
+    ambiguousQuoteStyle = AmbiguousQuoteStyle.SingleQuoted
+    multiLineStringStyle = MultiLineStringStyle.Literal
     sequenceBlockIndent = 2
   }
 
-  /**
-   * [RepositoryFile] with every single-line string double-quoted: a file a pull from a provider writes, such as a DNS zone or a
-   * mail domain, whose names `@` and `*` stay strings to every reader.
-   */
-  val RepositoryFileDoubleQuoted: Yaml = Yaml(RepositoryFile) {
-    singleLineStringStyle = SingleLineStringStyle.DoubleQuoted
+  /** [Strict] dropping unknown keys, for a format a sender outside this repository defines and extends. */
+  val Foreign: Yaml = Yaml(Strict) {
+    strictMode = false
   }
 }

@@ -35,7 +35,6 @@ import dev.detekt.api.Rule
 import dev.detekt.api.valueOrDefault
 import org.jetbrains.kotlin.analysis.api.expressions.returnType
 import org.jetbrains.kotlin.analysis.api.session.analyze
-import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.allSupertypes
 import org.jetbrains.kotlin.psi.KtCallableDeclaration
@@ -123,10 +122,6 @@ class ClassHoldsNoMutableState(config: Config) : Rule(
       (listOf(type) + type.allSupertypes).firstNotNullOfOrNull { it.fqString()?.takeIf(::isMutableTypeName) }
     } ?: return null
     return "a val of the mutable type $mutableType"
-  }
-
-  private fun KaType.fqString(): String? {
-    return (this as? KaClassType)?.classId?.asFqNameString()
   }
 
   companion object {

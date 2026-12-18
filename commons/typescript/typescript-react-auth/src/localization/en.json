@@ -63,5 +63,58 @@
     "narrowSearch": "Not all users are shown. Refine the search.",
     "cancel": "Cancel",
     "start": "Switch"
+  },
+  "members": {
+    "title": "Members",
+    "accessDenied": "You are not permitted to manage members.",
+    "empty": "No members found.",
+    "table": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "joinedAt": "Joined"
+    },
+    "filter": {
+      "search": "Search members",
+      "role": "Role"
+    },
+    "actions": {
+      "menu": "Actions"
+    },
+    "roleChange": {
+      "label": "Change role to {{role}}",
+      "messages": {
+        "changed": "The role was changed.",
+        "notFound": "Member not found.",
+        "cannotModifySelf": "You cannot change your own role.",
+        "cannotModifyOwner": "The role of the owner cannot be changed.",
+        "forbidden": "You are not permitted to make this role change."
+      }
+    },
+    "remove": {
+      "label": "Remove",
+      "title": "Remove member",
+      "description": "The member is removed from the tenant.",
+      "irreversible": "This action cannot be undone.",
+      "confirm": "Remove member",
+      "messages": {
+        "removed": "The member was removed.",
+        "notFound": "Member not found.",
+        "cannotRemoveSelf": "You cannot remove your own account.",
+        "cannotRemoveOwner": "The owner cannot be removed.",
+        "forbidden": "You are not permitted to remove this member."
+      }
+    },
+    "transferOwnership": {
+      "label": "Transfer ownership",
+      "title": "Transfer ownership",
+      "description": "The member becomes the owner of the tenant. You become an administrator and keep your access.",
+      "confirm": "Transfer ownership",
+      "messages": {
+        "transferred": "Ownership was transferred.",
+        "notFound": "Member not found.",
+        "alreadyOwner": "The member already is the owner."
+      }
+    }
   }
 }

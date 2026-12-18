@@ -37,6 +37,7 @@ export function createQueryClient(options: CreateQueryClientOptions = {}): Query
     switch (reaction.type) {
       case "serviceUnavailablePage":
       case "permissionDenied":
+      case "notLicensed":
       case "versionMismatch":
       case "errorPage":
         return true;

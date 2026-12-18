@@ -1,4 +1,5 @@
 import { render } from "@test/test-utils";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { stubContainerViewSwitches } from "../../layout/layoutTestSupport";
 import { RESPONSIVE_TABLE_CARDS_SELECTOR } from "../dataDisplayTestSupport";
@@ -52,6 +53,39 @@ describe("ResponsiveTable", () => {
     const rows = [...container.querySelectorAll("tbody tr")];
     expect(rows[0]?.className).toContain("font-semibold");
     expect(rows[1]?.className).not.toContain("font-semibold");
+  });
+
+  it("draws the tone of a row as the left border of its card", () => {
+    stubContainerViewSwitches();
+    const { container } = render(
+      <ResponsiveTable
+        data={twoPlaces}
+        config={{ ...firstPlaceBoldConfig, rowTone: (item) => (item.id === "p1" ? "warning" : "neutral") }}
+      />,
+    );
+
+    const cards = [...container.querySelectorAll<HTMLElement>(`${RESPONSIVE_TABLE_CARDS_SELECTOR} > *`)];
+    expect(cards[0]?.className).toContain("border-l-state-warning");
+    expect(cards[0]?.className).toContain("font-semibold");
+    expect(cards[0]?.dataset.tone).toBe("warning");
+    expect(cards[1]?.className).toContain("border-l-transparent");
+    expect(cards[1]?.dataset.tone).toBe("neutral");
+  });
+
+  it("draws the tone on a linked card", () => {
+    stubContainerViewSwitches();
+    const { container } = render(
+      <MemoryRouter>
+        <ResponsiveTable
+          data={twoPlaces}
+          config={{ ...firstPlaceBoldConfig, rowTone: () => "error", rowLink: (item) => `/places/${item.id}` }}
+        />
+      </MemoryRouter>,
+    );
+
+    const card = container.querySelector<HTMLElement>(`${RESPONSIVE_TABLE_CARDS_SELECTOR} > a`);
+    expect(card?.className).toContain("border-l-state-error");
+    expect(card?.dataset.tone).toBe("error");
   });
 
   it("puts rowClassName on the card, per item", () => {

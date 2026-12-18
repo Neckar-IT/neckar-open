@@ -1,6 +1,8 @@
+import { nowMockedValue } from "@neckar-hub/typescript-react-utils/providers";
 import { WithMemoryRouter } from "@neckar-hub/typescript-react-utils/storybook";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { dateColumn, dateTimeColumn } from "./dateColumn";
+import { TwoLineCell } from "../two-line-cell";
+import { dateColumn, dateTimeColumn, relativeDateTimeColumn } from "./dateColumn";
 import { ResponsiveTable } from "./ResponsiveTable";
 
 const meta = {
@@ -50,6 +52,50 @@ export const DateColumns: StoryObj<typeof meta> = {
             id: "createdAt",
             header: "Created (Instant)",
             accessor: (row) => row.createdAt,
+          }),
+        ],
+      }}
+    />
+  ),
+};
+
+interface Deployment {
+  id: string;
+  module: string;
+  path: string;
+  lastSuccess: Date;
+}
+
+const millisPerDay = 24 * 60 * 60 * 1000;
+
+const deployments: Deployment[] = [
+  {
+    id: "d1",
+    module: "typescript-react-ui",
+    path: "internal/open/commons/typescript/typescript-react-ui",
+    lastSuccess: new Date(nowMockedValue.getTime() - 2 * millisPerDay),
+  },
+  { id: "d2", module: "patterns-ui", path: "internal/patterns", lastSuccess: new Date(nowMockedValue.getTime() - 45 * millisPerDay) },
+];
+
+export const RelativeDateTimeColumnWithRowTones: StoryObj<typeof meta> = {
+  render: () => (
+    <ResponsiveTable
+      data={deployments}
+      config={{
+        rowTone: (deployment) => (nowMockedValue.getTime() - deployment.lastSuccess.getTime() > 30 * millisPerDay ? "warning" : "neutral"),
+        columns: [
+          {
+            id: "module",
+            header: "Module",
+            viewOnMobile: "primary-header",
+            cell: (deployment) => <TwoLineCell primary={deployment.module} secondary={deployment.path} />,
+          },
+          relativeDateTimeColumn<Deployment, never>({
+            id: "lastSuccess",
+            header: "Last success",
+            accessor: (deployment) => deployment.lastSuccess,
+            staleAfter: { days: 30 },
           }),
         ],
       }}

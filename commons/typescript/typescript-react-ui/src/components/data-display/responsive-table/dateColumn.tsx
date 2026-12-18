@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { FormattedDate } from "../formatted-date";
 import { FormattedDateTime } from "../formatted-date-time";
+import { RelativeDateTime, type StaleAfter } from "../relative-date-time";
 import type { ResponsiveColumnDefinition } from "./ResponsiveTable";
 
 type DateValue = Date | string | null | undefined;
@@ -39,4 +40,14 @@ export function dateTimeColumn<ItemType, SortCriteria>(
   options: DateColumnOptions<ItemType, SortCriteria>,
 ): ResponsiveColumnDefinition<ItemType, SortCriteria> {
   return buildDateColumn(options, (date) => <FormattedDateTime date={date} />);
+}
+
+/**
+ * Column helper for `Instant` wire values that matter by their age. Renders via `RelativeDateTime`.
+ */
+export function relativeDateTimeColumn<ItemType, SortCriteria>(
+  options: DateColumnOptions<ItemType, SortCriteria> & { staleAfter?: StaleAfter },
+): ResponsiveColumnDefinition<ItemType, SortCriteria> {
+  const { staleAfter, ...dateOptions } = options;
+  return buildDateColumn(dateOptions, (date) => <RelativeDateTime date={date} staleAfter={staleAfter} />);
 }

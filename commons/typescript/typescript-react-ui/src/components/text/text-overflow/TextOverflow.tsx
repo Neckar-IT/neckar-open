@@ -20,8 +20,8 @@ interface TextContentZoneProps {
  * - `[data-text-content] > span` targets the text elements (HighlightText renders a `<span>`).
  *   Badges (EntityStatusBadge) render as `<div>` and are intentionally not truncated; a `[data-slot=badge]` span and a
  *   link holding one keep their width too. An element marked `data-keep-width` (`FormattedDate`, `FormattedDateTime`,
- *   `StatusBadge`, every wrapper that overrides the slot of the primitive `Badge`), the marker holding it and a link holding
- *   it never shrink: a date or status is short and of fixed width, and an ellipsis would destroy its meaning.
+ *   `RelativeDateTime`, `StatusBadge`, every wrapper that overrides the slot of the primitive `Badge`), the marker holding it
+ *   and a link holding it never shrink: a date or status is short and of fixed width, and an ellipsis would destroy its meaning.
  *   The span/div distinction plus the `badge` slot and the `data-keep-width` mark is the contract between text components and this
  *   truncation zone.
  * - `[data-text-content] > a` and `[data-text-content] > a > span` extend the contract through

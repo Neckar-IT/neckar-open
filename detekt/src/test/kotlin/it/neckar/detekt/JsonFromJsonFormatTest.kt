@@ -40,7 +40,7 @@ class JsonFromJsonFormatTest {
   private val rule = JsonFromJsonFormat(Config.empty)
 
   @Test
-  fun `passes every JsonFormat constant and a derivation from each`() {
+  fun `passes every JsonFormat constant and a derivation from each own constant`() {
     val findings = rule.lint(
       """
       import it.neckar.open.kotlin.serializers.JsonFormat
@@ -208,11 +208,12 @@ class JsonFromJsonFormatTest {
       import kotlinx.serialization.json.Json
 
       @ForeignFormat(sender = " ")
-      val GitLabJson: Json = Json(from = JsonFormat.Wire) { explicitNulls = false }
+      val GitLabJson: Json = Json(from = JsonFormat.Foreign) { explicitNulls = false }
       """.trimIndent(),
     )
 
     assertThat(findings).hasSize(1)
+    assertThat(findings[0].message).contains("a derived format sets only")
   }
 
   @Test
@@ -281,20 +282,6 @@ class JsonFromJsonFormatTest {
     assertThat(findings).hasSize(4)
     assertThat(findings[0].message).contains("`Json.parseToJsonElement`")
     assertThat(findings[3].message).contains("`Json.Default`")
-  }
-
-  @Test
-  fun `ignores a Json of another library`() {
-    val findings = rule.lint(
-      """
-      import com.example.Json
-
-      val value = Json { indent = 2 }
-      val text = Json.encodeToString(value)
-      """.trimIndent(),
-    )
-
-    assertThat(findings).isEmpty()
   }
 
   @Test
@@ -433,7 +420,7 @@ class JsonFromJsonFormatTest {
   }
 
   @Test
-  fun `flags the default instance passed as a value`() {
+  fun `flags the default instance passed as a value and the builder reference`() {
     val findings = rule.lint(
       """
       import kotlinx.serialization.StringFormat
@@ -444,11 +431,13 @@ class JsonFromJsonFormatTest {
       val encoder = Json::encodeToString
       val qualified: StringFormat = kotlinx.serialization.json.Json
       val qualifiedEncoder = kotlinx.serialization.json.Json::encodeToString
+      val builder = ::Json
       """.trimIndent(),
     )
 
-    assertThat(findings).hasSize(5)
+    assertThat(findings).hasSize(6)
     assertThat(findings[0].message).contains("`Json` passes the default instance")
+    assertThat(findings[5].message).contains("`::Json` references the builder of kotlinx.serialization")
   }
 
   @Test

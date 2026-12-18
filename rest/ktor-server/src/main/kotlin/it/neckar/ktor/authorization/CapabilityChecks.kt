@@ -34,6 +34,9 @@ import io.ktor.util.AttributeKey
 import io.ktor.util.reflect.typeInfo
 import it.neckar.open.authorization.Capability
 import it.neckar.open.authorization.MissingCapabilityException
+import it.neckar.open.authorization.MissingModuleException
+import it.neckar.open.authorization.Module
+import it.neckar.open.authorization.TenantGrants
 import it.neckar.open.authorization.UserCapabilities
 
 /**
@@ -94,6 +97,46 @@ suspend fun RoutingContext.callerCapabilities(): UserCapabilities =
 suspend fun ApplicationCall.callerCapabilities(): UserCapabilities {
   val resolver = application.attributes.getOrNull(CallerCapabilitiesAttribute)
     ?: error("No CallerCapabilities installed — call installCapabilityChecks(…) in the service's configure()")
+
+  return resolver.resolve(this)
+}
+
+/**
+ * Answers which modules the licenses of the caller's tenant grant. A product with licenses installs
+ * it next to [CallerCapabilities]; a caller without a tenant grants [TenantGrants.Empty].
+ */
+fun interface CallerModules {
+  suspend fun resolve(call: ApplicationCall): TenantGrants
+}
+
+private val CallerModulesAttribute: AttributeKey<CallerModules> =
+  AttributeKey("caller-modules", typeInfo<Any>())
+
+/**
+ * Registers [resolver] as this service's source of licensed modules. Call once during `configure()`.
+ */
+fun Application.installModuleChecks(resolver: CallerModules) {
+  attributes.put(CallerModulesAttribute, resolver)
+}
+
+/**
+ * Verifies that a license of the caller's tenant contains [module].
+ * [installStatusPages][it.neckar.ktor.status.installStatusPages] turns the failure into a 403 whose
+ * body names the missing module.
+ */
+suspend fun ApplicationCall.requireModule(module: Module) {
+  if (module !in callerModules()) {
+    throw MissingModuleException(module.key)
+  }
+}
+
+/**
+ * The grants of the caller's tenant, as the installed [CallerModules] resolves them. Fails when
+ * nothing was installed: a route that checks a module would otherwise let every caller through.
+ */
+private suspend fun ApplicationCall.callerModules(): TenantGrants {
+  val resolver = application.attributes.getOrNull(CallerModulesAttribute)
+    ?: error("No CallerModules installed — call installModuleChecks(…) in the service's configure()")
 
   return resolver.resolve(this)
 }

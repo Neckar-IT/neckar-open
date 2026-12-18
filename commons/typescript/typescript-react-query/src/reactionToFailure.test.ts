@@ -5,6 +5,7 @@
 import { ExpectedApplicationErrorWithTypeType } from "@neckar-hub/typescript-utils/openapi-types";
 import { AxiosError, AxiosHeaders, CanceledError, type InternalAxiosRequestConfig } from "axios";
 import { describe, expect, it } from "vitest";
+import { MissingPermissionError } from "./MissingPermissionError";
 import { type FailureReaction, reactionToFailure, type RequestKind } from "./reactionToFailure";
 
 /**
@@ -39,7 +40,10 @@ const errors = {
   sameOriginUnauthorized: errorWithStatus(401),
   foreignUnauthorized: errorWithStatus(401, undefined, foreignConfig),
   missingCapability: errorWithStatus(403, missingCapabilityPayload),
-  otherForbidden: errorWithStatus(403, expectedError("AUTHZ-2")),
+  missingModule: errorWithStatus(403, expectedError("AUTHZ-2", { missingModule: "patterns:book-orders" })),
+  pageWithoutCapability: new MissingPermissionError({ missingCapability: "patterns:finalize-order" }),
+  pageWithoutModule: new MissingPermissionError({ missingModule: "patterns:book-orders" }),
+  otherForbidden: errorWithStatus(403, expectedError("AUTHZ-3")),
   protocolVersion: errorWithStatus(400, expectedError("PVE-100")),
   moduleLoad: new TypeError("Failed to fetch dynamically imported module: https://app.example.com/assets/page-1a2b.js"),
   notFound: errorWithStatus(404),
@@ -56,7 +60,12 @@ const gatewayTimeout = { type: "gatewayTimeout" } as const;
 const permissionDenied: FailureReaction = {
   type: "permissionDenied",
   missingCapability: "patterns:finalize-order",
-  payload: missingCapabilityPayload,
+  errorCode: "AUTHZ-1",
+};
+const notLicensed: FailureReaction = {
+  type: "notLicensed",
+  missingModule: "patterns:book-orders",
+  errorCode: "AUTHZ-2",
 };
 
 /**
@@ -99,6 +108,9 @@ describe("reactionToFailure", () => {
     ["sameOriginUnauthorized", { type: "sessionExpired" }, { type: "sessionExpired" }, { type: "sessionExpired" }],
     ["foreignUnauthorized", { type: "errorPage" }, { type: "errorPage" }, { type: "errorPage" }],
     ["missingCapability", permissionDenied, permissionDenied, permissionDenied],
+    ["missingModule", notLicensed, notLicensed, notLicensed],
+    ["pageWithoutCapability", permissionDenied, permissionDenied, permissionDenied],
+    ["pageWithoutModule", notLicensed, notLicensed, notLicensed],
     ["otherForbidden", { type: "errorPage" }, { type: "errorPage" }, { type: "errorPage" }],
     ["protocolVersion", { type: "versionMismatch" }, { type: "versionMismatch" }, { type: "versionMismatch" }],
     ["moduleLoad", { type: "versionMismatch" }, { type: "versionMismatch" }, { type: "versionMismatch" }],
@@ -116,6 +128,10 @@ describe("reactionToFailure", () => {
 
   it("takes a 403 with AUTHZ-1 but without the capability attribute for an error page", () => {
     expect(reactionToFailure(errorWithStatus(403, expectedError("AUTHZ-1")), "query")).toEqual({ type: "errorPage" });
+  });
+
+  it("takes a 403 with AUTHZ-2 but without the module attribute for an error page", () => {
+    expect(reactionToFailure(errorWithStatus(403, expectedError("AUTHZ-2")), "query")).toEqual({ type: "errorPage" });
   });
 
   it("takes a PVE code on a successful status for no version mismatch", () => {

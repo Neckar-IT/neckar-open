@@ -51,7 +51,7 @@ etc. — **not** in the `detekt` aggregator task.
 
 If you debug a rule that "doesn't fire", check this first.
 
-## Analysis-API rules are silent right now
+## Analysis-API rules report without blocking
 
 Detekt 2.0.0-alpha.8 fails type resolution on this codebase. A `:detektMain` run prints
 
@@ -59,24 +59,17 @@ Detekt 2.0.0-alpha.8 fails type resolution on this codebase. A `:detektMain` run
 There were N compiler errors found during analysis. This affects accuracy of reporting.
 ```
 
-and every rule that does its work inside `analyze { }` then reports nothing — not "fewer
-findings", nothing at all. `DomainMustNotReferenceDataView` and its layer-separation siblings
-are in that group; a deliberate violation passes them unnoticed. The build stays green either
-way, because `failOnSeverity` is `Never` in this state (see
-[`config/detekt/README.md`](../../../config/detekt/README.md)).
+Rules that do their work inside `analyze { }` report findings in the same run, e.g.
+`RestResponseConstructorMustUseFactory` and `DomainMustNotReferenceDataView`. No finding blocks a
+build: `failOnSeverity` is `Never` while the Detekt version is on `DetektStrictModeBlockedVersions`
+(see [`config/detekt/README.md`](../../../config/detekt/README.md)). The
+findings appear in the GitLab Code Quality widget of the merge request.
 
-The PSI half of a rule keeps working. `ForbiddenPackageDependency` reports an import that
-crosses a configured boundary in the same run that prints the message above — its
-`visitImportDirective` needs no type information. Only its second half, which resolves a
-fully-qualified inline reference, is out.
-
-A Detekt release that loads compiler plugins switches type resolution back on, and every rule
-resumes with it: [detekt#7531](https://github.com/detekt/detekt/issues/7531), upstream state and
-repository steps in [`config/detekt/README.md`](../../../config/detekt/README.md#upstream-stand-vom-2026-12-16).
-Until then, write a rule so that whatever it can decide from the PSI alone
-is decided there, and reach for `analyze { }` for the part that genuinely needs a resolved type —
-that part will simply start working later. Tracked in
-[#1957](https://git.neckar.it/neckarit/neckar-hub/-/issues/1957).
+A Detekt release that loads compiler plugins brings the compiler errors to 0:
+[detekt#7531](https://github.com/detekt/detekt/issues/7531), upstream state and repository steps in
+[`config/detekt/README.md`](../../../config/detekt/README.md#upstream-stand-vom-2026-12-16).
+https://git.neckar.it/neckarit/neckar-hub/-/issues/7061 makes a finding of severity `error` fail the
+build again.
 
 ## Verifying a rule
 

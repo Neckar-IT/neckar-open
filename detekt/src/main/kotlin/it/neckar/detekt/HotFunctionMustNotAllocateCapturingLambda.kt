@@ -27,6 +27,7 @@
  */
 package it.neckar.detekt
 
+import com.intellij.psi.PsiElement
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -43,8 +44,6 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaLocalVariableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.symbol
-import org.jetbrains.kotlin.analysis.api.types.KaClassType
-import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtLabeledExpression
 import org.jetbrains.kotlin.psi.KtLambdaArgument
@@ -145,7 +144,7 @@ class HotFunctionMustNotAllocateCapturingLambda(config: Config) : Rule(
 
     if (parameterSymbol.isNoinline) return false
 
-    val parameterTypeFqn = (parameterSymbol.returnType as? KaClassType)?.classId?.asFqNameString() ?: return false
+    val parameterTypeFqn = parameterSymbol.returnType.fqString() ?: return false
     return parameterTypeFqn.matches(functionTypeFqnRegex)
   }
 

@@ -40,7 +40,9 @@ const meResponse: MeResponse = {
     avatarUrl: null,
     tenant: null,
     capabilities: [],
+    modules: [],
     roleLabel: null,
+    fixedUser: false,
   },
   accountConsoleUrl: "https://auth.neckar.it/realms/internal/account",
 };

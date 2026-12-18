@@ -32,18 +32,19 @@ import kotlin.annotation.AnnotationTarget.FUNCTION
 import kotlin.annotation.AnnotationTarget.PROPERTY
 
 /**
- * Marks a format a sender outside this repository defines: a decoder that drops unknown keys (`strictMode = false` in
- * kaml, `JsonFormat.Foreign` or `@JsonIgnoreUnknownKeys` in kotlinx.serialization JSON) or a JSON format with further
- * settings.
+ * Marks a format a sender outside this repository defines: a decoder that drops unknown keys (`YamlFormat.Foreign` or
+ * `strictMode = false` in kaml, `JsonFormat.Foreign` or `@JsonIgnoreUnknownKeys` in kotlinx.serialization JSON) or a
+ * format with further settings.
  *
  * [sender] names that sender, e.g. `GitLab webhooks` or `pnpm, which owns pnpm-workspace.yaml`. A format this
  * repository defines parses strictly, so a misspelt key fails with file and key. The Detekt rule
  * `UnknownKeysOnlyFromForeignSender` reports every lenient decoder that carries neither this annotation on itself or
  * an enclosing declaration nor an entry in `OwnFormatAllowlist`.
  *
- * The Detekt rule `JsonFromJsonFormat` accepts a JSON format with further settings under this annotation only when it
- * derives from `JsonFormat.Foreign`: `Json(from = JsonFormat.Foreign) { explicitNulls = false }`. An own format with
- * further settings needs an entry in `OwnFormatAllowlist`.
+ * The Detekt rules `JsonFromJsonFormat` and `YamlFromYamlFormat` accept a format with further settings under this
+ * annotation only when it derives from the foreign constant: `Json(from = JsonFormat.Foreign) { explicitNulls = false }`,
+ * `Yaml(YamlFormat.Foreign) { polymorphismStyle = PolymorphismStyle.Tag }`. An own format with further settings needs an
+ * entry in `OwnFormatAllowlist`.
  */
 @MustBeDocumented
 @Retention(AnnotationRetention.SOURCE)

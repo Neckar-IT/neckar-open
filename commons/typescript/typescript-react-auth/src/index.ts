@@ -1,5 +1,14 @@
 export { UserContextProvider, useUser } from "./context/UserContext";
-export { CoreCapability, useCapabilities, useHasCapability, useTenantId } from "./context/capabilities";
+export {
+  CoreCapability,
+  useCan,
+  useCapabilities,
+  useHasCapability,
+  useModules,
+  useRequireCan,
+  useTenantId,
+} from "./context/capabilities";
+export { MissingPermissionError } from "@neckar-hub/typescript-react-query";
 export type { CredentialsAuthConfig } from "./CredentialsAuthConfig";
 export { CredentialsAuthProvider } from "./CredentialsAuthProvider";
 export type { KeycloakAuthConfig } from "./KeycloakAuthConfig";
@@ -41,3 +50,7 @@ export { UserFirstName } from "./components/UserFirstName";
 export { UserLastName } from "./components/UserLastName";
 export { UserNameEmail } from "./components/UserNameEmail";
 export { AccountConsoleMenuItem } from "./components/AccountConsoleMenuItem";
+export { AccountMenuItems } from "./components/AccountMenuItems";
+export type { MemberApi } from "./members/memberApi";
+export { MembersOverviewPage } from "./members/MembersOverviewPage";
+export type { MembersOverviewPageProps } from "./members/MembersOverviewPage";

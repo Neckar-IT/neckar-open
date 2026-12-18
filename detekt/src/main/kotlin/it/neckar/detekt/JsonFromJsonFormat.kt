@@ -32,19 +32,15 @@ import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.Rule
 import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtCallableReferenceExpression
 import org.jetbrains.kotlin.psi.KtClassLiteralExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtExpression
-import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtImportDirective
-import org.jetbrains.kotlin.psi.KtLabeledExpression
-import org.jetbrains.kotlin.psi.KtLambdaArgument
-import org.jetbrains.kotlin.psi.KtLambdaExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.KtUserType
-import org.jetbrains.kotlin.psi.KtValueArgument
 
 /**
  * Reports a kotlinx.serialization JSON instance that is no constant of `JsonFormat` in
@@ -60,10 +56,11 @@ import org.jetbrains.kotlin.psi.KtValueArgument
  *   builder other than a lambda, unless an enclosing declaration carries `@ForeignFormat(sender = …)`,
  * - under `@ForeignFormat`, such a derivation from another base than `JsonFormat.Foreign`, or one setting
  *   `ignoreUnknownKeys`, which `JsonFormat.Foreign` already sets,
- * - an import of a member of `JsonFormat`, a star import of it or an alias, since both format rules read the name
+ * - an import of a member of `JsonFormat`, a star import of it or an alias, since the format rules read the name
  *   `JsonFormat`,
  * - every use of the default instance: a member such as `Json.encodeToString` or `Json.Default`, a callable reference
- *   `Json::encodeToString` and `Json` passed as a value.
+ *   `Json::encodeToString` and `Json` passed as a value,
+ * - a reference `::Json` to the builder.
  *
  * A declaration on [OwnFormatAllowlist] is exempt; a test hands its own allowlist. PSI-based, so it fires without
  * type resolution.
@@ -88,32 +85,17 @@ class JsonFromJsonFormat(
     val callee = expression.calleeExpression as? KtNameReferenceExpression ?: return
     if (callee.refersToKotlinxJson().not()) return
 
-    val arguments = expression.valueArguments
-    // Positional arguments in the parentheses fill `from` and `builderAction` in order, a trailing lambda `builderAction`.
-    val namedParameters = arguments.mapNotNull { it.getArgumentName()?.asName?.asString() }
-    val positional = arguments.filter { it.getArgumentName() == null && it !is KtLambdaArgument }
-    val byPosition = listOf(FromParameter, BuilderParameter).filterNot { it in namedParameters }.zip(positional).toMap()
-    val base = (arguments.firstOrNull { it.named(FromParameter) } ?: byPosition[FromParameter])?.getArgumentExpression()
-    val builderArgument = arguments.firstOrNull { it.named(BuilderParameter) }
-      ?: arguments.firstOrNull { it is KtLambdaArgument }
-      ?: byPosition[BuilderParameter]
-
+    val (base, builder) = expression.formatBuilderCall(BuilderParameter)
     if (base == null) {
       reportUnlessAllowlisted(expression, "`Json { … }` builds a format of its own.")
       return
     }
     if (base.isJsonFormatProperty().not()) {
-      reportUnlessAllowlisted(expression, "`Json(${base.text}) { … }` derives from a base outside `JsonFormat`.")
+      reportUnlessAllowlisted(expression, "`Json(${base.text}) { … }` derives from a base outside `$JsonFormatName`.")
       return
     }
 
-    val builder = builderArgument?.getArgumentExpression()
-    val lambda = builder.unwrapLambda()
-    val otherSettings: List<String> = when {
-      builder == null -> emptyList()
-      lambda == null -> listOf(builder.text)
-      else -> lambda.bodyExpression?.statements.orEmpty().map { it.assignedField() ?: it.text }.filterNot { it in DerivableFields }
-    }
+    val otherSettings = builder.builderSettings() - DerivableFields.toSet()
     if (otherSettings.isEmpty()) return
     if (expression.insideForeignFormat()) {
       reportForeignDerivation(expression, base, otherSettings)
@@ -123,7 +105,7 @@ class JsonFromJsonFormat(
     reportUnlessAllowlisted(
       expression,
       "`Json(${base.text}) { … }` sets ${otherSettings.joinToString { "`$it`" }}; a derived format sets only " +
-        "${DerivableFields.joinToString(" and ") { "`$it`" }} unless `@ForeignFormat(sender = \"…\")` names its foreign sender.",
+        "${DerivableFields.joinToString(" and ") { "`$it`" }}; a foreign format derives from `$JsonFormatName.$ForeignPropertyName` under `@ForeignFormat(sender = \"…\")`.",
     )
   }
 
@@ -139,18 +121,7 @@ class JsonFromJsonFormat(
   override fun visitImportDirective(importDirective: KtImportDirective) {
     super.visitImportDirective(importDirective)
 
-    val path = importDirective.importPath?.pathStr ?: return
-    // A star import ends its path in `.*`, so it counts as a member import.
-    val dropsQualifier = path.startsWith("$JsonFormatFqName.") || (path == JsonFormatFqName && importDirective.aliasName != null)
-    if (dropsQualifier.not()) return
-
-    report(
-      Finding(
-        Entity.from(importDirective),
-        "`${importDirective.text}` lets code read a format without the qualifier `$JsonFormatName`, which the format rules read. " +
-          "Import `$JsonFormatFqName` and write `$JsonFormatName.<property>`.",
-      ),
-    )
+    importDirective.qualifierDropFinding(JsonFormatName, JsonFormatFqName)?.let { report(it) }
   }
 
   override fun visitDotQualifiedExpression(expression: KtDotQualifiedExpression) {
@@ -184,7 +155,12 @@ class JsonFromJsonFormat(
     super.visitSimpleNameExpression(expression)
 
     if (expression !is KtNameReferenceExpression || expression.refersToKotlinxJson().not()) return
-    val passedAsValue = when (expression.parent) {
+    val parent = expression.parent
+    if (parent is KtCallableReferenceExpression && parent.callableReference == expression) {
+      reportUnlessAllowlisted(parent, "`${parent.text}` references the builder of kotlinx.serialization, whose calls the rule cannot see.")
+      return
+    }
+    val passedAsValue = when (parent) {
       is KtCallExpression, is KtDotQualifiedExpression, is KtUserType, is KtClassLiteralExpression -> false
       else -> true
     }
@@ -199,40 +175,7 @@ class JsonFromJsonFormat(
     report(Finding(Entity.from(element), "$problem $fix"))
   }
 
-  /**
-   * Whether this reference names `kotlinx.serialization.json.Json`: fully qualified, or under the name its file imports
-   * it with.
-   */
-  private fun KtNameReferenceExpression.refersToKotlinxJson(): Boolean {
-    val name = getReferencedName()
-    val selector: KtExpression = parent as? KtCallExpression ?: this
-    val qualified = selector.parent as? KtDotQualifiedExpression
-    if (qualified != null && qualified.selectorExpression == selector) return name == JsonName && qualified.receiverExpression.text == JsonPackage
-    return name in containingKtFile.namesOfKotlinxJson()
-  }
-
-  /**
-   * The names the imports of this file give `kotlinx.serialization.json.Json`. A star import counts only while no explicit
-   * import brings in another `Json` or renames this one: an explicit import wins over a star import, and an alias hides
-   * the original name.
-   */
-  private fun KtFile.namesOfKotlinxJson(): Set<String> {
-    val explicit = importDirectives.filter { it.isAllUnder.not() }
-    val names = explicit.filter { it.importPath?.pathStr == JsonFqName }.map { it.aliasName ?: JsonName }.toMutableSet()
-    val otherJson = explicit.any { it.importPath?.pathStr != JsonFqName && (it.aliasName ?: it.importPath?.importedName?.asString()) == JsonName }
-    val renamed = explicit.any { it.importPath?.pathStr == JsonFqName && it.aliasName != null }
-    if (otherJson.not() && renamed.not() && importDirectives.any { it.isAllUnder && it.importPath?.pathStr == "$JsonPackage.*" }) names.add(JsonName)
-    return names
-  }
-
-  private fun KtValueArgument.named(parameter: String): Boolean = getArgumentName()?.asName?.asString() == parameter
-
-  /** The lambda this expression is, also behind a label `config@{ … }`; `null` for any other expression. */
-  private fun KtExpression?.unwrapLambda(): KtLambdaExpression? = when (this) {
-    is KtLambdaExpression -> this
-    is KtLabeledExpression -> baseExpression.unwrapLambda()
-    else -> null
-  }
+  private fun KtNameReferenceExpression.refersToKotlinxJson(): Boolean = refersTo(JsonPackage, JsonName)
 
   private fun KtExpression.isJsonFormatProperty(): Boolean = jsonFormatProperty() in JsonFormatPropertyNames
 
@@ -240,7 +183,6 @@ class JsonFromJsonFormat(
     private const val JsonName: String = "Json"
     private const val JsonPackage: String = "kotlinx.serialization.json"
     private const val JsonFqName: String = "$JsonPackage.$JsonName"
-    private const val FromParameter: String = "from"
     private const val BuilderParameter: String = "builderAction"
 
     private val UseJsonFormat: String = "Use a constant of `$JsonFormatName` from `$SerializersPackage` " +

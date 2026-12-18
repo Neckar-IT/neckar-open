@@ -143,10 +143,13 @@ Import: `@neckar-hub/typescript-react-ui/data-display`
 | `Marker` | Inline status or section label; the `separator` variant centres the label between two dividing lines. |
 | `NumberOutput` | Component to display a formatted number |
 | `RatingStars` | Displays a rating as 5 star icons, filled up to the given rating value. |
+| `RelativeDateTime` | Shows the time relative to `useNow()` ("vor 14 Minuten") above the absolute date and time. |
+| `relativeDateTimeColumn` | Column helper for `Instant` wire values that matter by their age. |
 | `RemovableBadge` | Badge of one entry in a list, such as a tag, with a × that removes it; the text truncates, the × stays. |
 | `ResponsiveTable` | Data table that renders a list of items by column config, as stacked cards in a container narrower than 48rem. |
 | `selectEntityColumn` | Column helper for entity select dialogs: a right-aligned link button per row that reports the row via `onSelect` and is disabled while `isSelected` holds for it. |
 | `Table` | Scrollable HTML table wrapper; compose with TableHeader, TableBody, TableRow, and TableCell. |
+| `TwoLineCell` | Table cell content with an emphasised first line and a muted second line; both lines fit into the `h-14` of `TableCell`. |
 | `VirtualList` | Scrolling list of [count] rows of [rowHeight] pixels that mounts only the rows in view, for lists of thousands of rows. |
 
 ## Feedback
@@ -181,6 +184,7 @@ Import: `@neckar-hub/typescript-react-ui/navigation`
 | `MultiStep` | Stepped wizard layout with a step list, current step content, and previous/next navigation buttons. |
 | `Pagination` | Custom Pagination Component, inspired by shadcn's Task Table Pagination (https://ui.shadcn.com/examples/tasks) |
 | `Sidebar` | Collapsible navigation panel that adapts to a slide-in Sheet on mobile; wrap in SidebarProvider. |
+| `SidebarBrandHeader` | Brand at the top of a sidebar: icon and app name as link to `/`, and on mobile the button that closes the sidebar. |
 | `SidebarNavCategory` | A sidebar nav item that opens and closes a list of sub-items on click. |
 | `SidebarNavExternalLinkItem` | A sidebar nav item pointing at another application. |
 | `SidebarToggleButton` | Icon Button to toggle the sidebar between expanded and collapsed states. |
@@ -202,6 +206,7 @@ Import: `@neckar-hub/typescript-react-ui/layout`
 | `ButtonBar` | Horizontal bar laying out buttons with configurable alignment. |
 | `Card` | Bordered surface grouping related content, with header, title, description, action, content, and footer slots. |
 | `Collapsible` | Collapsible show/hide container (Radix Collapsible root). |
+| `CollapsibleChevronTrigger` | Trigger of a `Collapsible` with a chevron in front of its label that turns by 90 degrees while the content is open. |
 | `ContainerViewSwitch` | Renders `wideView` in a container from `breakpoint` on, `narrowView` in a narrower one, and nothing before the first reading. |
 | `DataSliceView` | Layout wrapper for a paginated, filtered, and sorted data slice with toolbar, content, and pagination footer. |
 | `EntityOverviewPurePage` | Page frame of an entity overview: the translated title as primary heading, the children (typically the table) below it. |

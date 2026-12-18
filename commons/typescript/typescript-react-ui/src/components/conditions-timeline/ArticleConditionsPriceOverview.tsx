@@ -3,10 +3,10 @@ import type {
   ArticleConditionsPriceRow,
   ArticleConditionsPriceSummary,
 } from "@neckar-hub/typescript-utils/openapi-types";
-import { ChevronRightIcon } from "lucide-react";
 import { useEmbeddedTranslation } from "../../localization/useEmbeddedTranslation";
 import { FormSectionHeader } from "../forms/form";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../primitives/collapsible";
+import { CollapsibleChevronTrigger } from "../layout/collapsible-chevron-trigger";
+import { Collapsible, CollapsibleContent } from "../primitives/collapsible";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "../primitives/table";
 import { EuroOutput } from "../quantities";
 import { NoValue } from "../text/no-value";
@@ -34,10 +34,9 @@ export function ArticleConditionsPriceOverview({
 
   return (
     <Collapsible data-slot={dataSlot} className={className}>
-      <CollapsibleTrigger className="group flex items-center gap-1.5 hover:cursor-pointer">
-        <ChevronRightIcon className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-90" />
+      <CollapsibleChevronTrigger>
         <FormSectionHeader>{t("conditionsTimeline.priceOverview.title")}</FormSectionHeader>
-      </CollapsibleTrigger>
+      </CollapsibleChevronTrigger>
       <CollapsibleContent>
         <ArticleConditionsPriceTable summary={summary} />
       </CollapsibleContent>

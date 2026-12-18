@@ -29,6 +29,7 @@ package it.neckar.user.rest.views
 
 import it.neckar.contact.EmailAddress
 import it.neckar.open.annotations.DataView
+import it.neckar.open.authorization.ModuleKey
 import it.neckar.open.authorization.RoleLabel
 import it.neckar.open.authorization.UserCapabilities
 import it.neckar.open.http.Url
@@ -78,23 +79,37 @@ data class UserDetails(
   val capabilities: UserCapabilities,
 
   /**
+   * The modules the licenses of the user's tenant grant — the same set the endpoints check next to
+   * [capabilities]. Empty in a product without licenses.
+   */
+  val modules: Set<ModuleKey>,
+
+  /**
    * Human-readable label of the user's role within their tenant ("owner", "Buchhalter Pro"), for
    * display only — every authorization decision reads [capabilities]. Null in a product without
    * named roles.
    */
   val roleLabel: RoleLabel?,
+
+  /**
+   * True when the service runs every request as this one user, on a demo stage without login. A frontend then offers no
+   * logout or impersonation.
+   */
+  val fixedUser: Boolean,
 )
 
 /**
  * Converts a [User] domain object to a [UserDetails] for REST output.
  *
- * [tenant], [capabilities] and [roleLabel] live outside the [User] domain class: the product's service
+ * [tenant], [capabilities], [modules], [roleLabel] and [fixedUser] live outside the [User] domain class: the product's service
  * resolves them, and a product that has none of them leaves them at their defaults.
  */
 fun User.toDetails(
   tenant: TenantPreview? = null,
   capabilities: UserCapabilities = UserCapabilities.Empty,
+  modules: Set<ModuleKey> = emptySet(),
   roleLabel: RoleLabel? = null,
+  fixedUser: Boolean = false,
 ): UserDetails = UserDetails(
   id = id,
   loginName = loginName,
@@ -105,5 +120,7 @@ fun User.toDetails(
   environment = environment,
   tenant = tenant,
   capabilities = capabilities,
+  modules = modules,
   roleLabel = roleLabel,
+  fixedUser = fixedUser,
 )

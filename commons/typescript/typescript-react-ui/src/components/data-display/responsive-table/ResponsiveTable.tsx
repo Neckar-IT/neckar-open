@@ -4,6 +4,7 @@ import { Fragment, useMemo, type ReactElement } from "react";
 import { Link } from "react-router";
 import { ContainerViewSwitch } from "../../layout/container-view-switch";
 import { type TableConfig, type TableProps, DataTable, type ColumnDefinition, resolveRowKey } from "../table";
+import { stateToneCardBorderClass } from "./stateToneCardBorderClass";
 
 /** The `data-slot` of the card list, the view of a container narrower than 48rem. */
 export const RESPONSIVE_TABLE_CARDS_SLOT = "responsive-table-cards";
@@ -14,7 +15,7 @@ export type ResponsiveColumnDefinition<ItemType, SortCriteria = never> = ColumnD
    * - `default`: key-value pair in the details section of the card — a `cell` returning `null` for
    *   an item drops the pair, so a column that has nothing for this row shows no label either
    * - `primary-header`: displayed prominently on the left in the header section of the card (only one column should have this)
-   * - `secondary-header`: displayed on the right in the header section but with less emphasis (smaller font, different color) (only one column should have this)
+   * - `secondary-header`: displayed on the right in the header section, muted, in the font size of `primary-header` (only one column should have this)
    * - `none`: absent from the card
    */
   viewOnMobile?: "default" | "primary-header" | "secondary-header" | "none";
@@ -33,7 +34,7 @@ export type ResponsiveTableProps<ItemType, SortCriteria = never> = Omit<TablePro
  * Data table that renders a list of items by column config, as stacked cards in a container narrower than 48rem.
  *
  * Pure data renderer: the pending/loading state is handled by the surrounding
- * `DataSliceView`, not here.
+ * `DataSliceTable`, not here.
  */
 export function ResponsiveTable<ItemType, SortCriteria>({
   className,
@@ -108,13 +109,15 @@ function CardView<ItemType, SortCriteria>({
           </div>
         );
 
-        const rowClassName = config.rowClassName?.(item, index);
+        const tone = config.rowTone?.(item);
+        const rowClassName = cn(tone === undefined ? undefined : stateToneCardBorderClass[tone], config.rowClassName?.(item, index));
 
         if (config.rowLink) {
           return (
             <Link
               key={resolveRowKey(item, index)}
               to={config.rowLink(item)}
+              data-tone={tone}
               className={cn("hover:bg-accent block transition-colors", rowClassName)}
             >
               {itemContent}
@@ -123,7 +126,7 @@ function CardView<ItemType, SortCriteria>({
         }
 
         return (
-          <div key={resolveRowKey(item, index)} className={rowClassName}>
+          <div key={resolveRowKey(item, index)} data-tone={tone} className={rowClassName}>
             {itemContent}
           </div>
         );

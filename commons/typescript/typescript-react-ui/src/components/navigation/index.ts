@@ -48,5 +48,6 @@ export {
   type SidebarNavMenuItemProps,
   type SidebarNavMenuSubItemProps,
 } from "./sidebar-nav-menu-item";
+export { SidebarBrandHeader } from "./sidebar-brand-header";
 export { SidebarToggleButton } from "./sidebar-toggle-button";
 export { TimelineNav, type TimelineNavData } from "./timeline-nav";

@@ -34,6 +34,7 @@ export { useDecimalSeparator, useNumberSeparators, type NumberSeparators } from 
 export { useSetLanguage } from "./utility-hooks/useSetLanguage";
 export { useDynamicTranslation } from "./utility-hooks/useDynamicTranslation";
 export { capabilityTranslationKey } from "./capability-translations/capabilityTranslationKey";
+export { moduleTranslationKey } from "./capability-translations/moduleTranslationKey";
 export { roleLabelText } from "./role-translations/roleLabelText";
 export { enumTranslationKeys } from "./enum-translations/enumTranslationKeys";
 export { createGermanI18n } from "./german-instance/createGermanI18n";

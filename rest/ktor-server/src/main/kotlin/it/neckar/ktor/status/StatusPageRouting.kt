@@ -36,6 +36,7 @@ import io.ktor.server.response.*
 import io.ktor.util.cio.ChannelWriteException
 import it.neckar.ktor.tracking.currentTraceId
 import it.neckar.open.authorization.MissingCapabilityException
+import it.neckar.open.authorization.MissingModuleException
 import it.neckar.open.exceptions.ApplicationException
 import it.neckar.open.exceptions.CauseChain
 import it.neckar.open.exceptions.DataIntegrityException
@@ -109,6 +110,20 @@ private fun ExceptionAnswers.answerSharedExceptions(logger: Logger) {
         errorCode = MissingCapabilityException.Code,
         fallbackMessage = cause.message,
         attributes = mapOf(MissingCapabilityException.MissingCapabilityAttribute to cause.missingCapability.value),
+        traceId = currentTraceId(),
+      ),
+    )
+  }
+  // The body names the module no license of the tenant contains, so the frontend names it and the tenant owner.
+  exception<MissingModuleException> { call, cause ->
+    logger.info("Missing module: ${cause.missingModule}")
+
+    call.respond<ApplicationError>(
+      HttpStatusCode.Forbidden,
+      ExpectedApplicationError(
+        errorCode = MissingModuleException.Code,
+        fallbackMessage = cause.message,
+        attributes = mapOf(MissingModuleException.MissingModuleAttribute to cause.missingModule.value),
         traceId = currentTraceId(),
       ),
     )

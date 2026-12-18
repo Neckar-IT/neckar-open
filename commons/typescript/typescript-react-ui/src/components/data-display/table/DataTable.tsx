@@ -6,7 +6,9 @@ import { cn } from "cn";
 import { Link } from "react-router";
 import { SortingToggle, type SortingIconVariant } from "../../actions/sorting-toggle";
 import { Table as TableRoot, TableHeader, TableRow, TableHead, TableBody, TableCell } from "../../primitives/table";
+import { ColorDot } from "../color-dot";
 import { resolveRowKey } from "./resolveRowKey";
+import type { StateTone } from "./stateTone";
 
 export interface HeaderContext<SortCriteria = unknown> {
   column: {
@@ -57,6 +59,11 @@ export type TableConfig<ItemType, SortCriteria = never> = {
    * `cellClassName` lands inside a cell and reaches neither the row background nor its borders.
    */
   rowClassName?: (item: ItemType, index: number) => string | undefined;
+  /**
+   * State of the row: a dot in a narrow column in front of the configured columns, on a card of `ResponsiveTable` the left border.
+   * Every row carries `data-tone`. The dot is `aria-hidden`, so a cell of the row names the state as text.
+   */
+  rowTone?: (item: ItemType) => StateTone;
   /**
    * Optional override for the row height in pixels — used by skeleton/loading renderers to match the
    * height of real rows so there is no layout shift when data resolves. Leave unset to use the
@@ -120,6 +127,7 @@ export function DataTable<ItemType, SortCriteria>({
   return (
     <TableRoot data-slot={dataSlot} className={className}>
       <colgroup>
+        {config.rowTone ? <col style={{ width: rowToneColumnWidth }} /> : null}
         {config.columns.map((column) => {
           if (column.fixedWidth !== undefined) {
             return <col key={column.id} style={{ width: column.fixedWidth }} />;
@@ -132,6 +140,7 @@ export function DataTable<ItemType, SortCriteria>({
       {hasHeaders ? (
         <TableHeader>
           <TableRow className="hover:bg-transparent data-[state=selected]:bg-transparent">
+            {config.rowTone ? <TableHead data-slot="row-tone-header" className="px-0" style={rowToneColumnStyle} /> : null}
             {config.columns.map((column) => (
               <TableHead key={column.id} style={fixedColumnStyle(column)}>
                 <div className={cn("flex items-center gap-2", { "w-0 min-w-full": !column.fitContent }, column.headerClassName)}>
@@ -156,24 +165,48 @@ export function DataTable<ItemType, SortCriteria>({
         </TableHeader>
       ) : null}
       <TableBody>
-        {data.map((item, index) => (
-          <TableRow key={resolveRowKey(item, index)} data-row-index={index} className={config.rowClassName?.(item, index)}>
-            {config.columns.map((column) => (
-              <TableCell key={column.id} className={cn({ "p-0": config.rowLink })} style={fixedColumnStyle(column)}>
-                {config.rowLink ? (
-                  <RowLink item={item} linkTo={config.rowLink} fitContent={column.fitContent} className={column.cellClassName}>
-                    {column.cell(item)}
+        {data.map((item, index) => {
+          const tone = config.rowTone?.(item);
+          return (
+            <TableRow
+              key={resolveRowKey(item, index)}
+              data-row-index={index}
+              data-tone={tone}
+              className={config.rowClassName?.(item, index)}
+            >
+              {tone === undefined ? null : (
+                <TableCell data-slot="row-tone-cell" className="p-0" style={rowToneColumnStyle}>
+                  <RowLink item={item} linkTo={config.rowLink} fitContent decorative className="px-0">
+                    <RowToneDot tone={tone} />
                   </RowLink>
-                ) : (
-                  <div className={cn({ [clipToColumn]: !column.fitContent }, column.cellClassName)}>{column.cell(item)}</div>
-                )}
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
+                </TableCell>
+              )}
+              {config.columns.map((column) => (
+                <TableCell key={column.id} className={cn({ "p-0": config.rowLink })} style={fixedColumnStyle(column)}>
+                  {config.rowLink ? (
+                    <RowLink item={item} linkTo={config.rowLink} fitContent={column.fitContent} className={column.cellClassName}>
+                      {column.cell(item)}
+                    </RowLink>
+                  ) : (
+                    <div className={cn({ [clipToColumn]: !column.fitContent }, column.cellClassName)}>{column.cell(item)}</div>
+                  )}
+                </TableCell>
+              ))}
+            </TableRow>
+          );
+        })}
       </TableBody>
     </TableRoot>
   );
+}
+
+/** `relativeWidth` of the configured columns divides the width that is left after this one. */
+export const rowToneColumnWidth = "2rem";
+
+const rowToneColumnStyle: React.CSSProperties = { minWidth: rowToneColumnWidth };
+
+function RowToneDot({ tone }: { tone: StateTone }): React.ReactElement | null {
+  return tone === "neutral" ? null : <ColorDot color={`var(--state-${tone})`} className="mx-auto flex" />;
 }
 
 /**
@@ -192,6 +225,8 @@ type RowLinkProps<ItemType> = React.PropsWithChildren<{
   item: ItemType;
   linkTo?: (item: ItemType) => string;
   fitContent?: boolean;
+  /** Hides a link without text from the tab order and assistive technology; the other cells link to the same target. */
+  decorative?: boolean;
   className?: string;
 }>;
 
@@ -208,7 +243,12 @@ function RowLink<ItemType>(props: RowLinkProps<ItemType>): React.ReactElement {
   // A clipping `<Link>` fills its column like the wrapper of the non-link branch, and the inner wrapper clips at the
   // padding. `className` also stays on `<Link>` so caller overrides like `py-0` still reach the row padding.
   return (
-    <Link className={cn("flex min-h-14 items-center px-4 py-1", props.fitContent ? "w-full" : clipToColumn, props.className)} to={linkTo}>
+    <Link
+      className={cn("flex min-h-14 items-center px-4 py-1", props.fitContent ? "w-full" : clipToColumn, props.className)}
+      to={linkTo}
+      tabIndex={props.decorative ? -1 : undefined}
+      aria-hidden={props.decorative ? true : undefined}
+    >
       <div className={cn("flex-1", { "min-w-0 overflow-hidden": !props.fitContent }, props.className)}>{props.children}</div>
     </Link>
   );

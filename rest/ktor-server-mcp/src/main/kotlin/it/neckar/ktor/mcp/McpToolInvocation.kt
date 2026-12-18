@@ -60,7 +60,7 @@ data class McpToolOutcome(
 }
 
 /**
- * Runs one tool call as the [McpCaller] of the request: checks scope and capability, answers a refused input as a tool error and writes one log line per call.
+ * Runs one tool call as the [McpCaller] of the request: checks scope, capability and module, answers a refused input as a tool error and writes one log line per call.
  */
 class McpToolInvocation<C : McpCaller>(
   private val callerResolver: McpCallerResolver<C>,
@@ -109,6 +109,11 @@ class McpToolInvocation<C : McpCaller>(
     }
     if (access.capability !in capabilities) {
       throw McpCallerRefusedException("The user $loginName lacks the capability ${access.capability.key}")
+    }
+    access.module?.let { module ->
+      if (module !in grants) {
+        throw McpCallerRefusedException("No license of the tenant of $loginName contains the module ${module.key}")
+      }
     }
   }
 

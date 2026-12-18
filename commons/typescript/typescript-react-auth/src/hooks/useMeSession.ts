@@ -95,6 +95,7 @@ function toMeSession(result: GetMeResult): MeSession {
         case "sessionExpired":
           return { type: "sessionInvalid" };
         case "permissionDenied":
+        case "notLicensed":
         case "versionMismatch":
         case "errorPage":
           return { type: "failed", error: result.error };

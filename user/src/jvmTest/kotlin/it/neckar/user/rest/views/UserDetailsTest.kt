@@ -29,6 +29,7 @@ package it.neckar.user.rest.views
 
 import it.neckar.contact.EmailAddress
 import it.neckar.open.authorization.CoreCapability
+import it.neckar.open.authorization.ModuleKey
 import it.neckar.open.authorization.RoleLabel
 import it.neckar.open.authorization.UserCapabilities
 import it.neckar.open.kotlin.serializers.JsonFormat
@@ -48,6 +49,7 @@ class UserDetailsTest {
       objectToSerialize = user().toDetails(
         tenant = TenantPreview(id = Tenant.Id(parseUuid("b2c3d4e5-f6a7-8901-bcde-f12345678901")), name = TenantName("Buchclub Tübingen")),
         capabilities = UserCapabilities(setOf(CoreCapability.ReadData.key)),
+        modules = setOf(ModuleKey("patterns:book-orders")),
         roleLabel = RoleLabel("owner"),
       ),
       encoder = JsonFormat.WirePretty,
@@ -69,7 +71,11 @@ class UserDetailsTest {
           "capabilities": [
             "core:read-data"
           ],
-          "roleLabel": "owner"
+          "modules": [
+            "patterns:book-orders"
+          ],
+          "roleLabel": "owner",
+          "fixedUser": false
         }
       """.trimIndent()
     }
@@ -94,7 +100,9 @@ class UserDetailsTest {
           "environment": [],
           "tenant": null,
           "capabilities": [],
-          "roleLabel": null
+          "modules": [],
+          "roleLabel": null,
+          "fixedUser": false
         }
       """.trimIndent()
     }

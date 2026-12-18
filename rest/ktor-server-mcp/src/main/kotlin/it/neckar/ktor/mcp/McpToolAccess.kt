@@ -29,14 +29,17 @@ package it.neckar.ktor.mcp
 
 import it.neckar.open.authorization.Capability
 import it.neckar.open.authorization.CoreCapability
+import it.neckar.open.authorization.Module
 
 /**
- * What a tool does with the data of the caller's tenant: the scope an MCP client's access token must carry and the capability the user must hold.
+ * What a tool does with the data of the caller's tenant: the scope an MCP client's access token must carry, the capability the user must hold
+ * and the [module] a license of the caller's tenant must contain, `null` for a tool outside every module.
  */
 data class McpToolAccess(
   val kind: Kind,
   val scope: OAuthScope,
   val capability: Capability,
+  val module: Module? = null,
 ) {
   enum class Kind {
     /**

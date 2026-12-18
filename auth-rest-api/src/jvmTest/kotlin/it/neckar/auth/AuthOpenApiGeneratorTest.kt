@@ -43,12 +43,21 @@ import it.neckar.rest.openapi.documentation.DocumentationProvider
 import it.neckar.rest.openapi.OpenApiJsonGenerator
 import it.neckar.rest.openapi.OpenApiMetaData
 import it.neckar.rest.openapi.schema.SchemaDescriptor
+import it.neckar.user.InvitationRole
+import it.neckar.user.rest.messages.ChangeMemberRoleRequest
+import it.neckar.user.rest.messages.ChangeMemberRoleResponse
 import it.neckar.user.rest.messages.CreateNewUserResponse
+import it.neckar.user.rest.messages.GrantableRolesResponse
 import it.neckar.user.rest.messages.ImpersonationCandidatesResponse
 import it.neckar.user.rest.messages.MeResponse
+import it.neckar.user.rest.messages.MemberListResponse
+import it.neckar.user.rest.messages.RemoveMemberResponse
+import it.neckar.user.rest.messages.TransferOwnershipRequest
+import it.neckar.user.rest.messages.TransferOwnershipResponse
 import it.neckar.user.rest.messages.UpdateUserRequest
 import it.neckar.user.rest.messages.UsersResponse
 import it.neckar.user.rest.views.ImpersonationCandidate
+import it.neckar.user.rest.views.MemberView
 import it.neckar.user.rest.views.UserDetails
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -72,19 +81,30 @@ class AuthOpenApiGeneratorTest {
     val generated = generator.generate(
       routes = emptyList(),
       additionalTypes = listOf(
+        SchemaDescriptor.of(ChangeMemberRoleRequest::class),
+        SchemaDescriptor.of(ChangeMemberRoleResponse::class),
         SchemaDescriptor.of(CreateNewUserResponse::class),
+        SchemaDescriptor.of(GrantableRolesResponse::class),
         SchemaDescriptor.of(ImpersonateRequest::class),
         SchemaDescriptor.of(ImpersonationCandidate::class),
         SchemaDescriptor.of(ImpersonationCandidatesResponse::class),
         SchemaDescriptor.of(ImpersonationTargetsResponse::class),
+        SchemaDescriptor.of(InvitationRole::class),
         SchemaDescriptor.of(JwtRefreshTokenResponse::class),
         SchemaDescriptor.of(LoginRequest::class),
         SchemaDescriptor.of(LoginResponse::class),
         SchemaDescriptor.of(LoginWithTokenRequest::class),
         SchemaDescriptor.of(MeResponse::class),
+        SchemaDescriptor.of(MemberListResponse::class),
+        SchemaDescriptor.of(MemberListResponse.FilterCriteria.State::class),
+        SchemaDescriptor.of(MemberListResponse.SortCriteria::class),
+        SchemaDescriptor.of(MemberView::class),
         SchemaDescriptor.of(PasswordResetResponse::class),
         SchemaDescriptor.of(RegisterRequest::class),
         SchemaDescriptor.of(RegisterResponse::class),
+        SchemaDescriptor.of(RemoveMemberResponse::class),
+        SchemaDescriptor.of(TransferOwnershipRequest::class),
+        SchemaDescriptor.of(TransferOwnershipResponse::class),
         SchemaDescriptor.of(UpdatePasswordRequest::class),
         SchemaDescriptor.of(UpdateUserRequest::class),
         SchemaDescriptor.of(UsersResponse::class),

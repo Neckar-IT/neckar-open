@@ -15,4 +15,4 @@ Der Job `👑 deliver main` deployt die Stories jedes `main`-Commits, der `inter
 
 Die Reaktion auf jeden HTTP-Status beschreibt `docs/react/http-status-handling.html` im Monorepo.
 
-`internal/open/commons/typescript/typescript-react-error-handling/src/localization/de.json` und `internal/open/commons/typescript/typescript-react-error-handling/src/localization/en.json` definieren die Texte im i18n-Namespace `error-handling`. Eine App überschreibt einen Text mit demselben Key in ihrem eigenen Bundle. Ausgenommen ist `missingCapabilityErrorHandler.message`: `<Trans>` liest diesen Key ausschließlich im Namespace `error-handling`.
+`internal/open/commons/typescript/typescript-react-error-handling/src/localization/de.json` und `internal/open/commons/typescript/typescript-react-error-handling/src/localization/en.json` definieren die Texte im i18n-Namespace `error-handling`. Eine App überschreibt einen Text mit demselben Key in ihrem eigenen Bundle. Ausgenommen sind `missingCapabilityErrorHandler.message` und `missingModuleErrorHandler.message`: `<Trans>` liest diese Keys ausschließlich im Namespace `error-handling`.

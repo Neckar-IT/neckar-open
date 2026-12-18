@@ -37,6 +37,7 @@ import io.ktor.server.routing.RouteSelectorEvaluation
 import io.ktor.server.routing.RoutingResolveContext
 import it.neckar.ktor.TransparentRouteSelector
 import it.neckar.open.authorization.Capability
+import it.neckar.open.authorization.Module
 
 /**
  * Guards the routes defined in [build] with [capability]: a caller who lacks it gets a 403 naming
@@ -52,23 +53,48 @@ import it.neckar.open.authorization.Capability
  * ```
  */
 @IgnorableReturnValue
-fun Route.authorize(capability: Capability, build: Route.() -> Unit): Route {
-  val guarded = createChild(CapabilityRouteSelector(capability))
-  guarded.install(AuthorizationPlugin) { this.capability = capability }
+fun Route.authorize(capability: Capability, build: Route.() -> Unit): Route =
+  guard(capability, module = null, build)
+
+/**
+ * Guards the routes defined in [build] with [capability] and [module]: the role of the caller must
+ * grant the capability, a license of the caller's tenant must contain the module. The capability is
+ * checked first, so a caller lacking both is told about the capability.
+ *
+ * ```
+ * authorize(CoreCapability.WriteData, PatternsModule.BookOrders) {
+ *   post { … }
+ * }
+ * ```
+ */
+@IgnorableReturnValue
+fun Route.authorize(capability: Capability, module: Module, build: Route.() -> Unit): Route =
+  guard(capability, module, build)
+
+@IgnorableReturnValue
+private fun Route.guard(capability: Capability, module: Module?, build: Route.() -> Unit): Route {
+  val guarded = createChild(CapabilityRouteSelector(capability, module))
+  guarded.install(AuthorizationPlugin) {
+    this.capability = capability
+    this.module = module
+  }
   guarded.build()
   return guarded
 }
 
 private class AuthorizationConfig {
   lateinit var capability: Capability
+  var module: Module? = null
 }
 
 /**
  * Runs once the call is authenticated and before the handlers of the guarded route — the installed
- * [CallerCapabilities] resolves the caller from the token, which only exists after authentication.
+ * [CallerCapabilities] and [CallerModules] resolve the caller from the token, which only exists after
+ * authentication.
  */
 private val AuthorizationPlugin = createRouteScopedPlugin("Authorization", ::AuthorizationConfig) {
   val capability = pluginConfig.capability
+  val module = pluginConfig.module
 
   on(AuthenticationChecked) { call ->
     // A call the authentication already answered stays a 401 — missing credentials are not a
@@ -76,16 +102,18 @@ private val AuthorizationPlugin = createRouteScopedPlugin("Authorization", ::Aut
     if (call.isHandled) return@on
 
     call.requireCapability(capability)
+    module?.let { call.requireModule(it) }
   }
 }
 
 /**
  * Contributes no path segment — the guard nests inside the route it protects. Public so a test reads
- * the [capability] of a routing node from the route tree; [authorize] creates it.
+ * the [capability] and the [module] of a routing node from the route tree; [authorize] creates it.
  */
-class CapabilityRouteSelector internal constructor(val capability: Capability) : RouteSelector(), TransparentRouteSelector {
+class CapabilityRouteSelector internal constructor(val capability: Capability, val module: Module?) : RouteSelector(), TransparentRouteSelector {
   override suspend fun evaluate(context: RoutingResolveContext, segmentIndex: Int): RouteSelectorEvaluation =
     RouteSelectorEvaluation.Transparent
 
-  override fun toString(): String = "(capability ${capability.key.value})"
+  override fun toString(): String =
+    if (module == null) "(capability ${capability.key.value})" else "(capability ${capability.key.value} in ${module.key.value})"
 }

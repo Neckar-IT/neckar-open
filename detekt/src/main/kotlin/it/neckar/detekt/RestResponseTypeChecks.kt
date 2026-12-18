@@ -55,8 +55,6 @@ internal const val RestResponseFqn: String = "it.neckar.rest.RestResponse"
  * Only direct supertypes of [type] are considered for the "sealed parent" role. The transitive
  * walk happens *upwards from the candidate parent*, not from [type], because the sealed
  * polymorphism boundary is one hop away by construction.
- *
- * Must be called inside a `KaSession` (i.e. inside `analyze(element) { … }`).
  */
 context(_: KaSession)
 internal fun findSealedRestResponseParent(type: KaType): KaClassSymbol? {
@@ -79,10 +77,8 @@ private fun KaClassSymbol.isAnnotatedSerializable(): Boolean {
 
 context(_: KaSession)
 private fun transitivelyExtends(type: KaType, expectedFqn: String): Boolean {
-  if (type.classIdFqString() == expectedFqn) return true
-  return type.allSupertypes.any { it.classIdFqString() == expectedFqn }
+  if (type.fqString() == expectedFqn) return true
+  return type.allSupertypes.any { it.fqString() == expectedFqn }
 }
-
-internal fun KaType.classIdFqString(): String? = (this as? KaClassType)?.classId?.asFqNameString()
 
 internal fun KaClassSymbol.shortName(): String = classId?.shortClassName?.asString() ?: "<anonymous>"

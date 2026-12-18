@@ -43,6 +43,7 @@ export function createMutationErrorToastHandler(options: MutationErrorToastHandl
         return;
       case "sessionExpired":
       case "permissionDenied":
+      case "notLicensed":
       case "versionMismatch":
       case "errorPage":
         toast.error(<TranslateEmbedded textKey="formFeedback.saveFailed" />, { id: mutationFailedToastId });

@@ -63,5 +63,58 @@
     "narrowSearch": "Es werden nicht alle Benutzer angezeigt. Verfeinern Sie die Suche.",
     "cancel": "Abbrechen",
     "start": "Wechseln"
+  },
+  "members": {
+    "title": "Mitglieder",
+    "accessDenied": "Sie haben keine Berechtigung, Mitglieder zu verwalten.",
+    "empty": "Keine Mitglieder gefunden.",
+    "table": {
+      "name": "Name",
+      "email": "E-Mail",
+      "role": "Rolle",
+      "joinedAt": "Beigetreten am"
+    },
+    "filter": {
+      "search": "Mitglieder durchsuchen",
+      "role": "Rolle"
+    },
+    "actions": {
+      "menu": "Aktionen"
+    },
+    "roleChange": {
+      "label": "Rolle ändern zu {{role}}",
+      "messages": {
+        "changed": "Rolle wurde geändert.",
+        "notFound": "Mitglied nicht gefunden.",
+        "cannotModifySelf": "Die eigene Rolle kann nicht geändert werden.",
+        "cannotModifyOwner": "Die Rolle des Inhabers kann nicht geändert werden.",
+        "forbidden": "Für diese Rollenänderung fehlt die Berechtigung."
+      }
+    },
+    "remove": {
+      "label": "Entfernen",
+      "title": "Mitglied entfernen",
+      "description": "Das Mitglied wird aus dem Mandanten entfernt.",
+      "irreversible": "Diese Aktion kann nicht rückgängig gemacht werden.",
+      "confirm": "Mitglied entfernen",
+      "messages": {
+        "removed": "Mitglied wurde entfernt.",
+        "notFound": "Mitglied nicht gefunden.",
+        "cannotRemoveSelf": "Das eigene Konto kann nicht entfernt werden.",
+        "cannotRemoveOwner": "Der Inhaber kann nicht entfernt werden.",
+        "forbidden": "Für das Entfernen dieses Mitglieds fehlt die Berechtigung."
+      }
+    },
+    "transferOwnership": {
+      "label": "Inhaberschaft übertragen",
+      "title": "Inhaberschaft übertragen",
+      "description": "Das Mitglied wird Inhaber des Mandanten. Sie werden Administrator und behalten Ihren Zugang.",
+      "confirm": "Inhaberschaft übertragen",
+      "messages": {
+        "transferred": "Inhaberschaft wurde übertragen.",
+        "notFound": "Mitglied nicht gefunden.",
+        "alreadyOwner": "Das Mitglied ist bereits Inhaber."
+      }
+    }
   }
 }

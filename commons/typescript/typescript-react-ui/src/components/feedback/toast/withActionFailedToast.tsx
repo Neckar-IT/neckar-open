@@ -32,6 +32,7 @@ function showFailure(actionLabel: string, error: unknown): void {
     case "sessionExpired":
       return;
     case "permissionDenied":
+    case "notLicensed":
     case "versionMismatch":
     case "errorPage":
       toast.error(<TranslateEmbedded textKey={{ key: "actionFeedback.failed", options: { action: actionLabel } }} />, {

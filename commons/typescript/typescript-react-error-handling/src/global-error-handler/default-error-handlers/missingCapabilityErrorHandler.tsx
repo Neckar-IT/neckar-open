@@ -2,10 +2,9 @@
  * Imports
  */
 
-import { capabilityTranslationKey, Trans } from "@neckar-hub/typescript-react-i18n";
+import { capabilityTranslationKey, moduleTranslationKey, Trans } from "@neckar-hub/typescript-react-i18n";
 import { reactionToFailure } from "@neckar-hub/typescript-react-query";
 import { Button } from "@neckar-hub/typescript-react-ui/actions";
-import { type ExpectedApplicationError } from "@neckar-hub/typescript-utils/openapi-types";
 import { LockKeyholeIcon } from "lucide-react";
 import { EmbeddedTranslationNamespace, useEmbeddedTranslation } from "../../localization/useEmbeddedTranslation";
 import { ErrorPageViewport } from "./components/ErrorPageLayout";
@@ -15,7 +14,8 @@ import { TraceLink } from "./components/TraceLink";
 /**
  * Error Handler
  *
- * `PermissionDeniedPage` for an HTTP 403 with `errorCode` `AUTHZ-1` and `attributes.missingCapability`.
+ * `PermissionDeniedPage` for an HTTP 403 with `errorCode` `AUTHZ-1` and `attributes.missingCapability`,
+ * and for a page whose `useRequireCan` finds the capability missing.
  */
 export function missingCapabilityErrorHandler(error: unknown, errorCaughtBy: string): React.ReactNode | null {
   const reaction = reactionToFailure(error, "query");
@@ -25,8 +25,8 @@ export function missingCapabilityErrorHandler(error: unknown, errorCaughtBy: str
     <PermissionDeniedPage
       error={error}
       errorCaughtBy={errorCaughtBy}
-      errorData={reaction.payload}
-      missingCapability={reaction.missingCapability}
+      errorCode={reaction.errorCode}
+      missing={{ capability: reaction.missingCapability }}
     />
   );
 }
@@ -35,11 +35,17 @@ export function missingCapabilityErrorHandler(error: unknown, errorCaughtBy: str
  * Permission-Denied Page
  */
 
+/**
+ * What the user lacks: a capability of the role (contact: the tenant admin) or a module no license
+ * of the tenant contains (contact: the tenant owner).
+ */
+export type MissingPermission = { capability: string } | { module: string };
+
 export interface PermissionDeniedPageProps {
   error: unknown;
-  errorData: ExpectedApplicationError;
+  errorCode: string;
   errorCaughtBy: string;
-  missingCapability: string;
+  missing: MissingPermission;
 }
 
 export function PermissionDeniedPage(props: PermissionDeniedPageProps): React.ReactNode {
@@ -64,21 +70,11 @@ export function PermissionDeniedPage(props: PermissionDeniedPageProps): React.Re
     }
   };
 
-  // The raw key serves as fallback so a missing translation still tells the user *which* capability was checked.
-  const capabilityI18nKey = capabilityTranslationKey(props.missingCapability);
-  const capabilityLabel = t({
-    key: capabilityI18nKey,
-    options: { defaultValue: props.missingCapability },
-  });
-
-  const mailSubject = t({
-    key: "missingCapabilityErrorHandler.contactAdminMailSubject",
-    options: { capabilityLabel },
-  });
-  const mailBody = t({
-    key: "missingCapabilityErrorHandler.contactAdminMailBody",
-    options: { capabilityLabel, capabilityKey: props.missingCapability },
-  });
+  const text = permissionTexts(props.missing);
+  // The raw key serves as fallback so a missing translation still tells the user *what* was checked.
+  const label = t({ key: text.labelKey, options: { defaultValue: text.key } });
+  const mailSubject = t({ key: `${text.group}.contactMailSubject`, options: { label } });
+  const mailBody = t({ key: `${text.group}.contactMailBody`, options: { label, key: text.key } });
   const mailtoUrl = buildMailtoUrl(null, mailSubject, mailBody);
 
   return (
@@ -89,29 +85,24 @@ export function PermissionDeniedPage(props: PermissionDeniedPageProps): React.Re
         <div className="flex flex-col items-start gap-4 text-left">
           <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">HTTP 403</p>
 
-          <h1 className="text-4xl font-bold tracking-tight">{t("missingCapabilityErrorHandler.heading")}</h1>
+          <h1 className="text-4xl font-bold tracking-tight">{t(`${text.group}.heading`)}</h1>
 
           <p>
-            <Trans
-              i18nKey="missingCapabilityErrorHandler.message"
-              ns={EmbeddedTranslationNamespace}
-              values={{ capabilityLabel }}
-              components={{ strong: <strong /> }}
-            />
+            <Trans i18nKey={`${text.group}.message`} ns={EmbeddedTranslationNamespace} values={{ label }} components={{ strong: <strong /> }} />
           </p>
 
-          <p className="text-muted-foreground text-sm">{t("missingCapabilityErrorHandler.contactAdminHint")}</p>
+          <p className="text-muted-foreground text-sm">{t(`${text.group}.contactHint`)}</p>
 
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <Button onClick={handleGoBack}>{t("missingCapabilityErrorHandler.goBack")}</Button>
             <Button asChild={true} variant="outline">
-              <a href={mailtoUrl}>{t("missingCapabilityErrorHandler.contactAdmin")}</a>
+              <a href={mailtoUrl}>{t(`${text.group}.contact`)}</a>
             </Button>
           </div>
 
           <div className="text-muted-foreground mt-4 flex w-full flex-col gap-1.5 font-mono text-xs">
             <p>
-              {t("missingCapabilityErrorHandler.errorCodeLabel")} {props.errorData.errorCode} · {props.missingCapability}
+              {t("missingCapabilityErrorHandler.errorCodeLabel")} {props.errorCode} · {text.key}
             </p>
             <TraceLink error={props.error} />
           </div>
@@ -119,6 +110,16 @@ export function PermissionDeniedPage(props: PermissionDeniedPageProps): React.Re
       </div>
     </ErrorPageViewport>
   );
+}
+
+/**
+ * The key of what is missing, the i18n key of its label and the text group of the page variant.
+ */
+function permissionTexts(missing: MissingPermission): { key: string; labelKey: string; group: string } {
+  if ("capability" in missing) {
+    return { key: missing.capability, labelKey: capabilityTranslationKey(missing.capability), group: "missingCapabilityErrorHandler" };
+  }
+  return { key: missing.module, labelKey: moduleTranslationKey(missing.module), group: "missingModuleErrorHandler" };
 }
 
 /**

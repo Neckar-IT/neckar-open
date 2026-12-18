@@ -31,6 +31,7 @@ import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
 import dev.detekt.api.Config
 import dev.detekt.test.lint
 import org.junit.jupiter.api.Test
@@ -242,14 +243,11 @@ class UnknownKeysOnlyFromForeignSenderTest {
   fun `passes a declaration on the allowlist`() {
     val findings = rule.lint(
       """
-      package it.neckar.softwarefactory.spec.parser
+      package it.neckar.deployments.log
 
-      import com.charleskorn.kaml.Yaml
+      import kotlinx.serialization.json.Json
 
-      enum class SpecStrictness(val yaml: Yaml) {
-        Strict(Yaml { strictMode = true }),
-        Tolerant(Yaml { strictMode = false }),
-      }
+      val DeliveryLogJson: Json = Json { ignoreUnknownKeys = true }
       """.trimIndent(),
     )
 
@@ -322,18 +320,16 @@ class UnknownKeysOnlyFromForeignSenderTest {
   fun `flags the neighbour of an allowlisted declaration`() {
     val findings = rule.lint(
       """
-      package it.neckar.softwarefactory.spec.parser
+      package it.neckar.deployments.log
 
-      import com.charleskorn.kaml.Yaml
+      import kotlinx.serialization.json.Json
 
-      enum class SpecStrictness(val yaml: Yaml) {
-        Tolerant(Yaml { strictMode = false }),
-        Lenient(Yaml { strictMode = false }),
-      }
+      val DeliveryLogJson: Json = Json { ignoreUnknownKeys = true }
+      val DeliveryLogLenientJson: Json = Json { ignoreUnknownKeys = true }
       """.trimIndent(),
     )
 
     assertThat(findings).hasSize(1)
-    assertThat(findings[0].entity.signature).contains("Lenient")
+    assertThat(findings[0].entity.location.source.line).isEqualTo(6)
   }
 }

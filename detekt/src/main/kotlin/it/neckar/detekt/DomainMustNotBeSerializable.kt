@@ -54,7 +54,7 @@ import org.jetbrains.kotlin.psi.KtClassOrObject
  * without accidentally reaching into Domain.
  *
  * "Domain class" is identified via [isDomainClass]: a class under `it.neckar.`
- * that is not Entity, not DataView, not messaging (`*Event` / `*Payload` or a `messaging`
+ * that is not Entity, not DataView, not messaging (`@Messaging` or a `messaging`
  * package), not infrastructure (`*Support` / `*Access` / `*Client` / …), not exempt by
  * [isCrossLayerExempt].
  */
@@ -76,7 +76,7 @@ class DomainMustNotBeSerializable(config: Config) : Rule(
           Entity.from(classOrObject.nameIdentifier ?: classOrObject),
           "Domain class `${classOrObject.name}` carries `@Serializable`. Domain classes are never serialized — " +
             "introduce a counterpart layer (`*Entity` for Mongo, `*Details`/`*Preview`/`*Request` for REST, " +
-            "`*Event`/`*Payload` for messaging) and convert via `toModel()` / `toEntity()` / `toDetails()`. " +
+            "a type marked `@Messaging` or in a `messaging` package for messaging) and convert via `toModel()` / `toEntity()` / `toDetails()`. " +
             "If the type is genuinely shared across layers, mark it `@CrossLayer(\"…\")` instead.",
         ),
       )

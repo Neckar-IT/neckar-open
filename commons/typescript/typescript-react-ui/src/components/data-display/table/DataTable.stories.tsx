@@ -1,8 +1,12 @@
+import { nowMockedValue } from "@neckar-hub/typescript-react-utils/providers";
 import { WithMemoryRouter } from "@neckar-hub/typescript-react-utils/storybook";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CheckCircle2Icon } from "lucide-react";
 import { Badge } from "../../primitives/badge";
+import { relativeDateTimeColumn } from "../responsive-table";
+import { TwoLineCell } from "../two-line-cell";
 import { type HeaderContext, type TableConfig, DataTable } from "./DataTable";
+import type { StateTone } from "./stateTone";
 
 const meta = {
   title: "Data display / Table",
@@ -354,4 +358,51 @@ export const BadgeColumnStory: StoryObj = {
 export const BadgeColumnWithRowLinkStory: StoryObj = {
   name: "Badge Column With Row Link",
   render: () => <BookTable withRowLink />,
+};
+
+interface Deployment {
+  id: string;
+  module: string;
+  path: string;
+  tone: StateTone;
+  lastSuccess: Date;
+}
+
+const millisPerDay = 24 * 60 * 60 * 1000;
+
+const deployments: Deployment[] = (["neutral", "success", "warning", "error", "critical", "unknown"] as const).map((tone, index) => ({
+  id: tone,
+  module: `${tone}-ui`,
+  path: `internal/open/commons/${tone}`,
+  tone,
+  lastSuccess: new Date(nowMockedValue.getTime() - index * 10 * millisPerDay),
+}));
+
+const rowTonesConfig: TableConfig<Deployment> = {
+  rowTone: (deployment) => deployment.tone,
+  columns: [
+    {
+      id: "module",
+      header: "Module",
+      relativeWidth: 2,
+      cell: (deployment) => <TwoLineCell primary={deployment.module} secondary={deployment.path} />,
+    },
+    { id: "tone", header: "Tone", cell: (deployment) => deployment.tone },
+    relativeDateTimeColumn<Deployment, never>({
+      id: "lastSuccess",
+      header: "Last success",
+      accessor: (deployment) => deployment.lastSuccess,
+      staleAfter: { days: 30 },
+    }),
+  ],
+};
+
+export const RowTonesStory: StoryObj = {
+  name: "Row Tones",
+  render: () => <DataTable config={rowTonesConfig} data={deployments} />,
+};
+
+export const RowTonesWithRowLinkStory: StoryObj = {
+  name: "Row Tones With Row Link",
+  render: () => <DataTable config={{ ...rowTonesConfig, rowLink: (deployment) => `/deployments/${deployment.id}` }} data={deployments} />,
 };

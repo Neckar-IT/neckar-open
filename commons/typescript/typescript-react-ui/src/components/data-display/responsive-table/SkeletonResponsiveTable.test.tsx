@@ -29,4 +29,12 @@ describe("SkeletonResponsiveTable", () => {
     expect(container.querySelector("table")).toBeNull();
     expect(container.querySelector(RESPONSIVE_TABLE_CARDS_SELECTOR)?.children).toHaveLength(3);
   });
+
+  it("gives every skeleton card the transparent tone border of a neutral card when rowTone is set", () => {
+    stubContainerViewSwitches();
+    const { container } = render(<SkeletonResponsiveTable config={{ ...placeConfig, rowTone: () => "neutral" }} rowCount={2} />);
+
+    const cards = [...(container.querySelector(RESPONSIVE_TABLE_CARDS_SELECTOR)?.children ?? [])];
+    expect(cards.map((card) => card.className.includes("border-l-4 border-l-transparent"))).toEqual([true, true]);
+  });
 });

@@ -29,6 +29,7 @@ package it.neckar.ktor.authorization
 
 import assertk.assertThat
 import assertk.assertions.contains
+import assertk.assertions.doesNotContain
 import assertk.assertions.isEqualTo
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
@@ -44,17 +45,22 @@ import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
 import io.mockk.mockk
+import io.mockk.verify
 import it.neckar.ktor.collectPathSegments
 import it.neckar.ktor.collectSelectors
 import it.neckar.ktor.installJson
 import it.neckar.ktor.status.installStatusPages
 import it.neckar.open.authorization.Capability
 import it.neckar.open.authorization.CapabilityKey
+import it.neckar.open.authorization.Module
+import it.neckar.open.authorization.ModuleKey
+import it.neckar.open.authorization.TenantGrants
 import it.neckar.open.authorization.UserCapabilities
 import it.neckar.open.http.UrlPathSegments
 import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.DisableLogging
 import org.junit.jupiter.api.Test
+import org.slf4j.Logger
 
 /**
  * The guard states the capability at the route instead of inside the handler. These tests pin what
@@ -146,10 +152,107 @@ class RouteAuthorizationTest {
     assertThat(guardedPath.elements.size).isEqualTo(plainPath.elements.size)
   }
 
-  private fun Application.installGate(capabilities: UserCapabilities) {
+  @Test
+  fun `a caller with capability and licensed module reaches the handler`() = testApplication {
+    application {
+      installGate(UserCapabilities(setOf(DeleteBooks.key)), TenantGrants(setOf(Library.key)))
+
+      routing {
+        authorize(DeleteBooks, Library) {
+          get("/books") { call.respondText("the books") }
+        }
+      }
+    }
+
+    val response = client.get("/books")
+
+    assertThat(response.status).isEqualTo(HttpStatusCode.OK)
+  }
+
+  @Test
+  fun `a caller whose tenant lacks the module is answered 403 AUTHZ-2 naming the module`() = testApplication {
+    application {
+      installGate(UserCapabilities(setOf(DeleteBooks.key)), TenantGrants.Empty)
+
+      routing {
+        authorize(DeleteBooks, Library) {
+          get("/books") { call.respondText("the books") }
+        }
+      }
+    }
+
+    val response = client.get("/books")
+
+    assertThat(response.status).isEqualTo(HttpStatusCode.Forbidden)
+    val body = response.bodyAsText()
+    assertThat(body).contains("AUTHZ-2")
+    assertThat(body).contains("\"missingModule\":\"demo:library\"")
+  }
+
+  @Test
+  fun `a caller lacking capability and module is told about the capability first`() = testApplication {
+    application {
+      installGate(UserCapabilities.Empty, TenantGrants.Empty)
+
+      routing {
+        authorize(DeleteBooks, Library) {
+          get("/books") { call.respondText("the books") }
+        }
+      }
+    }
+
+    val body = client.get("/books").bodyAsText()
+
+    assertThat(body).contains("AUTHZ-1")
+    assertThat(body).doesNotContain("missingModule")
+  }
+
+  @Test
+  fun `a module guard without installed CallerModules fails naming installModuleChecks`() = testApplication {
+    val logger: Logger = mockk(relaxed = true)
+    application {
+      installStatusPages(logger = logger)
+      installJson(JsonFormat.Wire)
+      installCapabilityChecks { UserCapabilities(setOf(DeleteBooks.key)) }
+
+      routing {
+        authorize(DeleteBooks, Library) {
+          get("/books") { call.respondText("the books") }
+        }
+      }
+    }
+
+    val response = client.get("/books")
+
+    assertThat(response.status).isEqualTo(HttpStatusCode.InternalServerError)
+    verify { logger.error(any<String>(), match<Throwable> { it.message.orEmpty().contains("installModuleChecks") }) }
+  }
+
+  @Test
+  fun `the route tree reads capability and module of the guard`() = testApplication {
+    lateinit var selector: CapabilityRouteSelector
+
+    application {
+      installGate(UserCapabilities(setOf(DeleteBooks.key)), TenantGrants(setOf(Library.key)))
+
+      routing {
+        authorize(DeleteBooks, Library) {
+          selector = get("books") { call.respondText("the books") }.collectSelectors().filterIsInstance<CapabilityRouteSelector>().single()
+        }
+      }
+    }
+
+    client.get("/books")
+
+    assertThat(selector.capability).isEqualTo(DeleteBooks)
+    assertThat(selector.module).isEqualTo(Library)
+  }
+
+  private fun Application.installGate(capabilities: UserCapabilities, grants: TenantGrants = TenantGrants.Empty) {
     installStatusPages(logger = mockk(relaxed = true))
     installJson(JsonFormat.Wire)
     installCapabilityChecks { capabilities }
+    installModuleChecks { grants }
   }
 
   private fun AuthenticationConfig.basicAuthRejectingEveryone() {
@@ -160,5 +263,9 @@ class RouteAuthorizationTest {
 
   private data object DeleteBooks : Capability {
     override val key: CapabilityKey = CapabilityKey("demo:delete-books")
+  }
+
+  private data object Library : Module {
+    override val key: ModuleKey = ModuleKey("demo:library")
   }
 }

@@ -27,19 +27,30 @@
  */
 package it.neckar.detekt
 
+import dev.detekt.api.Entity
+import dev.detekt.api.Finding
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtAnnotated
+import org.jetbrains.kotlin.psi.KtAnnotatedExpression
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtBinaryExpression
+import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtCallableReferenceExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtExpression
+import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtImportDirective
+import org.jetbrains.kotlin.psi.KtLabeledExpression
+import org.jetbrains.kotlin.psi.KtLambdaArgument
+import org.jetbrains.kotlin.psi.KtLambdaExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtNamedDeclaration
 import org.jetbrains.kotlin.psi.KtPackageDirective
+import org.jetbrains.kotlin.psi.KtQualifiedExpression
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.KtThisExpression
+import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.psiUtil.parents
 
 /**
@@ -55,10 +66,6 @@ data class AllowlistedFormat(val declaration: String, val reason: String)
  * `YamlFormat` or a plain derivation of one.
  */
 val OwnFormatAllowlist: List<AllowlistedFormat> = listOf(
-  AllowlistedFormat(
-    declaration = "it.neckar.softwarefactory.spec.parser.SpecStrictness.Tolerant",
-    reason = "The viewer renders a spec carrying an unknown key; `specLint` reads `Strict`.",
-  ),
   AllowlistedFormat(
     declaration = "it.neckar.deployments.log.DeliveryLogJson",
     reason = "Delivery-log events are stored payloads the service reads after a newer writer added a field.",
@@ -78,10 +85,6 @@ val OwnFormatAllowlist: List<AllowlistedFormat> = listOf(
   AllowlistedFormat(
     declaration = "it.neckar.ksp.spec.harvest.model.SpecHarvestResult.Companion.load",
     reason = "A KSP processor depends on `annotations` and `units` alone, so `JsonFormat` is out of reach.",
-  ),
-  AllowlistedFormat(
-    declaration = "it.neckar.monitoring.dashboards.HostFile",
-    reason = "Reads `hostname` and `availability` of an `expected-containers.yaml`, whose containers `ExpectedContainersParser` of deploy-check reads strictly.",
   ),
   AllowlistedFormat(
     declaration = "it.neckar.worktreehud.state.stateJson",
@@ -110,7 +113,7 @@ internal const val YamlFormatName: String = "YamlFormat"
 internal const val YamlFormatFqName: String = "$SerializersPackage.$YamlFormatName"
 
 /** The properties of `YamlFormat` by name: the rules run without type resolution and see only the source text. */
-internal val YamlFormatPropertyNames: List<String> = listOf("Strict", "RepositoryFile", "RepositoryFileDoubleQuoted", ForeignPropertyName)
+internal val YamlFormatPropertyNames: List<String> = listOf("Strict", ForeignPropertyName)
 
 /**
  * Whether an enclosing declaration carries `@ForeignFormat` with a sender: a non-blank literal or any constant.
@@ -122,7 +125,7 @@ internal fun KtElement.insideForeignFormat(): Boolean = parents.filterIsInstance
 /** Whether this element is part of an import or the package directive, where a name is no use of it. */
 internal fun KtElement.insideImportOrPackage(): Boolean = parents.any { it is KtImportDirective || it is KtPackageDirective }
 
-/** Whether this element or an enclosing declaration is one of [declarations], given fully qualified. */
+/** Whether an enclosing declaration is one of [declarations], given fully qualified. */
 internal fun KtElement.insideAllowlisted(declarations: Set<String>): Boolean {
   return parents.filterIsInstance<KtNamedDeclaration>().any { it.fqName?.asString() in declarations }
 }
@@ -155,6 +158,87 @@ internal fun KtExpression.assignedField(): String? {
   val field = if (target is KtDotQualifiedExpression && target.receiverExpression is KtThisExpression) target.selectorExpression else target
   return (field as? KtNameReferenceExpression)?.getReferencedName()
 }
+
+/** The base and the builder of a call `Json(from) { … }` or `Yaml(from) { … }`. */
+internal data class FormatBuilderCall(val base: KtExpression?, val builder: KtExpression?)
+
+/**
+ * Positional arguments in the parentheses fill `from` and [builderParameter] in order, a trailing lambda [builderParameter]:
+ * `builderAction` for `Json`, `configure` for `Yaml`.
+ */
+internal fun KtCallExpression.formatBuilderCall(builderParameter: String): FormatBuilderCall {
+  val arguments = valueArguments
+  val namedParameters = arguments.mapNotNull { it.getArgumentName()?.asName?.asString() }
+  val positional = arguments.filter { it.getArgumentName() == null && it !is KtLambdaArgument }
+  val byPosition = listOf(FromParameter, builderParameter).filterNot { it in namedParameters }.zip(positional)
+  fun argument(parameter: String): KtValueArgument? = arguments.firstOrNull { it.getArgumentName()?.asName?.asString() == parameter }
+    ?: byPosition.firstOrNull { it.first == parameter }?.second
+  val builder = argument(builderParameter) ?: arguments.firstOrNull { it is KtLambdaArgument }
+  return FormatBuilderCall(base = argument(FromParameter)?.getArgumentExpression(), builder = builder?.getArgumentExpression())
+}
+
+/**
+ * Every setting of a builder: the field of an assignment in its lambda, the text of any other statement, and the text of a
+ * builder that is no lambda.
+ */
+internal fun KtExpression?.builderSettings(): List<String> {
+  if (this == null) return emptyList()
+  val lambda = unwrapLambda() ?: return listOf(text)
+  return lambda.bodyExpression?.statements.orEmpty().map { it.assignedField() ?: it.text }
+}
+
+/** The lambda this expression is, also behind a label `config@{ … }` or an annotation; `null` for any other expression. */
+private fun KtExpression?.unwrapLambda(): KtLambdaExpression? = when (this) {
+  is KtLambdaExpression -> this
+  is KtLabeledExpression -> baseExpression.unwrapLambda()
+  is KtAnnotatedExpression -> baseExpression.unwrapLambda()
+  else -> null
+}
+
+/** Whether this reference names the class [simpleName] of [packageName]: fully qualified, or under a name its file imports it with. */
+internal fun KtNameReferenceExpression.refersTo(packageName: String, simpleName: String): Boolean {
+  val selector: KtExpression = parent as? KtCallExpression ?: this
+  val qualified = selector.parent as? KtQualifiedExpression
+  if (qualified != null && qualified.selectorExpression == selector) {
+    return qualified is KtDotQualifiedExpression && getReferencedName() == simpleName && qualified.receiverExpression.text == packageName
+  }
+  val reference = parent as? KtCallableReferenceExpression
+  if (reference != null && reference.callableReference == this && reference.receiverExpression != null) return false
+  return getReferencedName() in containingKtFile.importedNamesOf(packageName, simpleName)
+}
+
+/**
+ * The names the imports of this file give the class [simpleName] of [packageName]. A star import counts only while no
+ * explicit import brings in another class of that name or renames this one.
+ */
+internal fun KtFile.importedNamesOf(packageName: String, simpleName: String): Set<String> {
+  val fqName = "$packageName.$simpleName"
+  val explicit = importDirectives.filter { it.isAllUnder.not() }
+  val names = explicit.filter { it.importPath?.pathStr == fqName }.map { it.aliasName ?: simpleName }.toMutableSet()
+  val other = explicit.any { it.importPath?.pathStr != fqName && (it.aliasName ?: it.importPath?.importedName?.asString()) == simpleName }
+  val renamed = explicit.any { it.importPath?.pathStr == fqName && it.aliasName != null }
+  val starImported = importDirectives.any { it.isAllUnder && it.importPath?.pathStr == "$packageName.*" }
+  val starImportReaches = starImported && (other || renamed).not()
+  if (starImportReaches) names.add(simpleName)
+  return names
+}
+
+/**
+ * The finding for an import that lets code read [formatName] without its qualifier: a member, star or alias import of
+ * [formatFqName]; `null` for any other import. A star import ends its path in `.*`, so it counts as a member import.
+ */
+internal fun KtImportDirective.qualifierDropFinding(formatName: String, formatFqName: String): Finding? {
+  val path = importPath?.pathStr ?: return null
+  val dropsQualifier = path.startsWith("$formatFqName.") || (path == formatFqName && aliasName != null)
+  if (dropsQualifier.not()) return null
+
+  return Finding(
+    Entity.from(this),
+    "`$text` lets code read a format without the qualifier `$formatName`, which the format rules read. Import `$formatFqName` and write `$formatName.<property>`.",
+  )
+}
+
+private const val FromParameter: String = "from"
 
 private fun KtAnnotationEntry.isForeignFormatWithSender(): Boolean {
   if (shortName?.asString() != ForeignFormatName) return false

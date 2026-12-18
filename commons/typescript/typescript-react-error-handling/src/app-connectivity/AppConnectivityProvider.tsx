@@ -142,6 +142,7 @@ function useUnavailableServiceReactions(recoveryIntervalMs: number): void {
         case "cancelled":
         case "sessionExpired":
         case "permissionDenied":
+        case "notLicensed":
         case "versionMismatch":
         case "errorPage":
           return;

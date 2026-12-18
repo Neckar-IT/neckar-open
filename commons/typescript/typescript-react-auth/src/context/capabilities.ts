@@ -2,6 +2,7 @@
  * Imports
  */
 
+import { MissingPermissionError } from "@neckar-hub/typescript-react-query";
 import { useUser } from "./UserContext";
 
 /**
@@ -32,6 +33,53 @@ export function useCapabilities(): string[] {
  */
 export function useHasCapability(capability: string): boolean {
   return useCapabilities().includes(capability);
+}
+
+/**
+ * The modules the licenses of the current user's tenant grant, as the `me` response delivered them.
+ * Empty in a product without licenses.
+ */
+export function useModules(): string[] {
+  return useUser().modules;
+}
+
+/**
+ * Whether the role grants [capability] and a license of the tenant contains [module], the pair the
+ * endpoints check. Without [module] only the capability counts.
+ */
+export function useCan(capability: string, module?: string): boolean {
+  const capabilities = useCapabilities();
+  const modules = useModules();
+  return missingPermissionOf(capabilities, modules, capability, module) === undefined;
+}
+
+/**
+ * Declares as first line of a page what the page needs. Decides synchronously from the `me`
+ * response, so a page the user may not open renders no loading indicator and sends no request:
+ * the hook throws [MissingPermissionError], the capability first.
+ */
+export function useRequireCan(capability: string, module?: string): void {
+  const capabilities = useCapabilities();
+  const modules = useModules();
+  const missing = missingPermissionOf(capabilities, modules, capability, module);
+  if (missing !== undefined) {
+    throw new MissingPermissionError(missing);
+  }
+}
+
+function missingPermissionOf(
+  capabilities: string[],
+  modules: string[],
+  capability: string,
+  module: string | undefined,
+): MissingPermissionError["missing"] | undefined {
+  if (!capabilities.includes(capability)) {
+    return { missingCapability: capability };
+  }
+  if (module !== undefined && !modules.includes(module)) {
+    return { missingModule: module };
+  }
+  return undefined;
 }
 
 /**

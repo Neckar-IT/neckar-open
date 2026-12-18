@@ -255,10 +255,6 @@ class TenantDocumentsOnlyThroughTenantScopedCollection(config: Config) : Rule(
     return false
   }
 
-  private fun KaType.fqString(): String? {
-    return (this as? KaClassType)?.classId?.asFqNameString()
-  }
-
   companion object {
     const val MongoCollectionFqn: String = "com.mongodb.kotlin.client.coroutine.MongoCollection"
     const val BelongsToTenantFqn: String = "it.neckar.open.tenancy.BelongsToTenant"

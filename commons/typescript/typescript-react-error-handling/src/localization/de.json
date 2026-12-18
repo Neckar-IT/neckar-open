@@ -24,13 +24,21 @@
   },
   "missingCapabilityErrorHandler": {
     "heading": "Keine Berechtigung",
-    "message": "Sie benötigen die Berechtigung <strong>{{capabilityLabel}}</strong>, um diese Aktion auszuführen.",
-    "contactAdminHint": "Bitte wenden Sie sich an Ihren Administrator, falls Sie diese Berechtigung benötigen.",
-    "contactAdmin": "Administrator kontaktieren",
-    "contactAdminMailSubject": "Berechtigung benötigt: {{capabilityLabel}}",
-    "contactAdminMailBody": "Hallo,\n\nfür meine Arbeit benötige ich die Berechtigung „{{capabilityLabel}}“ ({{capabilityKey}}). Bitte erteilen Sie mir diese.\n\nVielen Dank",
+    "message": "Sie benötigen die Berechtigung <strong>{{label}}</strong>, um diese Aktion auszuführen.",
+    "contactHint": "Bitte wenden Sie sich an den Administrator Ihres Mandanten, falls Sie diese Berechtigung benötigen.",
+    "contact": "Administrator kontaktieren",
+    "contactMailSubject": "Berechtigung benötigt: {{label}}",
+    "contactMailBody": "Hallo,\n\nfür meine Arbeit benötige ich die Berechtigung „{{label}}“ ({{key}}). Bitte erteilen Sie mir diese.\n\nVielen Dank",
     "goBack": "Zurück",
     "errorCodeLabel": "Fehlercode:"
+  },
+  "missingModuleErrorHandler": {
+    "heading": "Modul nicht lizenziert",
+    "message": "Ihr Mandant hat keine Lizenz für das Modul <strong>{{label}}</strong>.",
+    "contactHint": "Bitte wenden Sie sich an den Inhaber Ihres Mandanten, falls Sie dieses Modul benötigen.",
+    "contact": "Inhaber kontaktieren",
+    "contactMailSubject": "Lizenz benötigt: {{label}}",
+    "contactMailBody": "Hallo,\n\nfür meine Arbeit benötige ich das Modul „{{label}}“ ({{key}}). Bitte erweitern Sie die Lizenzen unseres Mandanten um dieses Modul.\n\nVielen Dank"
   },
   "requestDetails": {
     "heading": "Request-Details",

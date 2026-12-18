@@ -50,7 +50,7 @@ import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
  * message needs instead: convert `Entity.toModel()` in the data layer, then build the message from
  * the Domain type.
  *
- * "Messaging" is detected via [LayerConventions.MessagingSuffixes] or a
+ * "Messaging" is detected via [LayerConventions.MessagingFqn] or a
  * [LayerConventions.MessagingPackageSegment] package; "Mongo Entity" via the
  * [LayerConventions.MongoDocumentFqn] supertype.
  */

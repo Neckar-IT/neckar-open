@@ -1,8 +1,10 @@
+import { cn } from "cn";
 import { useMemo, type ReactElement } from "react";
 import { ContainerViewSwitch } from "../../layout/container-view-switch";
 import { Skeleton } from "../../primitives/skeleton/Skeleton";
 import { SkeletonTable } from "../table";
 import { RESPONSIVE_TABLE_CARDS_SLOT, type ResponsiveTableConfig } from "./ResponsiveTable";
+import { stateToneCardBorderClass } from "./stateToneCardBorderClass";
 
 export interface SkeletonResponsiveTableProps<ItemType, SortCriteria> {
   config: ResponsiveTableConfig<ItemType, SortCriteria>;
@@ -17,7 +19,7 @@ export interface SkeletonResponsiveTableProps<ItemType, SortCriteria> {
 
 /**
  * Skeleton placeholder for [ResponsiveTable] — same column / card structure as the resolved view,
- * animated placeholder blocks instead of cell content. Used by [DataSliceView] in pending mode to
+ * animated placeholder blocks instead of cell content. Used by [DataSliceTable] in pending mode to
  * keep the layout stable while the data loads.
  */
 export function SkeletonResponsiveTable<ItemType, SortCriteria>({
@@ -59,7 +61,7 @@ function SkeletonCardView<ItemType, SortCriteria>({
   return (
     <div data-slot={RESPONSIVE_TABLE_CARDS_SLOT} className="divide-border divide-y">
       {Array.from({ length: rowCount }, (_, rowIndex) => (
-        <div key={rowIndex} className="p-4">
+        <div key={rowIndex} className={cn("p-4", config.rowTone ? stateToneCardBorderClass.neutral : undefined)}>
           {hasPrimaryHeader || hasSecondaryHeader ? (
             <div className="flex items-center justify-between pb-1">
               {hasPrimaryHeader ? <Skeleton className="h-5 w-1/2" /> : null}
